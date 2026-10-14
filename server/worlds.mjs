@@ -4,8 +4,7 @@ import { readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { CAMPAIGN_ROOT, ID_RE, ROOT } from './config.mjs';
 import { readJson, sendJson } from './http.mjs';
-
-export const DIFFICULTIES = ['easy', 'normal', 'hard'];
+import { DIFFICULTIES } from '../engine/schemas/common.js';
 export const DEFAULT_DIFFICULTY = 'normal';
 // Seeds are unsigned 32-bit integers, the range createCampaign keeps as is.
 export const SEED_MAX = 0xffffffff;

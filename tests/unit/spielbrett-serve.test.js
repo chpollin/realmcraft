@@ -71,11 +71,40 @@ test('only the player view is served, foreign views are fog', async () => {
   assert.equal((await get(`/campaigns/${CID}/status.json`)).status, 200);
 });
 
+test('status.json reaches the board without the content of other peoples or judge findings', async () => {
+  const path = join(tempRoot, 'campaigns', CID, 'status.json');
+  const original = readFileSync(path, 'utf8');
+  const proposal = (title) => [{ proposalId: 'p', kind: 'achievement', title, verdict: 'rejected', budget: null, reason: null }];
+  const step = (id, agent, title) => ({ id, agent, state: 'done', startedAt: 'a', endedAt: 'b', summary: 'secret', proposals: proposal(title) });
+  const steps = [
+    step(`research-${PLAYER}`, 'research', 'own'),
+    step('research-talbund', 'research', 'rival title'),
+    step('rival-talbund', 'rival', 'stance'),
+    step('judge-balance-all', 'judge-balance', 'finding title'),
+  ];
+  writeFileSync(path, JSON.stringify({ ...JSON.parse(original), steps, resolved: { turn: 0, steps } }));
+  try {
+    const status = (await get(`/campaigns/${CID}/status.json`)).json;
+    for (const list of [status.steps, status.resolved.steps]) {
+      const by = Object.fromEntries(list.map((s) => [s.id, s]));
+      assert.equal(by[`research-${PLAYER}`].proposals[0].title, 'own');
+      assert.deepEqual(by['research-talbund'].proposals, []);
+      assert.equal(by['research-talbund'].summary, '');
+      assert.equal(by['research-talbund'].state, 'done');
+      assert.deepEqual(by['rival-talbund'].proposals, []);
+      assert.deepEqual(by['judge-balance-all'].proposals, []);
+    }
+    assert.ok(!JSON.stringify(status).includes('finding title'));
+  } finally {
+    writeFileSync(path, original);
+  }
+});
+
 test('kernel internals are not reachable', async () => {
   const paths = [
     'state.json', 'library.json', 'world.lock.json', 'log/journal.json', `drafts/${PLAYER}.json`,
     'agents/tasks/T0000/council-bergnomaden.json', 'agents/tasks/T0000', 'agents', 'drafts', 'view', 'log', 'log/T0000.json',
-    'narrative/../state.json', 'narrative/.hidden.md', 'narrative/chronik/T0001.txt',
+    'narrative/haltungen/T0000.md', 'narrative/gedaechtnis.md', 'narrative/../state.json', 'narrative/.hidden.md', 'narrative/chronik/T0001.txt',
   ];
   for (const p of paths) assert.equal((await get(`/campaigns/${CID}/${p}`)).status, 404, p);
   assert.equal((await post(`/campaigns/${CID}/status.json`, {})).status, 404);

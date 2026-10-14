@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { playerOf } from './campaigns.mjs';
 import { readPostJson, sendIssues, sendJson, serverIssue } from './http.mjs';
 import { parseCli, runCli } from './kernel.mjs';
+import { pushCampaign } from './sse.mjs';
 
 /** Guarded body plus the campaign's player, or null once an error response went out. */
 async function campaignPost(req, res) {
@@ -24,6 +25,7 @@ export async function handleSeal(req, res) {
   const ctx = await campaignPost(req, res);
   if (!ctx) return;
   const out = parseCli(await runCli(ctx.cid, ['seal', '--campaign', ctx.cid, '--json']));
+  if (out?.exit === 0) await pushCampaign(ctx.cid);
   return out ? sendJson(res, 200, out) : sendIssues(res, 500, [serverIssue('server.cli', 'seal produced no result')]);
 }
 

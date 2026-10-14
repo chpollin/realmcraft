@@ -36,9 +36,7 @@
       "Bash(which:*)",
       "Bash(mkdir:*)",
       "Bash(true)",
-      "Bash(set +e)",
-      "Bash(git show *)",
-      "Bash(git status *)"
+      "Bash(set +e)"
     ],
     "deny": [
       "Bash(rm -rf:*)",
@@ -46,9 +44,6 @@
       "Bash(git push -f:*)",
       "Bash(git reset --hard:*)",
       "Bash(git clean:*)"
-    ],
-    "additionalDirectories": [
-      "\\tmp"
     ]
   },
   "hooks": {

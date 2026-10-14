@@ -3,6 +3,87 @@
     "id": "T1-e1",
     "turn": 1,
     "source": "kernel",
+    "kind": "research.offer",
+    "target": {
+      "kind": "people",
+      "id": "bergnomaden"
+    },
+    "change": {
+      "field": "developments.candidates",
+      "before": [
+        {
+          "ref": "ahnenfeuer@1",
+          "offeredAt": 0,
+          "expiresAt": 4,
+          "origin": "pool"
+        },
+        {
+          "ref": "erdkeller@1",
+          "offeredAt": 0,
+          "expiresAt": 4,
+          "origin": "pool"
+        },
+        {
+          "ref": "fluchtburg@1",
+          "offeredAt": 0,
+          "expiresAt": 4,
+          "origin": "pool"
+        }
+      ],
+      "after": [
+        {
+          "ref": "ahnenfeuer@1",
+          "offeredAt": 0,
+          "expiresAt": 4,
+          "origin": "pool"
+        },
+        {
+          "ref": "erdkeller@1",
+          "offeredAt": 0,
+          "expiresAt": 4,
+          "origin": "pool"
+        },
+        {
+          "ref": "fluchtburg@1",
+          "offeredAt": 0,
+          "expiresAt": 4,
+          "origin": "pool"
+        },
+        {
+          "ref": "gastrecht@1",
+          "offeredAt": 1,
+          "expiresAt": 5,
+          "origin": "pool"
+        },
+        {
+          "ref": "kerbholz@1",
+          "offeredAt": 1,
+          "expiresAt": 5,
+          "origin": "pool"
+        },
+        {
+          "ref": "koehlerei@1",
+          "offeredAt": 1,
+          "expiresAt": 5,
+          "origin": "pool"
+        }
+      ]
+    },
+    "reason": "pool offers gastrecht@1, kerbholz@1, koehlerei@1",
+    "refs": [
+      "gastrecht@1",
+      "kerbholz@1",
+      "koehlerei@1"
+    ],
+    "visibleTo": [
+      "bergnomaden"
+    ],
+    "step": "open"
+  },
+  {
+    "id": "T1-e4",
+    "turn": 1,
+    "source": "kernel",
     "kind": "campaign.phase",
     "target": {
       "kind": "campaign",
@@ -21,7 +102,7 @@
     "step": "open"
   },
   {
-    "id": "T1-e2",
+    "id": "T1-e5",
     "turn": 1,
     "source": "kernel",
     "kind": "event.draw",
@@ -48,7 +129,7 @@
     "step": "seal"
   },
   {
-    "id": "T1-e8",
+    "id": "T1-e11",
     "turn": 1,
     "source": "kernel",
     "kind": "campaign.phase",
@@ -69,7 +150,7 @@
     "step": "seal"
   },
   {
-    "id": "T1-e19",
+    "id": "T1-e17",
     "turn": 1,
     "source": "kernel",
     "kind": "resource.change",
@@ -89,7 +170,7 @@
     "step": "modules"
   },
   {
-    "id": "T1-e20",
+    "id": "T1-e18",
     "turn": 1,
     "source": "kernel",
     "kind": "resource.change",
@@ -109,7 +190,7 @@
     "step": "modules"
   },
   {
-    "id": "T1-e25",
+    "id": "T1-e23",
     "turn": 1,
     "source": "kernel",
     "kind": "economy.harvest",
@@ -131,7 +212,7 @@
     "step": "economy"
   },
   {
-    "id": "T1-e26",
+    "id": "T1-e24",
     "turn": 1,
     "source": "kernel",
     "kind": "economy.harvest",
@@ -153,7 +234,7 @@
     "step": "economy"
   },
   {
-    "id": "T1-e27",
+    "id": "T1-e25",
     "turn": 1,
     "source": "kernel",
     "kind": "economy.harvest",
@@ -173,7 +254,7 @@
     "step": "economy"
   },
   {
-    "id": "T1-e28",
+    "id": "T1-e26",
     "turn": 1,
     "source": "kernel",
     "kind": "economy.harvest",
@@ -193,7 +274,7 @@
     "step": "economy"
   },
   {
-    "id": "T1-e29",
+    "id": "T1-e27",
     "turn": 1,
     "source": "kernel",
     "kind": "economy.consumption",
@@ -215,7 +296,7 @@
     "step": "economy"
   },
   {
-    "id": "T1-e30",
+    "id": "T1-e28",
     "turn": 1,
     "source": "kernel",
     "kind": "population.growth",
@@ -236,7 +317,7 @@
     "step": "economy"
   },
   {
-    "id": "T1-e52",
+    "id": "T1-e51",
     "turn": 1,
     "source": "kernel",
     "kind": "event.choice",
@@ -269,7 +350,7 @@
     "step": "events"
   },
   {
-    "id": "T1-e53",
+    "id": "T1-e52",
     "turn": 1,
     "source": "kernel",
     "kind": "resource.change",
@@ -291,7 +372,7 @@
     "step": "events"
   },
   {
-    "id": "T1-e54",
+    "id": "T1-e53",
     "turn": 1,
     "source": "kernel",
     "kind": "relation.change",
@@ -325,7 +406,7 @@
     "step": "events"
   },
   {
-    "id": "T1-e55",
+    "id": "T1-e54",
     "turn": 1,
     "source": "kernel",
     "kind": "people.standing",
@@ -347,7 +428,7 @@
     "step": "events"
   },
   {
-    "id": "T1-e62",
+    "id": "T1-e61",
     "turn": 1,
     "source": "kernel",
     "kind": "event.history",
@@ -372,7 +453,7 @@
     "step": "events"
   },
   {
-    "id": "T1-e64",
+    "id": "T1-e63",
     "turn": 1,
     "source": "kernel",
     "kind": "event.drawn",
@@ -391,7 +472,7 @@
     "step": "events"
   },
   {
-    "id": "T1-e65",
+    "id": "T1-e64",
     "turn": 1,
     "source": "kernel",
     "kind": "event.choice",
@@ -425,7 +506,7 @@
     "step": "events"
   },
   {
-    "id": "T1-e75",
+    "id": "T1-e73",
     "turn": 1,
     "source": "kernel",
     "kind": "campaign.turn",
