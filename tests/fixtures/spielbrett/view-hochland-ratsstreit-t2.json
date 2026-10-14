@@ -7,7 +7,7 @@
     "world": {
       "id": "hochland",
       "version": "0.1.0",
-      "hash": "be416e7a6b575c93"
+      "hash": "b75d1308c096eb0c"
     },
     "player": "bergnomaden"
   },
@@ -132,21 +132,39 @@
         "research": [],
         "candidates": [
           {
-            "ref": "saumpfad@1",
+            "ref": "ahnenfeuer@1",
             "offeredAt": 0,
             "expiresAt": 4,
             "origin": "pool"
           },
           {
-            "ref": "sesshaft@1",
+            "ref": "erdkeller@1",
             "offeredAt": 0,
             "expiresAt": 4,
             "origin": "pool"
           },
           {
-            "ref": "speertraeger@1",
+            "ref": "fluchtburg@1",
             "offeredAt": 0,
             "expiresAt": 4,
+            "origin": "pool"
+          },
+          {
+            "ref": "gastrecht@1",
+            "offeredAt": 1,
+            "expiresAt": 5,
+            "origin": "pool"
+          },
+          {
+            "ref": "kerbholz@1",
+            "offeredAt": 1,
+            "expiresAt": 5,
+            "origin": "pool"
+          },
+          {
+            "ref": "koehlerei@1",
+            "offeredAt": 1,
+            "expiresAt": 5,
             "origin": "pool"
           }
         ],
@@ -176,7 +194,8 @@
           "age": 47,
           "lifeStage": "ruestig",
           "leader": true,
-          "appearance": "Hochgewachsene Frau mit grauen Zöpfen, wettergegerbtes Gesicht, ein Stab mit eingekerbten Wintern"
+          "appearance": "Hochgewachsene Frau mit grauen Zöpfen, wettergegerbtes Gesicht, ein Stab mit eingekerbten Wintern",
+          "at": null
         },
         {
           "id": "ulrun",
@@ -198,7 +217,8 @@
           "age": 63,
           "lifeStage": "lebensabend",
           "leader": false,
-          "appearance": "Alte Hirtin mit Schaffellmantel und Hirtenstab, ruhige helle Augen, Hände voller Schwielen"
+          "appearance": "Alte Hirtin mit Schaffellmantel und Hirtenstab, ruhige helle Augen, Hände voller Schwielen",
+          "at": null
         },
         {
           "id": "torhild",
@@ -221,7 +241,8 @@
           "age": 39,
           "lifeStage": "ruestig",
           "leader": false,
-          "appearance": "Frau mit rußgeschwärzten Händen und einem Halsreif aus Bronze, Glutschale im Arm"
+          "appearance": "Frau mit rußgeschwärzten Händen und einem Halsreif aus Bronze, Glutschale im Arm",
+          "at": null
         },
         {
           "id": "garmund",
@@ -243,7 +264,8 @@
           "age": 58,
           "lifeStage": "lebensabend",
           "leader": false,
-          "appearance": "Hagerer Mann mit Steigeisen am Gürtel und einem Seil über der Schulter, Narbe über der Braue"
+          "appearance": "Hagerer Mann mit Steigeisen am Gürtel und einem Seil über der Schulter, Narbe über der Braue",
+          "at": null
         },
         {
           "id": "brandur",
@@ -265,7 +287,8 @@
           "age": 34,
           "lifeStage": "ruestig",
           "leader": false,
-          "appearance": "Breitschultriger Schmied mit Lederschurz und versengtem Bart, ein Hammer im Gürtel"
+          "appearance": "Breitschultriger Schmied mit Lederschurz und versengtem Bart, ein Hammer im Gürtel",
+          "at": null
         }
       ],
       "practice": {
@@ -465,30 +488,30 @@
         "before": [],
         "after": [
           {
-            "ref": "saumpfad@1",
+            "ref": "ahnenfeuer@1",
             "offeredAt": 0,
             "expiresAt": 4,
             "origin": "pool"
           },
           {
-            "ref": "sesshaft@1",
+            "ref": "erdkeller@1",
             "offeredAt": 0,
             "expiresAt": 4,
             "origin": "pool"
           },
           {
-            "ref": "speertraeger@1",
+            "ref": "fluchtburg@1",
             "offeredAt": 0,
             "expiresAt": 4,
             "origin": "pool"
           }
         ]
       },
-      "reason": "pool offers saumpfad@1, sesshaft@1, speertraeger@1",
+      "reason": "pool offers ahnenfeuer@1, erdkeller@1, fluchtburg@1",
       "refs": [
-        "saumpfad@1",
-        "sesshaft@1",
-        "speertraeger@1"
+        "ahnenfeuer@1",
+        "erdkeller@1",
+        "fluchtburg@1"
       ],
       "visibleTo": [
         "bergnomaden"
@@ -565,7 +588,7 @@
       "step": "seal"
     },
     {
-      "id": "T0-e27",
+      "id": "T0-e23",
       "turn": 0,
       "source": "kernel",
       "kind": "resource.change",
@@ -585,7 +608,7 @@
       "step": "modules"
     },
     {
-      "id": "T0-e28",
+      "id": "T0-e24",
       "turn": 0,
       "source": "kernel",
       "kind": "resource.change",
@@ -605,7 +628,7 @@
       "step": "modules"
     },
     {
-      "id": "T0-e32",
+      "id": "T0-e28",
       "turn": 0,
       "source": "kernel",
       "kind": "economy.harvest",
@@ -627,7 +650,7 @@
       "step": "economy"
     },
     {
-      "id": "T0-e33",
+      "id": "T0-e29",
       "turn": 0,
       "source": "kernel",
       "kind": "economy.harvest",
@@ -649,7 +672,7 @@
       "step": "economy"
     },
     {
-      "id": "T0-e34",
+      "id": "T0-e30",
       "turn": 0,
       "source": "kernel",
       "kind": "economy.harvest",
@@ -669,7 +692,7 @@
       "step": "economy"
     },
     {
-      "id": "T0-e35",
+      "id": "T0-e31",
       "turn": 0,
       "source": "kernel",
       "kind": "economy.harvest",
@@ -689,7 +712,7 @@
       "step": "economy"
     },
     {
-      "id": "T0-e36",
+      "id": "T0-e32",
       "turn": 0,
       "source": "kernel",
       "kind": "economy.consumption",
@@ -711,7 +734,7 @@
       "step": "economy"
     },
     {
-      "id": "T0-e37",
+      "id": "T0-e33",
       "turn": 0,
       "source": "kernel",
       "kind": "population.growth",
@@ -732,7 +755,7 @@
       "step": "economy"
     },
     {
-      "id": "T0-e61",
+      "id": "T0-e54",
       "turn": 0,
       "source": "kernel",
       "kind": "event.history",
@@ -757,7 +780,7 @@
       "step": "events"
     },
     {
-      "id": "T0-e63",
+      "id": "T0-e56",
       "turn": 0,
       "source": "kernel",
       "kind": "event.drawn",
@@ -776,7 +799,7 @@
       "step": "events"
     },
     {
-      "id": "T0-e64",
+      "id": "T0-e57",
       "turn": 0,
       "source": "kernel",
       "kind": "event.choice",
@@ -809,7 +832,7 @@
       "step": "events"
     },
     {
-      "id": "T0-e77",
+      "id": "T0-e70",
       "turn": 0,
       "source": "kernel",
       "kind": "campaign.turn",
@@ -833,6 +856,87 @@
       "id": "T1-e1",
       "turn": 1,
       "source": "kernel",
+      "kind": "research.offer",
+      "target": {
+        "kind": "people",
+        "id": "bergnomaden"
+      },
+      "change": {
+        "field": "developments.candidates",
+        "before": [
+          {
+            "ref": "ahnenfeuer@1",
+            "offeredAt": 0,
+            "expiresAt": 4,
+            "origin": "pool"
+          },
+          {
+            "ref": "erdkeller@1",
+            "offeredAt": 0,
+            "expiresAt": 4,
+            "origin": "pool"
+          },
+          {
+            "ref": "fluchtburg@1",
+            "offeredAt": 0,
+            "expiresAt": 4,
+            "origin": "pool"
+          }
+        ],
+        "after": [
+          {
+            "ref": "ahnenfeuer@1",
+            "offeredAt": 0,
+            "expiresAt": 4,
+            "origin": "pool"
+          },
+          {
+            "ref": "erdkeller@1",
+            "offeredAt": 0,
+            "expiresAt": 4,
+            "origin": "pool"
+          },
+          {
+            "ref": "fluchtburg@1",
+            "offeredAt": 0,
+            "expiresAt": 4,
+            "origin": "pool"
+          },
+          {
+            "ref": "gastrecht@1",
+            "offeredAt": 1,
+            "expiresAt": 5,
+            "origin": "pool"
+          },
+          {
+            "ref": "kerbholz@1",
+            "offeredAt": 1,
+            "expiresAt": 5,
+            "origin": "pool"
+          },
+          {
+            "ref": "koehlerei@1",
+            "offeredAt": 1,
+            "expiresAt": 5,
+            "origin": "pool"
+          }
+        ]
+      },
+      "reason": "pool offers gastrecht@1, kerbholz@1, koehlerei@1",
+      "refs": [
+        "gastrecht@1",
+        "kerbholz@1",
+        "koehlerei@1"
+      ],
+      "visibleTo": [
+        "bergnomaden"
+      ],
+      "step": "open"
+    },
+    {
+      "id": "T1-e4",
+      "turn": 1,
+      "source": "kernel",
       "kind": "campaign.phase",
       "target": {
         "kind": "campaign",
@@ -851,7 +955,7 @@
       "step": "open"
     },
     {
-      "id": "T1-e2",
+      "id": "T1-e5",
       "turn": 1,
       "source": "kernel",
       "kind": "event.draw",
@@ -878,7 +982,7 @@
       "step": "seal"
     },
     {
-      "id": "T1-e8",
+      "id": "T1-e11",
       "turn": 1,
       "source": "kernel",
       "kind": "campaign.phase",
@@ -899,7 +1003,7 @@
       "step": "seal"
     },
     {
-      "id": "T1-e19",
+      "id": "T1-e17",
       "turn": 1,
       "source": "kernel",
       "kind": "resource.change",
@@ -919,7 +1023,7 @@
       "step": "modules"
     },
     {
-      "id": "T1-e20",
+      "id": "T1-e18",
       "turn": 1,
       "source": "kernel",
       "kind": "resource.change",
@@ -939,7 +1043,7 @@
       "step": "modules"
     },
     {
-      "id": "T1-e25",
+      "id": "T1-e23",
       "turn": 1,
       "source": "kernel",
       "kind": "economy.harvest",
@@ -961,7 +1065,7 @@
       "step": "economy"
     },
     {
-      "id": "T1-e26",
+      "id": "T1-e24",
       "turn": 1,
       "source": "kernel",
       "kind": "economy.harvest",
@@ -983,7 +1087,7 @@
       "step": "economy"
     },
     {
-      "id": "T1-e27",
+      "id": "T1-e25",
       "turn": 1,
       "source": "kernel",
       "kind": "economy.harvest",
@@ -1003,7 +1107,7 @@
       "step": "economy"
     },
     {
-      "id": "T1-e28",
+      "id": "T1-e26",
       "turn": 1,
       "source": "kernel",
       "kind": "economy.harvest",
@@ -1023,7 +1127,7 @@
       "step": "economy"
     },
     {
-      "id": "T1-e29",
+      "id": "T1-e27",
       "turn": 1,
       "source": "kernel",
       "kind": "economy.consumption",
@@ -1045,7 +1149,7 @@
       "step": "economy"
     },
     {
-      "id": "T1-e30",
+      "id": "T1-e28",
       "turn": 1,
       "source": "kernel",
       "kind": "population.growth",
@@ -1066,7 +1170,7 @@
       "step": "economy"
     },
     {
-      "id": "T1-e52",
+      "id": "T1-e51",
       "turn": 1,
       "source": "kernel",
       "kind": "event.choice",
@@ -1099,7 +1203,7 @@
       "step": "events"
     },
     {
-      "id": "T1-e53",
+      "id": "T1-e52",
       "turn": 1,
       "source": "kernel",
       "kind": "resource.change",
@@ -1121,7 +1225,7 @@
       "step": "events"
     },
     {
-      "id": "T1-e54",
+      "id": "T1-e53",
       "turn": 1,
       "source": "kernel",
       "kind": "relation.change",
@@ -1155,7 +1259,7 @@
       "step": "events"
     },
     {
-      "id": "T1-e55",
+      "id": "T1-e54",
       "turn": 1,
       "source": "kernel",
       "kind": "people.standing",
@@ -1177,7 +1281,7 @@
       "step": "events"
     },
     {
-      "id": "T1-e62",
+      "id": "T1-e61",
       "turn": 1,
       "source": "kernel",
       "kind": "event.history",
@@ -1202,7 +1306,7 @@
       "step": "events"
     },
     {
-      "id": "T1-e64",
+      "id": "T1-e63",
       "turn": 1,
       "source": "kernel",
       "kind": "event.drawn",
@@ -1221,7 +1325,7 @@
       "step": "events"
     },
     {
-      "id": "T1-e65",
+      "id": "T1-e64",
       "turn": 1,
       "source": "kernel",
       "kind": "event.choice",
@@ -1255,7 +1359,7 @@
       "step": "events"
     },
     {
-      "id": "T1-e75",
+      "id": "T1-e73",
       "turn": 1,
       "source": "kernel",
       "kind": "campaign.turn",
@@ -1276,7 +1380,7 @@
       "step": "finalize"
     },
     {
-      "id": "T2-e1",
+      "id": "T2-e3",
       "turn": 2,
       "source": "kernel",
       "kind": "campaign.phase",
@@ -1297,6 +1401,10 @@
       "step": "open"
     }
   ],
+  "settings": {
+    "difficulty": "normal",
+    "language": "de"
+  },
   "derived": {
     "bergnomaden": {
       "stats": {
@@ -1340,7 +1448,7 @@
             ],
             "research": [],
             "candidates": [
-              "sesshaft@1"
+              "erdkeller@1"
             ]
           },
           {
@@ -1358,7 +1466,10 @@
               "sippenrat@1"
             ],
             "research": [],
-            "candidates": []
+            "candidates": [
+              "ahnenfeuer@1",
+              "gastrecht@1"
+            ]
           },
           {
             "id": "militaer",
@@ -1374,7 +1485,7 @@
             "known": [],
             "research": [],
             "candidates": [
-              "speertraeger@1"
+              "fluchtburg@1"
             ]
           },
           {
@@ -1391,7 +1502,7 @@
             "known": [],
             "research": [],
             "candidates": [
-              "saumpfad@1"
+              "koehlerei@1"
             ]
           },
           {
@@ -1407,7 +1518,9 @@
             },
             "known": [],
             "research": [],
-            "candidates": []
+            "candidates": [
+              "kerbholz@1"
+            ]
           },
           {
             "id": "magie",
@@ -1456,7 +1569,114 @@
         "research.assign",
         "research.direct",
         "talk"
-      ]
+      ],
+      "council": [
+        {
+          "id": "asgra",
+          "location": {
+            "tile": "0,1",
+            "settlement": "s-bergnomaden"
+          },
+          "strengths": {
+            "lead": 0,
+            "favor": [
+              "weg",
+              "winter"
+            ],
+            "oppose": [
+              "unfreiheit"
+            ]
+          }
+        },
+        {
+          "id": "ulrun",
+          "location": {
+            "tile": "0,1",
+            "settlement": "s-bergnomaden"
+          },
+          "strengths": {
+            "lead": -1,
+            "favor": [
+              "herde",
+              "weide"
+            ],
+            "oppose": [
+              "bleiben",
+              "opfer"
+            ]
+          }
+        },
+        {
+          "id": "torhild",
+          "location": {
+            "tile": "0,1",
+            "settlement": "s-bergnomaden"
+          },
+          "strengths": {
+            "lead": 0,
+            "favor": [
+              "feuer",
+              "magie",
+              "schau"
+            ],
+            "oppose": [
+              "pulver",
+              "handel"
+            ]
+          }
+        },
+        {
+          "id": "garmund",
+          "location": {
+            "tile": "0,1",
+            "settlement": "s-bergnomaden"
+          },
+          "strengths": {
+            "lead": -1,
+            "favor": [
+              "weg",
+              "erkundung",
+              "handel"
+            ],
+            "oppose": [
+              "bleiben"
+            ]
+          }
+        },
+        {
+          "id": "brandur",
+          "location": {
+            "tile": "0,1",
+            "settlement": "s-bergnomaden"
+          },
+          "strengths": {
+            "lead": 0,
+            "favor": [
+              "erz",
+              "pulver",
+              "befestigung"
+            ],
+            "oppose": [
+              "magie"
+            ]
+          }
+        }
+      ],
+      "trade": {
+        "routes": [],
+        "orders": []
+      },
+      "rivals": [
+        {
+          "people": "schaedelklan",
+          "destiny": null
+        },
+        {
+          "people": "talbund",
+          "destiny": null
+        }
+      ],
+      "outcome": null
     }
   }
 }
