@@ -217,6 +217,9 @@
   .slot-name { display: none; }
   .forschung-budget { margin: 0; max-inline-size: 8rem; block-size: 2rem; }
   .brett.has-panel .ratsleiste { display: none; }
+  /* The list anchors to the full-width turn bar, so it stays inside the viewport. */
+  .blocker { position: static; }
+  .blocker-liste { inset-inline: var(--space-4); inline-size: auto; }
 }
 
 @media (prefers-reduced-motion: reduce) {

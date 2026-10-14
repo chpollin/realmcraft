@@ -180,6 +180,10 @@ test('research gathers its points across the season boundary the kernel resolves
   const research = view.peoples[PID].developments.research.find((r) => r.ref === chosen);
   expect(research.progress).toBeGreaterThan(0);
   await expect.poll(() => page.evaluate(() => window.spielbrett.game.view.turn), { timeout: 15_000 }).toBe(1);
+  // Shortcuts stay silent behind an open dialog, so the new season's cards are read first.
+  const cards = page.locator('#dlg-ereignis');
+  await page.waitForTimeout(500);
+  while (await cards.isVisible()) await cards.locator('.ereignis-fuss .btn-primary').click();
   await page.keyboard.press('e');
   const node = wheel(page).locator(`.pf-knoten[data-ref="${chosen}"]`);
   await expect(node).toHaveClass(/s-research/);

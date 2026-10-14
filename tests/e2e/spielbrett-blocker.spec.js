@@ -145,6 +145,14 @@ test('a broken stored draft names its blockers, they are fixed in place and the 
   const list = page.locator('#blocker-liste');
   await expect(list).toBeVisible();
   await expect(list.locator('.blocker-eintrag')).toHaveCount(6);
+  await expect(page.locator('#zug-beenden .zb-sub')).toHaveText('4 Probleme');
+  await expect(list.locator('button').first()).toBeFocused();
+  // Escape closes the list before it would open the menu.
+  await page.keyboard.press('Escape');
+  await expect(list).toBeHidden();
+  await expect(page.locator('#dlg-menu')).toBeHidden();
+  await page.locator('#zug-beenden').click();
+  await expect(list).toBeVisible();
   await expect(list).not.toContainText(/ is | has | must /);
   expect(sealed).toBe(false);
 
@@ -167,6 +175,11 @@ test('a broken stored draft names its blockers, they are fixed in place and the 
   }
   await expect(page.locator('#dlg-probe')).toBeHidden();
   await expect(page.locator('#blocker')).toBeEmpty();
+  expect(sealed).toBe(false);
+
+  // The rolled orders were withdrawn, so the first click only asks for confirmation.
+  await page.locator('#zug-beenden').click();
+  await expect(page.locator('#zug-beenden .zb-sub')).toContainText('zurückgenommen');
   expect(sealed).toBe(false);
 
   // Now the turn ends.

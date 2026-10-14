@@ -8,7 +8,8 @@ import { buildEnv, previewDraft, bandOf, eventBand, eventBands, SUCCESS_BANDS, s
 import { bandKey, LANGUAGES, signed } from './labels.js';
 import { t, setWorldLabels } from '../i18n/index.js';
 import { server, turnStem } from './server.js';
-import { adaptView, orderRows, resourceRows, messages, issueText, describeParams, seasonOf, boardPhase, volkOf, previewDeltas, blockersOf } from './adapter.js';
+import { adaptView, orderRows, resourceRows, messages, issueText, describeParams, seasonOf, boardPhase, previewDeltas, blockersOf } from './adapter.js';
+import { choiceOf } from './ereignisse.js';
 import { draftFor, withOrder, withoutOrder, withReplacedOrder, withoutRoll, withRoll, withMandate, withChoice, withAssign, openRolls } from './draft.js';
 import { optionsFor, previewOption } from './options.js';
 
@@ -140,7 +141,7 @@ export async function createGame(model, { cid: wanted } = {}) {
   const g = {
     cid, pid, t, pack,
     view: null, env: null, world: null, draft: null, base: null,
-    status: null, chronik: [], report: null, saving: null, saveError: null,
+    status: null, chronik: [], report: null, saving: null, saveError: null, sealError: null, sealArmed: false, offline: false,
   };
 
   const emit = (kind, detail) => { for (const fn of listeners) fn(kind, detail); };
@@ -160,17 +161,23 @@ export async function createGame(model, { cid: wanted } = {}) {
     model.module = module;
     model.orders = orderRows(g.view, g.env, t, g.draft, g.base, g.world);
     model.ratsfragen = councilQuestions();
-    model.meldungen = [...messages(g.view, g.env, t, g.base), ...worldMessages()];
+    refreshMessages();
     model.slots = g.base.slots;
     model.offeneWuerfe = openRolls(g.draft, g.base);
     model.phase = boardPhase(g.view);
     model.kernPhase = g.view.phase;
   }
 
+  function refreshMessages() {
+    model.meldungen = [...messages(g.view, g.env, t, g.base), ...worldMessages()];
+  }
+
   function worldMessages() {
     const out = [];
     if (!sameWorld(g.view, g.env)) out.push({ id: 'welt-abweichung', art: 'warnung', titel: t('board.msg.world-drift'), text: t('board.msg.world-drift-text') });
     if (g.saveError) out.push({ id: 'entwurf-fehler', art: 'warnung', titel: t('board.msg.draft-unsaved'), text: g.saveError });
+    if (g.sealError) out.push({ id: 'siegel-fehler', art: 'warnung', titel: t('board.msg.seal-refused'), text: g.sealError });
+    if (g.offline) out.push({ id: 'verbindung', art: 'warnung', titel: t('board.msg.connection-lost'), text: t('board.msg.connection-lost-text') });
     if (model.zz) out.unshift({ id: 'weltgeschehen', art: 'welt', titel: t('view.weltgeschehen'), text: t('board.msg.world-events') });
     return out;
   }
@@ -197,26 +204,12 @@ export async function createGame(model, { cid: wanted } = {}) {
       const card = g.env.ereignis(c.event);
       out.push({
         kind: 'choice',
-        choiceId: c.id,
         titel: card?.name ?? c.event,
         worum: card?.text ?? '',
-        frist: seasonOf(g.env, t, c.deadline),
-        gewaehlt: g.draft.choices?.[c.id] ?? null,
-        optionen: c.options.map((id) => {
-          const o = card?.options?.find((x) => x.id === id);
-          return { id, text: o?.label ?? id, folgen: (o?.effects ?? []).map((e) => effectChip(e)).filter(Boolean) };
-        }),
+        ...choiceOf(c, card, { env: g.env, t, view: g.view }, g.draft),
       });
     }
     return out;
-  }
-
-  // Declared effects of an event option, as the card states them.
-  function effectChip(e) {
-    if (e.op === 'resource.delta') return { icon: e.res, wert: signed(e.amount), text: t(`resource.${e.res}`, e.res) };
-    if (e.op === 'loyalty.delta') return { icon: 'rat', wert: signed(e.amount), text: t('ui.loyalitaet') };
-    if (Number.isInteger(e.amount)) return { icon: 'pfeil', wert: signed(e.amount), text: e.op };
-    return { icon: 'pfeil', wert: '', text: e.op };
   }
 
   let saveTimer = 0;
@@ -241,6 +234,8 @@ export async function createGame(model, { cid: wanted } = {}) {
 
   function setDraft(next) {
     g.draft = next;
+    g.sealError = null;
+    g.sealArmed = false;
     refresh();
     emit('draft');
     scheduleSave();
@@ -293,6 +288,8 @@ export async function createGame(model, { cid: wanted } = {}) {
   function ensureZz() {
     if (model.zz) return;
     model.zz = { phase: boardPhase(g.view), phaseTitel: phaseTitle(), ...zzSeasons(), agenten: [kernelAgent()] };
+    // The World events message hangs on model.zz, which refresh() may have run without.
+    refreshMessages();
   }
 
   // After sealing, the board resolves before the server's new view arrives, so the caller may name the phase.
@@ -400,7 +397,6 @@ export async function createGame(model, { cid: wanted } = {}) {
     model.pack = g.env.welt;
     model.terrains = new Map(g.env.welt.terrains.map((x) => [x.id, x]));
     model.resourceDefs = new Map(g.env.welt.resources.map((x) => [x.key, x]));
-    model.regionNames = new Map();
     refresh();
   }
 
@@ -414,41 +410,62 @@ export async function createGame(model, { cid: wanted } = {}) {
 
   // --- SSE ----------------------------------------------------------------------------
 
+  /** Runs one reload; a failure shows one "connection lost" message until a reload succeeds again. */
+  async function guarded(job) {
+    try {
+      await job();
+    } catch {
+      setOffline(true);
+      return;
+    }
+    setOffline(false);
+  }
+
+  function setOffline(on) {
+    if (g.offline === on) return;
+    g.offline = on;
+    refreshMessages();
+    emit('messages');
+  }
+
+  async function reloadView() {
+    const before = { turn: g.view.turn, phase: g.view.phase, rev: g.view.rev };
+    await loadView();
+    if (g.view.rev === before.rev && g.view.turn === before.turn) return;
+    rebuild();
+    if (g.view.phase !== before.phase && model.zz) {
+      model.zz.phase = boardPhase(g.view);
+      model.zz.phaseTitel = phaseTitle();
+    }
+    emit('view', { before, after: { turn: g.view.turn, phase: g.view.phase } });
+    if (g.view.turn !== before.turn) await loadReport(before.turn);
+  }
+
   let viewTimer = 0;
   server.subscribe(cid, (ev, data) => {
-    if (ev === 'view') {
+    // 'hello' opens every (re)connection, so writes missed while the stream was down arrive here.
+    if (ev === 'view' || ev === 'hello') {
       clearTimeout(viewTimer);
-      viewTimer = setTimeout(async () => {
-        const before = { turn: g.view.turn, phase: g.view.phase, rev: g.view.rev };
-        await loadView();
-        if (g.view.rev === before.rev && g.view.turn === before.turn) return;
-        rebuild();
-        if (g.view.phase !== before.phase && model.zz) {
-          model.zz.phase = boardPhase(g.view);
-          model.zz.phaseTitel = phaseTitle();
-        }
-        emit('view', { before, after: { turn: g.view.turn, phase: g.view.phase } });
-        if (g.view.turn !== before.turn) await loadReport(before.turn);
-      }, 80);
+      viewTimer = setTimeout(() => guarded(reloadView), 80);
     } else if (ev === 'status') {
-      loadStatus();
+      guarded(loadStatus);
     } else if (ev === 'chronik') {
       const known = new Set(g.chronik.map((c) => c.file));
-      loadChronik().then(() => {
+      guarded(async () => {
+        await loadChronik();
         const fresh = g.chronik.filter((c) => !known.has(c.file));
         model.chronik = adaptView({ view: g.view, env: g.env, t, world: g.world, preview: g.base, chronik: g.chronik }).chronik;
         for (const f of fresh) emit('chronik', model.chronik.find((c) => c.turn === f.turn));
       });
     } else if (ev === 'report') {
       const turn = Number(/T(\d{4})/.exec(data.file)?.[1]);
-      if (Number.isInteger(turn)) loadReport(turn);
+      if (Number.isInteger(turn)) guarded(() => loadReport(turn));
     }
   });
 
   // --- actions --------------------------------------------------------------------------
 
   const ctx = () => ({ view: g.view, env: g.env, t, draft: g.draft, base: g.base, world: g.world });
-  const leadCache = { draft: null, view: null, out: {} };
 
   Object.assign(g, {
     onUpdate(fn) { listeners.add(fn); return () => listeners.delete(fn); },
@@ -474,41 +491,6 @@ export async function createGame(model, { cid: wanted } = {}) {
       return { id: next.orders.at(-1).id };
     },
     dropRoll(probeId) { setDraft(withoutRoll(g.draft, probeId)); },
-    /**
-     * Change of the probe modifier when a member leads, per member id, from the
-     * kernel preview: measured on the first probe of the draft, else on
-     * exploring from the home settlement. Cached per draft object.
-     */
-    leadEffects() {
-      if (leadCache.draft === g.draft && leadCache.view === g.view) return leadCache.out;
-      const out = {};
-      let draft = g.draft;
-      let oid = g.base.probes.find((p) => p.order && p.roller === 'player')?.order ?? null;
-      const home = model.home;
-      if (!oid && home && (g.base.catalogue ?? []).some((c) => c.type === 'explore' && c.available)) {
-        draft = withOrder(g.draft, { type: 'explore', params: { tile: `${home.q},${home.r}` } });
-        oid = draft.orders.at(-1).id;
-      }
-      if (oid) {
-        const { [oid]: _own, ...lead } = draft.lead ?? {};
-        const modOf = (d) => {
-          const pv = previewDraft(g.view, g.env, d);
-          if (pv.issues.some((i) => i.severity === 'error' && i.path === `/lead/${oid}`)) return null;
-          return pv.probes.find((p) => p.order === oid)?.modTotal ?? null;
-        };
-        const none = modOf({ ...draft, lead });
-        if (none !== null) {
-          for (const m of g.view.peoples[pid].council) {
-            const v = modOf({ ...draft, lead: { ...lead, [oid]: m.id } });
-            out[m.id] = v === null ? null : v - none;
-          }
-        }
-      }
-      leadCache.draft = g.draft;
-      leadCache.view = g.view;
-      leadCache.out = out;
-      return out;
-    },
     blockers: () => blockersOf(g.view, g.env, t, g.draft, g.base, g.world),
     removeOrder(id) {
       const row = model.orders.find((o) => o.id === id);
@@ -541,26 +523,39 @@ export async function createGame(model, { cid: wanted } = {}) {
       const errors = g.base.issues.filter((i) => i.severity === 'error');
       if (errors.length) return { ok: false, reason: issueText(errors[0], t), issues: errors };
       if (model.offeneWuerfe.length) return { ok: false, reason: t.plural('board.rolls-open', model.offeneWuerfe.length), rolls: model.offeneWuerfe };
-      return { ok: true };
+      // An empty or reduced turn is legal but cannot be taken back, so it needs a second click.
+      const withdrawn = g.draft.withdrawn?.length ?? 0;
+      const confirm = !g.draft.orders.length ? t('board.endturn.confirm-empty') : withdrawn ? t.plural('board.endturn.confirm-withdrawn', withdrawn) : null;
+      return { ok: true, confirm, armed: g.sealArmed };
+    },
+    /** First click on a turn that asks for confirmation; setDraft takes it back. */
+    armSeal() {
+      g.sealArmed = true;
     },
     async seal() {
+      g.sealError = null;
       clearTimeout(saveTimer);
       if (g.saving) await g.saving;
       const stored = await save();
       if (!stored.stored) return { ok: false, issues: stored.issues };
       const res = await server.seal(cid);
-      if (res.ok) {
-        model.zz = null;
-        ensureZz();
-        model.zz.phase = 'A';
-        model.zz.phaseTitel = phaseTitle('resolving');
-        model.zz.agenten = [{ ...kernelAgent(), status: 'arbeitet', taetigkeit: t('board.world.awaits-master') }];
-        model.phase = 'A';
-        emit('sealed', res);
+      if (!res.ok) {
+        g.sealError = [...new Set((res.issues ?? []).filter((i) => i.severity === 'error').map((i) => issueText(i, t)))].join(', ') || t('issue.server');
+        refreshMessages();
+        emit('messages');
+        return res;
       }
+      // The new view first, so a rebuild (language switch) cannot unlock the board from the stale planning view.
+      await guarded(reloadView);
+      model.zz = null;
+      ensureZz();
+      model.zz.phase = 'A';
+      model.zz.phaseTitel = phaseTitle('resolving');
+      model.zz.agenten = [{ ...kernelAgent(), status: 'arbeitet', taetigkeit: t('board.world.awaits-master') }];
+      model.phase = 'A';
+      emit('sealed', res);
       return res;
     },
-    peopleVolk: (id) => volkOf(g.view, id),
     /**
      * Rebuilds every text of the model in the current language: the view, the
      * Zwischenzug panel and the round report. The draft and the selection stay.

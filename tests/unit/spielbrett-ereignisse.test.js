@@ -12,7 +12,7 @@ import { makeLabels } from '../../spielbrett/js/data/labels.js';
 import { draftFor } from '../../spielbrett/js/data/draft.js';
 import { optionsFor } from '../../spielbrett/js/data/options.js';
 import { parseKey } from '../../engine/world/index.js';
-import { ackKey, buildCards, choiceDeltaChips, effectChip, iconForTags, pickReactions, slotIcon, unacknowledged } from '../../spielbrett/js/data/ereignisse.js';
+import { ackKey, buildCards, choiceDeltaChips, choiceOf, effectChip, iconForTags, pickReactions, slotIcon, unacknowledged } from '../../spielbrett/js/data/ereignisse.js';
 
 const root = (p) => fileURLToPath(new URL(`../../${p}`, import.meta.url));
 const json = (p) => JSON.parse(readFileSync(root(p), 'utf8'));
@@ -240,4 +240,12 @@ describe('chips and acknowledgement', () => {
     assert.notEqual(ackKey('a', 2), ackKey('a', 3));
     assert.notEqual(ackKey('a', 2), ackKey('b', 2));
   });
+});
+
+test('council option chips come from effectChip, never a bare arrow or a raw op key', () => {
+  const pc = viewUeberfall.pendingChoices[0];
+  const card = env.ereignis(pc.event);
+  const chips = choiceOf(pc, card, { env, t, view: viewUeberfall }, null).optionen.flatMap((o) => o.folgen);
+  assert.ok(chips.length);
+  assert.ok(chips.every((c) => c.icon !== 'pfeil' && !String(c.text).includes('.delta')));
 });

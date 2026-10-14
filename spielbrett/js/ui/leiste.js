@@ -246,23 +246,27 @@ export function renderMessages(api, { freshId } = {}) {
 }
 
 export function renderEndTurn(api) {
-  const { model } = api;
+  const { model, game } = api;
   const b = document.getElementById('zug-beenden');
   const busy = model.phase === 'A';
   const next = model.naechsteZeit;
   // The agents' round keeps planning open but the turn closed until the kernel opens it.
   const waiting = !busy && model.kernPhase === 'agents';
-  const rolls = !busy && !waiting ? model.offeneWuerfe?.length ?? 0 : 0;
+  const open = !busy && !waiting;
+  const rolls = open ? model.offeneWuerfe?.length ?? 0 : 0;
+  const problems = open ? game.blockers().probleme.length : 0;
+  // An empty or reduced turn asks for a second click; the hint takes the place of the next season.
+  const confirm = open && !problems && !rolls ? game.canSeal().confirm ?? null : null;
   const nextTime = t.fmt('board.time', { season: next.saison, year: next.jahr });
   const title = t(busy ? 'board.endturn.busy' : waiting ? 'board.endturn.waiting' : 'ui.zug-beenden');
-  const sub = busy ? t('board.endturn.locked') : waiting ? t('board.endturn.after-agents') : rolls ? t.plural('board.rolls-open', rolls) : nextTime;
+  const sub = busy ? t('board.endturn.locked') : waiting ? t('board.endturn.after-agents') : problems ? t.plural('board.problems', problems) : rolls ? t.plural('board.rolls-open', rolls) : confirm ?? nextTime;
   b.replaceChildren(
     el('span', { class: 'zb-titel', text: title }),
     el('span', { class: 'zb-sub', text: sub }),
-    icon(busy || waiting ? 'kern' : rolls ? 'wuerfel' : 'pfeil', { size: 22 }),
+    icon(busy || waiting ? 'kern' : problems ? 'warnung' : rolls ? 'wuerfel' : 'pfeil', { size: 22 }),
   );
   b.setAttribute('aria-disabled', busy || waiting ? 'true' : 'false');
-  b.setAttribute('aria-label', busy ? t('board.endturn.busy-label') : waiting ? t('board.endturn.waiting-label') : t.fmt(rolls ? 'board.endturn.rolls-label' : 'board.endturn.label', { rolls: sub, next: nextTime }));
+  b.setAttribute('aria-label', busy ? t('board.endturn.busy-label') : waiting ? t('board.endturn.waiting-label') : t.fmt(problems || rolls ? 'board.endturn.rolls-label' : confirm ? 'board.endturn.confirm-label' : 'board.endturn.label', { rolls: sub, hint: sub, next: nextTime }));
   document.getElementById('zugleiste').classList.toggle('is-locked', busy);
   renderBlocker(api);
 }
@@ -281,6 +285,8 @@ export function renderBlocker(api, { open } = {}) {
   }
   const { probleme, wuerfe } = game.blockers();
   const wasOpen = box.querySelector('.blocker-liste') && !box.querySelector('.blocker-liste').hidden;
+  // The list is rebuilt on every draft change; keyboard focus returns to the equivalent button.
+  const focused = box.contains(document.activeElement) ? [...box.querySelectorAll('button')].indexOf(document.activeElement) : -1;
   const isOpen = open ?? wasOpen;
   if (!probleme.length && !wuerfe.length) {
     box.replaceChildren();
@@ -296,6 +302,7 @@ export function renderBlocker(api, { open } = {}) {
     onclick: () => api.rollOwed(),
   }, icon('wuerfel', { size: 16 }), t.plural('board.rolls-open', wuerfe.length)) : null;
   box.replaceChildren(el('div', { class: 'blocker-knoepfe' }, toggle ?? '', rolls ?? ''), list);
+  if (focused >= 0) box.querySelectorAll('button')[focused]?.focus();
 }
 
 function blockerItem(api, b) {

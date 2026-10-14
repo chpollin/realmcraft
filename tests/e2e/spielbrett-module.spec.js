@@ -161,7 +161,7 @@ test('a trade offer is put together in the partner panel and enters the draft', 
   expect(errors).toEqual([]);
 });
 
-test('the agent round shows its steps at a glance and the judges findings by severity', async ({ page }) => {
+test('the agent round shows its steps at a glance and keeps the judges findings from the player', async ({ page }) => {
   await openBoard(page, AGENTS);
   await page.waitForTimeout(500);
   if (await page.locator('#dlg-ereignis').isVisible()) await readCards(page);
@@ -170,8 +170,8 @@ test('the agent round shows its steps at a glance and the judges findings by sev
   await expect(panel.locator('.wg-ablauf .ablauf-schritt')).toHaveCount(await panel.locator('[data-agent]').count());
   await expect(panel.locator('.wg-ablauf .ablauf-schritt.is-working')).toHaveCount(1);
   const judge = panel.locator('[data-agent="judge-balance-all"]');
-  await expect(judge.locator('.ergebnis')).toHaveCount(3);
-  await expect(judge.locator('.ergebnis').first()).toHaveClass(/sev-severe/);
+  await expect(judge.locator('.ergebnis')).toHaveCount(0);
+  await expect(panel).not.toContainText(/null|severe/);
   await panel.locator('.wg-ablauf [data-fk="ablauf:judge-balance-all"]').click();
   await expect(judge).toBeInViewport();
 });

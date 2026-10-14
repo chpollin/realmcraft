@@ -140,8 +140,11 @@ test('after sealing, the world events panel keeps the resolution phase in the ne
   await page.locator('#zug-beenden').click();
   await page.locator('#dlg-probe [data-wuerfeln]').click();
   await expect(page.locator('#dlg-probe .pe-urteil')).toBeVisible();
-  const seal = page.waitForResponse((r) => r.url().endsWith('/api/seal'));
   await page.locator('#dlg-probe .probe-aktionen button:not([hidden])').click();
+  // The fixture's turn has no orders, so the first end only asks for confirmation.
+  await expect(page.locator('#zug-beenden .zb-sub')).toHaveText(en['board.endturn.confirm-empty']);
+  const seal = page.waitForResponse((r) => r.url().endsWith('/api/seal'));
+  await page.locator('#zug-beenden').click();
   expect((await (await seal).json()).ok).toBe(true);
   const phase = (labels) => labels['board.phase.resolving'].replace('{phase}', labels['phase.resolving']);
   await expect(page.locator('#weltgeschehen .phase')).toHaveText(phase(en));

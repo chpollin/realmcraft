@@ -237,7 +237,11 @@ export function startBoard(model, game) {
       if (!can.ok) {
         getAudio()?.play('warning');
         api.announce(t.fmt('board.announce.cannot-end', { reason: can.reason }));
-        document.getElementById('zug-beenden').dataset.grund = can.reason;
+        return;
+      }
+      if (can.confirm && !can.armed) {
+        game.armSeal();
+        api.announce(can.confirm);
         return;
       }
       for (const d of document.querySelectorAll('dialog[open]')) d.close();
@@ -329,7 +333,6 @@ export function startBoard(model, game) {
   zugBtn.addEventListener('click', async () => {
     if (model.phase === 'A' || zugBtn.getAttribute('aria-disabled') === 'true') return;
     await api.endTurn();
-    renderEndTurn(api);
   });
 
   /* Kernel and agents */
@@ -367,6 +370,8 @@ export function startBoard(model, game) {
       }
       renderMessages(api, { freshId: 'weltgeschehen' });
       renderWeltgeschehen(api);
+    } else if (kind === 'messages') {
+      renderMessages(api);
     } else if (kind === 'chronik' && detail) {
       api.streamChronicle(detail);
     } else if (kind === 'sealed') {
@@ -385,12 +390,12 @@ export function startBoard(model, game) {
     const typing = t instanceof HTMLElement && (t.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName));
     if (typing) return;
     const k = e.key.toLowerCase();
+    if (document.querySelector('dialog[open]')) return;
     if (SHORTCUTS[k]) {
       e.preventDefault();
       api.openDialog(SHORTCUTS[k]);
       return;
     }
-    if (document.querySelector('dialog[open]')) return;
     const onMap = t === document.body || t === canvas;
     if (onMap) {
       const moves = { arrowleft: [-PAN, 0], arrowright: [PAN, 0], arrowup: [0, -PAN], arrowdown: [0, PAN] };
@@ -414,6 +419,12 @@ export function startBoard(model, game) {
     }
     if (k === 'escape' && closePinnedTip()) return;
     if (k === 'escape') {
+      const list = document.getElementById('blocker-liste');
+      if (list && !list.hidden) {
+        renderBlocker(api, { open: false });
+        document.getElementById('zug-beenden').focus();
+        return;
+      }
       if (ortsliste.classList.contains('is-open')) {
         ortsliste.classList.remove('is-open');
         return;

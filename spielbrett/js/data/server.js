@@ -63,6 +63,8 @@ export const server = {
         if (data?.campaign === cid) handler(ev, data);
       });
     }
+    // 'hello' opens every (re)connection and carries no data; the board reloads what it missed meanwhile.
+    es.addEventListener('hello', () => handler('hello', null));
     return () => es.close();
   },
 };
