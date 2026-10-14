@@ -1,5 +1,5 @@
 // Regression tests of the CLI review findings: campaign ids, kept
-// rolls, the seal lock on disk, the journal hash chain, interrupted
+// rolls, the seal lock on disk, the journal, interrupted
 // commits, the proposal path and envelope, tasks for state-changing items,
 // duplicate verdicts, appended texts, status.json and the existing-campaign
 // migration.
@@ -128,7 +128,7 @@ describe('cli kept rolls and seal lock', () => {
   });
 });
 
-describe('cli journal chain and interrupted commits', () => {
+describe('cli journal and interrupted commits', () => {
   let root;
   before(() => {
     root = makeRoot();
@@ -136,33 +136,25 @@ describe('cli journal chain and interrupted commits', () => {
   });
   after(() => removeRoot(root));
 
-  it('H9: every journal entry is chained and anchors library, drafts and world', () => {
+  it('H9: a journal entry records the state hash and anchors the library, nothing else', () => {
     assert.equal(run(root, 'open').code, 0);
     const j = read(root, 'log/journal.json');
     assert.equal(j.length, 2);
-    assert.equal(j[1].prev, j[0].hash);
     for (const e of j) {
-      const { hash, ...body } = e;
-      assert.equal(hash, hashValue(body));
+      assert.deepEqual(Object.keys(e).sort(), ['hashAfter', 'input', 'kernel', 'libraryCount', 'libraryHash', 'op', 'revAfter', 'turn']);
       assert.equal(e.kernel, 2);
-      assert.ok(e.libraryHash && e.worldHash && e.draftsHash);
     }
   });
 
-  it('H9: a state edit with a forged journal entry or an edited library is refused', () => {
+  it('H9: a state edited outside the kernel or an edited library is refused', () => {
     const state0 = raw(root, 'state.json');
-    const journal0 = raw(root, 'log/journal.json');
     const s = JSON.parse(state0);
     s.peoples.bergnomaden.resources.nahrung = 99;
     write(root, 'state.json', s);
-    const j = JSON.parse(journal0);
-    j.push({ ...j.at(-1), revAfter: s.rev + 1, hashAfter: stateHash(s) });
-    write(root, 'log/journal.json', j);
     let r = run(root, 'seal');
     assert.equal(r.code, 4);
     assert.ok(r.codes.includes('tamper'));
     write(root, 'state.json', state0);
-    write(root, 'log/journal.json', journal0);
 
     const lib0 = raw(root, 'library.json');
     const lib = JSON.parse(lib0);
@@ -198,7 +190,7 @@ describe('cli journal chain and interrupted commits', () => {
     assert.equal(entry.source, 'player');
     assert.deepEqual([entry.change.before.hash, entry.change.after.hash], [oldHash, lock.hash]);
     const last = read(root, 'log/journal.json').at(-1);
-    assert.deepEqual([last.op, last.input.from, last.input.to, last.worldHash], ['repin', oldHash, lock.hash, lock.hash]);
+    assert.deepEqual([last.op, last.input.from, last.input.to], ['repin', oldHash, lock.hash]);
     assert.equal(run(root, 'repin').json.changed, false);
     assert.equal(run(root, 'replay').code, 0, 'replay starts from the repin anchor');
   });
@@ -284,15 +276,15 @@ describe('cli on a campaign written before the integrity changes', () => {
   });
   after(() => removeRoot(root));
 
-  it('a legacy journal keeps working and the chain starts after it', () => {
-    // Strip the chain fields the current kernel writes.
+  it('a legacy journal keeps working and format 2 starts after it', () => {
+    // Strip the fields the current kernel writes.
     const journal = read(root, 'log/journal.json').map(({ op, turn, revAfter, hashAfter, input }) => ({ op, turn, revAfter, hashAfter, input }));
     write(root, 'log/journal.json', journal);
     const legacyState = read(root, 'state.json');
     assert.equal(run(root, 'open').code, 0);
     const j = read(root, 'log/journal.json');
     assert.equal(j[0].kernel, undefined);
-    assert.equal(j[1].prev, hashValue(j[0]));
+    assert.equal(j[1].kernel, 2);
     assert.deepEqual(read(root, j[1].base.anchor), legacyState, 'the first chained entry anchors the state it starts from');
     assert.equal(run(root, 'replay').code, 0);
   });
@@ -330,6 +322,44 @@ describe('cli on a campaign written with the rolls ledger', () => {
     assert.equal(run(root, 'apply').code, 0);
     const j = read(root, 'log/journal.json');
     assert.ok(j.at(-3).rolls && !j.at(-1).rolls, 'new entries no longer anchor a ledger');
+    assert.equal(run(root, 'replay').code, 0);
+  });
+});
+
+describe('cli on a journal that carries the retired chain fields', () => {
+  let root;
+  before(() => {
+    root = makeRoot();
+    create(root);
+    assert.equal(run(root, 'open').code, 0);
+  });
+  after(() => removeRoot(root));
+
+  it('guards, replays, saves and loads it, and appends entries without the old fields', () => {
+    const worldHash = read(root, 'world.lock.json').hash;
+    const chained = [];
+    for (const e of read(root, 'log/journal.json')) {
+      const body = { ...e, prev: chained.length ? chained.at(-1).hash : null, draftsHash: hashValue({}), worldHash };
+      chained.push({ ...body, hash: hashValue(body) });
+    }
+    write(root, 'log/journal.json', chained);
+
+    assert.equal(run(root, 'replay').code, 0);
+    assert.equal(run(root, 'preview').code, 3, 'the guard accepts the journal');
+    const saved = run(root, 'save', '--name', 'alt').json.save;
+    for (const p of playerProbes(run(root, 'preview'))) assert.equal(run(root, 'roll', p.id, '5').code, 0);
+    assert.equal(run(root, 'seal').code, 0);
+    const j = read(root, 'log/journal.json');
+    assert.deepEqual(j.slice(0, 2), chained);
+    assert.deepEqual(Object.keys(j.at(-1)).filter((k) => ['prev', 'hash', 'draftsHash', 'worldHash'].includes(k)), []);
+    assert.equal(run(root, 'replay').code, 0);
+
+    // Settle the season, then load the save made on the old-field journal.
+    assert.equal(run(root, 'apply').code, 0);
+    assert.equal(run(root, 'open').code, 0);
+    const loaded = run(root, 'load', '--slot', saved.slot);
+    assert.equal(loaded.code, 0, loaded.stdout);
+    assert.deepEqual(read(root, 'log/journal.json'), chained);
     assert.equal(run(root, 'replay').code, 0);
   });
 });

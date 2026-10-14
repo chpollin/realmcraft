@@ -87,7 +87,6 @@ describe('cli save and saves', () => {
     );
     assert.ok(m.season && Number.isInteger(m.year) && !Number.isNaN(Date.parse(m.created)));
     assert.equal(m.stateHash, stateHash(state));
-    assert.equal(m.journalHead, read(root, 'log/journal.json').at(-1).hash);
     assert.deepEqual(m.world.hash, read(root, 'world.lock.json').hash);
     assert.deepEqual(read(root, `saves/${m.slot}/manifest.json`), m);
     const copy = `saves/${m.slot}/campaign`;
