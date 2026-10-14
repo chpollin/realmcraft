@@ -42,6 +42,11 @@ export const server = {
   pack: (worldId, file, opts) => json(`/welten/${encodeURIComponent(worldId)}/${file}`, opts),
   saveDraft: (cid, people, draft) => post('/api/draft', { campaign: cid, people, draft }),
   seal: (cid) => post('/api/seal', { campaign: cid }),
+  /** Named saves of a campaign, newest first: { saves } with the manifests of the CLI. */
+  saves: (cid) => json(`${a(cid)}/saves`),
+  save: (cid, label) => post(`${a(cid)}/saves`, { label }),
+  /** Restores a save; the kernel refuses outside planning (409). */
+  load: (cid, slot) => post(`${a(cid)}/load`, { slot }),
   worlds: () => json('/api/worlds'),
   campaigns: () => json('/api/campaigns'),
   /** New game through the kernel CLI: { id } or { ok: false, issues }. */

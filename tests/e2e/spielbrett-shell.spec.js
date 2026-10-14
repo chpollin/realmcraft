@@ -262,6 +262,32 @@ test('the page does not scroll sideways around the turn bar breakpoints, and ord
   expect(errors).toEqual([]);
 });
 
+test('the game menu saves under a label and loads the save again after a confirmation', async ({ page }) => {
+  const errors = await open(page, '?campaign=hochland-1');
+  const menu = page.locator('#dlg-menu');
+  await page.keyboard.press('Escape');
+  await menu.locator('[data-menu="load"]').click();
+  await expect(menu.locator('[data-save]')).toHaveCount(0);
+  await menu.locator('[data-menu="back"]').click();
+
+  await menu.locator('[data-menu="save"]').click();
+  await menu.locator('#menu-save-label').fill('Before the pass');
+  await menu.locator('[data-menu="save-do"]').click();
+  await expect(menu.locator('.menu-hinweis')).toContainText('Before the pass');
+  await menu.locator('[data-menu="back"]').click();
+
+  await menu.locator('[data-menu="load"]').click();
+  const entry = menu.locator('[data-save]');
+  await expect(entry).toHaveCount(1);
+  await expect(entry).toContainText('Before the pass');
+  await entry.click();
+  await expect(menu.locator('[data-menu="load-do"]')).toBeFocused();
+  await menu.locator('[data-menu="load-do"]').click();
+  await expect(page.locator('html')).toHaveAttribute('data-ready', 'true');
+  await expect(page.locator('#dlg-menu')).toBeHidden();
+  expect(errors).toEqual([]);
+});
+
 test('an ended campaign opens in its victory or defeat screen with the summary', async ({ page }) => {
   test.setTimeout(90_000);
   endedCampaign('e2e-sieg', latchAll, 81);

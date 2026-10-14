@@ -188,6 +188,16 @@
   .menu-punkt.btn-primary { color: var(--on-ember); background: var(--ember); }
   .menu-punkt.btn-primary:hover { background: oklch(from var(--ember) calc(l + 0.04) c h); color: var(--on-ember); }
 
+  .menu-formular { display: grid; gap: var(--space-3); }
+  .menu-formular label { font-size: var(--step--1); font-weight: 600; color: var(--ink-subtle); }
+  .menu-eingabe { min-block-size: 2.5rem; padding-inline: var(--space-3); border-radius: var(--radius-s); background: var(--night-2); box-shadow: inset 0 0 0 1px var(--hairline); }
+  .menu-eingabe:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+  .menu-aktionen { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .menu-staende { display: grid; gap: var(--space-1); max-block-size: 50vh; overflow-y: auto; }
+  .menu-staende .menu-punkt { display: grid; gap: 0; justify-items: start; }
+  .menu-stand-zeit, .menu-hinweis { color: var(--ink-dim); font-size: var(--step--1); }
+  .menu-fehler { color: var(--down); }
+
   .einstellungen { display: grid; gap: var(--space-5); }
   .einst-gruppe { display: grid; gap: var(--space-2); }
   .einst-gruppe h3, .regel h3 { display: flex; align-items: center; gap: var(--space-2); font-size: var(--step-1); font-weight: 600; }
