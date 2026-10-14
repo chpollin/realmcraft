@@ -38,7 +38,7 @@ export class MapView {
     this.model = model;
     this.hooks = hooks;
     const c = hexToPixel(model.start.q, model.start.r, BASE);
-    this.cam = { x: c.x, y: c.y, z: 1.45 };
+    this.cam = { x: c.x, y: c.y, z: 1 };
     this.tween = null;
     this.selectT0 = 0;
     this.running = false;
@@ -54,6 +54,7 @@ export class MapView {
     this.resize();
     new ResizeObserver(() => this.resize()).observe(canvas);
     this.bindInput();
+    this.fit({ animate: false });
   }
 
   /* Camera */
@@ -132,6 +133,45 @@ export class MapView {
     this.kick();
   }
 
+  /** Frame all known tiles in the part of the canvas the floating panels leave free. */
+  fit({ animate = true } = {}) {
+    const b = this.bounds();
+    if (!Number.isFinite(b.minX)) return;
+    const { left, right } = this.freeInsets();
+    const pad = BASE * 1.6;
+    const freeW = Math.max(1, this.w - left - right);
+    const z = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, Math.min(
+      freeW / (b.maxX - b.minX + 2 * pad),
+      this.h / (b.maxY - b.minY + 2 * pad),
+    )));
+    const x = (b.minX + b.maxX) / 2 + (this.w / 2 - left - freeW / 2) / z;
+    const y = (b.minY + b.maxY) / 2;
+    if (animate && !prefersReducedMotion()) {
+      this.tween = { from: { ...this.cam }, to: { x, y, z }, t0: performance.now(), dur: 520 };
+      this.kick();
+      return;
+    }
+    this.tween = null;
+    Object.assign(this.cam, { x, y, z });
+    this.clamp();
+    this.changed();
+  }
+
+  /** Horizontal space covered by the side panel (right) and, beside it, the council strip (left). */
+  freeInsets() {
+    const box = this.canvas.getBoundingClientRect();
+    const covered = (sel) => {
+      const e = this.canvas.parentElement?.querySelector(sel);
+      return e && e.getClientRects().length ? e.getBoundingClientRect() : null;
+    };
+    const panel = covered('.seitenpanel:not([hidden])');
+    const strip = covered('.ratsleiste');
+    // On a phone the panel is a sheet over the whole map; there is no free part to fit into.
+    const right = panel && panel.width < box.width * 0.9 ? Math.max(0, box.right - panel.left) : 0;
+    const left = strip ? Math.max(0, strip.right - box.left) : 0;
+    return { left, right };
+  }
+
   resize() {
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     const rect = this.canvas.getBoundingClientRect();
@@ -172,13 +212,14 @@ export class MapView {
       else busy = true;
       this.clamp();
     }
+    this.tradeFlows = false;
     this.draw(now);
     this.hooks.onCamera?.();
     const reduced = prefersReducedMotion();
     if (!reduced) {
       if (now - this.selectT0 < 400) busy = true;
       if (this.model.highlights.some((h) => now - h.t0 < 1600)) busy = true;
-      if (this.model.layer === 'handel') busy = true;
+      if (this.tradeFlows) busy = true;
       if (this.model.preview?.tiles?.length) busy = true;
     }
     if (busy) requestAnimationFrame((t) => this.frame(t));
@@ -792,6 +833,7 @@ export class MapView {
       if (run.length) runs.push(run);
       const drawn = runs.filter((r) => r.length >= 2);
       if (!drawn.length) continue;
+      if (flowing) this.tradeFlows = true;
       ctx.save();
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';

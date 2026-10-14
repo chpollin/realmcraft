@@ -216,6 +216,52 @@ test('Escape opens the game menu, which leads to settings, rules and back to the
   expect(errors).toEqual([]);
 });
 
+// The camera frames every known tile, on load and on the Home button, at laptop and QHD size.
+for (const size of [{ width: 1440, height: 900 }, { width: 2560, height: 1440 }]) {
+  test(`the map frames all known tiles at ${size.width} px, on load and on Home`, async ({ page }) => {
+    await page.setViewportSize(size);
+    const errors = await open(page, '?campaign=hochland-1');
+    const outside = () => page.evaluate(() => {
+      const { view, model } = window.spielbrett;
+      return Object.keys(model.known).filter((k) => {
+        const [q, r] = k.split(',').map(Number);
+        const p = view.hexScreen(q, r);
+        return p.x < 0 || p.y < 0 || p.x > view.w || p.y > view.h;
+      });
+    });
+    expect(await outside()).toEqual([]);
+    // Not a small island: the known tiles fill most of one canvas dimension.
+    const fill = await page.evaluate(() => {
+      const { view, model } = window.spielbrett;
+      const pts = Object.keys(model.known).map((k) => view.hexScreen(...k.split(',').map(Number)));
+      const span = (a) => Math.max(...a) - Math.min(...a);
+      return Math.max(span(pts.map((p) => p.x)) / view.w, span(pts.map((p) => p.y)) / view.h);
+    });
+    expect(fill).toBeGreaterThan(0.45);
+    await page.evaluate(() => window.spielbrett.view.zoomAt(2.2));
+    await page.locator('#zoom [data-t-aria-label="board.zoom.home"]').click();
+    await expect.poll(outside).toEqual([]);
+    expect(errors).toEqual([]);
+  });
+}
+
+test('the page does not scroll sideways around the turn bar breakpoints, and orders keep a full row on a phone', async ({ page }) => {
+  const errors = await open(page, '?campaign=hochland-1');
+  for (const width of [390, 760, 1020, 1800, 1840, 1853, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(over, `${width} px`).toBeLessThanOrEqual(0);
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  const rows = await page.evaluate(() => {
+    const area = document.querySelector('.zug-bereich').getBoundingClientRect();
+    const list = document.querySelector('#befehle').getBoundingClientRect();
+    return { area: area.width, list: list.width };
+  });
+  expect(rows.list).toBeGreaterThan(rows.area * 0.9);
+  expect(errors).toEqual([]);
+});
+
 test('an ended campaign opens in its victory or defeat screen with the summary', async ({ page }) => {
   test.setTimeout(90_000);
   endedCampaign('e2e-sieg', latchAll, 81);

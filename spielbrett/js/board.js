@@ -185,13 +185,13 @@ export function startBoard(model, game) {
     streamChronicle(entry) {
       const band = document.getElementById('chronikband');
       const text = el('p', { class: 'cb-text' });
-      band.replaceChildren(el('p', { class: 'cb-titel' }, icon('chronist', { size: 18 }), entry.titel), text);
+      band.replaceChildren(el('p', { class: 'cb-titel' }, icon('chronist', { size: 18 }), entry.titel ?? entry.zeit), text);
       band.hidden = false;
       band.classList.remove('is-fading');
       const finish = () => {
         text.textContent = entry.text;
         for (const c of model.chronik) c.neu = c.turn === entry.turn;
-        api.announce(t.fmt('board.announce.chronicle', { title: entry.titel, text: entry.text }));
+        api.announce(t.fmt('board.announce.chronicle', { title: entry.titel ?? entry.zeit, text: entry.text }));
         setTimeout(() => band.classList.add('is-fading'), 9000);
         setTimeout(() => { band.hidden = true; }, 9600);
       };
@@ -311,7 +311,7 @@ export function startBoard(model, game) {
     el('button', { class: 'icon-btn', type: 'button', 'data-t-aria-label': 'board.zoom.out', onclick: () => api.view.zoomAt(0.8) }, icon('minus', { size: 18 })),
     el('button', {
       class: 'icon-btn', type: 'button', 'data-t-aria-label': 'board.zoom.home',
-      onclick: () => { const c = home(); if (c) api.view.flyTo(c.q, c.r, { zoom: 1.15 }); },
+      onclick: () => api.view.fit(),
     }, icon('ziel', { size: 18 })),
     el('button', {
       class: 'icon-btn', type: 'button', 'data-t-aria-label': 'board.zoom.list', 'aria-pressed': 'false', 'aria-controls': 'ortsliste',
@@ -479,6 +479,7 @@ export function startBoard(model, game) {
   refreshPanels();
   api.setPhase(model.phase);
   minimap.draw();
+  api.view.fit({ animate: false });
   document.documentElement.dataset.ready = 'true';
   document.documentElement.dataset.campaign = game.cid;
   // Handle for the browser tests and the console; the board reads nothing back from it.
