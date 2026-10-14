@@ -250,6 +250,70 @@ describe('ingestProposal, council and judges', () => {
   });
 });
 
+describe('ingestProposal, agent trust boundary', () => {
+  const judge = buildJudgeTask(state, env, 'judge-balance').task;
+  const finding = { type: 'finding', id: 'nahrung-zu-hoch', severity: 'warn', for: ['research'], refs: ['T0-e1'], text: 'Die Nahrung steigt zu schnell.' };
+  const correction = (item, over = {}) => ({ type: 'correction', finding: 'nahrung-zu-hoch', needsConsent: false, people: player, item, ...over });
+  const food = { type: 'effects', effects: [{ op: 'resource.delta', res: 'nahrung', amount: -1 }] };
+  const worldTask = taskOf(buildTasks(state, env, { library, phase: 'resolving' }), 'world');
+
+  it('asks for consent on every correction, whatever the agent flags', () => {
+    const p = proposalFor(judge, [finding, correction(food)]);
+    const without = ingest(state, p, judge);
+    assert.deepEqual(without.items.map((i) => i.verdict), ['accepted', 'rejected']);
+    assert.ok(without.items[1].issues.some((i) => i.code === 'consent.required'));
+    assert.equal(without.state.peoples[player].resources.nahrung, state.peoples[player].resources.nahrung);
+    assert.equal(ingest(state, p, judge, { consent: [p.proposalId] }).verdict, 'accepted');
+  });
+
+  it('defers a judge correction outside the phase agents and accepts it in it', () => {
+    const p = proposalFor(judge, [finding, correction(food)]);
+    assert.equal(state.phase, 'agents');
+    const early = ingest({ ...state, phase: 'planning' }, p, judge, { consent: [p.proposalId] });
+    assert.equal(early.verdict, 'deferred');
+    assert.equal(early.issues[0].params.reason, 'item-barred');
+    assert.equal(ingest(state, p, judge, { consent: [p.proposalId] }).verdict, 'accepted');
+  });
+
+  it('refuses an explicit region or tile id in a correction and in an event card', () => {
+    const control = { type: 'effects', effects: [{ op: 'region.control', region: '0:-1:1', people: '$self' }] };
+    const r = ingest(state, proposalFor(judge, [finding, correction(control)]), judge, { consent: [judge.respondAs.proposalId] });
+    assert.deepEqual(r.items.map((i) => i.verdict), ['accepted', 'rejected']);
+    assert.ok(r.items[1].issues.some((i) => i.params?.reason === 'explicit-id'));
+    const card = structuredClone(env.content.ereignisse[0]);
+    card.id = 'geschenk';
+    card.effects = [...card.effects, { op: 'unit.spawn', type: 'speertraeger@1', tile: '4,-9' }];
+    const ev = ingest({ ...state, phase: 'resolving' }, proposalFor(worldTask, [{ type: 'event', data: card }]), worldTask);
+    assert.ok(ev.items[0].issues.some((i) => i.params?.reason === 'explicit-id'), JSON.stringify(ev.items[0].issues));
+    const viaTarget = { type: 'effects', effects: [{ op: 'region.control', region: '$target', people: '$self' }] };
+    const ok = ingest(state, proposalFor(judge, [finding, correction(viaTarget)]), judge, { consent: [judge.respondAs.proposalId] });
+    assert.ok(!ok.items[1].issues.some((i) => i.params?.reason === 'explicit-id'));
+  });
+
+  it('refuses a world feature on a tile a people knows and a feature of kind road', () => {
+    const raw = fixture('proposal-world-feature.json');
+    const known = Object.keys(state.map.known[player])[0];
+    const onKnown = structuredClone(raw.items);
+    onKnown[0].tile = known;
+    const r = ingest({ ...state, phase: 'resolving' }, proposalFor(worldTask, onKnown), worldTask);
+    assert.equal(r.verdict, 'rejected');
+    assert.ok(r.issues.some((i) => i.params?.reason === 'tile-known'));
+    const road = structuredClone(raw.items);
+    road[0].data.kind = 'weg';
+    const rr = ingest({ ...state, phase: 'resolving' }, proposalFor(worldTask, road), worldTask);
+    assert.ok(rr.issues.some((i) => i.params?.reason === 'feature-is-road'), JSON.stringify(rr.issues));
+  });
+
+  it('refuses a tile id with an absurd coordinate at once', () => {
+    const raw = fixture('proposal-world-feature.json');
+    raw.items[0].tile = '12345678901234567890,1';
+    const t0 = Date.now();
+    const r = ingest({ ...state, phase: 'resolving' }, proposalFor(worldTask, raw.items), worldTask);
+    assert.equal(r.verdict, 'rejected');
+    assert.ok(Date.now() - t0 < 2000);
+  });
+});
+
 describe('ingestProposal, machine-readable refusals', () => {
   const issuesOf = (r) => [...r.issues, ...r.items.flatMap((i) => i.issues)];
   const find = (r, reason) => issuesOf(r).find((i) => i.params?.reason === reason);

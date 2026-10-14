@@ -7,7 +7,7 @@ import { apply, createCampaign, emptyDraft, open, preview } from '../../../engin
 import { validateCampaign, validateProposal } from '../../../engine/content/validate.js';
 import { ingestProposal } from '../../../engine/harness/ingest.js';
 import { addPeople, createContext } from '../../../engine/core/log.js';
-import { hochland } from '../../fixtures/engine/k1/harness.js';
+import { agentEntwicklung, hochland, withPractice } from '../../fixtures/engine/k1/harness.js';
 
 const { env, library, holder } = hochland();
 
@@ -89,5 +89,18 @@ describe('fuzz findings', () => {
     assert.ok(res.ok);
     assert.deepEqual(res.state.peoples[pid].population.assigned, { nahrung: p.population.core });
     assert.ok(!validateCampaign(res.state).issues.some((i) => i.code === 'labour'));
+  });
+
+  it('a refused destiny of a partly accepted proposal leaves no card in the library', () => {
+    const state = { ...withPractice(open(createCampaign(env, { id: 'fuzz', seed: 7 }).state, env).state, 'bergnomaden'), phase: 'agents' };
+    const id = 'research.bergnomaden.T0';
+    const destiny = { ...structuredClone(env.content.bestimmungen.find((b) => b.id === 'hegemonie')), id: 'neuer-weg' };
+    const items = [{ type: 'bestimmung', data: destiny }, { type: 'entwicklung', data: agentEntwicklung(env, id) }];
+    const res = ingestProposal(state, env, { ...proposalWith(items, state), proposalId: id }, { library, holder, fog: false });
+    assert.equal(res.verdict, 'partial', JSON.stringify(res.issues));
+    assert.deepEqual(res.items.map((i) => i.verdict), ['rejected', 'accepted']);
+    assert.ok(!res.library.entries.some((e) => e.ref === 'neuer-weg@1'));
+    assert.ok(res.library.entries.some((e) => e.ref === 'karawanenpfad@1'));
+    assert.ok(!holder.library.entries.some((e) => e.ref === 'neuer-weg@1'));
   });
 });
