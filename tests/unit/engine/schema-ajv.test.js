@@ -2,7 +2,7 @@
 // on the whole fixture corpus. Besides the fixtures themselves, every fixture
 // is mutated node by node (delete, retype, push out of range) so the
 // comparison covers far more invalid shapes than hand-written fixtures could.
-// ajv stays a dev dependency used only here.
+// ajv stays a dev dependency; the acceptance harness uses it too.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

@@ -11,8 +11,6 @@ import { worldRules } from './worlds.mjs';
 
 const REF_RE = /^[a-z][a-z0-9-]{1,40}@[1-9][0-9]*$/;
 const TURN_FILE_RE = /^T\d{4}\.json$/;
-const NARRATIVE_DIR_RE = /^[A-Za-z0-9_-]+$/;
-const NARRATIVE_FILE_RE = /^[A-Za-z0-9_-]+\.(?:md|png|jpg|jpeg|webp|json)$/;
 
 /** The player people of a campaign, or null for an unknown or invalid campaign. */
 export async function playerOf(cid) {
@@ -66,6 +64,28 @@ async function sendReportSummary(res, cid, player, file) {
   });
 }
 
+// A step of another people keeps its row (the board shows it as "is planning")
+// but not its proposals, verdicts or summary. A judge step keeps only the
+// findings the CLI already filtered for the player, never the proposal titles
+// that carry the finding text.
+function stepForPlayer(step, player) {
+  const agent = String(step?.agent ?? '');
+  const people = String(step?.id ?? '').slice(agent.length + 1);
+  if (agent.startsWith('judge')) return { ...step, proposals: [] };
+  if (people === player || people === 'all') return step;
+  const { id, state, startedAt, endedAt } = step;
+  return { id, agent, state, startedAt, endedAt, summary: '', proposals: [] };
+}
+
+async function sendStatus(res, path, player) {
+  const status = await readJson(path);
+  if (!status) return notFound(res);
+  const project = (steps) => (Array.isArray(steps) ? steps.map((s) => stepForPlayer(s, player)) : steps);
+  const out = { ...status, steps: project(status.steps) };
+  if (status.resolved) out.resolved = { ...status.resolved, steps: project(status.resolved.steps) };
+  sendJson(res, 200, out);
+}
+
 /**
  * GET of a campaign file. Strict whitelist on the decoded segments: anything
  * not matched is a 404, so dot segments, backslashes and foreign peoples'
@@ -86,12 +106,7 @@ export async function handleCampaignFile(req, res, pathname) {
       return sendFile(res, join(dir, 'view', player, 'events', t[3]));
     }
   } else if (t.length === 1 && t[0] === 'status.json') {
-    return sendFile(res, join(dir, 'status.json'));
-  } else if (t[0] === 'narrative' && t.length >= 2) {
-    const last = t.at(-1);
-    if (t.slice(1, -1).every((s) => NARRATIVE_DIR_RE.test(s)) && NARRATIVE_FILE_RE.test(last)) {
-      return sendFile(res, join(dir, ...t));
-    }
+    return sendStatus(res, join(dir, 'status.json'), player);
   } else if (t[0] === 'log' && t.length === 2 && TURN_FILE_RE.test(t[1])) {
     return sendReportSummary(res, cid, player, t[1]);
   }
