@@ -197,6 +197,12 @@ export async function startScreen() {
     ];
   }
 
+  /** Records the campaign for /zug; null when it is the active one, else the issue to show. */
+  async function activate(id) {
+    const res = await server.activate(id);
+    return res.ok === false || res.active === false ? [{ code: 'server.activate', severity: 'error', path: '', message: '' }] : null;
+  }
+
   async function create(e) {
     e.preventDefault();
     const body = newGameBody(st.form, st.world);
@@ -206,8 +212,15 @@ export async function startScreen() {
     render('ng-start');
     const res = await server.create(body);
     if (res?.id) {
-      await server.activate(res.id).catch(() => null);
-      location.search = `?campaign=${encodeURIComponent(res.id)}`;
+      const issues = await activate(res.id);
+      if (!issues) {
+        location.search = `?campaign=${encodeURIComponent(res.id)}`;
+        return;
+      }
+      st.busy = false;
+      st.issues = issues;
+      getAudio()?.play('warning');
+      render('ng-start');
       return;
     }
     st.busy = false;
@@ -219,14 +232,21 @@ export async function startScreen() {
   function continuePane() {
     const date = new Intl.DateTimeFormat(locale(), { dateStyle: 'medium', timeStyle: 'short' });
     const worldName = (id) => st.worlds.find((x) => x.id === id)?.name ?? id;
-    return [el('ul', { class: 'kampagnen plain' }, ...st.campaigns.map((c) => {
+    return [st.issues.length ? el('ul', { class: 'start-fehler plain', role: 'alert' }, ...st.issues.map((i) => el('li', {}, icon('warnung', { size: 16 }), issueText(i, t)))) : null,
+      el('ul', { class: 'kampagnen plain' }, ...st.campaigns.map((c) => {
       const ended = c.status === 'ended';
       const won = ended && c.outcome?.won === true;
       const when = c.updatedAt ? new Date(c.updatedAt) : null;
       return el('li', {}, el('button', {
         class: 'kampagne', type: 'button', id: `k-${c.id}`, 'data-campaign': c.id,
         onclick: async () => {
-          await server.activate(c.id).catch(() => null);
+          const issues = await activate(c.id);
+          if (issues) {
+            st.issues = issues;
+            getAudio()?.play('warning');
+            render(`k-${c.id}`);
+            return;
+          }
           location.search = `?campaign=${encodeURIComponent(c.id)}`;
         },
       },

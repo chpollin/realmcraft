@@ -35,7 +35,7 @@ export function renderWeltgeschehen(api) {
       closeButton(() => api.setPanel(null), t('board.world.close'))),
     el('p', { class: `phase ${phaseA ? 'a' : 'b'}`, role: 'status' },
       icon(phaseA ? 'schloss' : 'ja', { size: 16 }), zz.phaseTitel),
-    pipeline(rows),
+    pipeline(rows) ?? '',
     el('div', { class: 'panel-body' },
       kern ? kernGroup(api, zz, kern) : null,
       others.length ? el('section', { 'aria-labelledby': 'wg-agenten' },
@@ -73,25 +73,6 @@ function pipeline(rows) {
   }));
 }
 
-/**
- * Findings a judge recorded under its step in status.json (id, judge,
- * severity, text, refs), shaped as result rows. They replace the step's
- * finding proposals, which carry no severity.
- */
-function findingRows(api, a) {
-  const step = (api.game.status?.steps ?? []).find((x) => x.id === a.step);
-  const list = step?.findings ?? [];
-  return list.map((f) => ({
-    cls: 'info',
-    icon: f.severity === 'info' ? 'ja' : 'warnung',
-    titel: f.text,
-    proposalId: f.id,
-    severity: f.severity,
-    severityText: t(`severity.${f.severity}`, f.severity),
-    info: null,
-  }));
-}
-
 const countOf = (a, cls) => a[cls === 'angenommen' ? 'angenommen' : 'abgelehnt'] ?? a.results.filter((r) => r.cls === cls).length;
 
 function counters(a) {
@@ -108,7 +89,8 @@ function statusMark(a) {
   if (a.status === 'wartet') return el('span', { class: 'agent-status wartet', text: t('board.agent.wartet') });
   if (a.status === 'arbeitet') return el('span', { class: 'agent-status laeuft', text: t('board.agent.arbeitet') });
   if (a.status === 'fertig') {
-    const dauer = formatDuration(a.dauer);
+    // A step that ended within the same second has no duration worth showing.
+    const dauer = a.dauer > 0 ? formatDuration(a.dauer) : '';
     return el('span', { class: 'agent-status fertig', 'aria-label': [t('board.agent.fertig'), dauer].filter(Boolean).join(', ') }, icon('ja', { size: 16 }), dauer ? el('span', { class: 'dauer', text: dauer }) : null);
   }
   return el('span', { class: 'agent-status gescheitert' }, icon('nein', { size: 16 }), t('board.agent.gescheitert'));
@@ -142,12 +124,8 @@ const retryHint = () => el('span', { class: 'agent-hinweis' }, icon('pfeil', { s
 
 function agentItem(api, a) {
   const failed = a.status === 'gescheitert';
-  const recorded = a.role === 'judge' ? findingRows(api, a) : [];
-  // Severe findings first, so the reader meets what most needs attention.
-  const order = { severe: 0, warn: 1, info: 2 };
-  const results = recorded.length
-    ? [...a.results.filter((r) => r.kind !== 'finding'), ...recorded.sort((x, y) => (order[x.severity] ?? 3) - (order[y.severity] ?? 3))]
-    : a.results;
+  // A judge's verdicts are quality control for the game master; the player sees only that the step ran.
+  const results = a.role === 'judge' ? [] : a.results;
   return el('li', {
     class: `agent is-${STATE_CLASS[a.status] ?? 'waiting'} is-${a.role}`,
     style: { '--origin': `var(--origin-${a.origin ?? a.id})` },
@@ -164,18 +142,15 @@ function agentItem(api, a) {
 
 /** One result: icon, title and a compact badge; a rejection's reason stays visible, a place on the map is one click away. */
 function resultRow(api, r, a) {
-  const severity = r.severity ? ` sev-${r.severity}` : '';
   const badge = r.delta !== undefined
     ? el('span', { class: `delta ${r.delta > 0 ? 'up' : 'down'}`, text: signed(r.delta) })
-    : r.severityText ? el('span', { class: 'erg-schwere', text: r.severityText })
-      : r.budget ? el('span', { class: 'erg-budget', 'aria-label': t.fmt('board.world.budget', { budget: r.budget }), text: r.budget.replace(' von ', '/') }) : null;
+    : r.budget ? el('span', { class: 'erg-budget', 'aria-label': t.fmt('board.world.budget', { budget: r.budget }), text: r.budget.replace(' von ', '/') }) : null;
   const btn = el('button', {
-    class: `ergebnis ${r.cls}${severity}`,
+    class: `ergebnis ${r.cls}`,
     type: 'button',
     'data-fk': `${a.step ?? a.id}:${r.proposalId ?? ''}:${r.titel}`,
     'aria-label': [
       `${r.titel}${r.delta !== undefined ? ` ${signed(r.delta)}` : ''}`,
-      r.severityText,
       r.cls === 'abgelehnt' || r.cls === 'angenommen' ? t(`board.world.${r.cls}`) : null,
       r.pos ? t('board.world.show-on-map') : null,
     ].filter(Boolean).join(', '),

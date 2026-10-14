@@ -107,7 +107,7 @@ export function logChips(entries, ctx) {
 // --- cards -------------------------------------------------------------------------------
 
 /** Option rows of an open decision, with the declared effects of each option as chips. */
-function choiceOf(pc, card, ctx, draft) {
+export function choiceOf(pc, card, ctx, draft) {
   const { env, t, view } = ctx;
   return {
     choiceId: pc.id,
