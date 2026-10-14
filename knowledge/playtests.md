@@ -39,20 +39,20 @@ The first entries concern the UI prototype under `spielbrett/` with prepared gam
 
 | No | Category | Place | Request | State |
 |---|---|---|---|---|
-| 8 | Mechanics | developments | think in paths per domain (food, community, military, industry, research, magic) instead of single technologies | decided as six paths with tiers and agent-made achievements (D16), implementation in M1 |
-| 9 | Mechanics | research | research points from the society's knowledge, more complex research needs more points | decided within D16, research points from Wissen as own budget beside the slots, implementation in M1 |
+| 8 | Mechanics | developments | think in paths per domain (food, community, military, industry, research, magic) instead of single technologies | done in M1 as six paths with tiers and agent-made achievements (D16, [rules-kernel.md](rules-kernel.md), section 8) |
+| 9 | Mechanics | research | research points from the society's knowledge, more complex research needs more points | done in M1, research points as own budget beside the slots that accumulate until the cost is reached (D16) |
 | 10 | Content | terms | "Entwicklung" does not fit well | decided as Pfad and Errungenschaft, in English Path and Achievement (D16) |
-| 11 | Design | development tree | must look better | redesign as a wheel with one spoke per path in M1 |
-| 12 | Operation | probe, council | the dice field is good. Show whom one sends, which bonuses advisers have and where they are | council strip and lead choice with chance per member done. Location and strengths of council members are missing in the kernel view (M1) |
+| 11 | Design | development tree | must look better | done in M1 as the paths wheel. Label overlap at some widths is in the UI backlog of [handoff.md](handoff.md) |
+| 12 | Operation | probe, council | the dice field is good. Show whom one sends, which bonuses advisers have and where they are | done. Council strip and lead choice with chance per member, location and strengths from `derived.council` |
 | 13 | Operation | action slots | mark main and minor actions more prominently | done. Large slot indicator, slot icon on every order, preview of the occupied slot |
 | 14 | Design, mechanics | map | nicer region marking, names, a province system with conquest | done. Borders, names at region centres, province panel. Regions already work as provinces with control and conquest in the kernel |
-| 15 | Operation | research | the English message "research.assign is allowed once per season" blocks a second choice | done. A new choice replaces the previous one, issue texts come from labels. Machine-readable reason keys in the kernel are M1 |
-| 16 | Mechanics, operation | destinies | what is a destiny, can the view be improved. Rivals' goals appear selectable, all destinies are offered at once, too much text | done. Offers only under the practice condition and without destinies other peoples hold, milestones as symbol with progress, rival destinies only when revealed. Revealed rival destinies in the view are M1 |
+| 15 | Operation | research | the English message "research.assign is allowed once per season" blocks a second choice | done. A new choice replaces the previous one, issue texts come from labels with machine-readable reason keys |
+| 16 | Mechanics, operation | destinies | what is a destiny, can the view be improved. Rivals' goals appear selectable, all destinies are offered at once, too much text | done. Offers only under the practice condition and without destinies other peoples hold, milestones as symbol with progress, rival destinies only when revealed, through `derived.rivals` |
 | 17 | Design | Weltgeschehen | live display of the agents with symbols is liked, should be clearer | done. Grouped into kernel results and agents, result per agent, waiting, running, done and failed distinguishable, judges at the end |
-| 18 | Operation, mechanics | events | events should appear centred as own windows, confirmed with Continue, with reactions | done. Event cards one after another, options with kernel preview, fitting orders as reactions. Polish in M1 (D20) |
-| 19 | Design | sound | add sound and audio | decided as synthesised Web Audio (D19), implementation in M1 |
-| 20 | Content | language | game and surface in English, clearer rules | decided as English default with German selectable and a rules reference in the game (D17, D18), implementation in M1 |
-| 21 | Operation | menu, game start | a new game must be initialised, menu navigation unclear | decided as start screen and Escape menu (D18), implementation in M1 |
+| 18 | Operation, mechanics | events | events should appear centred as own windows, confirmed with Continue, with reactions | done. Event cards one after another, options with kernel preview, fitting orders as reactions (D20) |
+| 19 | Design | sound | add sound and audio | done in M1 as synthesised Web Audio (D19) |
+| 20 | Content | language | game and surface in English, clearer rules | done in M1, English default with German selectable and a rules reference in the game (D17, D18). The content language policy is open in [handoff.md](handoff.md) |
+| 21 | Operation | menu, game start | a new game must be initialised, menu navigation unclear | done in M1 as start screen and Escape menu (D18) |
 | 22 | Mechanics | rivals | in the first turn the rival Talbund guessed order parameters and its orders were refused | done. Rival tasks carry the order catalogue with parameters, valid targets and an example |
 
 ### Live campaign hochland-1, evening of 3 October 2026
@@ -71,8 +71,8 @@ The first entries concern the UI prototype under `spielbrett/` with prepared gam
 | 32 | Operation | overlays | the owner could not leave the developments overlay | not reproducible in a fresh browser; likely a tab loaded before a server restart. Open in the UI round: every overlay closable under all conditions, the board offers a reload when its modules changed |
 | 33 | Content | paths view | tag names of the own-direction panel appear in English while the world is German; nodes and labels overlap; the tree fills a third of the view | open, UI round (paths wheel of the frontend lane replaces the old tree) |
 | 34 | Mechanics | paths | owner confirmation: predefined paths plus an own branch described in a prompt is right | confirmed (D16). Owner idea as decision candidate: configure the set of paths anew for every game at game creation, kept fair by the budget |
-| 35 | Operation | sealing | turn 1 was sealed with no orders after the two rolled orders had been withdrawn, the board did not say so | open, UI round. Warn before sealing an empty turn and name withdrawn rolls |
-| 36 | Mechanics | labour | a clan assigned to Wissen worked for nothing: the board writes the labour key wissen, research counts only research, the kernel accepted the unknown key | in work by the kernel-fix lane: valid labour keys in one place, unknown keys refused, migration |
+| 35 | Operation | sealing | turn 1 was sealed with no orders after the two rolled orders had been withdrawn, the board did not say so | done. A turn without orders or with withdrawn rolls needs a second click, and the first names the reason and the withdrawn rolls |
+| 36 | Mechanics | labour | a clan assigned to Wissen worked for nothing: the board writes the labour key wissen, research counts only research, the kernel accepted the unknown key | done. The kernel's `labourKeys` decides the labour rows of the board, other keys are refused, idle clans warned, and a stored `wissen` assignment moves to research |
 
 ## Findings of the live judges
 
@@ -82,8 +82,8 @@ The judges of the first live turns reported findings that count as M1 input besi
 |---|---|---|
 | Balance | herds do not grow in mountain regions | answered in M1, pasture counts the land around an own settlement ([world-packages.md](world-packages.md)) |
 | Balance | defence options are missing | answered in M1, defensive achievements on the Militär path |
-| Balance | agent proposals lean towards exploration | open for the research agent's instructions (lane H), the fallback no longer explores more than it does anything else |
+| Balance | agent proposals lean towards exploration | answered in M1 by explicit paths on research proposals, the fallback no longer explores more than it does anything else |
 | Balance | the dark path is too cheap | answered in M1, the minimum price counts only standing prices and a dependency weighs the lighter of payment and penalty ([data-contracts.md](data-contracts.md)) |
-| Narrative | the chronicle claimed a migration that did not happen | open, M1 |
-| Narrative | names drift between turns (Rauchschau and Psilschau) | open, M1 |
-| Narrative | stances get overwritten instead of continued | open, M1 |
+| Narrative | the chronicle claimed a migration that did not happen | answered in M1 by `context.resolved` and the ref check of the proposal hook |
+| Narrative | names drift between turns (Rauchschau and Psilschau) | answered in M1 by the canonical `names` in every prose task |
+| Narrative | stances get overwritten instead of continued | answered in M1 by the earlier `stances` in the rival task |

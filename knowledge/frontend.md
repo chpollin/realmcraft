@@ -50,9 +50,9 @@ The map is the main surface. Everything else is a panel or overlay over it.
 - Council strip (`ui/ratsleiste.js`). Every member with portrait or initials, role symbol, current activity, lead effect on probes and loyalty, always visible.
 - Context panel (`ui/kontext.js`). What the selected tile, unit, place, region or people is and which orders it allows, each previewed on hover.
 - Place list (`ui/ortsliste.js`). Keyboard and screen-reader equivalent of the canvas.
-- Turn bar. Orders of the turn with slot indicator and slot icon per order, messages, the blocker summary next to "Zug beenden" with fixes in place, and the button itself.
+- Turn bar. Orders of the turn with slot indicator and slot icon per order, messages, the blocker summary next to "Zug beenden" with fixes in place, and the button itself. Its label counts open rolls and problems. A turn without orders or with withdrawn rolls needs a second click, and the first one says why. Escape closes the problem list before it would open the menu.
 - Overlays as native `<dialog>` (`ui/dialoge.js`). Developments as the paths wheel with one spoke per research path and one ring per tier (`ui/pfade.js` on `data/pfade.js`), council with vote meter, cards and decree or Machtprobe (`ui/rat.js`), chronicle (`ui/chronik.js`), destinies with milestones as symbol and progress (`ui/bestimmung.js`), probe dialog with target, every modifier, the chance per leading member and the roll (`ui/probe.js`), and event cards (`ui/ereignisse.js`).
-- Weltgeschehen (`ui/weltgeschehen.js`). Kernel results and agent steps grouped, with waiting, running, done and failed states and the judges at the end. A judge's findings show the severity that `status.json` records under its step.
+- Weltgeschehen (`ui/weltgeschehen.js`). Kernel results and agent steps grouped, with waiting, running, done and failed states and the judges at the end. Steps of other peoples arrive without content, and judges' findings stay out of the player's panel. A refused seal and a lost server connection appear as warnings in the message list, and the server's `hello` event on every reconnect reloads the view.
 
 The playtest of 3 October 2026 shaped this surface ([playtests.md](playtests.md)). Research forms its own budget beside the slots, a new research choice replaces the previous one, the world event roll is its own step, and event cards appear one after another as centred modal cards confirmed with "Weiter", with options previewed by the kernel and fitting orders as quick reactions.
 
@@ -63,7 +63,7 @@ The playtest of 3 October 2026 shaped this surface ([playtests.md](playtests.md)
 - Icons and two-stage tooltips over text (`ui/tip.js`). Hover or focus shows name and value, a click, Enter or Space pins the detail with calculation and origin, Escape closes it.
 - No standing explanatory prose, no eyebrow labels above headings and no decorative counters.
 - Text always goes through `textContent` (`js/dom.js`), so agent strings can never inject markup.
-- Accessibility. Native dialogs with focus trapping and focus return, keyboard panning of the map, the place list as alternative to the canvas, and visible focus.
+- Accessibility. Native dialogs with focus trapping and focus return, keyboard panning of the map, the place list as alternative to the canvas, and visible focus. The letter shortcuts E, R, C and B act only while no dialog is open.
 - Labels come from the board's label files and the world's label files. Kernel issues are shown through the label `issue.<code>`, with a generic fallback.
 - Acknowledged event cards are remembered per campaign and turn in `localStorage`, a convenience the board works without.
 
