@@ -1266,7 +1266,11 @@ function refreshAfterLoad(cc, issues) {
   soft(issues, 'status', () => followState(cc.dir, cc.state));
 }
 
-/** A saved copy is valid when its state passes the schema and matches the manifest's state hash. */
+/**
+ * A saved copy is valid when its state passes the schema and matches both the
+ * manifest's state hash and its own journal head, so a copy the load guard
+ * would refuse is caught before it replaces the campaign.
+ */
 function verifySave(cc, dir, manifest) {
   const loaded = loadCampaign(cc.root, cc.cid, dir);
   if (loaded.error) return loaded.error.issues;
@@ -1276,8 +1280,9 @@ function verifySave(cc, dir, manifest) {
   if (manifest.campaign !== cc.cid || sc.state.campaign.id !== cc.cid) {
     return [issue('tamper', '/slot', `the save belongs to campaign ${manifest.campaign}`, { params: { reason: 'save-campaign', campaign: String(manifest.campaign) } })];
   }
-  if (manifest.stateHash !== stateHash(sc.state)) {
-    return [issue('tamper', '/slot', 'the save differs from its manifest', { params: { reason: 'save-edited', slot: manifest.slot } })];
+  const hash = stateHash(sc.state);
+  if (manifest.stateHash !== hash || readJournal(dir)?.at(-1)?.hashAfter !== hash) {
+    return [issue('tamper', '/slot', 'the save differs from its manifest or its journal', { params: { reason: 'save-edited', slot: manifest.slot } })];
   }
   return [];
 }

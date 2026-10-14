@@ -214,6 +214,24 @@ describe('cli load', () => {
       writeFileSync(file, original);
     }
   });
+
+  it('refuses a save whose journal does not end on its state, before swapping it in', () => {
+    const file = join(dirOf(root), 'saves', saved.slot, 'campaign', 'log', 'journal.json');
+    const original = readFileSync(file, 'utf8');
+    const journal = JSON.parse(original);
+    journal.at(-1).hashAfter = '0000000000000000';
+    writeFileSync(file, JSON.stringify(journal));
+    const before = raw(root, 'state.json');
+    try {
+      const r = run(root, 'load', '--slot', saved.slot);
+      assert.equal(r.code, 4, r.stdout);
+      assert.equal(reasonOf(r, 'tamper'), 'save-edited');
+      assert.equal(raw(root, 'state.json'), before);
+      assert.ok(!has(root, '.restore'));
+    } finally {
+      writeFileSync(file, original);
+    }
+  });
 });
 
 describe('cli load of a save made under another world package', () => {
