@@ -75,6 +75,7 @@ Run these with `REALMCRAFT_ROOT` set to a temporary folder or with `--root <dir>
 - Openings. Costs only from the opening stock, effects of new things from the next turn.
 - Fog. Nothing shown to the player or to an agent of a people carries foreign stocks or drafts.
 - Origin. Every changed field has a log entry with source, target and change.
+- Meaning. `fuzz-findings.test.js` holds regressions for defects of game meaning the fuzz properties cannot see, such as labour on keys that yield nothing, a build in a settlement taken the same season, a failed explore and a refused destiny left in the library.
 - Integrity. A state or library changed outside the kernel is refused with `tamper`, an interrupted commit rolls forward, and campaigns and journals written before an additive change stay loadable. `11-migration` covers a changed world package and an older state shape, the integrity tests cover journals of earlier formats. Replay of a journal across a kernel behaviour change is not covered and is expected to mismatch.
 - Validator. The corpus pins issue codes and hand-computed budgets of its cases independently of the implementation.
 

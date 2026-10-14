@@ -17,7 +17,7 @@ related: [game-design, data-contracts, world-packages, architecture, agents-harn
 
 # Rules Kernel
 
-The binding rules of RealmCraft as the deterministic kernel under `engine/` executes them. The code is authoritative. Every constant lives in `RULES` of `engine/core/rules.js` (bound to `RULES_VERSION`), in the optional `tuning` of the world's `regeln.json` read through `tune()`, or in `WEIGHTS`, `SPEC_WEIGHTS` and `TIERS` of `engine/schemas/effects.js`. This document names constants by their key and quotes values only where they define a rule. The intent behind the rules is in [game-design.md](game-design.md), the file formats in [data-contracts.md](data-contracts.md). Code comments that cite "Regelkern section N" refer to the section of the same number here.
+The binding rules of RealmCraft as the deterministic kernel under `engine/` executes them. The code is authoritative. Every constant lives in `RULES` of `engine/core/rules.js`, in the optional `tuning` of the world's `regeln.json` read through `tune()`, or in `WEIGHTS`, `SPEC_WEIGHTS` and `TIERS` of `engine/schemas/effects.js`. This document names constants by their key and quotes values only where they define a rule. The intent behind the rules is in [game-design.md](game-design.md), the file formats in [data-contracts.md](data-contracts.md). Code comments that cite "Regelkern section N" refer to the section of the same number here.
 
 ## 1 Principles
 
@@ -101,13 +101,13 @@ Without majority the order is rejected unless the draft decrees it. A decree cos
 
 The Machtprobe has target 5 and the aims `override` (a rejected order runs without decree costs), `rally` (status `sammlung` with +1 on main-order probes next turn), `reconcile` (one member +1) and `quell` (removes the oldest grievance). A `crit_success` also gives the lasting status `autoritaet` and an `impulse` token, a `success` costs the named opponent 1 loyalty and gives an `impulse` token at margin 2 or more. A `narrow` result reaches the aim but costs the opponent 1 and every other member below 0 another 1, a `failure` costs the same without reaching the aim, and a `setback` or `crit_fail` costs the opponent 2 and opens a `crisis` token.
 
-The talk `honor` raises a member below 0 who is not bound hollow by 1, once per member and year. `honor-dead` is possible in the season after a death and raises all members by 1. In winter all council members age by one year. From `ageLebensabend` a member enters old age and from `ageHinfaellig` frailty, and members in these stages take a life roll. Death opens a seat for the council agent. When the leader dies the most loyal member leads, standing halves and loyalty is capped at `successionLoyalty`.
+The talk `honor` raises a member below 0 who is not bound hollow by 1, once per member and year. `honor-dead` is possible in the season after a death and raises all members by 1. In winter all council members age by one year. From `ageLebensabend` a member enters old age and takes a life roll, and a failed life roll makes it frail. Death opens a seat for the council agent. When the leader dies the most loyal member leads, standing halves and loyalty is capped at `successionLoyalty`.
 
 ## 8 Economy and research
 
 ### Labour and harvest
 
-Each controlled region offers `RULES.slotsPerRegion` work slots. Each clan assigned to a resource works one slot and harvests the best base yield of the region's land once, where the land is the dominant terrain plus, in a region with an own settlement, the terrains of the settlement tile and its neighbours. Base yields come from `welt.json` (Holz and Stein fold into Material), scaled by the world's `yieldFactor` per terrain, season and resource plus `yield.mod`, never below 0. Clans are placed greedily, resources in world order, each into the free slot with the highest yield. A clan assigned to `research` yields research points, `hueten` and `adepten` are read by their modules. Without a new assignment the previous one stays. Every loss of clans (famine, settlers, raids, events) takes the lost clans off the standing assignment at once, activities first, then resources, Nahrung last, each group in id order, so the assignment never exceeds `population.core`.
+Each controlled region offers `RULES.slotsPerRegion` work slots. Each clan assigned to a resource works one slot and harvests the best base yield of the region's land once, where the land is the dominant terrain plus, in a region with an own settlement, the terrains of the settlement tile and its neighbours. Base yields come from `welt.json` (Holz and Stein fold into Material), scaled by the world's `yieldFactor` per terrain, season and resource plus `yield.mod`, never below 0. Clans are placed greedily, resources in world order, each into the free slot with the highest yield. A clan assigned to `research` yields research points, and `hueten` tends the herds of the Lebensweise module. The valid labour keys of a people are `labourKeys(state, env, pid)` in `engine/core/economy.js`, the resources some terrain yields or a standing `yield.mod` produces, then `research` and `hueten`. Any other key with clans on it is refused (`target` with reason `not-labour`), and `idle_labour` warns of clans without assignment and of clans the land has no free slot or yield for. A stored assignment on a key outside the list is moved to `research` by `migrate()` at the next transition. Without a new assignment the previous one stays, and the check applies to it as well. Every loss of clans (famine, settlers, raids, events) takes the lost clans off the standing assignment at once, activities first, then resources, Nahrung last, each group in id order, so the assignment never exceeds `population.core`.
 
 ### Order of a season's economy
 
@@ -180,7 +180,7 @@ A people collapses when it has no settlement or when `population.core` falls bel
 | `resolving` | `seal` | orders locked, missing AI drafts filled by the fallback policy, world event rolls of AI peoples drawn, the phase A task for the world agent written | waits |
 | `agents` | `apply` | the season is resolved, the phase B tasks written | already plans the next turn |
 
-A new campaign starts in turn 0 in phase `agents`. `seal` records a hash of every sealed draft in `state.sealed`, and `apply` resolves exactly those drafts or refuses with `tamper`.
+A new campaign starts in turn 0 in phase `agents`. `seal` records a hash of every sealed draft in `state.sealed`, which nothing compares since 14 October 2026. The phase gates keep drafts closed between `seal` and `apply`, and a draft file restored after a crash no longer blocks the season.
 
 `apply` reads `S0` everywhere and writes into a clone in this order (`tc.step`).
 
@@ -196,7 +196,7 @@ A new campaign starts in turn 0 in phase `agents`. `seal` records a hash of ever
 10. `bestimmung`. Collapse, milestones, victory (section 13).
 11. `finalize`. Derived values, report, views and tasks, `turn + 1`, `rev + 1`, phase `agents`.
 
-Found, migrate and destiny adoption are re-checked at resolution on the full state, because the draft check ran on the projection. A founding blocked by a hidden owner returns its costs (`order.blocked`).
+Found, migrate and destiny adoption are re-checked at resolution on the full state, because the draft check ran on the projection. A founding blocked by a hidden owner returns its costs (`order.blocked`). A build or recruitment in a settlement another people took earlier in the same season is skipped with a notice (`build.skipped`, `recruit.skipped`), and its costs are spent. A failed explore still reveals the radius-1 disc around its target. Attack and raid probes are computed on the attacker's projection, which lacks the defender's developments and stats, so a defender's hidden defence does not count yet.
 
 ## 15 Event log and origin
 

@@ -54,7 +54,7 @@ Code comments and tests still cite documents that this knowledge base replaced. 
 
 ## Versions
 
-The schema version of these documents is the `version` field of this index, and the other documents inherit it. Independently versioned contracts are `SCHEMA_VERSION` in `engine/schemas/index.js`, `RULES_VERSION` in `engine/core/rules.js` and the `format` and `version` fields of every campaign file ([data-contracts.md](data-contracts.md)).
+The schema version of these documents is the `version` field of this index, and the other documents inherit it. Independently versioned contracts are `SCHEMA_VERSION` in `engine/schemas/index.js`, `JOURNAL_FORMAT` in `engine/cli.mjs` and the `format` and `version` fields of every campaign file ([data-contracts.md](data-contracts.md)). `RULES_VERSION` in `engine/core/rules.js` is recorded but refuses nothing.
 
 ## Outside this folder
 

@@ -22,7 +22,7 @@ The data contracts of RealmCraft are the schemas under `engine/schemas/`. Where 
 ## Versions and evolution
 
 - `SCHEMA_VERSION` in `engine/schemas/index.js` moves when a contract changes incompatibly. It stands at 2 since the amendment of 3 October 2026 (band ids, accent tokens, stricter proposal and order id patterns). No persisted campaign predates it, so the per-file versions stay 1.
-- `RULES_VERSION` in `engine/core/rules.js` moves when a kernel constant changes the outcome of stored campaigns.
+- `RULES_VERSION` in `engine/core/rules.js` is information only. It is copied into new campaigns and refuses nothing, because no path updates a stored campaign's `rulesVersion`. A kernel behaviour change shows only in `replay` of older journals ([decisions.md](decisions.md), D25).
 - Changes after the first freeze are additive. A new state field is optional with a stated default, readers take it through one helper that supplies the default (`pfadeOf(people)`, `settingsOf(state)`), the kernel writes it on every write, and states written before stay valid. The exception is the core meter `zustimmung`, which the kernel has written since turn 0.
 - Existing campaigns must stay loadable. A schema or state change is additive or carries a migration, proven by a test on a fixture campaign built in a temporary directory.
 
@@ -60,7 +60,7 @@ The state holds references to world content and the mutable part of the map. Gen
 
 ## Draft
 
-`{ format, version, people, turn, baseRev, orders, assign, choices, venture, lead, mandate, rolls, withdrawn, sealed }`. Orders are `{ id, type, params }`, with order ids from `PATTERNS.orderId`, where `event` and the kernel subjects `life-N` and `hollow-N` are reserved. `assign` maps a resource key, `research` or a module activity to clans. `choices` maps an id of `pendingChoices` to an option id. `venture` and `lead` map order ids to `true` and to a council member. `rolls` maps probe ids (`T<turn>:<people>:<order id or event>`) to `{ value, fingerprint }`. `rolls` and `withdrawn` of the stored player draft hold every value rolled in the turn, so a probe keeps its first value ([rules-kernel.md](rules-kernel.md), section 6). A draft is stale only when `turn` differs from the state, `baseRev` is informational.
+`{ format, version, people, turn, baseRev, orders, assign, choices, venture, lead, mandate, rolls, withdrawn, sealed }`. Orders are `{ id, type, params }`, with order ids from `PATTERNS.orderId`, where `event` and the kernel subjects `life-N` and `hollow-N` are reserved. `assign` maps a valid labour key ([rules-kernel.md](rules-kernel.md), section 8) to clans. `choices` maps an id of `pendingChoices` to an option id. `venture` and `lead` map order ids to `true` and to a council member. `rolls` maps probe ids (`T<turn>:<people>:<order id or event>`) to `{ value, fingerprint }`. `rolls` and `withdrawn` of the stored player draft hold every value rolled in the turn, so a probe keeps its first value ([rules-kernel.md](rules-kernel.md), section 6). A draft is stale only when `turn` differs from the state, `baseRev` is informational.
 
 ## Content objects
 

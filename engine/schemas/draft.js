@@ -27,7 +27,7 @@ export const DRAFT_DEFS = Object.freeze({
     baseRev: int(0, 999999),
     orders: arr(obj({ id: ref('orderId'), type: ref('order'), params: { type: 'object' } }), 16),
     // Labour of the turn: groups (clans) per target, where a target is a
-    // resource key, "research" or a module activity ("hueten", "adepten").
+    // labour key of engine/core/economy.js labourKeys: a yielding resource, "research" or "hueten".
     // The sum must not exceed population.core (issue labour).
     assign: map(str(PATTERNS.key), int(0, 99)),
     // Answers to open event decisions: pendingChoices id -> option id.

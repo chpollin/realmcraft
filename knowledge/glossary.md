@@ -30,7 +30,7 @@ German project terms with their id in code where one exists and an English expla
 | Lager, Dorf | settlement kinds `lager`, `dorf` | Camp of a nomadic people that moves with it, and village of a settled people |
 | Weiderecht | module `lebensweise`, `RULES.campHold` | Grazing right, the hold a camp keeps on its region for a few turns after moving on |
 | Zug, Weiterziehen | order `migrate` | Migration of the camp to another tile |
-| Hüten, Adepten | activities `hueten`, `adepten` | Labour activities of a clan for herds and for a magic source |
+| Hüten | activity `hueten` | Labour activity of a clan for the herds |
 | Ansehen | `standing` | Standing of a people from 0 to 3 |
 | Lagewerte | `stats` | Stats from −2 to +3. In Hochland Verteidigung (defence), Mobilität (mobility) and Wohlstand (prosperity) |
 | Zustimmung | `meters.zustimmung` | Approval of the people, a kernel meter from −5 to 5 |
