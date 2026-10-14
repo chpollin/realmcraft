@@ -7,6 +7,7 @@ import { apply, createCampaign, emptyDraft, open, preview } from '../../../engin
 import { validateCampaign, validateProposal } from '../../../engine/content/validate.js';
 import { ingestProposal } from '../../../engine/harness/ingest.js';
 import { addPeople, createContext } from '../../../engine/core/log.js';
+import { registry } from '../../../engine/core/orders.js';
 import { hochland } from '../../fixtures/engine/k1/harness.js';
 
 const { env, library, holder } = hochland();
@@ -89,5 +90,47 @@ describe('fuzz findings', () => {
     assert.ok(res.ok);
     assert.deepEqual(res.state.peoples[pid].population.assigned, { nahrung: p.population.core });
     assert.ok(!validateCampaign(res.state).issues.some((i) => i.code === 'labour'));
+  });
+
+  it('a state saved with clans on keys that yield nothing moves them to research at the next transition', () => {
+    const state = structuredClone(createCampaign(env, { id: 'fuzz', seed: 7 }).state);
+    const pid = state.campaign.player;
+    const core = state.peoples[pid].population.core;
+    state.peoples[pid].population.assigned = { nahrung: core - 2, wissen: 1, adepten: 1 };
+    const res = open(state, env);
+    assert.ok(res.ok);
+    assert.deepEqual(res.state.peoples[pid].population.assigned, { nahrung: core - 2, research: 2 });
+    assert.ok(res.events.some((e) => e.kind === 'population.assign'), 'the move is logged');
+  });
+
+  it('a build order skips with a notice when another people took the settlement earlier in the season', () => {
+    const state = planning();
+    const pid = state.campaign.player;
+    const home = state.map.settlements.find((s) => s.people === pid);
+    const order = { id: 'o1', params: { development: 'x@1', settlement: home.id } };
+    const run = (edit) => {
+      const tc = createContext(structuredClone(state), env);
+      edit(tc.state);
+      const s = tc.state.map.settlements.find((x) => x.id === home.id);
+      assert.doesNotThrow(() => registry().build.def.resolve(tc, { pid }, order, null, { success: true, band: 'success' }));
+      assert.ok(tc.log.some((e) => e.kind === 'build.skipped'));
+      assert.deepEqual(s?.buildings ?? [], []);
+    };
+    run((st) => { st.map.settlements = st.map.settlements.filter((x) => x.id !== home.id); });
+    run((st) => { st.map.settlements.find((x) => x.id === home.id).people = Object.keys(st.peoples).find((p) => p !== pid); });
+  });
+
+  it('a failed explore still reveals the radius-1 disc', () => {
+    const state = planning();
+    const pid = state.campaign.player;
+    const tile = state.map.settlements.find((s) => s.people === pid).tile;
+    const tc = createContext(structuredClone(state), env);
+    registry().explore.def.resolve(tc, { pid }, { id: 'o1', params: { tile } }, null, { success: false, band: 'failure' });
+    const e = tc.log.find((x) => x.kind === 'map.explore');
+    assert.ok(e, 'a failed explore is logged');
+    assert.equal(e.change.after.radius, 1);
+    const none = createContext(structuredClone(state), env);
+    registry().explore.def.resolve(none, { pid }, { id: 'o1', params: { tile } }, null, { success: false, band: 'crit_fail' });
+    assert.ok(!none.log.some((x) => x.kind === 'map.explore'));
   });
 });

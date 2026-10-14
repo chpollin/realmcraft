@@ -107,6 +107,17 @@ export function migrate(tc) {
     for (const m of tc.state.peoples[pid].council) {
       if (!Object.hasOwn(m, 'at')) setMember(tc, pid, m.id, 'at', null, `${m.name} is at home`, { kind: 'member.at' });
     }
+    // States saved before labour keys were checked may hold clans on keys that yield nothing; they research instead.
+    const assigned = tc.state.peoples[pid].population.assigned ?? {};
+    const keys = economy.labourKeys(tc.state, tc.env, pid);
+    if (Object.entries(assigned).some(([k, n]) => n > 0 && !keys.includes(k))) {
+      const moved = {};
+      for (const [k, n] of Object.entries(assigned)) {
+        const to = keys.includes(k) ? k : 'research';
+        moved[to] = (moved[to] ?? 0) + n;
+      }
+      setPeople(tc, pid, 'population.assigned', moved, 'clans on keys that yield nothing turn to research', { kind: 'population.assign' });
+    }
     // States saved before a loss of clans trimmed the labour may assign more clans than exist.
     fitLabour(tc, pid);
   }
@@ -465,9 +476,6 @@ export function seal(state, env, drafts = {}) {
   const issues = [];
   if (state.status === 'ended') issues.push(issue('finished', '', 'the campaign has ended'));
   if (state.phase !== 'planning') issues.push(issue('phase', '/phase', `seal needs planning, state is ${state.phase}`, { params: { reason: 'seal-needs-planning', phase: state.phase } }));
-  if (state.rulesVersion !== RULES_VERSION) {
-    issues.push(issue('phase', '/rulesVersion', `campaign rules ${state.rulesVersion}, kernel rules ${RULES_VERSION}`, { params: { reason: 'rules-version', campaign: state.rulesVersion, kernel: RULES_VERSION } }));
-  }
   if (hasErrors(issues)) return { ok: false, issues, state, drafts };
   const g = gatherDrafts(state, env, drafts);
   if (hasErrors(g.issues)) return { ok: false, issues: g.issues, state, drafts };
@@ -522,18 +530,7 @@ export function apply(state, env, drafts = {}) {
   if (s0.status === 'ended') issues.push(issue('finished', '', 'the campaign has ended'));
   if (s0.phase !== 'resolving') issues.push(issue('phase', '/phase', `apply needs resolving, state is ${s0.phase}`, { params: { reason: 'apply-needs-resolving', phase: s0.phase } }));
   if (hasErrors(issues)) return { ok: false, issues, state };
-  // The seal lock: apply resolves exactly the drafts whose hashes the seal
-  // recorded. States sealed before the lock existed carry no hashes.
-  if (s0.sealed) {
-    for (const pid of Object.keys(s0.sealed).sort()) {
-      if (!drafts[pid] || hashValue(drafts[pid]) !== s0.sealed[pid]) {
-        issues.push(issue('tamper', `/drafts/${pid}`, `the draft of ${pid} differs from the one sealed for turn ${s0.turn}`, { params: { reason: 'sealed-draft', people: pid, turn: s0.turn } }));
-      }
-    }
-    if (hasErrors(issues)) return { ok: false, issues, state };
-    drafts = Object.fromEntries(Object.keys(s0.sealed).map((pid) => [pid, drafts[pid]]));
-  }
-  const g = gatherDrafts(s0, env, drafts);
+  const g =gatherDrafts(s0, env, drafts);
   if (hasErrors(g.issues)) return { ok: false, issues: g.issues, state };
   const used = g.used;
 

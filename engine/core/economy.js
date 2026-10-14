@@ -61,6 +61,20 @@ export function popCap(state, env, pid, standing = standingOf(state, env, pid)) 
 }
 
 /**
+ * The keys a clan can be put on for this people: the resources that some
+ * terrain yields or a standing yield.mod produces, in world order, then the
+ * activities a rule reads. Any other key would work for nothing.
+ */
+export function labourKeys(state, env, pid, standing = standingOf(state, env, pid)) {
+  const yielded = new Set();
+  for (const t of env.welt.terrains) {
+    for (const [k, v] of Object.entries(t.yields ?? {})) if (v > 0) yielded.add(worldResource(env, k));
+  }
+  for (const s of ofOp(standing, 'yield.mod')) if (s.effect.amount > 0) yielded.add(worldResource(env, s.effect.res));
+  return [...env.resourceIds.filter((r) => yielded.has(r)), ...RULES.activities];
+}
+
+/**
  * What each controlled region yields per working clan this season:
  * [{ region, terrain, terrains, yields: { res: n } }] in region id order. A
  * region's land is its dominant terrain plus, where the people has a

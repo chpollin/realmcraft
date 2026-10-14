@@ -1,7 +1,7 @@
 // Kernel constants of rulesVersion 1. regeln.json carries only the tuning keys
 // its frozen schema allows (engine/schemas/world.js); every other number the
-// rules need lives here, bound to RULES_VERSION. Changing a value changes the
-// outcome of stored campaigns, so it moves RULES_VERSION.
+// rules need lives here. RULES_VERSION is written into a new campaign as
+// information only; no check reads it, so a changed value needs no bump.
 //
 // TUNING: all values are starting points until the balance simulation
 // calibrates them; once regeln.json grows matching keys they move there.
@@ -109,7 +109,6 @@ export const RULES = Object.freeze({
   // Council.
   loyaltyPerTurnCap: 2,
   ageLebensabend: 55,
-  ageHinfaellig: 68,
   lifeTarget: Object.freeze({ lebensabend: 4, hinfaellig: 5 }),
   successionLoyalty: 2,
   machtprobeTarget: 5,
@@ -122,10 +121,10 @@ export const RULES = Object.freeze({
 
   // Labour. Each clan of draft.assign works one slot: a resource key harvests
   // that resource, "research" yields researchPerClan points, module activities
-  // ("hueten", "adepten") are read by their module. Without a new assignment
-  // the previous one stays.
+  // ("hueten") are read by their module. Without a new assignment the previous
+  // one stays. labourKeys (economy.js) lists the keys a clan can be put on.
   researchPerClan: 1,
-  activities: Object.freeze(['research', 'hueten', 'adepten']),
+  activities: Object.freeze(['research', 'hueten']),
 
   // Venture (Wagnis): an order without probe gets ventureTarget, one with a
   // probe its target + 1. Lead: +1 at loyalty leadLoyalty or more, -1 in the

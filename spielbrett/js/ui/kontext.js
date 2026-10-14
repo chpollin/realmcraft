@@ -11,6 +11,7 @@ import { budgetState, hintSlot, slotOf, slotName, SLOT_ICON } from './leiste.js'
 import { withTip } from './tip.js';
 import { portrait } from './portrait.js';
 import { unitReach } from '../data/options.js';
+import { labourKeys } from '../../../engine/core/economy.js';
 import { t } from '../i18n/index.js';
 import { province } from './provinz.js';
 import { tradeSection, renderHandel } from './handel.js';
@@ -238,7 +239,7 @@ function labour(api) {
   const { model, game } = api;
   const people = game.view.peoples[game.pid];
   const assign = { ...(game.draft.assign ?? people.population.assigned ?? {}) };
-  const keys = [...new Set([...game.env.regeln.resources.slice(0, 3).map((r) => r.id), ...Object.keys(assign)])];
+  const keys = labourKeys(game.view, game.env, game.pid);
   const total = Object.values(assign).reduce((a, n) => a + n, 0);
   const core = people.population.core;
   const locked = model.phase === 'A';

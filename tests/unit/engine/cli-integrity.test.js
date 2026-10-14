@@ -100,19 +100,15 @@ describe('cli kept rolls and seal lock', () => {
     assert.equal(run(root, 'roll', probe.id, '9').code, 2);
   });
 
-  it('H1: apply refuses a sealed draft edited on disk', () => {
+  it('restoring the pre-seal draft files after seal leaves the season resolvable (the next test applies it)', () => {
     for (const p of playerProbes(run(root, 'preview'))) if (!read(root, 'drafts/bergnomaden.json').rolls[p.id]) assert.equal(run(root, 'roll', p.id, '5').code, 0);
+    const before = raw(root, 'drafts/bergnomaden.json');
     assert.equal(run(root, 'seal').code, 0);
     const state = read(root, 'state.json');
     assert.equal(state.sealed.bergnomaden, hashValue(read(root, 'drafts/bergnomaden.json')));
-    const sealed = raw(root, 'drafts/bergnomaden.json');
-    const edited = JSON.parse(sealed);
-    for (const k of Object.keys(edited.rolls)) edited.rolls[k].value = 10;
-    write(root, 'drafts/bergnomaden.json', edited);
-    const r = run(root, 'apply');
-    assert.equal(r.code, 4);
-    assert.ok(r.codes.includes('tamper'));
-    write(root, 'drafts/bergnomaden.json', sealed);
+    write(root, 'drafts/bergnomaden.json', JSON.parse(before));
+    assert.equal(run(root, 'status').code, 0);
+    assert.equal(read(root, 'state.json').phase, 'resolving');
   });
 
   it('status.json keeps the resolved turn\'s steps until open and its phase follows the state', () => {

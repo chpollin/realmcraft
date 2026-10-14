@@ -79,6 +79,7 @@ test('recruit: at most floor(core / recruitPerCore) per season', () => {
   assert.deepEqual(errorsOf(state, env, [recruit('o1'), recruit('o2')]), []);
   assert.deepEqual(codes(errorsOf(state, env, [recruit('o1'), recruit('o2'), recruit('o3')])), ['slots']);
   state.peoples.hochweide.population.core = 2;
+  state.peoples.hochweide.population.assigned = { nahrung: 2 };
   assert.deepEqual(codes(errorsOf(state, env, [recruit('o1')])), ['slots'], 'a people of fewer than three clans cannot recruit');
 });
 
