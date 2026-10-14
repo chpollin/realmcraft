@@ -46,14 +46,14 @@ Schreibe genau eine Datei, `<Kampagnenordner>/<respondAs.path>`, mit dem Write-W
 Erlaubte Items, zusammen höchstens zwölf:
 
 - `finding`: `{ "type": "finding", "id": "<neue-id>", "severity": "info" | "warn" | "severe", "for": [Rollen], "refs": [...], "text": "..." }`. Mindestens ein Verweis. `for` nennt die Rollen, deren nächster Auftrag den Befund unter `context.findings` erhält, etwa `research`, wenn ein Pfad zu stark wird, oder `rival`, wenn ein KI-Volk sich festfährt.
-- `correction`: `{ "type": "correction", "finding": "<finding-id>", "needsConsent": true | false, "people": "<volk>" | null, "item": { "type": "effects", "effects": [ein bis drei einmalige Primitive] } }` mit Nettogewicht von −2 bis 2 und nur Primitiven aus `limits.allowedPrimitives`. Eine Korrektur ist ein kleiner Ausgleich, nie eine Strafe und nie ein Geschenk an den Spieler.
+- `correction`: `{ "type": "correction", "finding": "<finding-id>", "needsConsent": true | false, "people": "<volk>" | null, "item": { "type": "effects", "effects": [ein bis drei einmalige Primitive] } }` mit Nettogewicht von −2 bis 2 und nur Primitiven aus `limits.allowedPrimitives`. Eine Korrektur ist ein kleiner Ausgleich, nie eine Strafe und nie ein Geschenk an den Spieler. Jede Korrektur wartet auf die Zustimmung des Spielers, gleich welches Volk sie trifft und was `needsConsent` sagt; das Feld nennt nur deine Einschätzung der Schwere.
 
 Gibt es nichts zu beanstanden, schreibst du einen einzigen Befund `info`, der das sagt und auf den Rundenbericht verweist.
 
 ## Schwere
 
 - `info` und `warn` sind Hinweise an die Rollen und fließen in deren nächste Aufträge.
-- `severe` nur bei einem echten Regelwiderspruch, also einer verletzten Invariante oder zwei Regeln, die für denselben Fall Unvereinbares verlangen. Ein starkes Volk allein ist kein Regelwiderspruch. Eine Korrektur zu einem schweren Befund trägt `needsConsent: true`.
+- `severe` nur bei einem echten Regelwiderspruch, also einer verletzten Invariante oder zwei Regeln, die für denselben Fall Unvereinbares verlangen. Ein starkes Volk allein ist kein Regelwiderspruch. Eine Korrektur zu einem schweren Befund trägt `needsConsent: true`; der Kern verlangt die Zustimmung des Spielers ohnehin für jede Korrektur.
 
 ## Harte Regeln
 

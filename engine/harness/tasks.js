@@ -28,6 +28,7 @@ import { catalogueFor, orderContext, registry, slotCapacity } from '../core/orde
 import { homeSettlement, isAlive, kern, maxKnownTier, peopleIds, settingsOf, settlementsOf } from '../core/state.js';
 import { RULES } from '../core/rules.js';
 import { distance, parseKey } from '../world/index.js';
+import { canSwitchDestiny } from '../core/bestimmung.js';
 import { calendarOf } from '../core/calendar.js';
 import { pathOfTags, pathsOf, pathsView } from '../core/pfade.js';
 
@@ -227,11 +228,12 @@ function envelope(state, agent, people, extra) {
 }
 
 // Files an agent reads: its own projection and the projected events of the
-// season before; campaign-wide roles name the player's.
-function viewReads(state, pid) {
+// season before; campaign-wide roles name the player's. Only the research
+// agent resolves library content, so the others read no library.
+function viewReads(state, pid, { library = false } = {}) {
   const reads = [`view/${pid}.json`];
   if (state.turn > 0) reads.push(`view/${pid}/events/${stem(state.turn - 1)}.json`);
-  reads.push('library.json');
+  if (library) reads.push('library.json');
   return reads;
 }
 
@@ -257,7 +259,7 @@ function researchTask(state, env, library, pid, notes) {
   const open = openTier(people, { state: view, regeln: env.regeln, library, turn: state.turn });
   const reach = Math.min(maxTier, open + lim.aboveTier);
   return envelope(state, 'research', pid, {
-    read: viewReads(state, pid),
+    read: viewReads(state, pid, { library: true }),
     context: {
       phase: 'b',
       // Names, summaries and appearances are shown to the player.
@@ -270,6 +272,8 @@ function researchTask(state, env, library, pid, notes) {
       requests: pathsOf(env).length ? people.developments.requests.map((r) => ({ ...r, pfad: r.pfad ?? pathOfTags(env, r.tags) })) : people.developments.requests,
       pfade: pathsView(view, env, pid),
       candidates: people.developments.candidates.length,
+      // Whether a new destiny can be offered now (the practice has left the destiny).
+      destinySwitch: canSwitchDestiny(view, env, pid),
       known: people.developments.known.map((k) => k.ref),
       lebensweise: people.lebensweise,
       bestimmung: people.bestimmung ?? null,
@@ -284,6 +288,11 @@ function researchTask(state, env, library, pid, notes) {
       budget: budgetRows(reach),
     }),
   });
+}
+
+function researchCanAct(state, env, pid) {
+  const full = state.peoples[pid].developments.candidates.length >= env.regeln.tuning.limits.openCandidates;
+  return !full || canSwitchDestiny(state, env, pid);
 }
 
 function rivalTask(state, env, pid, notes) {
@@ -381,7 +390,8 @@ export function buildTasks(state, env, { library, phase = state.phase, notes = n
   const out = [];
   for (const pid of peopleIds(state)) {
     if (!isAlive(state, pid)) continue;
-    out.push(researchTask(state, env, lib, pid, notes));
+    // A full pool refuses every candidate; the kernel's own offers cover the people.
+    if (researchCanAct(state, env, pid)) out.push(researchTask(state, env, lib, pid, notes));
     if (state.peoples[pid].controller === 'ai') out.push(rivalTask(state, env, pid, notes));
     else out.push(councilTask(state, env, pid, notes));
   }
