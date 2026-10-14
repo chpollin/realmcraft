@@ -5,16 +5,17 @@
 // world package's cards. The module only arranges; every number on a card is
 // a logged change or a declared effect of the library card, never an estimate.
 
-import { seasonOf } from './adapter.js';
+import { deadlineText, seasonOf } from './adapter.js';
 import { signed } from './labels.js';
 
 const seqOf = (id) => Number(/-e(\d+)$/.exec(String(id))?.[1] ?? 0);
 
 // Icon of the image slot per event tag, first match wins. Icons all exist in icons.js.
 const TAG_ICON = [
+  ['magie', 'magie'], ['schau', 'magie'], ['dunkel', 'magie'],
   ['winter', 'frost'], ['wetter', 'frost'], ['herde', 'herde'], ['weide', 'herde'], ['angriff', 'raeuber'], ['beute', 'raeuber'],
   ['krieg', 'krieger'], ['handel', 'handel'], ['weg', 'handel'], ['verhandlung', 'handel'], ['salz', 'salz'], ['erz', 'erzader'],
-  ['magie', 'magie'], ['schau', 'magie'], ['dunkel', 'magie'], ['rat', 'rat'], ['siedlung', 'siedlung'], ['kontakt', 'rivalen'],
+  ['rat', 'rat'], ['siedlung', 'siedlung'], ['kontakt', 'rivalen'],
 ];
 export const iconForTags = (tags = []) => TAG_ICON.find(([tag]) => tags.includes(tag))?.[1] ?? 'chronist';
 
@@ -111,7 +112,7 @@ function choiceOf(pc, card, ctx, draft) {
   const { env, t, view } = ctx;
   return {
     choiceId: pc.id,
-    frist: seasonOf(env, t, pc.deadline),
+    frist: { ...seasonOf(env, t, pc.deadline), text: deadlineText(view, env, t, pc.deadline) },
     gewaehlt: draft?.choices?.[pc.id] ?? null,
     optionen: pc.options.map((id) => {
       const o = card?.options?.find((x) => x.id === id);
