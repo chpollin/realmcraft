@@ -47,7 +47,7 @@ import { handleWorlds } from './server/worlds.mjs';
  *                                           label (string, null for an autosave), auto (null or
  *                                           { reason: 'load', slot }), campaign, turn, season,
  *                                           year, phase, status, rev, created, stateHash,
- *                                           journalHead, world: { id, hash } }. The label is
+ *                                           world: { id, hash } }. The label is
  *                                           the player's text and is shown as text only.
  *   POST /api/campaigns/<cid>/saves { label }
  *                                           `cli save`, label 1 to 80 characters without control

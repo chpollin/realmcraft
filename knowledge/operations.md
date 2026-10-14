@@ -62,7 +62,7 @@ Without the board the player can name orders to the game master, who previews th
 node engine/cli.mjs status --campaign <cid> --json        # phase, turn, season, stocks, open probes, tasks
 node engine/cli.mjs preview --as <people> --campaign <cid> --json
 node engine/cli.mjs tasks --campaign <cid> --json
-node engine/cli.mjs replay --campaign <cid>                # full proof of the campaign
+node engine/cli.mjs replay --campaign <cid>                # re-runs the journal; proof only on the kernel that wrote it
 node engine/cli.mjs validate welten/hochland               # world package
 node engine/cli.mjs budget <file>                          # budget breakdown of a development or card
 ```
@@ -95,19 +95,19 @@ A load restores the save in place and keeps the files it replaces as `autosave-<
 
 | Symptom | Meaning | Action |
 |---|---|---|
-| exit 4 with `tamper` | a campaign file was changed outside the kernel | do not repeat the step and do not edit further. Run `replay` to see where the files diverge from the journal and report to development |
+| exit 4 with `tamper` | `state.json` or `library.json` was changed outside the kernel | do not repeat the step and do not edit further. Report to development. A load of a save from before the change restores a consistent campaign |
 | warning `cli.recovered` | an interrupted commit was rolled forward from its journal entry | nothing, the transition is complete |
-| exit 4 with `cli.interrupted` | an interrupted commit could not be repeated | read `status`, run `replay`, report to development |
+| exit 4 with `cli.interrupted` | an interrupted commit could not be repeated | read `status` and report to development |
 | warning `cli.downstream` | a view, report or text file after the commit could not be written | the state is committed. The next transition rewrites the derived files |
 | exit 4 with `cli.stale_rev` or `phase` | wrong phase or a newer revision | read `status` and continue from the actual phase, `/zug` resumes an interrupted turn |
 | exit 4 with `cli.world_drift` | the world package changed | `repin` as above |
 | exit 4 with `cli.turn_running` | save or load during an active `/zug` run | finish the turn. After a crashed run, `node tools/harness/run-marker.mjs end --campaign <cid>` |
 | exit 4 with `cli.locked` | another command holds the campaign lock | repeat when it has finished |
 | warning `cli.recovered` with reason `load-completed` or `load-dropped` | a load was interrupted and the next command completed or dropped it | nothing. A completed load names its autosave |
-| exit 4 with `tamper` on `load` | the save differs from its manifest or journal | load another slot. The campaign is unchanged |
+| exit 4 with `tamper` on `load` | the save differs from its manifest or its journal head | load another slot. The campaign is unchanged |
 | an agent hangs | a phase B step does not end | `node tools/harness/status-note.mjs step <agent>-<people or all> failed --summary "<reason>" --campaign <cid>` and continue, the kernel uses the fallback |
 | the board shows an outdated agent status | status and files disagree | `node tools/harness/status-note.mjs sync --campaign <cid>` |
-| a lock file remains after a crash | `.campaign.lock` or another `.<name>.lock` in the campaign folder nothing. A lock whose process is gone or which is older than its stale limit is broken by the next writer, an empty or unreadable lock after 2 seconds |
+| a lock file remains after a crash | `.campaign.lock` or another `.<name>.lock` in the campaign folder | nothing. A lock whose process is gone or which is older than its stale limit is broken by the next writer, an empty or unreadable lock after 2 seconds |
 
 ## Boundaries
 

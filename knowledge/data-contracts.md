@@ -44,7 +44,7 @@ The data contracts of RealmCraft are the schemas under `engine/schemas/`. Where 
 
 `welt.json` is validated by `engine/world` (required keys in `WELT_REQUIRED_KEYS`). `node engine/cli.mjs schema <name>` prints any schema as JSON.
 
-Files without a schema of their own are `world.lock.json`, `log/journal.json` (hash chain, entries of format 2 carry `kernel`, `prev`, `hash`, `libraryCount`, `libraryHash`, `draftsHash` and `worldHash`, the first chained entry after an older journal carries `base` with an anchor, and entries of an earlier kernel also carry `rolls` with count and hash of a roll ledger `rolls.json` that the CLI no longer reads), `anchors/` (anchor states of `repin` and of the chain start), `run.json` and the save manifests (section Saves).
+Files without a schema of their own are `world.lock.json`, `log/journal.json`, `anchors/` (anchor states of `repin` and of the first entry after a journal of format 1), `run.json` and the save manifests (section Saves). A journal entry is `{ op, turn, revAfter, hashAfter, input, kernel, libraryCount, libraryHash }`, where `kernel` is the journal format `JOURNAL_FORMAT` (2) and the first entry after a format-1 journal carries `base` with an anchor. Entries written before 14 October 2026 also carry `prev`, `hash`, `draftsHash` and `worldHash` of the retired hash chain, and older ones `rolls` of the retired roll ledger. The CLI reads and ignores these fields.
 
 ## Campaign state
 
@@ -165,12 +165,11 @@ A save lives in `saves/<slot>/` of its campaign, with the copy of the campaign f
   campaign, turn, season, year, phase, status, rev,
   created,                     // ISO time
   stateHash,                   // kernel hash of the saved state
-  journalHead,                 // hash of the last journal entry of the copy
   world: { id, hash },         // the package hash the copy is pinned to
 }
 ```
 
-The CLI answers `save` with `{ save: manifest }`, `saves` with `{ saves: [manifest] }` newest first, and `load` with `{ slot, autosave, turn, phase, status, rev, stateHash, drift }`. Refusals are `cli.missing_input` (no `--name` or `--slot`, exit 3), `format` with reason `label`, `slot-id` or `fork-unsupported` (exit 2), `cli.no_save` (exit 3), `phase` with reason `save-needs-planning` or `load-needs-planning`, `cli.turn_running` while `run.json` is active, `cli.locked` while another command holds the campaign lock, and `tamper` with reason `save-edited` or `save-campaign` for a copy that fails its checks (all exit 4). Warnings are `cli.world_drift` with reason `save-world` after loading a save of another package, and `cli.recovered` with reason `load-completed` or `load-dropped` after an interrupted load.
+The CLI answers `save` with `{ save: manifest }`, `saves` with `{ saves: [manifest] }` newest first, and `load` with `{ slot, autosave, turn, phase, status, rev, stateHash, drift }`. Refusals are `cli.missing_input` (no `--name` or `--slot`, exit 3), `format` with reason `label`, `slot-id` or `fork-unsupported` (exit 2), `cli.no_save` (exit 3), `phase` with reason `save-needs-planning` or `load-needs-planning`, `cli.turn_running` while `run.json` is active, `cli.locked` while another command holds the campaign lock, and `tamper` with reason `save-edited` or `save-campaign` for a copy whose state fails the schema, differs from the manifest's `stateHash` or from its own journal head, or belongs to another campaign (all exit 4). Manifests written before 14 October 2026 also carry `journalHead`, which the CLI ignores. Warnings are `cli.world_drift` with reason `save-world` after loading a save of another package, and `cli.recovered` with reason `load-completed` or `load-dropped` after an interrupted load.
 
 The dev server relays these commands through `GET` and `POST /api/campaigns/<cid>/saves` and `POST /api/campaigns/<cid>/load`, whose answers carry the CLI fields above plus `ok`, `exit` and `issues`. The route table in `serve.mjs` is the endpoint reference ([architecture.md](architecture.md)). Bodies are JSON objects of at most 1 KB without other fields. Errors answer `{ error, issues }` with 400 for an invalid field, 404 for an unknown campaign or slot, 409 for the phase, a running turn or a held lock, and 413 for a larger body.
 

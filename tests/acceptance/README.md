@@ -25,7 +25,7 @@ Environment variables:
 | `01-lifecycle.test.js` | new, status, preview, seal, apply, open | Regelkern sections 3, 14, 17 |
 | `02-determinism.test.js` | identical state and reports for identical input, replay, stale `--expect-rev` | Regelkern sections 1 and 17 |
 | `03-probes.test.js` | target, modifiers, probability, roll_stale, natural 1 and 10 | Regelkern section 6 |
-| `04-economy.test.js` | invariants over 50 seasons with the fallback policy | Regelkern sections 3 and 8 |
+| `04-economy.test.js` | invariants over ten seasons with the fallback policy | Regelkern sections 3 and 8 |
 | `05-agents.test.js` | tasks, idempotent ingest, stale and value-carrying proposals, power budget | Agentenvertrag, Regelkern section 10 |
 | `06-fog.test.js` | no foreign stocks or drafts in anything shown to the player | Regelkern section 16 |
 | `07-phases.test.js` | locked orders in resolving, phase guards of seal, apply and open | Regelkern section 14 |

@@ -223,12 +223,12 @@ Every state change, whether from resolution, an ingested proposal or a player de
 | `ingest [<proposal file>] [--consent <proposalId>]` | ingests proposals |
 | `validate <path> [--campaign <cid> or --world <id>]` | validates a world folder, development, card, destiny, proposal, draft or campaign |
 | `budget <file>` | budget breakdown |
-| `replay [--to <turn>]` | replays the journal from `new` or the latest anchor and compares hashes |
+| `replay [--to <turn>]` | replays the journal from `new` or the latest anchor and compares hashes, a debugging tool that matches only on the kernel behaviour that wrote the journal |
 | `repin` | pins the campaign to the current world package |
 | `save --name <label>`, `saves`, `load --slot <slot>` | named saves inside the campaign ([data-contracts.md](data-contracts.md), Saves) |
 | `schema <name>` | prints a schema |
 
-Exit codes are 0 ok, 1 internal error, 2 rejected or invalid, 3 missing input, 4 phase, revision, world or tamper conflict and 5 replay mismatch. Every transition (`new`, `seal`, `apply`, `open`, `ingest`, `repin`) appends to the hash chain `log/journal.json`, a guard before each transition checks chain, state hash, library prefix and world hash, one campaign lock serialises transitions, rolls and stored previews, and an interrupted commit is rolled forward by the next transition ([architecture.md](architecture.md)).
+Exit codes are 0 ok, 1 internal error, 2 rejected or invalid, 3 missing input, 4 phase, revision, world or tamper conflict and 5 replay mismatch. Every transition (`new`, `seal`, `apply`, `open`, `ingest`, `repin`) appends an entry to `log/journal.json`, a guard before each transition checks the state hash and library prefix against the last entry and the world package against `world.lock.json`, one campaign lock serialises transitions, rolls and stored previews, and an interrupted commit is rolled forward by the next transition ([architecture.md](architecture.md)).
 
 ## 18 Issues
 
