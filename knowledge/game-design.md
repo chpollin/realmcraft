@@ -12,12 +12,12 @@ created: 2026-10-03
 updated: 2026-10-03
 authors: [Christopher Pollin]
 generated-with: Claude Code (Claude Opus 5.5)
-related: [vision, rules-kernel, decisions, playtests, plan-m1, world-packages]
+related: [vision, rules-kernel, decisions, playtests, world-packages]
 ---
 
 # Game Design
 
-How a season of RealmCraft plays, what the player decides and why the mechanics look the way they do. The binding rules and formulas are in [rules-kernel.md](rules-kernel.md), the intentions in [vision.md](vision.md). Where M1 changes the design, the change is named and specified in [plan-m1.md](plan-m1.md).
+How a season of RealmCraft plays, what the player decides and why the mechanics look the way they do. The binding rules and formulas are in [rules-kernel.md](rules-kernel.md), the intentions in [vision.md](vision.md). The research paths are specified in [rules-kernel.md](rules-kernel.md), section 8.
 
 ## Consequences before the decision
 
@@ -28,14 +28,14 @@ Every decision shows its consequences where they act before it is fixed ([decisi
 A turn is one season and passes three phases.
 
 1. Planning. The player assigns clans to work, chooses one main action and the minor actions the slots allow, sets the research target and uses free actions such as talks or a first Machtprobe. For every probe the board shows target, every modifier with its source and the probability, then the player rolls 1d10 on the board. The player also rolls the world event of the own people, whose band is thereby fixed before resolution.
-2. Resolution. "End turn" seals the orders. The world agent writes an event card for each people's band, the validator checks it, and the kernel resolves the season in a fixed order ([rules-kernel.md](rules-kernel.md), section 4).
+2. Resolution. "End turn" seals the orders. The world agent writes an event card for each people's band, the validator checks it, and the kernel resolves the season in a fixed order ([rules-kernel.md](rules-kernel.md), section 14).
 3. Agents. Research, council, rivals and chronicler work in parallel while the player plans the next season. Their accepted proposals appear as new candidates, council voices, destiny offers and chronicle. The rival agents deliver the AI peoples' orders for the next season.
 
 Every change carries its origin (kernel, agent or player) with a reason. The board shows for every value where it comes from and lists the changes of the season.
 
 ## Game master, turn workers and judges
 
-The game master is the Claude Code main session ([decisions.md](decisions.md), D12 and D14). It starts the turn with `/zug`, dispatches the tasks in parallel, keeps the overall narrative, decides conflicts between proposals and releases the turn. The turn workers run on the faster model, the world agent as the only blocking step, council, rivals, research and chronicler in parallel afterwards. After the turn the judges run in the background on the stronger model. The coherence judge finds contradictions with chronicle, world and characters, the balance judge finds runaway peoples, dominant paths and extreme stocks, and the narrative judge checks arc, dropped threads and destinies every fourth turn or at a chapter change and condenses the campaign memory. Judges set no values. Light findings are meant to flow into the next tasks (not yet wired), severe findings (real rule contradictions) are put to the player before the next turn ([agents-harness.md](agents-harness.md)).
+The game master is the Claude Code main session ([decisions.md](decisions.md), D12 and D14). It starts the turn with `/zug`, dispatches the tasks in parallel, keeps the overall narrative, decides conflicts between proposals and releases the turn. The turn workers run on the faster model, the world agent as the only blocking step, council, rivals, research and chronicler in parallel afterwards. After the turn the judges run in the background on the stronger model. The coherence judge finds contradictions with chronicle, world and characters, the balance judge finds runaway peoples, dominant paths and extreme stocks, and the narrative judge checks arc, dropped threads and destinies every fourth turn or at a chapter change and condenses the campaign memory. Judges set no values. Light findings flow into the next tasks of the roles they name, severe findings (real rule contradictions) are put to the player before the next turn ([agents-harness.md](agents-harness.md)).
 
 ## People and council
 
@@ -62,9 +62,9 @@ The tree is not given. It grows out of the practice of the people.
 
 Tiers and gates keep growth in frame. A tier opens for a people only when it knows enough developments of the tier below, has enough clans and settlements and the world is old enough. Research gains a base rate, labour, research modifiers and Wissen burned from stock each season and flows into one project. Its cost grows with the number of known developments.
 
-### Paths and achievements from M1
+### Paths and achievements
 
-From M1 research is organised in six fixed paths per domain, Nahrung (food), Gemeinschaft (community), Militär (military), Werk (craft and industry), Erkenntnis (knowledge) and Magie (magic). Each path has tiers matching the kernel tiers. Concrete items on a path are achievements (Errungenschaften), which are the existing development objects, generated by agents from the practice of the people and priced by the power budget, never a fixed tree. Research points come from the people's Wissen each season and form a research budget beside the action slots. Higher-tier achievements cost more points, and research accumulates over seasons. A path's tier rises with its completed achievements and gates higher tiers on that path. Magie opens only when the practice of the people touches magic ([decisions.md](decisions.md), D16, [playtests.md](playtests.md), entries 8 to 11).
+Research is organised in six fixed paths per domain, Nahrung (food), Gemeinschaft (community), Militär (military), Werk (craft and industry), Erkenntnis (knowledge) and Magie (magic). Each path has tiers matching the kernel tiers. Concrete items on a path are achievements (Errungenschaften), which are the existing development objects, generated by agents from the practice of the people and priced by the power budget, never a fixed tree. Research points come from the people's Wissen each season and form a research budget beside the action slots. Higher-tier achievements cost more points, and research accumulates over seasons. A path's tier rises with its completed achievements and gates higher tiers on that path. Magie opens only when the practice of the people touches magic ([decisions.md](decisions.md), D16, [playtests.md](playtests.md), entries 8 to 11).
 
 ## Modules
 
@@ -95,7 +95,7 @@ Every people has a destiny with three or four milestones ([decisions.md](decisio
 
 A people that changes its direction can adopt a new destiny once its practice has left the old one for four seasons. Research proposes destinies that fit the new practice, and without agents they come from the world package. Adoption costs standing and the loyalty of those attached to the old destiny. The destinies of rivals are hidden until revealed.
 
-A people collapses when it has no settlement left or too few clans. The game mode is competition. An open chronicle without victory may follow later. M1 adds victory and defeat screens with a campaign summary ([decisions.md](decisions.md), D21).
+A people collapses when it has no settlement left or too few clans. The game mode is competition. An open chronicle without victory may follow later. Victory and defeat screens show a campaign summary ([decisions.md](decisions.md), D21).
 
 ## Fairness and protection against value drift
 

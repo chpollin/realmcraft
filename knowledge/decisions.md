@@ -12,12 +12,12 @@ created: 2026-10-03
 updated: 2026-10-03
 authors: [Christopher Pollin]
 generated-with: Claude Code (Claude Opus 5.5)
-related: [vision, game-design, rules-kernel, agents-harness, plan-m1, journal]
+related: [vision, game-design, rules-kernel, agents-harness, journal]
 ---
 
 # Decisions
 
-Standing fundamental decisions of the rebuild with date, decision, reason, consequences and the occasion to revisit them. A revision gets a new entry that names the old one. What follows from them is specified in [game-design.md](game-design.md), [rules-kernel.md](rules-kernel.md), [agents-harness.md](agents-harness.md) and [plan-m1.md](plan-m1.md).
+Standing fundamental decisions of the rebuild with date, decision, reason, consequences and the occasion to revisit them. A revision gets a new entry that names the old one. What follows from them is specified in [game-design.md](game-design.md), [rules-kernel.md](rules-kernel.md), [agents-harness.md](agents-harness.md) and [frontend.md](frontend.md).
 
 ## Earlier decisions of 3 October 2026
 
@@ -41,9 +41,9 @@ Standing fundamental decisions of the rebuild with date, decision, reason, conse
 ### D1 One turn-based game replaces all earlier games
 
 - Date 2026-10-03.
-- Decision. One turn-based game replaces Winter, Nachtmeer, the real-time plan and the chat game-master procedure. One turn is one season. The old games stay in the local branch `archiv/vor-neuaufbau` and are removed from `main` once the game is playable.
+- Decision. One turn-based game replaces Winter, Nachtmeer, the real-time plan and the chat game-master procedure. One turn is one season. The old games are removed from `main` and kept in the git history.
 - Reason. Four game forms with their own rules, saves and surfaces shared little code. The campaigns showed that rules grow during play, but without a frame they drift and text contradicts number. A kernel with checkable rules keeps the growth and removes the drift. The season as turn comes from all campaigns and carries winter pressure and life rolls.
-- Consequence. The hybrid Markdown save, `js/parse.js` and the game-master role of `CLAUDE.md` are dropped. The removal of the legacy code is open.
+- Consequence. The hybrid Markdown save, `js/parse.js` and the game-master role of `CLAUDE.md` are dropped. The legacy code was removed during M1 ([journal.md](journal.md)).
 - Revisit when the owner's acceptance fails in principle.
 
 ### D2 Generated, growing hex world
@@ -160,7 +160,7 @@ Standing fundamental decisions of the rebuild with date, decision, reason, conse
 
 ## Milestone M1, owner decisions of 3 October 2026
 
-The owner settled the open questions for M1 as follows. Each can be revised by the owner. D16 to D21 are the decisions M1-1 to M1-6 of [plan-m1.md](plan-m1.md) in the same order, and the plan holds their binding contracts.
+The owner settled the open questions for M1 as follows. Each can be revised by the owner. D16 to D21 are the decisions M1-1 to M1-6 of the former M1 plan in the same order. Their contracts stand in [rules-kernel.md](rules-kernel.md) (paths, issues), [data-contracts.md](data-contracts.md) (view additions, settings) and [frontend.md](frontend.md) (labels, audio).
 
 ### D16 Research paths and achievements
 
@@ -205,7 +205,7 @@ The owner settled the open questions for M1 as follows. Each can be revised by t
 ### D23 Knowledge base as project specification
 
 - Date 2026-10-03, revises E1.
-- Decision. `knowledge/` holds the specification and architecture of the project as a Promptotyping knowledge base in English. The memory of the former game-master campaigns is removed from `main` and stays in the branch `archiv/vor-neuaufbau`. `docs/` is dissolved into `knowledge/` except for legacy documents that legacy code still references.
+- Decision. `knowledge/` holds the specification and architecture of the project as a Promptotyping knowledge base in English. The memory of the former game-master campaigns is removed from `main` and kept in the git history. `docs/` is dissolved into `knowledge/`.
 - Reason. The owner wants one place that holds the whole specification, and the old campaigns are no longer played.
 
 ### D24 Named saves inside the campaign

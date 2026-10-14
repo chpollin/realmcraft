@@ -60,7 +60,7 @@ Details in [knowledge/testing.md](knowledge/testing.md).
 - `knowledge/` specification, architecture, decisions, playtests, handoff and journal.
 - `campaigns/` running campaigns, private and ignored by git.
 
-The earlier games and the old savegame dashboard are preserved in the git history and the local branch `archiv/vor-neuaufbau`.
+The earlier games and the old savegame dashboard are preserved in the git history.
 
 ## Promptotyping
 

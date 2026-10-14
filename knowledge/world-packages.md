@@ -54,9 +54,30 @@ Hochland is a highland of lakes, moor, meadow, heath, forest, alpine pasture, mo
 
 The content implements the developments of the worked path in [game-design.md](game-design.md). The start endowment holds the ways of life `nomadisch` and the institution `sippenrat`. The pool holds, among others, the way of life `sesshaft`, the techniques `filzjurten`, `saumpfad`, `strassenbau`, `salpetersieden` and `pulverwall`, the buildings `hochweide-terrassen`, `markt-am-pass` and `steinmauer`, the units `speertraeger` and `bergschuetzen`, the disciplines `rauchschau`, `bannfeuer` and `blutritus`, and the institutions `geleitrecht`, `schuldknechtschaft` and `schwarzer-zirkel`. The destinies besides the start destinies are `herr-der-paesse`, `uneinnehmbare-feste`, `herrschaft-der-schauenden`, `hegemonie` and `bund-der-taeler`.
 
-## Paths from M1
+## Paths
 
-M1 adds an optional `pfade` block to `regeln.json` with the paths of the world, their tags, an opening condition per path, the number of completed achievements that unlocks each path tier and a fallback path. A world without the block has no paths and researches as before. Hochland ships the six paths `nahrung`, `gemeinschaft`, `militaer`, `werk`, `erkenntnis` and `magie`, of which only `magie` waits for a practice condition, with `gemeinschaft` as fallback. The contract, the tag lists and the path tier rule are in [plan-m1.md](plan-m1.md). World labels gain a key `pfad.<id>` per path and English label files beside the German ones ([decisions.md](decisions.md), D16 and D17).
+`regeln.json` may carry a `pfade` block, validated by `engine/schemas/world.js`, with the paths of the world in wheel order, their tags, an opening condition per path, the number of completed achievements that unlocks each path tier and a fallback path. A world without the block has no paths. The rules that read the block are in [rules-kernel.md](rules-kernel.md), section 8, Paths.
+
+```js
+pfade: {
+  paths: [{ id, tags: [tag, 1..16], opens: null or { practice: [tag, 1..8], min: 1..99 } }, 1..8],
+  unlock: [int 0..20, 1..5],   // unlock[k-1] achievements of tier k-1 or higher open tier k, unlock[0] is 0
+  fallback: pathId,            // path of an achievement whose tags meet no path
+}
+```
+
+The validator checks unique path ids, every tag in the vocabulary, a `fallback` that names a path, `unlock[0] === 0` and a world label `pfad.<id>` for every path. Hochland ships six paths, in this order, which is also the tie-break order. `unlock` is `[0, 2, 2, 2, 2]` and `fallback` is `gemeinschaft`. Part of the Hochland content names its path in `pfad`, the rest takes it from its tags, and for `sesshaft` and `saumpfad` the tie rule decides.
+
+| Path | Tags | Opens |
+|---|---|---|
+| `nahrung` | nahrung, weide, herde, winter, wetter, bleiben, zug | always |
+| `gemeinschaft` | ordnung, rat, bund, verhandlung, siedlung, machtprobe, unfreiheit, vertragsbruch | always |
+| `militaer` | angriff, verteidigung, befestigung, belagerung, hinterhalt, krieg, fuss, schuetzen, beute, befohlen | always |
+| `werk` | bau, erz, pulver, weg, glut, salz, markt, handel | always |
+| `erkenntnis` | erkundung, wandel, bestimmung | always |
+| `magie` | magie, schau, feuer, dunkel, opfer | practice over the same tags, min 1 |
+
+World labels carry a key `pfad.<id>` per path, and English label files stand beside the German ones ([decisions.md](decisions.md), D16 and D17).
 
 ## Balance of M1
 
@@ -70,7 +91,20 @@ The live judges, the budget review and the balance simulation (`npm run sim:bala
 - Surplus and scarcity. `salzlecke` turns salt into herds, `raeucherkammer` herds into winter food, `almkaeserei` herds into food the year round and `rennofen` ore into material.
 - Exploration in agent proposals is a matter of the research agent's instructions (lane H). In the fallback, exploring is one minor order beside founding, building, research and the care of the council.
 
-The fallback policy (`engine/ai/fallback.js`) decides by the weights of its profile plus the nature of its people (Wesensart and Ausrichtung of the template), declines candidates its leanings reject, keeps a winter food reserve, puts clans the land cannot employ on research or the herds, founds settlements once it can spare a clan, moves a camp or a unit towards free ground when nothing lies within founding reach, uses minor discipline applications and honours aggrieved council members. Open findings of the simulation are the convergence of cheap tier 1 achievements across peoples, ore at its cap for the nomads, the rarity of a finished destiny within forty seasons and the absence of wars under the fallback, so that battles and the defence options are not measured by the simulation.
+The fallback policy (`engine/ai/fallback.js`) decides by the weights of its profile plus the nature of its people (Wesensart and Ausrichtung of the template), declines candidates its leanings reject, keeps a winter food reserve, puts clans the land cannot employ on research or the herds, founds settlements once it can spare a clan, moves a camp or a unit towards free ground when nothing lies within founding reach, uses minor discipline applications and honours aggrieved council members.
+
+## What the simulation shows
+
+The audit of 13 October 2026 ran the simulation over 12 seeds of 40 seasons and 9 seeds of 80 seasons on `main` at `9dc350a`, with probes of the kernel loop. Every seat played the fallback policy on pool content, so these findings describe agentless play. Agent candidates and the owner's own choices were not measured.
+
+- The kernel stays robust and no people runs away. No apply failed, no state was invalid, and population, known developments and regions stayed close between the peoples.
+- Campaigns rarely end. Regions stay near one or two against the `expected.regions` of three, the territorial milestones (`weiden`, `paesse`, three villages) are almost never reached, and one campaign in twenty-one ended in a victory. Expansion works where a unit walks ahead, because founding is anchored on units as well as settlements. A settled people without units, Talbund under the fallback, finds no free region within `foundRange` of its single settlement, partly because the three peoples start in adjacent regions. Whether the owner's seat can expand by recruiting and walking a unit out is not measured.
+- Peoples converge over long runs. By eighty seasons seventeen of the thirty-seven pool achievements are held by every people, which is pool exhaustion. In mid-game, choices still separate peoples, with clearly different known sets at forty seasons when only the player profile varies on a fixed seed.
+- The path gate holds back many otherwise eligible offers, for example `steinmauer` behind two Militär achievements, and tier 3 holds content only on Militär and Magie. Whether the gate changes who a people becomes was not measured.
+- Magie opens early for the nomads, at turn 2 to 4, through the `feuer` practice of building `ahnenfeuer`. This is the intended on-ramp of the balance lane, and it makes the hearth a hidden choice of direction.
+- War and trade never happen under the fallback. It attacks only a foreign unit next to its own ready unit and never a settlement, and trade offers need a partner in contact. Battles, defence, trade and the `subjugated` milestones are therefore not measured by the simulation.
+- Ore sits at its cap for the nomad AI peoples, because the fallback never chooses `rennofen` for them. For a human player rennofen and the market remain open uses.
+- The profile `weide` is used by the simulation's `--player-profile` option and by no template, so the Bergnomaden play without a profile as an AI people.
 
 ## A second world
 

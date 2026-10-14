@@ -13,7 +13,7 @@ created: 2026-10-03
 updated: 2026-10-03
 authors: [Christopher Pollin]
 generated-with: Claude Code (Claude Opus 5.5)
-related: [vision, glossary, plan-m1, journal, handoff]
+related: [vision, glossary, journal, handoff]
 ---
 
 # Index
@@ -41,7 +41,6 @@ A new session reads the action layer [CLAUDE.md](../CLAUDE.md), then this index,
 | [playtests.md](playtests.md) | What the owner reported in playtests and what became of each entry | Specification input |
 | [glossary.md](glossary.md) | What the German project terms mean | Navigation |
 | [operations.md](operations.md) | How to start the server, play a turn, create a game, repin and recover | Action |
-| [plan-m1.md](plan-m1.md) | The binding plan and contracts of milestone M1, written by the contracts agent | Planning |
 | [journal.md](journal.md) | How the project got here | Provenance |
 | [handoff.md](handoff.md) | Which hand-over points wait for integration | Handoff |
 
@@ -51,7 +50,7 @@ German game terms keep German ids in code and data (`lebensweise`, `bestimmung`,
 
 ## Former document names
 
-Code comments and tests still cite the German documents that this knowledge base replaced. Regelkern is [rules-kernel.md](rules-kernel.md), whose section numbers match the cited ones. Spieldesign is [game-design.md](game-design.md), Agentenvertrag and Harness are [agents-harness.md](agents-harness.md), Vertragsaenderungen is [data-contracts.md](data-contracts.md), Entscheidungen is [decisions.md](decisions.md), the Spielbrett playtest log is [playtests.md](playtests.md), and the test strategy and acceptance criteria of the first wave plan (RealmCraft-Plan) are in [testing.md](testing.md) and [vision.md](vision.md). Their German wording is kept in the git history.
+Code comments and tests still cite documents that this knowledge base replaced. Regelkern is [rules-kernel.md](rules-kernel.md), whose section numbers match the cited ones. Spieldesign is [game-design.md](game-design.md), Agentenvertrag and Harness are [agents-harness.md](agents-harness.md), and the test strategy of the first wave plan (RealmCraft-Plan) is in [testing.md](testing.md) and [vision.md](vision.md). The M1 plan (plan-m1) was retired on 14 October 2026. Its paths contract and machine-readable issues are in [rules-kernel.md](rules-kernel.md), sections 8 and 18, its view additions and settings in [data-contracts.md](data-contracts.md), its world block in [world-packages.md](world-packages.md), its label and audio contracts in [frontend.md](frontend.md), and its lane plan and acceptance criteria in the git history and [journal.md](journal.md).
 
 ## Versions
 
@@ -59,7 +58,7 @@ The schema version of these documents is the `version` field of this index, and 
 
 ## Outside this folder
 
-The earlier games, the old savegame dashboard, their documents, their example saves and the memory of the former game-master campaigns are removed from `main` and live in the local branch `archiv/vor-neuaufbau` and in the git history. The saved workflow `.claude/workflows/realmcraft-refactor-verify.js` carries the next development step named in [handoff.md](handoff.md). The Obsidian vault holds the project overview and the owner's design notes under `Project Overview RealmCraft`.
+The earlier games, the old savegame dashboard, their documents, their example saves and the memory of the former game-master campaigns are removed from `main` and kept in the git history. The Obsidian vault holds the project overview and the owner's design notes under `Project Overview RealmCraft`.
 
 ## License
 

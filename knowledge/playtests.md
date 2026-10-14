@@ -12,12 +12,12 @@ created: 2026-10-03
 updated: 2026-10-03
 authors: [Christopher Pollin]
 generated-with: Claude Code (Claude Opus 5.5)
-related: [frontend, game-design, decisions, plan-m1, journal]
+related: [frontend, game-design, decisions, journal]
 ---
 
 # Playtests
 
-The owner's feedback from playtests with category, place, the request and its state. Categories are operation, design, mechanics, content and balance. All entries 1 to 22 are requirements of milestone M1 ([vision.md](vision.md), [plan-m1.md](plan-m1.md)). A state names where an entry stands on `main` and what M1 still owes.
+The owner's feedback from playtests with category, place, the request and its state. Categories are operation, design, mechanics, content and balance. Entries 1 to 22 were the requirements of milestone M1 ([vision.md](vision.md)). A state names where an entry stands on `main` and what M1 still owes.
 
 ## Playtest of 3 October 2026, game board
 

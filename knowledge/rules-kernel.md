@@ -129,7 +129,17 @@ The open tier of a people is the highest tier of `TIERS` whose gate is met by kn
 
 The practice ledger keeps, per turn, the tags of executed orders weighted by slot (main 2, minor 1) plus 1 for a successful probe, for the last eight turns. Its three strongest tags are the practice tags. Without agents `open` offers world pool developments whose practice tags and tags overlap the practice tags, whose prerequisites hold and whose tier is open, ranked by overlap and id, within `tuning.limits`. Agent candidates use the same limits. Diffusion between peoples, planned in the first design, is not implemented.
 
-From M1 research is organised in six paths with tiers and research points from Wissen ([decisions.md](decisions.md), D16). The binding rules of the paths model are fixed in [plan-m1.md](plan-m1.md).
+### Paths
+
+Research is organised in the paths of the world's optional `regeln.pfade` block ([decisions.md](decisions.md), D16, [world-packages.md](world-packages.md)). A world without the block has no paths, and research behaves as described above. `engine/core/pfade.js` holds every path rule.
+
+- Path of an achievement. `pfadOf(env, ent)` returns the explicit `pfad` of the development, else the path with the most tags in common with its tags (ties by path order), else the block's `fallback`.
+- Opening. A path without `opens` is always open. A path with `opens { practice, min }` opens in the research step of the first season in which the practice ledger sums at least `min` over those tags, or when the people knows an active achievement on it. The opening turn is stored in `people.pfade.opened` and never closes.
+- Path tier. `done(P, k)` counts the active known achievements on path `P` of tier `k` or higher. `pathTier(P)` is the highest `k` such that `done(P, j−1) >= unlock[j−1]` for every `j` from 1 to `k`, at most `MAX_TIER`. The researchable tier on a path is `cap(P) = min(pathTier(P), openTier)`.
+- Gating. `offerPool` skips world achievements above `cap(P)` or on a closed path. The validator refuses an agent proposal above the cap (`pfad_tier` with params `pfad`, `tier`, `cap`) or on a closed path (`pfad_closed`). Candidates and research listed before a path closed or before the paths model stay valid.
+- Research points. The points of a season are the figure of the research step above, `researchBase` plus labour on `research` plus matching `research.mod` plus burned Wissen, and they accumulate in the first project until its effective cost is reached.
+- Orders. `research.assign` puts an open candidate or a running project first (`target` with reason `not-candidate`). `research.direct` takes `pfad` and or one to three `tags` and a note of up to 200 characters. A `pfad` must name an open path (reason `pfad-closed`), and with `pfad` alone the request takes the first three vocabulary tags of the path. The request is stored as `{ turn, tags, note, pfad }`.
+- Derived view. `computeDerived` writes `derived[pid].pfade` through `pathsView(state, env, pid)`, which also runs on a projection, so the board reads it without recomputing. It holds `points { base, labour, knowledge, total }` and per path in world order `id`, `open`, `openedAt`, `tier`, `cap`, `done`, `next { tier, needed }` or null at the top, and the refs `known`, `research` and `candidates` on the path. The research task carries the same object in `context.pfade`.
 
 ## 9 Developments and primitives
 
@@ -202,7 +212,7 @@ Every state change, whether from resolution, an ingested proposal or a player de
 
 | Command | Effect |
 |---|---|
-| `new <world> --seed <n> --as <template> --id <cid> [--from-state <file>]` | creates the campaign folder, places the peoples, turn 0 in phase `agents`, writes tasks |
+| `new <world> --seed <n> --as <template> --id <cid> [--rivals <a,b>] [--difficulty <easy, normal or hard>] [--lang <code>] [--from-state <file>]` | creates the campaign folder, places the peoples, turn 0 in phase `agents`, writes tasks |
 | `status [--as <people>]` | phase, turn, season, stocks, open probes, tasks |
 | `preview --as <people> [--draft <file>]` | preview as JSON. With a draft of the player people it also stores the draft and its rolls |
 | `roll <probeId> <1-10>` | enters a roll with the current fingerprint and shows the calculation |
@@ -215,10 +225,13 @@ Every state change, whether from resolution, an ingested proposal or a player de
 | `budget <file>` | budget breakdown |
 | `replay [--to <turn>]` | replays the journal from `new` or the latest anchor and compares hashes |
 | `repin` | pins the campaign to the current world package |
+| `save --name <label>`, `saves`, `load --slot <slot>` | named saves inside the campaign ([data-contracts.md](data-contracts.md), Saves) |
 | `schema <name>` | prints a schema |
 
 Exit codes are 0 ok, 1 internal error, 2 rejected or invalid, 3 missing input, 4 phase, revision, world or tamper conflict and 5 replay mismatch. Every transition (`new`, `seal`, `apply`, `open`, `ingest`, `repin`) appends to the hash chain `log/journal.json`, a guard before each transition checks chain, state hash, library prefix and world hash, one campaign lock serialises transitions, rolls and stored previews, and an interrupted commit is rolled forward by the next transition ([architecture.md](architecture.md)).
 
 ## 18 Issues
 
-Issues are plain data `{ code, severity, path, message }` from `engine/core/issues.js`, shared by kernel, validator and schema interpreter. Module codes carry their module id as prefix. Errors block `seal` and `apply`, warnings inform the board. Kernel codes include `finished`, `phase`, `stale`, `format`, `unknown_order`, `locked_order`, `slots`, `cost`, `labour`, `target`, `duplicate`, `restricted`, `council_rejected`, `roll_missing`, `roll_stale`, `view_stale` and `tamper` as errors and `free_slots`, `shortfall`, `softcap`, `upkeep_risk` and `idle_labour` as warnings. CLI codes carry the prefix `cli.`. M1 adds machine-readable reason keys with parameters to every issue, so the board never parses English text ([plan-m1.md](plan-m1.md)).
+Issues are plain data `{ code, severity, path, message, params?, refs? }` from `engine/core/issues.js`, shared by kernel, validator and schema interpreter. `params` is a flat object of strings, numbers, booleans or string arrays and is present whenever the message interpolates a value. A generic code such as `target` or `cost` names the concrete refusal in `params.reason`, a kebab-case key. `message` stays English for logs and agents and never reaches the player. Module codes carry their module id as prefix. Errors block `seal` and `apply`, warnings inform the board. Kernel codes include `finished`, `phase`, `stale`, `format`, `unknown_order`, `locked_order`, `slots`, `cost`, `labour`, `target`, `duplicate`, `restricted`, `council_rejected`, `roll_missing`, `roll_stale`, `view_stale` and `tamper` as errors and `free_slots`, `shortfall`, `softcap`, `upkeep_risk` and `idle_labour` as warnings. CLI codes carry the prefix `cli.`. Most content validator issues still carry only a message, so agents read English text while the board reads codes.
+
+The board labels an issue by key. `_` in a code becomes `-` (`free_slots` is `issue.free-slots`, `handel.no_route` is `issue.handel.no-route`). With `params.reason` the board first looks up `issue.<code>.<reason>`, then `issue.<code>`, and fills `{name}` placeholders from `params`. Issue labels live in the board's label files. Severity of kernel issues is `error` or `warning`, judges' findings carry `info`, `warn` or `severe`.

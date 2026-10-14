@@ -12,12 +12,12 @@ created: 2026-10-03
 updated: 2026-10-04
 authors: [Christopher Pollin]
 generated-with: Claude Code (Claude Opus 5.5)
-related: [decisions, playtests, handoff, plan-m1]
+related: [decisions, playtests, handoff]
 ---
 
 # Journal
 
-The curated backward-looking provenance index of the project. Current specification and rules live in the declarative documents, future work in [plan-m1.md](plan-m1.md), open inputs in [handoff.md](handoff.md). Earlier wordings are kept by git.
+The curated backward-looking provenance index of the project. Current specification and rules live in the declarative documents, open inputs and pending work in [handoff.md](handoff.md). Earlier wordings are kept by git.
 
 ## Entries
 

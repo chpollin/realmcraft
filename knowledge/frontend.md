@@ -12,7 +12,7 @@ created: 2026-10-03
 updated: 2026-10-04
 authors: [Christopher Pollin]
 generated-with: Claude Code (Claude Opus 5.5)
-related: [game-design, architecture, data-contracts, playtests, testing, plan-m1]
+related: [game-design, architecture, data-contracts, playtests, testing]
 ---
 
 # Frontend
@@ -29,13 +29,14 @@ For looking at the board without a live game, `node tests/fixtures/spielbrett/bu
 
 | Module | Role |
 |---|---|
-| `js/data/server.js` | client of the dev server that reads the campaign index, the player's view and events, `status.json`, chronicle and report summaries, writes through `POST /api/draft` and `POST /api/seal` |
+| `js/data/server.js` | client of the dev server that reads the campaign index, the player's view and events, `status.json`, chronicle and report summaries, and writes through draft, seal, campaign creation and activation |
 | `js/data/kernel.js` | the kernel as the browser uses it, with the environment from the pinned world package plus the released content, and `preview`, probes, bands, loyalty bands, map layers and research cost |
 | `js/data/game.js` | a real campaign on the board, which loads view, package and content, keeps the draft, previews every change, stores the draft through the server and follows server-sent events |
 | `js/data/adapter.js` | maps the projection and the preview to the board model, pure and DOM-free so unit tests run it in Node, and holds the lookups the views make on that model (tile, region, objects on a tile, people and resource names) |
 | `js/data/draft.js` | immutable updates of the player's draft (orders, rolls, mandates, choices, labour) |
 | `js/data/options.js` | orders a selection allows, decided by previewing each candidate with the kernel |
 | `js/data/ereignisse.js` | event cards after a turn change from the projected log, open decisions and library cards |
+| `js/data/pfade.js` | the paths wheel as data, from the kernel's derived path view, `researchCost` and the season's research points |
 | `js/data/labels.js` | label lookup over the board labels (`spielbrett/labels/`) and the label files of the world in the chosen language, and the signed number format the views share |
 
 The server releases only fog-safe campaign files ([architecture.md](architecture.md), trust boundaries). The route table at the head of `serve.mjs` is the reference for every endpoint the board calls and for the server-sent events on `/events`.
@@ -66,10 +67,14 @@ The playtest of 3 October 2026 shaped this surface ([playtests.md](playtests.md)
 - Labels come from the board's label files and the world's label files. Kernel issues are shown through the label `issue.<code>`, with a generic fallback.
 - Acknowledged event cards are remembered per campaign and turn in `localStorage`, a convenience the board works without.
 
+## Shell, language and audio
+
+The board opens on a start screen with new game, continue, settings and rules, has an Escape menu in game and ends in victory and defeat screens built from `derived.outcome` ([decisions.md](decisions.md), D18 and D21).
+
+- Labels. One UI label file per language under `spielbrett/labels/<lang>.json` (shape `realmcraft-labels`), world labels as `labels.json` for the package's own locale and `labels.<lang>.json` for others. Lookup goes UI labels of the chosen language, world labels of that language, English, then the key. English is the default UI language, German is selectable (D17).
+- Settings. The UI language is a per-viewer setting in `localStorage` under `realmcraft.settings`, audio volumes and mute under `realmcraft.audio`, both read inside try and catch with defaults as fallback. The narrative language is a campaign setting.
+- Audio. `spielbrett/js/audio/index.js` exports `createAudio()` returning `{ resume(), play(cue), ambience(styleId), setVolume(channel, value), setMuted(bool), setReducedMotion(bool) }`, with the channels `master`, `ambience`, `ui` and `stingers` and cues for UI click and hover, dice roll and landing, event card, turn start and end, warning, victory and defeat. Everything is synthesised with Web Audio and starts only after a user gesture (D19).
+
 ## Open data gap
 
-The UI round of 3 October 2026 listed data the kernel did not deliver, and M1 closed most of it ([plan-m1.md](plan-m1.md)). Issues carry machine-readable reasons, the view carries council location and strengths, trade routes and orders and revealed rival destinies, the preview honours `draft.choices` and the consequences of `destiny.adopt`, and `status.json` records judge findings with their severity. The event cards still read some facts from the English reason text of log entries, namely a council member's death and successor and the option an event decision closed with (`data/ereignisse.js`).
-
-## M1 additions
-
-M1 adds a start screen with new game, continue, settings and rules, an Escape menu in game, English as default UI language with German selectable and labels per language, synthesised Web Audio with volumes and reduced motion, polished event cards, victory and defeat screens with a campaign summary and the research paths view ([decisions.md](decisions.md), D16 to D21). Their contracts are in [plan-m1.md](plan-m1.md).
+Issues carry machine-readable reasons, the view carries council location and strengths, trade routes and orders, revealed rival destinies and the outcome, the preview honours `draft.choices` and the consequences of `destiny.adopt`, and `status.json` records judge findings with their severity ([data-contracts.md](data-contracts.md), Derived values the board reads). The event cards still read some facts from the English reason text of log entries, namely a council member's death and successor and the option an event decision closed with (`data/ereignisse.js`). For death and succession the structured facts already stand in the log entries' `change` and `target`, only the closing option of a decision exists solely in the reason text.

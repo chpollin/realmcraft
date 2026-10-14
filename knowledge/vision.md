@@ -12,7 +12,7 @@ created: 2026-10-03
 updated: 2026-10-03
 authors: [Christopher Pollin]
 generated-with: Claude Code (Claude Opus 5.5)
-related: [game-design, decisions, architecture, plan-m1]
+related: [game-design, decisions, architecture]
 ---
 
 # Vision
@@ -42,7 +42,7 @@ RealmCraft began in May 2026 as a dashboard for game-master campaigns played in 
 
 ## Milestone M1
 
-The owner's direction for M1 is to implement the game to completion. M1 adds the research paths model, English as default UI language with German selectable, a start screen and menus, synthesized audio, polished event cards and end-of-game screens, and turns the playtest entries into requirements ([decisions.md](decisions.md), D16 to D21, [playtests.md](playtests.md)). The binding plan and the lane contracts are in [plan-m1.md](plan-m1.md).
+The owner's direction for M1 is to implement the game to completion. M1 adds the research paths model, English as default UI language with German selectable, a start screen and menus, synthesized audio, polished event cards and end-of-game screens, and turns the playtest entries into requirements ([decisions.md](decisions.md), D16 to D21, [playtests.md](playtests.md)). Its contracts stand in the documents of their subject, and the lane plan is kept in the git history ([journal.md](journal.md)).
 
 ## Acceptance by the owner
 

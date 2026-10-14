@@ -23,7 +23,7 @@ The data contracts of RealmCraft are the schemas under `engine/schemas/`. Where 
 
 - `SCHEMA_VERSION` in `engine/schemas/index.js` moves when a contract changes incompatibly. It stands at 2 since the amendment of 3 October 2026 (band ids, accent tokens, stricter proposal and order id patterns). No persisted campaign predates it, so the per-file versions stay 1.
 - `RULES_VERSION` in `engine/core/rules.js` moves when a kernel constant changes the outcome of stored campaigns.
-- Changes after the first freeze are additive. A new state field is optional with a stated default, the kernel writes it on every write, and states written before stay valid. The exception is the core meter `zustimmung`, which the kernel has written since turn 0.
+- Changes after the first freeze are additive. A new state field is optional with a stated default, readers take it through one helper that supplies the default (`pfadeOf(people)`, `settingsOf(state)`), the kernel writes it on every write, and states written before stay valid. The exception is the core meter `zustimmung`, which the kernel has written since turn 0.
 - Existing campaigns must stay loadable. A schema or state change is additive or carries a migration, proven by a test on a fixture campaign built in a temporary directory.
 
 ## Schemas
@@ -132,7 +132,25 @@ A `task` carries `campaign`, `turn`, `rev`, `agent`, `people`, `respondAs { prop
 
 A log entry (`event`) is `{ id, turn, source, kind, target { kind, id }, change, reason, refs, step, visibleTo }`. `source` is `kernel`, `player` or `agent:<id>`. `change` is `{ field, before, after }`, `{ field, delta }` or null. `visibleTo` lists the peoples whose projection shows the entry, or exactly `["all"]`. An entry without `visibleTo` reaches no projection.
 
-A round report `log/T<turn>.json` holds `revBefore`, `revAfter`, `hashBefore`, `hashAfter`, `sections` (calendar, orders, probes, draws, substitutions and more in kernel form) and `events`, the full unfiltered log of the turn. The view `view/<people>.json` is the projection of the state ([rules-kernel.md](rules-kernel.md), section 13) without `rulesVersion`, `rng`, `eventPool` and `ingested`, with foreign peoples in the `foreignPeople` shape.
+A round report `log/T<turn>.json` holds `revBefore`, `revAfter`, `hashBefore`, `hashAfter`, `sections` (calendar, orders, probes, draws, substitutions and more in kernel form) and `events`, the full unfiltered log of the turn. The view `view/<people>.json` is the projection of the state ([rules-kernel.md](rules-kernel.md), section 16) without `rulesVersion`, `rng`, `eventPool` and `ingested`, with foreign peoples in the `foreignPeople` shape.
+
+### Derived values the board reads
+
+`derived[pid]` reaches the board through the projection and carries, beside stock caps, these keys.
+
+| Key | Shape | Rule |
+|---|---|---|
+| `pfade` | see [rules-kernel.md](rules-kernel.md), section 8, Paths | research points and per-path state |
+| `council` | `[{ id, location: { tile, settlement }, strengths: { lead, favor, oppose } }]` | `location` is the tile of `member.at` or of the home settlement. `member.at` (optional, default null) is set at resolution to the target tile of the order the member led and cleared at the next open. `strengths.lead` is the lead modifier the probe would use, `favor` and `oppose` are the goal tags |
+| `trade` | `{ routes: [{ partner, length, roads, reachable, reason }], orders: [type] }` | one row per people in contact, `reason` an issue code or null, `orders` the trade order types the catalogue allows now |
+| `rivals` | `[{ people, destiny: null or { ref, name, milestones: [{ id, text, reached }] } }]` | a rival's destiny is revealed when the peoples have contact and the rival has reached a milestone, or while a `reveal` of scope people covers it |
+| `outcome` | null while playing, else `{ kind, winner, won, turn, reason, summary }` | `summary` is `{ turns, worldYear, population, regions, settlements, achievements: { <pathId>: n }, destiny, highlights }`, with at most eight highlight log entries of the kinds `research.completed`, `bestimmung.reached`, `bestimmung.fulfilled`, `region.control` and `people.collapsed` |
+
+`preview` honours `draft.choices` and `destiny.adopt`. Its forecast includes the one-off effects of the chosen options, the result carries `choices: [{ id, option, delta }]`, and the row of a `destiny.adopt` order carries `destiny: { ref, name, milestones, delta }`, where `delta` holds only the keys among `resources`, `meters`, `loyalty`, `population`, `tokens` and `statuses` that change.
+
+### Settings
+
+`state.settings` is optional with the default `{ difficulty: 'normal', language: 'de' }`, read through `settingsOf(state)`. `difficulty` is one of `easy`, `normal` and `hard` and scales the start stock of AI peoples. `language` is a two-letter code, and the harness tells narrative agents to write in it.
 
 ## Saves
 
@@ -158,9 +176,6 @@ The dev server relays these commands through `GET` and `POST /api/campaigns/<cid
 
 ## Gaps known on main
 
-- `engine/schemas/world.js` does not yet accept `tuning.collapseCore`, so no world can set it and the kernel default applies.
-- Issues carry an English message but no machine-readable reason key with parameters. The board maps issue codes to labels `issue.<code>`.
+- `engine/schemas/world.js` does not accept `tuning.collapseCore`, so no world can set it and the kernel default applies ([world-packages.md](world-packages.md), Tuning).
+- Most content validator issues carry no `params`, so agents read the English message.
 - Trade ids reveal a global sequence counter.
-- The journal chain is tamper-evident only, `replay` is the full proof.
-
-M1 closes several of these gaps in additive steps ([plan-m1.md](plan-m1.md)).
