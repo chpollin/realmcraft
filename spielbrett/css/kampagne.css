@@ -33,7 +33,6 @@
   .ratsfrage + .ratsfrage { border-block-start: 1px solid var(--night-3); padding-block-start: var(--space-4); }
 
   .probe-rechnung .gekappt { text-decoration: line-through; color: var(--ink-dim); }
-  .chance-feld.neutral { background: var(--night-4); color: var(--ink); }
 
   .agent.is-failed { opacity: 0.8; }
   .agent.is-failed .agent-status { color: var(--down); }

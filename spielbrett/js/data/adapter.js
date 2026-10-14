@@ -8,7 +8,7 @@
 // a unit of art "lager", other settlements are places of art "siedlung".
 
 import { key, parseKey, neighbors, regionOf, regionInfo, tileAt } from '../../../engine/world/index.js';
-import { bandOf, calendarOf, loyaltyBand, mapLayers, researchCost, SUCCESS_BANDS } from './kernel.js';
+import { bandOf, calendarOf, loyaltyBand, mapLayers, stepCost, SUCCESS_BANDS } from './kernel.js';
 import { bandKey, fill, makeLabels, signed } from './labels.js';
 import { tradeRoute } from '../../../engine/modules/handel.js';
 
@@ -28,6 +28,11 @@ export const volkOf = (view, pid) => (pid === view.people ? OWN : pid);
 export function seasonOf(env, t, turn) {
   const cal = calendarOf(env.regeln, turn);
   return { saison: t(`season.${cal.season}`, cal.season), jahr: cal.year, winter: cal.winter };
+}
+
+/** "Decide by <season>", or "Decide this season" when the deadline is the season in play. */
+export function deadlineText(view, env, t, deadline) {
+  return deadline === view.turn ? t('ereignis.frist-jetzt') : `${t('ereignis.frist')} ${seasonOf(env, t, deadline).saison}`;
 }
 
 /** Phase of the board: orders are locked only while the kernel resolves (or the campaign ended). */
@@ -181,7 +186,12 @@ export function layers(view, env, world) {
       roads.push({ art: Math.max(lv, level.get(nk) ?? 1) >= 2 ? 'strasse' : 'pfad', level: Math.max(lv, level.get(nk) ?? 1), path: [a, n] });
     }
   }
-  return { owners, threat, roads, roadTiles: new Set(level.keys()), roadLevels: level, threatSources: L.threat?.sources ?? [] };
+  // Half steps as the kernel counts them; the tooltip shows whole steps.
+  const roadCosts = new Map([...level.keys()].map((k) => {
+    const { q, r } = parseKey(k);
+    return [k, stepCost(view, world, tileAt(world, q, r)) / 2];
+  }));
+  return { owners, threat, roads, roadTiles: new Set(level.keys()), roadLevels: level, roadCosts, threatSources: L.threat?.sources ?? [] };
 }
 
 /**
@@ -261,7 +271,6 @@ export function rivals(view, env) {
       haltung: stance(rel),
       beziehung: rel?.value ?? 0,
       lebensweise: devName(env, p.lebensweise),
-      anfuehrer: null,
       lager: s ? parseKey(s.tile) : null,
       bestimmung: rivalDestiny(p, env),
     };
@@ -337,12 +346,11 @@ export function destiny(view, env, t = makeLabels()) {
   const wechsel = env.content.bestimmungen
     .map((x) => ({ ref: `${x.id}@${x.rev}`, def: x }))
     .filter((x) => x.ref !== b?.ref && !rivalRefs.has(x.ref))
-    .map(({ ref, def: d }) => ({ ref, name: d.name, weil: d.summary, preis: null, meilensteine: d.milestones.map((m) => ({ text: m.text, icon: predicateIcon(m.predicate) })) }));
+    .map(({ ref, def: d }) => ({ ref, name: d.name, weil: d.summary, meilensteine: d.milestones.map((m) => ({ text: m.text, icon: predicateIcon(m.predicate) })) }));
   return {
     ref: b?.ref ?? null,
     name: def?.name ?? b?.ref ?? '',
     summary: def?.summary ?? '',
-    art: 'start',
     meilensteine: b ? milestoneRows(def, b, view, env, t) : [],
     wechsel,
   };
@@ -357,46 +365,6 @@ export function kurzOf(ent) {
   return { icon: iconName, wert: signed(e.amount) };
 }
 
-export function developments(view, env, t) {
-  const pid = view.people;
-  const d = view.peoples[pid].developments;
-  const practice = new Map();
-  for (const row of view.peoples[pid].practice?.ledger ?? []) {
-    for (const [tag, n] of Object.entries(row.tags ?? {})) practice.set(tag, (practice.get(tag) ?? 0) + n);
-  }
-  const node = (ref, extra = {}) => {
-    const ent = env.entwicklung(ref);
-    const tags = ent?.origin?.practiceTags ?? [];
-    const roots = tags.filter((g) => practice.has(g));
-    return {
-      id: ref,
-      ref,
-      name: ent?.name ?? ref,
-      art: ent?.kind ?? 'technik',
-      artName: t(`kind.${ent?.kind}`, ent?.kind ?? ''),
-      icon: KIND_ICON[ent?.kind] ?? 'technik',
-      tier: ent?.tier ?? null,
-      wirkung: ent?.summary ?? '',
-      kurz: kurzOf(ent),
-      kosten: Object.entries(ent?.cost?.resources ?? {}).map(([k, n]) => ({ key: k, menge: n })),
-      tags: ent?.tags ?? [],
-      von: roots[0] ? `praxis:${roots[0]}` : 'volk',
-      weilVon: roots[1] ? `praxis:${roots[1]}` : null,
-      weil: tags.length ? tags.map((g) => t(`tag.${g}`, g)).join(', ') : null,
-      herkunft: ent?.origin?.source === 'agent' ? t('agent.research') : null,
-      ...extra,
-    };
-  };
-  const instituted = new Set(d.instituted);
-  return {
-    praxis: [...practice.entries()].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))
-      .map(([tag, n]) => ({ id: `praxis:${tag}`, name: t(`tag.${tag}`, tag), gewicht: n, von: 'volk' })),
-    bekannt: d.known.map((k) => ({ ...node(k.ref), von: 'volk', weilVon: null, aktiv: k.state === 'active', ab: k.effectiveFrom, eingesetzt: instituted.has(k.ref) })),
-    forschung: d.research.map((r) => node(r.ref, { fortschritt: r.progress, dauer: researchCost(view, env, pid, r.ref), einheit: t('board.measure.points') })),
-    vorschlaege: d.candidates.map((c) => node(c.ref, { dauer: researchCost(view, env, pid, c.ref), einheit: t('board.measure.points'), ablauf: c.expiresAt, quelle: c.origin })),
-  };
-}
-
 // --- chronicle and messages --------------------------------------------------------
 
 /** narrative/chronik/T<turn>.md entries: an optional "# title" first line, then prose. */
@@ -404,8 +372,9 @@ export function chronicle(env, t, entries) {
   return (entries ?? []).map((e) => {
     const lines = String(e.text ?? '').trim().split(/\r?\n/);
     const head = /^#+\s*(.+)$/.exec(lines[0] ?? '');
-    const z = seasonOf(env, t, e.turn);
-    return { turn: e.turn, saison: z.saison, jahr: z.jahr, titel: head ? head[1].trim() : t.fmt('board.time', { season: z.saison, year: z.jahr }), text: (head ? lines.slice(1) : lines).join('\n').trim() };
+    // The file is stamped with the turn on which it was written; it narrates the season that just ended.
+    const z = seasonOf(env, t, Math.max(1, e.turn - 1));
+    return { turn: e.turn, saison: z.saison, jahr: z.jahr, zeit: t.fmt('board.time', { season: z.saison, year: z.jahr }), titel: head ? head[1].trim() : null, text: (head ? lines.slice(1) : lines).join('\n').trim() };
   });
 }
 
@@ -441,13 +410,12 @@ export function messages(view, env, t, pv) {
   for (const i of pv?.issues ?? []) {
     if (i.code === 'upkeep_risk') out.push({ id: `unterhalt-${out.length}`, art: 'warnung', titel: issueText(i, t), text: issueText(i, t) });
     if (i.code === 'labour' || i.code === 'idle_labour') out.push({ id: `arbeit-${i.code}`, art: 'warnung', titel: issueText(i, t), text: t.fmt('board.msg.assigned', { done: assigned, total: core, clans: t('population.core') }), dialog: null, home: true });
-    // Errors no order row carries (a malformed roll, a stale draft, a phase) would otherwise go unseen.
-    else if (i.severity === 'error' && !i.path.startsWith('/orders/') && !i.path.startsWith('/rolls/T')) out.push({ id: `entwurf-${out.length}`, art: 'warnung', titel: issueText(i, t), text: issueText(i, t) });
+    // Draft-level errors reach the player through the blocker list; only roll errors need a message too.
     else if (i.severity === 'error' && i.path.startsWith('/rolls/') && (i.code !== 'roll_stale' || !(pv.probes ?? []).some((p) => i.path === `/rolls/${p.id}`))) out.push({ id: `wurf-${out.length}`, art: 'warnung', titel: issueText(i, t), text: issueText(i, t) });
   }
   for (const c of view.pendingChoices ?? []) {
     const card = env.ereignis(c.event);
-    out.push({ id: `entscheidung-${c.id}`, art: 'angebot', titel: card?.name ?? card?.title ?? c.event, text: `${t('ereignis.frist')} ${seasonOf(env, t, c.deadline).saison}`, dialog: 'rat' });
+    out.push({ id: `entscheidung-${c.id}`, art: 'angebot', titel: card?.name ?? card?.title ?? c.event, text: deadlineText(view, env, t, c.deadline), dialog: 'rat' });
   }
   const fresh = view.peoples[pid].developments.candidates.filter((c) => c.offeredAt === view.turn);
   if (fresh.length) out.push({ id: 'kandidaten', art: 'angebot', titel: t('ui.kandidaten'), text: fresh.map((c) => devName(env, c.ref)).join(', '), dialog: 'entwicklungen' });
@@ -637,11 +605,11 @@ export function adaptView({ view, env, t, world, preview: pv, chronik }) {
     roads: L.roads,
     roadTiles: L.roadTiles,
     roadLevels: L.roadLevels,
+    roadCosts: L.roadCosts,
     tradeRoutes: tradeRoutes(view, env, world, t),
     rat: council(view, t),
     rivalen: rivals(view, env),
     bestimmung: destiny(view, env, t),
-    entwicklungen: developments(view, env, t),
     chronik: chronicle(env, t, chronik),
     meldungen: messages(view, env, t, pv),
   };

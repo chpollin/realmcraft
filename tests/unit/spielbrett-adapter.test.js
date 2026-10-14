@@ -7,13 +7,14 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-import { buildEnv, previewDraft, bandOf, calendarOf, loyaltyBand, mapLayers, researchCost, sameWorld, emptyDraft } from '../../spielbrett/js/data/kernel.js';
+import { buildEnv, previewDraft, bandOf, calendarOf, loyaltyBand, mapLayers, sameWorld, emptyDraft } from '../../spielbrett/js/data/kernel.js';
 import { makeLabels, bandKey } from '../../spielbrett/js/data/labels.js';
-import { adaptView, destiny, issueKey, orderRows, previewDeltas, rivals } from '../../spielbrett/js/data/adapter.js';
+import { adaptView, chronicle, deadlineText, destiny, issueKey, orderRows, previewDeltas, rivals } from '../../spielbrett/js/data/adapter.js';
 import { draftFor, nextOrderId, openRolls, withAssign, withOrder, withoutOrder, withRoll, withMandate } from '../../spielbrett/js/data/draft.js';
 import { candidates, optionsFor } from '../../spielbrett/js/data/options.js';
 import { originOf, pickCampaign } from '../../spielbrett/js/data/game.js';
-import { regionOf } from '../../engine/world/index.js';
+import { regionOf, tileAt } from '../../engine/world/index.js';
+import { stepCost } from '../../engine/core/map.js';
 import { evalPredicate } from '../../engine/core/bestimmung.js';
 import { labourKeys } from '../../engine/core/economy.js';
 
@@ -128,13 +129,6 @@ describe('adaptView on the Hochland turn-0 view', () => {
     assert.equal(model.bestimmung.wechsel.length, env.content.bestimmungen.length - 1);
   });
 
-  test('vorschlaege are the candidates with the kernel research cost', () => {
-    const v = model.entwicklungen.vorschlaege;
-    assert.deepEqual(v.map((x) => x.ref), own.developments.candidates.map((c) => c.ref));
-    assert.ok(v.length > 0);
-    for (const x of v) assert.equal(x.dauer, researchCost(view, env, pid, x.ref));
-  });
-
   test('owners covers known tiles only and maps to spieler or a rival id', () => {
     const rivalIds = Object.keys(view.peoples).filter((id) => id !== pid);
     const known = view.map.known[pid];
@@ -149,6 +143,30 @@ describe('adaptView on the Hochland turn-0 view', () => {
       const c = control[regionOf(world, q, r)];
       assert.equal(model.owners.get(k), c ? (c === pid ? 'spieler' : c) : undefined, k);
     }
+  });
+
+  test('road tiles carry the kernel step cost in whole steps, not a fixed quarter', () => {
+    const k = camp.tile;
+    const roaded = structuredClone(view);
+    roaded.map.features[k] = { id: 'weg-test', kind: 'weg', name: 'Weg', tags: ['weg'], resources: [], since: 0, source: 'kernel' };
+    const m = adaptView({ view: roaded, env, t, world, preview: pv0, chronik: [] });
+    assert.ok(m.roadCosts.has(k));
+    assert.equal(m.roadCosts.get(k), stepCost(roaded, world, tileAt(world, tile(k).q, tile(k).r)) / 2);
+    assert.notEqual(m.roadCosts.get(k), 0.25);
+  });
+
+  test('a decision due this season says so, a later deadline names its season', () => {
+    assert.equal(deadlineText(view, env, t, view.turn), t('ereignis.frist-jetzt'));
+    assert.equal(deadlineText(view, env, t, view.turn + 1), `${t('ereignis.frist')} ${t(`season.${calendarOf(env.regeln, view.turn + 1).season}`)}`);
+  });
+
+  test('a chronicle entry is labelled with the season it narrates and repeats no date as title', () => {
+    const [e] = chronicle(env, t, [{ turn: 3, text: 'Prose only.' }]);
+    const narrated = calendarOf(env.regeln, 2);
+    assert.equal(e.saison, t(`season.${narrated.season}`));
+    assert.equal(e.jahr, narrated.year);
+    assert.equal(e.titel, null);
+    assert.equal(chronicle(env, t, [{ turn: 3, text: '# Frost\nProse.' }])[0].titel, 'Frost');
   });
 
   test('meldungen contains the new-candidates message naming the offered developments', () => {
@@ -424,36 +442,6 @@ describe('Talbund mid-game fixture on a package with another hash', () => {
       assert.equal(m.dialog, 'rat');
       assert.equal(m.titel, env.ereignis(c.event).name);
     }
-  });
-
-  test('practice nodes are the summed ledger tags, heaviest first', () => {
-    const sum = new Map();
-    for (const row of tp.practice.ledger) for (const [tag, n] of Object.entries(row.tags)) sum.set(tag, (sum.get(tag) ?? 0) + n);
-    const praxis = model.entwicklungen.praxis;
-    assert.deepEqual(new Set(praxis.map((p) => p.id)), new Set([...sum.keys()].map((g) => `praxis:${g}`)));
-    for (const p of praxis) {
-      const tag = p.id.slice('praxis:'.length);
-      assert.equal(p.gewicht, sum.get(tag));
-      assert.equal(p.name, t(`tag.${tag}`, tag));
-    }
-    const weights = praxis.map((p) => p.gewicht);
-    assert.deepEqual(weights, [...weights].sort((a, b) => b - a));
-  });
-
-  test('the research node shows the progress of the fixture and the kernel cost', () => {
-    assert.ok(tp.developments.research.length > 0);
-    tp.developments.research.forEach((r, i) => {
-      const node = model.entwicklungen.forschung[i];
-      assert.equal(node.ref, r.ref);
-      assert.equal(node.fortschritt, r.progress);
-      assert.equal(node.dauer, researchCost(tv, env, tv.people, r.ref));
-    });
-  });
-
-  test('known developments mirror the view with state and institution flag', () => {
-    const bekannt = model.entwicklungen.bekannt;
-    assert.deepEqual(bekannt.map((b) => b.ref), tp.developments.known.map((k) => k.ref));
-    for (const b of bekannt) assert.equal(b.eingesetzt, tp.developments.instituted.includes(b.ref));
   });
 });
 

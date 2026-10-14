@@ -58,10 +58,14 @@ async function openBoard(page) {
   return errors;
 }
 
-/** The camp sits under the canvas centre at start: the camera opens on the home settlement. */
+/** The camera frames all known tiles, so the camp is found through the renderer, not at the canvas centre. */
 async function clickCamp(page) {
   const box = await page.locator('#karte').boundingBox();
-  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  const at = await page.evaluate(() => {
+    const { view, model } = window.spielbrett;
+    return view.hexScreen(model.home.q, model.home.r);
+  });
+  await page.mouse.click(box.x + at.x, box.y + at.y);
   await expect(page.locator('#kontext')).toBeVisible();
 }
 

@@ -266,6 +266,7 @@
   .befehl-art { inline-size: 7px; block-size: 7px; rotate: 45deg; border-radius: 1px; background: var(--ember); }
   .befehl-art.neben { background: transparent; border: 1.5px solid var(--ember); }
   .befehl-art.frei { background: var(--ink-faint); }
+  .befehl-text { min-inline-size: 0; max-inline-size: 16rem; overflow: hidden; text-overflow: ellipsis; }
   .befehl-titel { font-weight: 600; }
   .befehl-ziel { color: var(--ink-subtle); font-size: var(--step--1); }
   .befehl-wurf { font-size: var(--step--1); font-weight: 600; }
@@ -372,7 +373,6 @@
 }
 
 @media (max-width: 1800px) {
-  .befehl-ziel { display: none; }
   .meldung-titel { display: none; }
   .meldung { padding-inline: 0.7rem; }
 }
@@ -416,7 +416,8 @@
   .zoom { inset-block-end: var(--space-2); inset-inline-end: var(--space-2); }
   .brett.has-panel .zoom, .brett.has-panel .minimap { display: none; }
   .zugleiste { flex-wrap: wrap; gap: var(--space-2); padding: var(--space-2); }
-  .zug-bereich { order: 1; inline-size: 100%; }
+  .zug-bereich { order: 1; inline-size: 100%; flex-wrap: wrap; }
+  .befehle { flex: 1 1 100%; min-inline-size: 0; }
   .budget { display: none; }
   .meldungen-bereich { order: 2; margin: 0; flex: 1; }
   .meldungen { overflow-x: auto; scrollbar-width: none; }

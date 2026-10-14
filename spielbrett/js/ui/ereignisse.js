@@ -159,7 +159,7 @@ export function initEreignisse(api) {
     const { choice } = card;
     const locked = api.model.phase === 'A';
     return el('section', { class: 'ereignis-wahl', 'aria-label': t('ereignis.entscheidung') },
-      el('p', { class: 'ereignis-frist' }, icon('dauer', { size: 16 }), `${t('ereignis.frist')} ${choice.frist.saison}`),
+      el('p', { class: 'ereignis-frist' }, icon('dauer', { size: 16 }), choice.frist.text),
       el('div', { class: 'ereignis-optionen', role: 'group', 'aria-label': t('ereignis.entscheidung') }, ...choice.optionen.map((o, i) => {
         // The answer lives in the draft; the card was built before the player chose.
         const chosen = game.draft.choices?.[choice.choiceId] === o.id;

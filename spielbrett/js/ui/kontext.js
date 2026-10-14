@@ -105,7 +105,7 @@ export function terrainFacts(api, q, r, { region = true } = {}) {
   return facts(
     fact('gelaende', def?.name ?? tile.terrain, t('board.layer.gelaende'), [el('span', { text: t(`board.terrain.elevation.${tile.elevation > 0.45 ? 'mountains' : tile.elevation > 0.22 ? 'uplands' : 'valley'}`) })]),
     region ? fact('ort', rn, t('board.terrain.region'), null, { onclick: () => api.select({ kind: 'region', id: regionId, q, r }), cls: 'is-link' }) : null,
-    fact('bewegung', typeof def?.moveCost === 'number' ? (road ? '¼' : String(def.moveCost)) : '✕', t('board.terrain.movement'), [
+    fact('bewegung', stepText(road ? model.roadCosts?.get(`${q},${r}`) : def?.moveCost), t('board.terrain.movement'), [
       el('span', { text: t(road ? 'board.terrain.road' : 'board.terrain.move-cost') }),
       ...costs.map((c) => el('span', { class: 'tip-zeile', text: c })),
     ]),
@@ -113,6 +113,13 @@ export function terrainFacts(api, q, r, { region = true } = {}) {
     def?.sightModifier ? fact('sicht', signed(def.sightModifier), t('board.terrain.sight'), [el('span', { text: t('board.terrain.sight-tip') })]) : null,
     tile.river ? fact('quelle', t('board.terrain.stream'), t('board.terrain.water'), null, { cls: 'is-wasser' }) : null,
   );
+}
+
+// Whole steps with a half sign ('½', '1½'); the kernel counts half steps. Not a number: impassable.
+function stepText(steps) {
+  if (!Number.isFinite(steps)) return '✕';
+  const whole = Math.floor(steps);
+  return steps === whole ? String(whole) : `${whole || ''}½`;
 }
 
 // Road level of a tile as the kernel's road layer gives it (adapter keeps the levels per tile).
@@ -183,7 +190,8 @@ export function orderOptions(api, target, { given = null, titel = t('board.optio
   return el('section', { 'aria-labelledby': hid, class: 'befehle-sektion' },
     el('h3', { id: hid, class: iconName ? 'mit-symbol' : null }, iconName ? icon(iconName, { size: 16 }) : null, titel),
     locked ? el('p', { class: 'bo-gesperrt' }, icon('schloss', { size: 16 }), t('board.option.locked')) : null,
-    el('ul', { class: 'befehlsliste plain' }, ...list.map((o) => {
+    // While the season resolves nothing can be queued, and the kernel's preview has no slot to show.
+    locked ? null : el('ul', { class: 'befehlsliste plain' }, ...list.map((o) => {
       const { opt, queued, mods, grund } = o;
       const disabled = locked || Boolean(grund) || queued;
       const sum = mods ? mods.reduce((a, m) => a + m.wert, 0) : 0;
@@ -374,7 +382,7 @@ export function renderKontext(api) {
       api.select(null);
       return;
     }
-    kopf = header(riv.name, riv.anfuehrer ? `${riv.anfuehrer.name}, ${riv.anfuehrer.rolle}` : t(`board.stance.${riv.haltung}`, riv.haltung), portrait(riv.anfuehrer?.id, riv.anfuehrer?.name ?? riv.name, { size: 44 }), `${riv.id} mit-portraet`, close);
+    kopf = header(riv.name, t(`board.stance.${riv.haltung}`, riv.haltung), portrait(undefined, riv.name, { size: 44 }), `${riv.id} mit-portraet`, close);
     body.push(el('p', { class: 'beschreibung', text: riv.beschreibung }));
     body.push(peopleFacts(api, riv));
     body.push(tradeSection(api, riv.id));

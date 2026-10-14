@@ -221,7 +221,3 @@
   .blocker { position: static; }
   .blocker-liste { inset-inline: var(--space-4); inline-size: auto; }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .slot.is-ziel { animation: none; }
-}

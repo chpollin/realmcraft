@@ -126,6 +126,8 @@
   .chance-feld.fehlschlag { background: oklch(from var(--down) l c h / 0.4); color: var(--ink); }
   .chance-feld.krit-tief { background: var(--down); }
   .chance-feld.krit-hoch { background: var(--ember); }
+  /* Same layer as .chance-feld, whose dark ink would otherwise win over the light ink here. */
+  .chance-feld.neutral { background: var(--night-4); color: var(--ink); }
   .chance-feld.is-wurf { outline: 2px solid var(--ink); outline-offset: 2px; transform: translateY(-3px); }
   .chance-wert { color: var(--ink-dim); font-size: var(--step--1); }
   .chance-wert strong { color: var(--ink); font-size: var(--step-1); }

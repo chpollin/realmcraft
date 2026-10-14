@@ -166,7 +166,5 @@
   .pf-panel { max-block-size: none; overflow: visible; padding: var(--space-4); }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .pf-knoten.is-jetzt .pf-zuwachs { animation: pf-zuwachs 1.6s linear infinite; }
-  @keyframes pf-zuwachs { to { stroke-dashoffset: -16; } }
-}
+.pf-knoten.is-jetzt .pf-zuwachs { animation: pf-zuwachs 1.6s linear infinite; }
+@keyframes pf-zuwachs { to { stroke-dashoffset: -16; } }
