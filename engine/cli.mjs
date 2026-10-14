@@ -22,18 +22,19 @@
 // welten/<worldId> below it (worlds fall back to the repository's welten/).
 //
 // Every transition (new, seal, apply, open, ingest) appends to
-// log/journal.json. Entries of format 2 form a hash chain: each carries the
-// hash of its predecessor and its own hash, and anchors next to the state
-// hash the library prefix, the drafts it leaves and the world package. A
-// transition on files that do not match the last entry is refused.
-// The chain detects edits made outside the kernel; whoever rewrites the whole
-// chain can forge it, and replay is the full proof of a campaign.
+// log/journal.json. Each entry records the state hash it leaves and anchors
+// the library prefix. A transition on a state or library that does not match
+// the last entry is refused. That detects edits made outside the kernel, not a
+// forgery: the hash is no defence against someone who rewrites the journal.
+// Replay reproduces a journal on the kernel that wrote it and is a debug tool.
 //
 // A world package that changed since the campaign was pinned refuses every
 // transition until `repin` validates the package and pins the campaign to it.
 // repin is itself a journalled transition with an anchor of the repinned
 // state, and replay starts from the last such anchor, because the steps
-// before it ran on a package that no longer exists.
+// before it ran on a package that no longer exists. Entries of a journal
+// written before this simplification may carry prev, hash, draftsHash and
+// worldHash; they are read and ignored.
 //
 // One campaign lock serialises transitions, rolls and stored previews. A
 // commit writes library, journal and state in this order, then its own files
@@ -240,41 +241,10 @@ function loadCampaign(root, cid, at = null) {
 
 const journalPath = (dir) => join(dir, LAYOUT.log, 'journal.json');
 const readJournal = (dir) => readJson(journalPath(dir), { fallback: null });
-// Entries before format 2 carry no hash of their own and hash as a whole.
-const entryHash = (e) => e.hash ?? hashValue(e);
 const libraryAnchor = (library, count = library.entries.length) => hashValue(library.entries.slice(0, count));
 
-/** A format-2 journal entry chained to the last entry of `journal`. */
-function chainEntry(journal, c, fields, { library, drafts }) {
-  const prev = journal.at(-1);
-  const body = {
-    ...fields,
-    kernel: JOURNAL_FORMAT,
-    prev: prev ? entryHash(prev) : null,
-    libraryCount: library.entries.length,
-    libraryHash: libraryAnchor(library),
-    draftsHash: hashValue(drafts),
-    worldHash: c.env.hash,
-  };
-  return { ...body, hash: hashValue(body) };
-}
-
-/** Problems of the chain itself: an edited entry, a broken link, a revision that does not rise. */
-function chainIssues(journal) {
-  const bad = (i, why) => [issue('tamper', `/journal/${i}`, `log/journal.json entry ${i} ${why}`, { params: { reason: 'journal-chain', entry: i } })];
-  for (let i = 0; i < journal.length; i++) {
-    const e = journal[i];
-    if (i > 0 && Number.isInteger(journal[i - 1].revAfter) && !(e.revAfter > journal[i - 1].revAfter)) return bad(i, 'does not raise the revision');
-    if (e.kernel === undefined) {
-      if (i > 0 && journal[i - 1].kernel !== undefined) return bad(i, 'drops the hash chain');
-      continue;
-    }
-    const { hash, ...body } = e;
-    if (hash !== hashValue(body)) return bad(i, 'was edited after it was written');
-    if (body.prev !== (i ? entryHash(journal[i - 1]) : null)) return bad(i, 'does not follow its predecessor');
-  }
-  return [];
-}
+/** A format-2 journal entry: the transition plus the library prefix it leaves. */
+const journalEntry = (fields, library) => ({ ...fields, kernel: JOURNAL_FORMAT, libraryCount: library.entries.length, libraryHash: libraryAnchor(library) });
 
 // --- rolls -------------------------------------------------------------------
 
@@ -449,13 +419,6 @@ const POST = {
   },
 };
 
-/** Drafts on disk once the transition's own files are written. */
-function draftsAfter(cc, op, res) {
-  if (op === 'apply') return {};
-  if (op === 'seal' || op === 'ingest') return { ...draftsOf(cc), ...res.drafts };
-  return draftsOf(cc);
-}
-
 /** Views, index, tasks and status: rebuilt from the state, never fatal. */
 function downstream(cc, next, events, issues, { op }) {
   soft(issues, 'views', () => writeViews(cc, next));
@@ -482,7 +445,7 @@ function commit(cc, { op, next, input, res, events, library = cc.library }) {
     writeJsonAtomic(join(cc.dir, fields.base.anchor), cc.state);
   }
   if (library !== cc.library) writeJsonAtomic(join(cc.dir, LAYOUT.library), library);
-  const entry = chainEntry(journal, cc, fields, { library, drafts: draftsAfter(cc, op, res) });
+  const entry = journalEntry(fields, library);
   writeJsonAtomic(journalPath(cc.dir), [...journal, entry]);
   const w = writeState(cc.dir, next, { expectRev: cc.state.rev, validate: false });
   if (!w.ok) {
@@ -561,8 +524,6 @@ function rollForward(cc, journal) {
 function guard(cc, { allowDrift = false } = {}) {
   const journal = readJournal(cc.dir);
   if (!journal?.length) return [issue('tamper', '/state', 'the campaign has no journal, its state cannot be verified', { params: { reason: 'no-journal' } })];
-  const chain = chainIssues(journal);
-  if (chain.length) return chain;
   let last = journal.at(-1);
   if (stateHash(cc.state) !== last.hashAfter) {
     const rolled = rollForward(cc, journal);
@@ -577,7 +538,6 @@ function guard(cc, { allowDrift = false } = {}) {
       return [issue('tamper', '/library', 'library.json was changed outside the kernel', { params: { reason: 'library-edited' } })];
     }
     cc.holder.library = cc.library;
-    if (!allowDrift && last.worldHash !== cc.env.hash) return [cliIssue('cli.world_drift', '/world', 'the world package changed since the last transition; restore it or run repin', { reason: 'since-transition' })];
   }
   if (!allowDrift && cc.drift) return [cliIssue('cli.world_drift', '/world', 'the world package differs from the one the campaign is pinned to; restore it or run repin', { reason: 'since-pin' })];
   return [];
@@ -688,7 +648,7 @@ function cmdNew(a) {
   });
   writeJsonAtomic(join(dir, LAYOUT.library), holder.library);
   if (fromState) writeJsonAtomic(join(dir, 'anchor.json'), state);
-  const entry = chainEntry([], c, { op: 'new', turn: state.turn, revAfter: state.rev, hashAfter: stateHash(state), input: fromState ? { anchor: 'anchor.json' } : {} }, { library: holder.library, drafts: {} });
+  const entry = journalEntry({ op: 'new', turn: state.turn, revAfter: state.rev, hashAfter: stateHash(state), input: fromState ? { anchor: 'anchor.json' } : {} }, holder.library);
   writeJsonAtomic(journalPath(dir), [entry]);
   const issues = [];
   soft(issues, 'views', () => writeViews(c, state));
@@ -818,7 +778,7 @@ function cmdRoll(c, a) {
   });
 }
 
-// --- transitions -------------------------------------------------------------
+// --- transition commands -----------------------------------------------------
 
 function cmdSeal(c) {
   return locked(c, (cc) => {
@@ -1102,8 +1062,6 @@ function cmdSchema(a) {
 function cmdReplay(c, a) {
   const journal = readJournal(c.dir);
   if (!journal?.length) return fail(5, [cliIssue('replay.mismatch', '/journal', 'the campaign has no journal', { reason: 'no-journal' })]);
-  const chain = chainIssues(journal);
-  if (chain.length) return fail(5, chain.map((i) => cliIssue('replay.mismatch', i.path, i.message, i.params)));
   const to = flag(a, 'to') === undefined ? undefined : Number(flag(a, 'to'));
   const lock = c.lock;
   if (!lock) return fail(5, [cliIssue('replay.mismatch', '/world.lock', 'world.lock.json is missing', { reason: 'no-world-lock' })]);
@@ -1113,8 +1071,7 @@ function cmdReplay(c, a) {
   const steps = [];
   const mismatch = (i, e, reason, why) => fail(5, [cliIssue('replay.mismatch', `/journal/${i}`, `${e.op} at turn ${e.turn}: ${why}`, { reason, entry: i, op: e.op, turn: e.turn })], { data: { steps } });
   // Steps before the last repin ran on another world package, steps before a
-  // base anchor on an older kernel; replay starts at the latest such anchor,
-  // which the hash chain ties to the journal.
+  // base anchor on an older kernel; replay starts at the latest such anchor.
   let from = 0;
   journal.forEach((e, i) => {
     if (e.op === 'repin' || e.base) from = i;
@@ -1206,7 +1163,6 @@ function manifestOf(cc, slot, label, auto) {
     rev: state.rev,
     created: new Date().toISOString(),
     stateHash: stateHash(state),
-    journalHead: entryHash(readJournal(cc.dir).at(-1)),
     world: { id: state.campaign.world.id, hash: cc.lock?.hash ?? state.campaign.world.hash },
   };
 }
@@ -1310,18 +1266,17 @@ function refreshAfterLoad(cc, issues) {
   soft(issues, 'status', () => followState(cc.dir, cc.state));
 }
 
-/** Integrity of a saved copy: the campaign checks of a transition plus the manifest's hashes. */
+/** A saved copy is valid when its state passes the schema and matches the manifest's state hash. */
 function verifySave(cc, dir, manifest) {
   const loaded = loadCampaign(cc.root, cc.cid, dir);
   if (loaded.error) return loaded.error.issues;
   const sc = loaded.c;
-  const t = guard(sc, { allowDrift: true });
-  if (t.length) return t;
-  const head = entryHash(readJournal(dir).at(-1));
+  const bad = schemaIssues(SCHEMAS.campaign, sc.state);
+  if (bad.length) return bad;
   if (manifest.campaign !== cc.cid || sc.state.campaign.id !== cc.cid) {
     return [issue('tamper', '/slot', `the save belongs to campaign ${manifest.campaign}`, { params: { reason: 'save-campaign', campaign: String(manifest.campaign) } })];
   }
-  if (manifest.stateHash !== stateHash(sc.state) || manifest.journalHead !== head) {
+  if (manifest.stateHash !== stateHash(sc.state)) {
     return [issue('tamper', '/slot', 'the save differs from its manifest', { params: { reason: 'save-edited', slot: manifest.slot } })];
   }
   return [];
