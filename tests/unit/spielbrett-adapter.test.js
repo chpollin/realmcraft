@@ -15,6 +15,7 @@ import { candidates, optionsFor } from '../../spielbrett/js/data/options.js';
 import { originOf, pickCampaign } from '../../spielbrett/js/data/game.js';
 import { regionOf } from '../../engine/world/index.js';
 import { evalPredicate } from '../../engine/core/bestimmung.js';
+import { labourKeys } from '../../engine/core/economy.js';
 
 const root = (p) => fileURLToPath(new URL(`../../${p}`, import.meta.url));
 const json = (p) => JSON.parse(readFileSync(root(p), 'utf8'));
@@ -172,8 +173,8 @@ describe('previewDeltas', () => {
 
   test('a changed assign differs by stock minus costs plus forecast net, per store', () => {
     const from = Object.keys(own.population.assigned)[0];
-    const to = env.regeln.resources[2].id;
-    assert.notEqual(from, to);
+    const to = labourKeys(view, env, pid).find((k) => k !== from && env.resourceIds.includes(k));
+    assert.ok(to, 'a second yielding resource');
     const moved = { ...own.population.assigned, [from]: own.population.assigned[from] - 1, [to]: (own.population.assigned[to] ?? 0) + 1 };
     const next = previewDraft(view, env, withAssign(draft0, moved));
     assert.deepEqual(next.issues.filter((i) => i.severity === 'error'), []);

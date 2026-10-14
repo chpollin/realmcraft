@@ -24,18 +24,20 @@ import { RULES } from './rules.js';
 import { issue, hasErrors } from './issues.js';
 import { calendarOf } from './calendar.js';
 import { evalCondition } from './conditions.js';
-import { standingOf, ofOp, applyOnceList, setKern } from './effects.js';
+import { standingOf, ofOp, setKern } from './effects.js';
+import { forecast, labourKeys } from './economy.js';
 import { buildProbe, gatherModifiers, probeId, softcapIssues } from './probes.js';
 import { validate as validateSchema } from '../content/schema.js';
 import { draft as DRAFT_SCHEMA } from '../schemas/draft.js';
 import { reservedKeyPaths } from './canon.js';
 import {
-  homeSettlement, knownEntry, settlementsOf, controlledRegions, kern, unitsOn,
+  homeSettlement, knownEntry, settlementsOf, kern,
 } from './state.js';
 import { addPeople, noteChange, notice, setControl, setPeople } from './log.js';
 import { activeModules, moduleOrders } from '../modules/index.js';
 import { regionAt, tileOf, route } from './map.js';
-import { distance, parseKey, reveal, key as tileKey } from '../world/index.js';
+import { distance, parseKey, reveal } from '../world/index.js';
+import { PATTERNS } from '../schemas/common.js';
 import { councilVote, ORDERS as COUNCIL_ORDERS } from './council.js';
 import { ORDERS as RESEARCH_ORDERS } from './research.js';
 import { eventProbeSpec } from './events.js';
@@ -78,7 +80,8 @@ const slotOf = (def, ox, order, k) => (typeof def.slot === 'function' ? def.slot
 // --- core orders -----------------------------------------------------------
 
 const target = (ox, reason, msg, params = {}) => [issue('target', `${ox.path}/params`, msg, { params: { reason, ...params } })];
-const isTile = (v) => typeof v === 'string' && /^(0|-?[1-9][0-9]*),(0|-?[1-9][0-9]*)$/.test(v);
+const TILE_KEY = new RegExp(PATTERNS.tile);
+const isTile = (v) => typeof v === 'string' && TILE_KEY.test(v);
 
 function ownSettlement(ox, id) {
   return settlementsOf(ox.state, ox.pid).find((s) => s.id === id) ?? null;
@@ -117,8 +120,13 @@ const CORE_ORDERS = {
     plan: (ox, o) => ({ costs: { ...ox.env.entwicklung(o.params.development).spec.buildCost }, probe: { kind: 'build', target: 5, tags: ['bau'] } }),
     resolve(tc, ox, o, plan, out) {
       if (!out.success) return;
-      const s = tc.state.map.settlements.find((x) => x.id === o.params.settlement);
-      const b = { ref: o.params.development, since: tc.turn, state: 'active' };
+      // The check saw the opening state; another people may have taken or broken up the settlement earlier in the season.
+      const s = tc.state.map.settlements.find((x) => x.id === o.params.settlement && x.people === ox.pid);
+      if (!s) {
+        notice(tc, 'build.skipped', { kind: 'settlement', id: o.params.settlement }, `order ${o.id}: the settlement is no longer ours, nothing is built`, { people: ox.pid });
+        return;
+      }
+      const b ={ ref: o.params.development, since: tc.turn, state: 'active' };
       s.buildings.push(b);
       noteChange(tc, 'settlement.build', { kind: 'settlement', id: s.id }, 'buildings', null, b, `order ${o.id}: ${out.band}`, { people: ox.pid });
     },
@@ -200,8 +208,8 @@ const CORE_ORDERS = {
     },
     plan: () => ({ costs: {}, probe: { kind: 'explore', target: 5, tags: ['erkundung'] } }),
     resolve(tc, ox, o, plan, out) {
-      const radius = out.band === 'crit_success' ? RULES.exploreRadius + 1 : out.success ? RULES.exploreRadius : out.band === 'fail' ? 1 : 0;
-      if (radius === 0 && out.band !== 'fail') return;
+      const radius = out.band === 'crit_success' ? RULES.exploreRadius + 1 : out.success ? RULES.exploreRadius : out.band === 'failure' ? 1 : 0;
+      if (radius === 0 && out.band !== 'failure') return;
       const before = tc.state.map.known[ox.pid] ?? {};
       const known = reveal(before, parseKey(o.params.tile), radius, tc.world);
       const added = Object.keys(known).filter((k) => !Object.hasOwn(before, k)).length;
@@ -372,18 +380,26 @@ export function effectiveAssign(state, draft, pid) {
   return draft && draft.assign !== undefined ? draft.assign : state.peoples[pid]?.population?.assigned ?? {};
 }
 
+// Checks the labour the season will use, which is the standing assignment when
+// the draft carries none. Idle clans are those without an assignment plus those
+// the land has no free slot or yield for (planEconomy's idle rows).
 function checkLabour(state, env, draft, pid, issues) {
-  if (!draft.assign) return;
+  const assign = effectiveAssign(state, draft, pid);
   const core = state.peoples[pid].population.core;
-  let total = 0;
-  for (const [k, n] of Object.entries(draft.assign)) {
-    if (!env.resourceIds.includes(k) && !RULES.activities.includes(k)) {
-      issues.push(issue('target', `/assign/${k}`, `${k} is neither a resource nor an activity`, { params: { reason: 'not-activity', key: k } }));
+  const keys = labourKeys(state, env, pid);  let total = 0;
+  for (const [k, n] of Object.entries(assign)) {
+    if (n > 0 && !keys.includes(k)) {
+      issues.push(issue('target', `/assign/${k}`, `${k} yields nothing and no rule reads it as an activity`, { params: { reason: 'not-labour', key: k } }));
     }
     total += n;
   }
-  if (total > core) issues.push(issue('labour', '/assign', `${total} clans assigned, the people has ${core}`, { params: { assigned: total, core } }));
-  else if (total < core) issues.push(issue('idle_labour', '/assign', `${core - total} clan(s) without work`, { params: { idle: core - total } }));
+  if (total > core) {
+    issues.push(issue('labour', '/assign', `${total} clans assigned, the people has ${core}`, { params: { assigned: total, core } }));
+    return;
+  }
+  const unplaced = forecast(state, env, pid, { assign }).harvest.reduce((n, h) => n + (h.kind === 'idle' ? h.clans : 0), 0);
+  const idle = core - total + unplaced;
+  if (idle > 0) issues.push(issue('idle_labour', '/assign', `${idle} clan(s) without work`, { params: { idle } }));
 }
 
 function checkChoices(state, draft, pid, issues) {

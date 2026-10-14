@@ -226,7 +226,6 @@ function succeed(tc, pid) {
 function meters(tc) {
   for (const pid of alivePeoples(tc)) {
     const people = tc.state.peoples[pid];
-    const executed = tc.scratch.executed?.[pid] ?? [];
     const seen = new Set();
     for (const s of ofOp(standingOf(tc.s0, tc.env, pid), 'meter')) {
       const def = s.effect;

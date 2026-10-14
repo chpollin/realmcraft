@@ -259,7 +259,11 @@ describe('cli from a fixture state', () => {
   after(() => removeRoot(root));
 
   it('loads campaign-midgame.json, anchors the journal and plays a season', () => {
-    const r = cli(root, ['new', 'hochland', '--seed', '7', '--as', 'talbund', '--id', CAMPAIGN, '--from-state', fixturePath('campaign-midgame.json')]);
+    // The fixture keeps a clan on salz, which yields nothing; seal refuses that carry-over, so the player's clan researches.
+    const state = JSON.parse(readFileSync(fixturePath('campaign-midgame.json'), 'utf8'));
+    const { salz, ...assigned } = state.peoples.talbund.population.assigned;
+    state.peoples.talbund.population.assigned = { ...assigned, research: (assigned.research ?? 0) + salz };
+    const r = cli(root, ['new', 'hochland', '--seed', '7', '--as', 'talbund', '--id', CAMPAIGN, '--from-state', writeInput(root, 'midgame-labour.json', state)]);
     assert.equal(r.code, 0, r.stdout + r.stderr);
     const loaded = read(root, 'state.json');
     assert.equal(loaded.campaign.id, CAMPAIGN);

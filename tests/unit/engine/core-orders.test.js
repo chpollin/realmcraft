@@ -4,6 +4,7 @@ import {
   catalogueFor, slotCapacity, assertDraft, checkDraft, orderContext, registry, effectiveAssign,
 } from '../../../engine/core/orders.js';
 import { RULES } from '../../../engine/core/rules.js';
+import { labourKeys } from '../../../engine/core/economy.js';
 import { CONTENT, ENTWICKLUNGEN } from '../../fixtures/engine/k1/pack.js';
 import { freshState, clone, draftOf, PLAYER } from '../../fixtures/engine/k1/foundation.js';
 
@@ -485,6 +486,25 @@ test('labour: research is an activity, unknown keys are target errors, no assign
   assert.deepEqual(issuesOf(none, 'labour'), []);
   assert.deepEqual(issuesOf(none, 'idle_labour'), []);
   assert.deepEqual(none.assign, { nahrung: 2, material: 1 });
+});
+
+test('labour: a key that yields nothing is refused, in the draft and in the carried-over assignment', () => {
+  const draft = check({ assign: { nahrung: 2, wissen: 1 } }).chk;
+  const t = issuesOf(draft, 'target');
+  assert.deepEqual(t.map((i) => [i.path, i.params.reason, i.severity]), [['/assign/wissen', 'not-labour', 'error']]);
+  const carried = check({}, { edit: (s) => { peopleOf(s).population.assigned = { nahrung: 2, wissen: 1 }; } }).chk;
+  assert.deepEqual(issuesOf(carried, 'target').map((i) => i.params.reason), ['not-labour']);
+  const { env, state } = freshState();
+  const keys = labourKeys(state, env, P);
+  assert.ok(keys.includes('nahrung') && keys.includes('research') && keys.includes('hueten'));
+  assert.ok(!keys.includes('wissen') && !keys.includes('adepten'));
+});
+
+test('idle_labour: grown clans without assignment and clans beyond the free slots are reported', () => {
+  const grown = check({}, { edit: (s) => { peopleOf(s).population.core = 5; } }).chk;
+  assert.match(issuesOf(grown, 'idle_labour')[0].message, /2 clan\(s\) without work/);
+  const overflow = check({ assign: { nahrung: 5 } }, { edit: (s) => { peopleOf(s).population.core = 5; } }).chk;
+  assert.match(issuesOf(overflow, 'idle_labour')[0].message, /2 clan\(s\) without work/);
 });
 
 // choices
