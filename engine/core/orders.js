@@ -126,7 +126,7 @@ const CORE_ORDERS = {
         notice(tc, 'build.skipped', { kind: 'settlement', id: o.params.settlement }, `order ${o.id}: the settlement is no longer ours, nothing is built`, { people: ox.pid });
         return;
       }
-      const b ={ ref: o.params.development, since: tc.turn, state: 'active' };
+      const b = { ref: o.params.development, since: tc.turn, state: 'active' };
       s.buildings.push(b);
       noteChange(tc, 'settlement.build', { kind: 'settlement', id: s.id }, 'buildings', null, b, `order ${o.id}: ${out.band}`, { people: ox.pid });
     },
@@ -386,7 +386,8 @@ export function effectiveAssign(state, draft, pid) {
 function checkLabour(state, env, draft, pid, issues) {
   const assign = effectiveAssign(state, draft, pid);
   const core = state.peoples[pid].population.core;
-  const keys = labourKeys(state, env, pid);  let total = 0;
+  const keys = labourKeys(state, env, pid);
+  let total = 0;
   for (const [k, n] of Object.entries(assign)) {
     if (n > 0 && !keys.includes(k)) {
       issues.push(issue('target', `/assign/${k}`, `${k} yields nothing and no rule reads it as an activity`, { params: { reason: 'not-labour', key: k } }));

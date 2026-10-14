@@ -239,11 +239,13 @@ function labour(api) {
   const { model, game } = api;
   const people = game.view.peoples[game.pid];
   const assign = { ...(game.draft.assign ?? people.population.assigned ?? {}) };
-  const keys = labourKeys(game.view, game.env, game.pid);
+  // A stored key that yields nothing stays visible, so the player can take its clans off it.
+  const valid = labourKeys(game.view, game.env, game.pid);
+  const keys = [...valid, ...Object.keys(assign).filter((k) => assign[k] > 0 && !valid.includes(k))];
   const total = Object.values(assign).reduce((a, n) => a + n, 0);
   const core = people.population.core;
   const locked = model.phase === 'A';
-  const label = (k) => (k === 'research' ? t('ui.forschung') : t(`resource.${k}`, k));
+  const label = (k) => (k === 'research' ? t('ui.forschung') : k === 'hueten' ? t('board.labour.hueten') : t(`resource.${k}`, k));
   const step = (k, d) => ({ ...assign, [k]: Math.max(0, (assign[k] ?? 0) + d) });
   const hover = (k, d) => {
     const next = step(k, d);

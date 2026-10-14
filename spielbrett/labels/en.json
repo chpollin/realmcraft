@@ -76,6 +76,7 @@
     "board.event.position": "Card {n} of {total}",
     "board.event.rolled": "World event {value}, {band}",
     "board.labour.heading": "{clans} {total} of {core}",
+    "board.labour.hueten": "Herding",
     "board.labour.less": "Less {name}",
     "board.labour.more": "More {name}",
     "board.lang.de": "Deutsch",

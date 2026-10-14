@@ -76,6 +76,7 @@
     "board.event.position": "Karte {n} von {total}",
     "board.event.rolled": "Weltereignis {value}, {band}",
     "board.labour.heading": "{clans} {total} von {core}",
+    "board.labour.hueten": "Hüten",
     "board.labour.less": "{name} weniger",
     "board.labour.more": "{name} mehr",
     "board.lang.de": "Deutsch",
