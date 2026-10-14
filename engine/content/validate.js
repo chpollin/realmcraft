@@ -859,6 +859,20 @@ function budgetLine(b, tierField = 'tier') {
   return { effect: b.effect, price: b.price, net: b.net, tier: b[tierField] };
 }
 
+// Agent content aims region.control and unit.spawn only through $target, $self
+// and $home. An explicit id would let it move any people's region or place a
+// unit on any tile, past the consent a correction needs.
+function explicitTargetIssues(lists, base) {
+  const issues = [];
+  for (const [list, at] of lists) {
+    eachPrimitive(list, `${base}${at}`, (p, path) => {
+      if (p.op === 'region.control' && p.region !== '$target') issues.push(issue('target', `${path}/region`, 'agent content names no explicit region, only $target', { severity: 'error', params: { reason: 'explicit-id' } }));
+      if (p.op === 'unit.spawn' && p.tile !== '$home') issues.push(issue('target', `${path}/tile`, 'agent content names no explicit tile, only $home', { severity: 'error', params: { reason: 'explicit-id' } }));
+    });
+  }
+  return issues;
+}
+
 const tagRefs = (list, path) => list.map((t, j) => ({ kind: 'tag', value: t, path: `${path}/${j}` }));
 
 /**
@@ -880,6 +894,10 @@ function checkStateItem(item, base, ctx, { people, owner, run }) {
     case 'event': {
       const r = validateEreignis(item.data, ctx);
       issues.push(...prefix(`${base}/data`, r.issues));
+      if (!hasErrors(r.issues)) {
+        const lists = [[item.data.effects, '/data/effects'], ...(item.data.options ?? []).map((o, j) => [o.effects, `/data/options/${j}/effects`])];
+        issues.push(...explicitTargetIssues(lists, base));
+      }
       if (++run.events > MAX_EVENTS_PER_PROPOSAL) issues.push(issue('limit', base, `more than ${MAX_EVENTS_PER_PROPOSAL} events in one proposal`));
       return { issues, budget: budgetLine(r.budget, 'band') };
     }
@@ -913,7 +931,7 @@ function checkStateItem(item, base, ctx, { people, owner, run }) {
     case 'effects': {
       const refs = [];
       eachPrimitive(item.effects, `${base}/effects`, (prim, path) => primitiveRefs(prim, path, refs));
-      issues.push(...vocabularyIssues(refs, ctx), ...inertIssues(item.effects, `${base}/effects`, ctx));
+      issues.push(...vocabularyIssues(refs, ctx), ...inertIssues(item.effects, `${base}/effects`, ctx), ...explicitTargetIssues([[item.effects, '/effects']], base));
       const allowed = ctx.task?.limits?.allowedPrimitives;
       if (allowed?.length) {
         item.effects.forEach((prim, j) => {

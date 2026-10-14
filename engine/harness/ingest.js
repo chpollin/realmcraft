@@ -143,9 +143,15 @@ export function ingestProposal(state, env, proposal, { task = null, library = cr
       case 'bestimmung': {
         // A destiny becomes adoptable only as an offer to its people (Regelkern section 13).
         if (!people(pid)) return bad('target', '', `a destiny is offered to a people, the proposal names ${JSON.stringify(pid)}`, { reason: 'bestimmung-needs-people', people: named });
+        const prev = run.lib;
         const stored = storeContent(item.data);
         if (stored.error) return [stored.error];
         const refused = offerDestiny(tc, pid, stored.ref, 'agent', { path: `${base}/data`, refs: meta.refs });
+        // A refused destiny must not stay in the library of a partly accepted proposal.
+        if (refused.length) {
+          run.lib = prev;
+          if (holder) holder.library = prev;
+        }
         return refused;
       }
       case 'event': {
@@ -163,6 +169,9 @@ export function ingestProposal(state, env, proposal, { task = null, library = cr
       case 'feature': {
         const tile = item.tile;
         if (tc.state.map.features[tile]) return bad('duplicate', '/tile', `tile ${tile} already holds a feature`, { reason: 'tile-has-feature', tile: String(tile) });
+        // The world agent places features on tiles no people knows, and lays no roads.
+        if (peopleIds(tc.state).some((id) => Object.hasOwn(tc.state.map.known[id] ?? {}, tile))) return bad('target', '/tile', `tile ${tile} is known to a people`, { reason: 'tile-known', tile: String(tile) });
+        if (item.data.kind === RULES.roadKind) return bad('target', '/data/kind', `a feature of kind "${RULES.roadKind}" is a road, which only a people builds`, { reason: 'feature-is-road' });
         const feature = { ...item.data, since: tc.turn, source };
         tc.state.map.features[tile] = feature;
         const seers = peopleIds(tc.state).filter((id) => Object.hasOwn(tc.state.map.known[id] ?? {}, tile));
@@ -223,7 +232,8 @@ export function ingestProposal(state, env, proposal, { task = null, library = cr
         return [];
       }
       case 'correction': {
-        if (item.needsConsent && !consent.includes(proposal.proposalId)) return bad('consent.required', '', `the correction of finding ${item.finding} waits for the player's consent`, { finding: String(item.finding) });
+        // The agent's needsConsent flag is not trusted: every correction goes before the player.
+        if (!consent.includes(proposal.proposalId)) return bad('consent.required', '', `the correction of finding ${item.finding} waits for the player's consent`, { finding: String(item.finding) });
         // The validator checked the corrected item against item.people alone.
         const target = item.people ?? null;
         const reason = `correction of finding ${item.finding}`;
@@ -238,7 +248,7 @@ export function ingestProposal(state, env, proposal, { task = null, library = cr
         if (found.length) return found;
         // Shown to the corrected people (and the consenting player), never to all.
         const player = tc.state.campaign.player;
-        if (item.needsConsent) notice(tc, 'ingest.consent', { kind: 'campaign', id: tc.state.campaign.id }, `player consented to ${proposal.proposalId}`, { source: 'player', refs: [proposal.proposalId, item.finding], people: player });
+        notice(tc, 'ingest.consent', { kind: 'campaign', id: tc.state.campaign.id }, `player consented to ${proposal.proposalId}`, { source: 'player', refs: [proposal.proposalId, item.finding], people: player });
         const e = notice(tc, 'ingest.correction', { kind: 'campaign', id: tc.state.campaign.id }, reason, { refs: [proposal.proposalId, item.finding], people: target ?? undefined });
         if (!target) hide(e);
         return [];
