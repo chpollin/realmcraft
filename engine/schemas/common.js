@@ -9,10 +9,11 @@ export const PATTERNS = Object.freeze({
   tag: '^[a-z][a-z0-9-]{1,24}$',
   // Resource, stat and terrain keys come from the world package (welt.json uses "eisenerz", "alm").
   key: '^[a-z][a-z0-9-]{1,24}$',
-  // engine/world/hex.js key(): "q,r", negative ints, never "-0".
-  tile: '^(0|-?[1-9][0-9]*),(0|-?[1-9][0-9]*)$',
+  // engine/world/hex.js key(): "q,r", negative ints, never "-0". At most 4
+  // digits per coordinate: beyond 2^53 the region search never terminates.
+  tile: '^(0|-?[1-9][0-9]{0,3}),(0|-?[1-9][0-9]{0,3})$',
   // engine/world/regions.js regionId(): "cq:cr:i".
-  region: '^(0|-?[1-9][0-9]*):(0|-?[1-9][0-9]*):(0|[1-9][0-9]*)$',
+  region: '^(0|-?[1-9][0-9]{0,3}):(0|-?[1-9][0-9]{0,3}):(0|[1-9][0-9]*)$',
   order: '^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)?$',
   // Probe ids name turn, people and subject: "T6:schar:o2" for the probe of
   // order o2, "T6:schar:event" for the world-event roll of that people. The

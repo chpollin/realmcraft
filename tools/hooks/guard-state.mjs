@@ -16,9 +16,10 @@
 //     the full state (unless the task lists it) stay closed.
 // Main session and other subagents:
 //   file tools: deny any target under <root>/campaigns/ except a proposal file.
-//   Bash, PowerShell: deny commands that would write under campaigns/. This is
-//     a heuristic over the command text; the reliable guard is the kernel's
-//     tamper check on state.json against the journal hash.
+//   Bash, PowerShell: deny a writing command or a redirect whose target is a
+//     path under <root>/campaigns. This is a heuristic over the command text
+//     that catches honest accidents, not obfuscation; the reliable guard is
+//     the kernel's tamper check on state.json against the journal hash.
 //
 // Every other event exits 0 without output.
 
@@ -174,41 +175,34 @@ const WRITE_CMD = [
   /^(?:unzip|7z|7za|unrar|gunzip|bunzip2|xz\s+-d)(?:\.exe)?\s/i,
   /^git\s(?:.*\s)?(?:checkout|restore|reset|clean|stash|apply|am|mv|rm|switch|merge|pull|rebase|cherry-pick|revert|worktree)\b/i,
 ];
-// File functions of Node, Python, .NET and Windows APIs, and find -delete,
-// anywhere in a command that mentions campaigns.
-const WRITE_FN = /\b(?:writeFileSync|appendFileSync|renameSync|unlinkSync|rmSync|rmdirSync|copyFileSync|cpSync|symlinkSync|linkSync|truncateSync|writeFile|appendFile|rename|unlink|rmdir|copyFile|createWriteStream|write_text|write_bytes|os\.remove|os\.rename|os\.replace|shutil\.\w+|WriteAll\w+|AppendAll\w+|StreamWriter|FileStream|(?:IO\.)?(?:File|Directory)\]::(?:Write|Append|Copy|Move|Delete|Create|Replace|Open)\w*)|\.(?:Delete|MoveTo|CopyTo)\s*\(|open\s*\([^)]*,\s*['"][wax+]|\s-delete\b|-exec\s+rm\b|-outfile\b/i;
-// Shells and evaluators whose payload the guard cannot read.
-const OPAQUE = /(?:^|[\s;&|(])(?:(?:bash|sh|zsh|dash|pwsh|powershell|cmd)(?:\.exe)?\s+(?:-\S+\s+)*(?:-c|-command|\/c|\/k)\b|invoke-expression\b|iex\b|eval\s)/i;
-// powershell -e / -enc / -EncodedCommand <base64>: PowerShell accepts every
-// prefix of -EncodedCommand, while -ex is -ExecutionPolicy.
-const ENCODED = /(?:pwsh|powershell)(?:\.exe)?\b[^|;&\n]*\s-(?:e|ec|en|enc\w*)\s/i;
 // A plain kernel or helper call: node with the script as first argument, no
 // option before it (so no -e, --eval, -p, --require, --import).
 const KERNEL_CALL = /^(?:[A-Z_][A-Z0-9_]*=\S*\s+)*node(?:\.exe)?\s+(?:"[^"]*?(?:engine[\\/]cli|tools[\\/]harness[\\/][a-z-]+)\.mjs"|'[^']*?(?:engine[\\/]cli|tools[\\/]harness[\\/][a-z-]+)\.mjs'|[^\s"'-]\S*?(?:engine[\\/]cli|tools[\\/]harness[\\/][a-z-]+)\.mjs)(?:\s|$)/i;
-const CD = /(?:^|[\s;&|(])(?:cd|pushd|chdir|set-location|sl|push-location)(?:\s+-\S+)*\s+["']?[^\s;&|"']*campaigns/i;
 const NULL_SINK = /^(?:\/dev\/null|nul|\$null)$/i;
-const VARIABLE = /[$%`]|^\(/;
 
-function checkShell(input) {
+// Whether a command word names a path inside <root>/campaigns, relative to the
+// session's directory or absolute. A word with a variable or glob stays
+// unresolved: obfuscation is out of scope, the kernel's tamper check backs it.
+function inCampaigns(word, root, cwd) {
+  const t = word.replace(/^["']|["']$/g, '');
+  if (!t || /[$%`*?]/.test(t)) return false;
+  return campaignRel(canonPath(t, cwd), root) !== null;
+}
+
+function checkShell(input, root) {
   const live = String(input.tool_input?.command ?? '');
-  if (ENCODED.test(live)) deny('Encoded PowerShell commands are not allowed in this repository; the guard cannot see what they write.');
-  if (!/campaigns/i.test(live)) return;
+  const cwd = input.cwd || root;
   const say = (what) => deny(`${what} The command touches campaigns/, which only the RealmCraft kernel writes. Use node engine/cli.mjs or tools/harness/*.mjs; agents write their proposal with the Write tool.`);
-  if (OPAQUE.test(live)) say('Nested shells and evaluators are not allowed together with campaigns/.');
-  if (WRITE_FN.test(live)) say('This command calls a file-writing function.');
-  const tainted = CD.test(live);
   // fd duplications (2>&1, >&2) are no file targets; &>file is >file.
   const flat = live.replace(/\d*>&\d*-?/g, ' ').replace(/&>/g, '>');
   for (const part of flat.split(/&&|\|\||[;&|\r\n()`{}]|\$\(/)) {
     const seg = part.trim();
     if (!seg) continue;
     for (const m of seg.matchAll(/>{1,2}\|?\s*("[^"]*"|'[^']*'|[^\s;&|<>]+)/g)) {
-      const t = m[1].replace(/^["']|["']$/g, '');
-      if (NULL_SINK.test(t)) continue;
-      if (/campaigns/i.test(t) || VARIABLE.test(t) || (tainted && !/^([a-zA-Z]:)?[\\/]/.test(t))) say(`Redirecting output to ${m[1]} is not allowed.`);
+      if (!NULL_SINK.test(m[1].replace(/^["']|["']$/g, '')) && inCampaigns(m[1], root, cwd)) say(`Redirecting output to ${m[1]} is not allowed.`);
     }
     if (KERNEL_CALL.test(seg)) continue;
-    if (WRITE_CMD.some((re) => re.test(seg)) && (/campaigns/i.test(seg) || tainted || VARIABLE.test(seg.replace(/^\S+/, '')))) say('This command writes, moves or deletes files.');
+    if (WRITE_CMD.some((re) => re.test(seg)) && seg.split(/\s+/).slice(1).some((w) => inCampaigns(w, root, cwd))) say('This command writes, moves or deletes files.');
   }
 }
 
@@ -226,6 +220,6 @@ if (input && (FILE_TOOLS.has(tool) || SHELL_TOOLS.has(tool) || READ_TOOLS.has(to
     if (FILE_TOOLS.has(tool)) checkAgentFile(input, root, role, launch);
     else checkAgentRead(input, root, role, launch);
   } else if (FILE_TOOLS.has(tool)) checkFile(input, root);
-  else if (SHELL_TOOLS.has(tool)) checkShell(input);
+  else if (SHELL_TOOLS.has(tool)) checkShell(input, root);
 }
 process.exit(0);

@@ -69,3 +69,22 @@ describe('harness tasks', () => {
     for (const t of tasks) assert.equal(t.context.language, 'de', t.respondAs.proposalId);
   });
 });
+
+describe('harness research and reads', () => {
+  it('gives research the destiny switch and only research the library', () => {
+    const research = of('research', player);
+    assert.equal(typeof research.context.destinySwitch, 'boolean');
+    assert.ok(research.read.includes('library.json'));
+    for (const t of [of('council', player), of('rival', ai[0])]) assert.ok(!t.read.includes('library.json'), t.agent);
+  });
+
+  it('issues no research task to a people with a full pool and no destiny switch', () => {
+    const full = structuredClone(state);
+    const max = env.regeln.tuning.limits.openCandidates;
+    full.peoples[player].developments.candidates = Array.from({ length: max }, (_, i) => ({ ref: `x${i}pfad@1`, offeredAt: 0, expiresAt: 4, origin: 'pool' }));
+    const built = buildTasks(full, env, { library }).map((t) => t.task);
+    assert.equal(built.some((t) => t.agent === 'research' && t.people === player), false);
+    assert.ok(built.some((t) => t.agent === 'research' && t.people === ai[0]));
+    assert.ok(built.some((t) => t.agent === 'council' && t.people === player));
+  });
+});

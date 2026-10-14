@@ -46,7 +46,7 @@ Schreibe genau eine Datei, `<Kampagnenordner>/<respondAs.path>` aus dem Auftrag,
 Erlaubte Items sind `event` und `feature`, zusammen höchstens zwei Karten und ein Merkmal.
 
 - `event` mit `data` nach Schema `ereignis` (lesbar in `engine/schemas/event.js`, Primitive in `engine/schemas/effects.js`). Schreibe je Volk ohne Karte eine Karte genau in seinem Band, deren `if` auf die Lage dieses Volkes passt (Jahreszeit, Vorräte, Lebensweise). Das Nettogewicht der Wirkungen, bei Optionen das jeder Option, muss im Band liegen. Die id ist neu und beschreibend, nie die id einer Karte aus der Bibliothek.
-- `feature` mit `tile` und `data { id, kind, name, tags, resources }`, nur auf einem Tile, das kein Volk kennt, weit genug von jeder Siedlung, mit Ressourcenschlüsseln aus dem Weltpaket.
+- `feature` mit `tile` und `data { id, kind, name, tags, resources }`, nur auf einem Tile, das kein Volk kennt, mit einem `kind` außer `weg` (Wege baut nur ein Volk), weit genug von jeder Siedlung, mit Ressourcenschlüsseln aus dem Weltpaket.
 
 Bestehen mehr Völker auf eine Karte als zwei Karten erlauben, hat das Volk des Spielers Vorrang. Für die übrigen wählt der Kern eine Karte aus dem Vorrat.
 

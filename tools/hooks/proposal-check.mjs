@@ -1,7 +1,9 @@
 // PostToolUse check of the game harness (knowledge/agents-harness.md). When a tool has
 // written campaigns/<cid>/agents/proposals/<proposalId>.json, the proposal is
 // validated with validateProposal against its task, the campaign state and
-// the world package, the same function ingest uses. On failure the hook exits
+// the world package. Ingest runs that validator first and then the kernel
+// checks the hook never runs (orders preview, candidate limits, destiny offer
+// preconditions, features on a tile), so a pass here is not an ingest verdict. On failure the hook exits
 // 2 and names the issues on stderr, which Claude Code hands back to the
 // writing agent so it corrects the file in the same run. On success it marks
 // the proposal items as pending in status.json and hands the budget per item
@@ -169,7 +171,7 @@ if (!result.duplicate) {
     s.updateStep(dir, { id: stepId, agent: task.agent, state: 'done', summary: 'Vorschlag liegt vor, Vorprüfung bestanden' });
   });
 }
-const context = [`RealmCraft: proposal ${pid} passed the pre-check${result.duplicate ? ' (unchanged duplicate)' : ''}.`];
+const context = [`RealmCraft: proposal ${pid} passed the validator${result.duplicate ? ' (unchanged duplicate)' : ''}; ingest still runs the kernel checks (orders preview, candidate limits, tile features).`];
 if (budgetLines.length) context.push('Budget per item:', ...budgetLines);
 if (warnings.length) context.push('Warnings:', ...warnings);
 process.stdout.write(`${JSON.stringify({ hookSpecificOutput: { hookEventName: 'PostToolUse', additionalContext: context.join('\n') } })}\n`);
