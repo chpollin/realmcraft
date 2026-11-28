@@ -132,6 +132,31 @@ body[data-world=ninthbell] .instrument-layout { color: #403c32; background: #d6c
 .scene-mechanics { display: grid; gap: .75rem; margin-block: .65rem; }
 .scene-mechanics h2 { margin: 0; font: 600 1rem/1.35 Space,system-ui,sans-serif; }
 .scene-mechanics p { margin: .2rem 0; font: .9rem/1.4 Space,system-ui,sans-serif; }
+.company-calls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .65rem 1rem;
+  margin-block: .65rem;
+  padding: 0;
+  list-style: none;
+}
+.company-calls li {
+  flex: 1 1 7rem;
+  border-block-start: 1px solid var(--rule);
+  padding-block-start: .35rem;
+  color: var(--gallery-muted);
+  font-size: .875rem;
+}
+.company-calls [aria-current="step"] {
+  color: var(--threshold);
+  border-color: currentColor;
+  font-weight: 600;
+}
+.company-calls span {
+  display: block;
+  margin-block-start: .15rem;
+  color: var(--gallery-ink);
+}
 .scene-mechanics meter { display: block; width: min(15rem,100%); margin-top: .25rem; }
 
 #campaign-scene { min-height: calc(100svh - 3rem); background: #252a27; }

@@ -93,7 +93,29 @@ function mechanicPanel(items) {
       title.textContent = 'Company call book';
       const entry = document.createElement('p');
       entry.textContent = companyCallEntry(item);
-      book.append(title, entry);
+      title.id = 'company-call-title';
+      book.setAttribute('aria-labelledby', title.id);
+      const calls = document.createElement('ol');
+      calls.className = 'company-calls';
+      calls.setAttribute('role', 'list');
+      const afternoon = { rehearsal: 'Cue rehearsed', repair: 'Lift repaired' }[item.preparation];
+      const finale = { improvisation: 'Improvised finale', lift: 'Entrance through the floor', plain: 'Finale on the boards' }[item.performance];
+      for (const [phase, label, record] of [
+        ['opening', 'Opening night'],
+        ['afternoon', 'Company call', afternoon],
+        ['guest', 'Salt Hall', finale],
+      ]) {
+        const call = document.createElement('li');
+        call.textContent = label;
+        if (phase === item.phase) call.setAttribute('aria-current', 'step');
+        if (record) {
+          const note = document.createElement('span');
+          note.textContent = record;
+          call.append(note);
+        }
+        calls.append(call);
+      }
+      book.append(title, calls, entry);
       panel.append(book);
       continue;
     }
