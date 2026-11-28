@@ -10,12 +10,13 @@
   <header><a href="#realms">RealmCraft</a><button id="open" type="button">Game menu</button></header>
   <main>
     <section class="gallery" aria-label="Enter a realm">
-      <div class="gallery-tools"><label>Explore by <select id="lens">
+      <div class="gallery-tools"><button type="button" class="dimension-mark" aria-label="Next dimension" title="Turn to the next dimension"></button><label>Explore by <select id="lens">
         <option value="opening">Opening scene</option><option value="setting">Setting</option>
         <option value="role">Your role</option><option value="perception">What you can perceive</option>
         <option value="conflict">Story conflict</option><option value="mechanic">How you play</option>
         <option value="time">Time scale</option><option value="style">Art direction</option>
         <option value="memory">What carries forward</option></select></label>
+        <div id="affinities" role="group" aria-label="Bring related realms forward"></div>
         <a href="#create" id="create">Create a realm</a></div>
       <div class="portals"></div>
     </section>

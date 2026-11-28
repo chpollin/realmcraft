@@ -138,7 +138,7 @@ function draw(focus = false) {
   stage.hidden = !realm;
   if (!realm) {
     document.title = 'RealmCraft';
-    if (focus) (lastPortal < 0 ? find('#create') : document.querySelectorAll('.portal')[lastPortal]).focus();
+    if (focus) (lastPortal < 0 ? find('#create') : document.getElementById('portal-' + realms[lastPortal].id)).focus();
     return;
   }
   lastPortal = index;
@@ -155,6 +155,7 @@ function draw(focus = false) {
 realms.forEach((realm,i) => {
   const portal = button('',find('.portals'),()=>enter(i));
   portal.className = 'portal';
+  portal.id = 'portal-' + realm.id;
   const art = document.createElement('span');
   art.className = 'art';
   art.setAttribute('aria-hidden','true');
@@ -173,9 +174,53 @@ realms.forEach((realm,i) => {
   portal.append(art,caption);
 });
 
-find('#lens').onchange = event => {
-  for (const realm of realms) find('#detail-' + realm.id).textContent = event.target.value === 'opening' ? realm.opening : realm.profile[event.target.value];
+const lens = find('#lens');
+const affinities = find('#affinities');
+const gallery = find('.portals');
+
+function bringForward(dimension, affinity) {
+  const ordered = [...realms];
+  if (affinity) {
+    ordered.sort((a, b) => Number(b.affinities[dimension] === affinity) - Number(a.affinities[dimension] === affinity));
+  }
+  for (const realm of ordered) {
+    const portal = document.getElementById('portal-' + realm.id);
+    portal.classList.toggle('related', Boolean(affinity && realm.affinities[dimension] === affinity));
+    gallery.append(portal);
+  }
+  for (const choice of affinities.querySelectorAll('button')) {
+    choice.setAttribute('aria-pressed', String(choice.dataset.affinity === affinity));
+  }
+}
+
+function compareRealms() {
+  const dimension = lens.value;
+  const overview = dimension === 'opening';
+  const mark = find('.dimension-mark');
+  mark.setAttribute('aria-label', 'Next dimension. Current view: ' + lens.selectedOptions[0].textContent);
+  mark.classList.toggle('engaged', !overview);
+  mark.style.setProperty('--bearing', (lens.selectedIndex - 1) * 45 + 'deg');
+  for (const realm of realms) {
+    find('#detail-' + realm.id).textContent = overview ? realm.opening : realm.profile[dimension];
+  }
+  affinities.replaceChildren();
+  if (!overview) {
+    const labels = [...new Set(realms.map(realm => realm.affinities[dimension]))];
+    for (const affinity of ['', ...labels]) {
+      const count = realms.filter(realm => realm.affinities[dimension] === affinity).length;
+      const choice = button(affinity ? affinity + ' (' + count + ')' : 'All realms', affinities,
+        () => bringForward(dimension, affinity));
+      choice.dataset.affinity = affinity;
+    }
+  }
+  bringForward(dimension, '');
+}
+find('.dimension-mark').onclick = () => {
+  lens.selectedIndex = (lens.selectedIndex + 1) % lens.options.length;
+  compareRealms();
 };
+lens.onchange = compareRealms;
+compareRealms();
 
 function search() {
   const q = find('#query').value.toLowerCase().trim();

@@ -18,7 +18,17 @@ export const realms = [
       "style": "Woodcut, red thread and tree rings.",
       "memory": "Remember who spoke for the western bank."
     },
-    "opening": "The council has the sluice key. Your roots remember a promise."
+    "opening": "The council has the sluice key. Your roots remember a promise.",
+    "affinities": {
+      "setting": "Land & water",
+      "role": "Give direction",
+      "perception": "Read a signal",
+      "conflict": "Competing claims",
+      "mechanic": "Verify a claim",
+      "time": "Against a deadline",
+      "style": "Print & paper",
+      "memory": "Witness accounts"
+    }
   },
   {
     "id": "nightbuild",
@@ -39,7 +49,17 @@ export const realms = [
       "style": "Close portrait beside a two-channel receiver.",
       "memory": "Keep the discrepancies you have actually checked."
     },
-    "opening": "Two models rebuilt last night. Only one gives the passenger a way home."
+    "opening": "Two models rebuilt last night. Only one gives the passenger a way home.",
+    "affinities": {
+      "setting": "Cities & institutions",
+      "role": "Give direction",
+      "perception": "Compare accounts",
+      "conflict": "Competing claims",
+      "mechanic": "Verify a claim",
+      "time": "Against a deadline",
+      "style": "Instruments & screens",
+      "memory": "Witness accounts"
+    }
   },
   {
     "id": "schwarm",
@@ -60,7 +80,17 @@ export const realms = [
       "style": "Ochre field print with an enormous insect silhouette.",
       "memory": "Remember which towers returned the signal."
     },
-    "opening": "The swarm crossed the ridge. The next tower has not answered."
+    "opening": "The swarm crossed the ridge. The next tower has not answered.",
+    "affinities": {
+      "setting": "Land & water",
+      "role": "Give direction",
+      "perception": "Read a signal",
+      "conflict": "An uncertain signal",
+      "mechanic": "Send a signal",
+      "time": "Across seasons",
+      "style": "Print & paper",
+      "memory": "Routes & signals"
+    }
   },
   {
     "id": "mond",
@@ -81,7 +111,17 @@ export const realms = [
       "memory": "Keep the words actually heard on the radio."
     },
     "image": "mond.webp",
-    "opening": "The silent station is calling your ferry by name."
+    "opening": "The silent station is calling your ferry by name.",
+    "affinities": {
+      "setting": "Routes & crossings",
+      "role": "Keep watch",
+      "perception": "Read a signal",
+      "conflict": "An uncertain signal",
+      "mechanic": "Send a signal",
+      "time": "Against a deadline",
+      "style": "Instruments & screens",
+      "memory": "Routes & signals"
+    }
   },
   {
     "id": "flut",
@@ -102,7 +142,17 @@ export const realms = [
       "memory": "Remember whom you let upstairs."
     },
     "image": "flut.webp",
-    "opening": "Water climbs the stairs. You hold the only attic key."
+    "opening": "Water climbs the stairs. You hold the only attic key.",
+    "affinities": {
+      "setting": "Cities & institutions",
+      "role": "Keep watch",
+      "perception": "Read a signal",
+      "conflict": "Competing claims",
+      "mechanic": "Allocate access",
+      "time": "Against a deadline",
+      "style": "Print & paper",
+      "memory": "Decisions & obligations"
+    }
   },
   {
     "id": "studio",
@@ -123,7 +173,17 @@ export const realms = [
       "memory": "Carry verified reports into the next release."
     },
     "image": "studio.webp",
-    "opening": "Both agents cleared the build. Your own street is missing."
+    "opening": "Both agents cleared the build. Your own street is missing.",
+    "affinities": {
+      "setting": "Cities & institutions",
+      "role": "Give direction",
+      "perception": "Compare accounts",
+      "conflict": "Competing claims",
+      "mechanic": "Verify a claim",
+      "time": "Against a deadline",
+      "style": "Instruments & screens",
+      "memory": "Witness accounts"
+    }
   },
   {
     "id": "archiv",
@@ -144,7 +204,17 @@ export const realms = [
       "memory": "Record which version survived the firing."
     },
     "image": "archiv.webp",
-    "opening": "Three families claim the well. Your kiln can save one basket."
+    "opening": "Three families claim the well. Your kiln can save one basket.",
+    "affinities": {
+      "setting": "Cities & institutions",
+      "role": "Keep watch",
+      "perception": "Examine an object",
+      "conflict": "Competing claims",
+      "mechanic": "Allocate access",
+      "time": "Against a deadline",
+      "style": "Material studies",
+      "memory": "Witness accounts"
+    }
   },
   {
     "id": "nebel",
@@ -165,7 +235,17 @@ export const realms = [
       "memory": "Keep a log of the intervals you observed."
     },
     "image": "nebel.webp",
-    "opening": "Your lamp flashes. Open water answers one beat late."
+    "opening": "Your lamp flashes. Open water answers one beat late.",
+    "affinities": {
+      "setting": "Land & water",
+      "role": "Keep watch",
+      "perception": "Read a signal",
+      "conflict": "An uncertain signal",
+      "mechanic": "Send a signal",
+      "time": "Beat by beat",
+      "style": "Print & paper",
+      "memory": "Routes & signals"
+    }
   },
   {
     "id": "zug",
@@ -186,7 +266,17 @@ export const realms = [
       "memory": "Keep track of whose tickets you honoured."
     },
     "image": "zug.webp",
-    "opening": "Her ticket names a station struck from your timetable."
+    "opening": "Her ticket names a station struck from your timetable.",
+    "affinities": {
+      "setting": "Routes & crossings",
+      "role": "Carry or guide",
+      "perception": "Examine an object",
+      "conflict": "Competing claims",
+      "mechanic": "Verify a claim",
+      "time": "Against a deadline",
+      "style": "Print & paper",
+      "memory": "Decisions & obligations"
+    }
   },
   {
     "id": "saat",
@@ -207,7 +297,17 @@ export const realms = [
       "memory": "Record the provenance of the seeds you sow."
     },
     "image": "saat.webp",
-    "opening": "One seed box is thawing from the inside."
+    "opening": "One seed box is thawing from the inside.",
+    "affinities": {
+      "setting": "Land & water",
+      "role": "Keep watch",
+      "perception": "Examine an object",
+      "conflict": "A closing window",
+      "mechanic": "Allocate access",
+      "time": "Across seasons",
+      "style": "Material studies",
+      "memory": "Decisions & obligations"
+    }
   },
   {
     "id": "buehne",
@@ -228,7 +328,17 @@ export const realms = [
       "memory": "Remember which actors followed which hand."
     },
     "image": "buehne.webp",
-    "opening": "A hand in the wings gives your cue a beat early."
+    "opening": "A hand in the wings gives your cue a beat early.",
+    "affinities": {
+      "setting": "Cities & institutions",
+      "role": "Give direction",
+      "perception": "Read a signal",
+      "conflict": "An uncertain signal",
+      "mechanic": "Send a signal",
+      "time": "Beat by beat",
+      "style": "Print & paper",
+      "memory": "Decisions & obligations"
+    }
   },
   {
     "id": "ballon",
@@ -249,6 +359,16 @@ export const realms = [
       "memory": "Add only witnessed landmarks to your chart."
     },
     "image": "ballon.webp",
-    "opening": "Your mailbag holds letters for a town erased from the chart."
+    "opening": "Your mailbag holds letters for a town erased from the chart.",
+    "affinities": {
+      "setting": "Routes & crossings",
+      "role": "Carry or guide",
+      "perception": "Compare accounts",
+      "conflict": "A closing window",
+      "mechanic": "Allocate access",
+      "time": "Against a deadline",
+      "style": "Print & paper",
+      "memory": "Routes & signals"
+    }
   }
 ];

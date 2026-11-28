@@ -87,3 +87,21 @@ header .back { font: inherit; }
 .portal .caption strong { display: block; position: static; }
 .portal-detail { display: block; margin-top: .3rem; font: .86rem/1.25 Space,system-ui,sans-serif; color: #f5ecd8; }
 @media (max-width:700px) { .portals { grid-auto-rows: minmax(13.5rem,auto); } .portal-detail { font-size: .8rem; } .gallery-tools { padding: .4rem .6rem; } }
+
+.gallery-tools { flex-wrap: wrap; justify-content: flex-start; row-gap: .35rem; }
+.gallery-tools label { display: inline-flex; align-items: center; gap: .45rem; }
+.gallery-tools select { border: 0; border-bottom: 1px solid #79776a; background: #191a17; }
+#create { margin-left: auto; }
+.dimension-mark { border: 0; padding: 0; width: 1.85rem; height: 1.85rem; position: relative; flex: none; border-radius: 50%; background: repeating-conic-gradient(from -2deg,#c4b796 0 4deg,transparent 4deg 45deg); }
+.dimension-mark::before { content: ''; position: absolute; inset: 15%; border: 1px solid #a79a7d; border-radius: 50%; background: #191a17; }
+.dimension-mark::after { content: ''; position: absolute; left: calc(50% - 2px); top: calc(50% - 2px); width: 4px; height: 4px; background: #f5d49b; border-radius: 50%; }
+.dimension-mark.engaged::after { top: 7%; height: 43%; transform-origin: bottom center; transform: rotate(var(--bearing)); border-radius: 2px; }
+#affinities { display: flex; flex-wrap: wrap; gap: .2rem .5rem; }
+#affinities:empty { display: none; }
+#affinities button { background: transparent; border: 0; border-bottom: 1px solid transparent; color: #ccc6b6; font-size: .83rem; padding: .45rem .15rem; }
+#affinities button[aria-pressed=true] { border-color: #ead29e; color: #fff1d2; }
+.portal.related { border-color: #e2c48f; box-shadow: inset 0 0 0 1px #e2c48f; }
+.portal .caption strong { font: normal clamp(1.18rem,1.65vw,1.85rem)/1.07 Georgia,serif; letter-spacing: -.018em; }
+.portal-detail { max-width: 44ch; margin-top: .35rem; font-size: clamp(.81rem,.92vw,.95rem); line-height: 1.36; color: #e5dfd2; }
+@media(max-width:950px) { #affinities { order: 1; width: 100%; } }
+@media(max-width:420px) { .gallery-tools label { gap: .25rem; } .gallery-tools { font-size: .78rem; } .dimension-mark { width: 1.6rem; height: 1.6rem; } }
