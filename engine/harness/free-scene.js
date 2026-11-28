@@ -5,6 +5,8 @@ import { activateRule, checkSceneFacts, previewAction, sceneIdentifier } from '.
 
 import { activateFerry, ferryAction, ferryDecision, ferryManifest } from './ferry.js';
 
+import { activateTheatre, theatreDecision } from './theatre.js';
+
 const file = 'free-scene.json';
 function text(value, limit) {
   if (typeof value !== 'string' || !value.trim() || value.length > limit) throw new Error('Missing or oversized scene text');
@@ -27,6 +29,16 @@ function resolveAction(state, packet) {
   const type = sceneIdentifier(packet.type);
   const action = ferryAction(packet);
   const checked = previewAction(state, {type});
+  const theatre = theatreDecision(state.theatre, type);
+  if (theatre) {
+    if (state.theatre) checked.ruleVersions.push({ id: state.theatre.id, version: state.theatre.version });
+    if (theatre.reason) {
+      checked.allowed = false;
+      checked.theatreIssue = theatre.reason;
+    }
+    if (state.theatre) checked.theatre = checked.allowed ? theatre.next : state.theatre;
+    return { action: { type }, checked, theatre: theatre.next };
+  }
   if (!action) return {action:{type}, checked};
   const decision = ferryDecision(state.ferry, action);
   if (state.ferry) checked.ruleVersions.push({id:state.ferry.id,version:state.ferry.version});
@@ -64,16 +76,19 @@ export function sceneCommand(dir, operation, packet, expected, seasonTurn) {
       next = { ...state, revision: state.revision + 1,
         dimensions: { ...state.dimensions, ...dimensions(packet.dimensions) } };
     } else if (operation === 'activate') {
-      if (packet.kind === 'ferry') next = activateFerry(state,packet);
+      if (state.theatre?.id === packet.id && packet.kind !== 'theatre') throw new Error('Rule id reserved by this theatre');
+      if (packet.kind === 'theatre') next = activateTheatre(state, packet);
+      else if (packet.kind === 'ferry') next = activateFerry(state,packet);
       else {
         if (state.ferry && packet.id === state.ferry.id) throw new Error('Rule id reserved by this ferry');
         next = activateRule(state,packet).state;
       }
     } else if (operation === 'turn') {
-      const {action, checked, ferry} = resolveAction(state, packet);
+      const {action, checked, ferry, theatre} = resolveAction(state, packet);
       if (!checked.allowed) {
         const exhausted = (checked.budgets ?? []).filter(budget => budget.remaining === 0)
           .map(budget => 'budget exhausted: ' + budget.id);
+        if (checked.theatreIssue) exhausted.push(checked.theatreIssue);
         if (checked.ferryIssue) exhausted.push(checked.ferryIssue);
         throw new Error('Action blocked: ' + [...checked.missingFacts, ...exhausted].join(', '));
       }
@@ -86,6 +101,7 @@ export function sceneCommand(dir, operation, packet, expected, seasonTurn) {
       if (seasonTurn !== undefined) turn.seasonTurn = seasonTurn;
       if (checked.budgets) turn.spentBudgets = checked.budgets.map(budget => budget.id);
       next = {...state,revision:turn.revision,facts, turns:[...state.turns,turn]};
+      if (theatre) next.theatre = theatre;
       if (ferry) next.ferry = ferry;
     } else throw new Error('Unknown scene operation');
   }

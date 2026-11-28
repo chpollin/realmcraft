@@ -234,6 +234,12 @@ A campaign can give a scene action a finite number of uses. For a researcher wit
 
 Each example specifies uses already spent. The interpreter checks that the first case permits the action and that the second blocks it. Assign both alternative destinations the action type `visit-site` and retain the chosen destination in the player's intention. A telephone enquiry can use a different action type. Preview reports the limit, spending and remaining uses for every matching budget. A successful turn charges one use against each matching budget and records its id in `spentBudgets`. Failed actions and previews leave the allowance intact. A revised limit retains spending from earlier versions. Loading a named save restores the allowance at that point. The scene budget affects its matching action type independently of seasonal research points.
 
+### Travelling theatre
+
+For the dragon portal, the player directs the company through opening night, a single afternoon call and the guest show at Salt Hall. Use the ordinary scene commands above. Activate `{"kind":"theatre","id":"travelling-theatre","version":1}` after local scene start. Preview the proposed action, then record the player's words, outcome and observations with the same action type and current revision. A question about the stage or a conversation need not spend the afternoon.
+
+Record the opening decision with `theatre-opening`. For the afternoon, `theatre-rehearse` gives the dragon and the lead a shared cue, while `theatre-repair` makes the travelling lift fit for use. Either spends the call. At the guest show `theatre-improvise` needs the cue and `theatre-lift` needs the repair. `theatre-plain` stages a finale on the boards with either preparation. An unavailable action leaves the performance open. Preserve the phase, preparation and performed finale when handing over a portable game.
+
 ### Growing a mechanic during play
 
 Start with a player's request or a recorded event. Identify the decision it would change next turn, the people affected and the observation that made it relevant. A request to negotiate can become a conversation immediately. Record a completed exchange only when the relevant executor accepts it.

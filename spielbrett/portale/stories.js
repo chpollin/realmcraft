@@ -446,6 +446,44 @@ export const realms = [
     ]
   },
   {
+    "id": "dragon",
+    "name": "The Dragon Has Your Voice",
+    "time": "Three calls on the road",
+    "ground": "#482036",
+    "type": "Georgia",
+    "teaser": "You run a travelling theatre. The dragon knows his cue. Tonight he wants a line of his own.",
+    "scene": "From the prompt box you see the dragon waiting for his line. The queen is in the front row. The final page is torn out. You run this travelling theatre. Tomorrow you have the company for one afternoon before the guest show at Salt Hall. Its stage has an empty trap shaft. Your travelling lift sticks.",
+    "opening": "You run a travelling theatre. One afternoon to teach the dragon a cue or get the stage lift working before your guest show.",
+    "playstyles": {
+      "Coordinate": "Give the dragon and the leading actor a cue they can both use when the page runs out.",
+      "Build": "Spend the company's only call on the travelling lift and bring the dragon up through the stage."
+    },
+    "profile": {
+      "setting": "A travelling troupe plays a royal court and then Salt Hall.",
+      "role": "The company director, watching the first night from the prompt box.",
+      "perception": "Claws on the boards, missed lines and the hitch in the lift.",
+      "conflict": "One afternoon with the whole company before an unannounced finale.",
+      "mechanic": "Spend one company call. The preparation determines which finale the troupe can perform.",
+      "time": "Opening night, one afternoon call, then the guest performance.",
+      "style": "A shadow play in plum and lamplight.",
+      "memory": "The cue the actors learned or the lift the crew repaired survives the journey."
+    },
+    "affinities": {
+      "setting": "Cities & institutions",
+      "role": "Give direction",
+      "perception": "Read a signal",
+      "conflict": "Competing claims",
+      "mechanic": "Coordinate work",
+      "time": "Against a deadline",
+      "style": "Print & paper",
+      "memory": "Decisions & obligations"
+    },
+    "threads": [
+      "Play three consequential rounds. In the opening let the player direct the scene in their own words. Before committing the afternoon tell them a rehearsal and a lift repair each require the whole company call. Take questions without spending the call. A rehearsal establishes a cue that both performers can use. A repair makes the travelling lift fit for a below-stage entrance. At Salt Hall the host calls for a surprise finale. A conventional performance on the boards is always possible. Honour the preparation actually recorded. Invite a free staging idea and map it to the feat it needs. If it would require both feats or a new rule, explain and ask before committing. Record each outcome and leave completed performances complete.",
+      "For a bound local campaign start the free scene and follow Travelling theatre in knowledge/operations.md. Activate the theatre rule before the first decisive move. Carry the phase, preparation and performance in the Realm Document. In portable chat play apply the same limits and keep the record explicitly narrative."
+    ]
+  },
+  {
     "id": "buehne",
     "playstyles": {
       "Coordinate": "Get both halves of the chorus moving on the same cue.",

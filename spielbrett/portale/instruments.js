@@ -85,6 +85,21 @@ function mechanicPanel(items) {
     names.set(key, (names.get(key) ?? 0) + 1);
   }
   for (const item of items) {
+    if (item.kind === 'theatre') {
+      const book = document.createElement('section');
+      const title = document.createElement('h2');
+      title.textContent = 'Company call book';
+      const entry = document.createElement('p');
+      entry.textContent = {
+        opening: 'Opening night. The last page is missing.',
+        afternoon: 'One company call before Salt Hall. The leading actor needs a cue. The lift still sticks.',
+        guest: item.preparation === 'rehearsal' ? 'Salt Hall. The dragon and the lead share a cue. The lift still sticks.' : 'Salt Hall. The lift passed its test. The lead and the dragon have had no rehearsal.',
+        complete: { improvisation: 'The dragon and the lead played their improvised finale.', lift: 'The company used the lift for the entrance.', plain: 'The company played the finale on the boards.' }[item.performance]
+      }[item.phase];
+      book.append(title, entry);
+      panel.append(book);
+      continue;
+    }
     if (item.kind === 'ferry') {
       panel.append(ferryBook(item));
       continue;

@@ -22,6 +22,10 @@ export function sceneSections(scene) {
   }
   if (scene.rules?.length) parts.push('## Source rule history', JSON.stringify(scene.rules, null, 2));
   if (scene.facts?.length) parts.push('## Established facts', scene.facts.join(', '));
+  if (scene.theatre) {
+    const { phase, preparation, performance } = scene.theatre;
+    parts.push('## Company call book', 'Current phase: ' + phase + '. Preparation: ' + (preparation || 'none') + '. Finale: ' + (performance || 'still open') + '.');
+  }
   if (scene.ferry) {
     const ferry = scene.ferry;
     parts.push('## Ferry log', 'Water: ' + ferry.water + '. Capacity: ' + ferry.capacity[ferry.water] +

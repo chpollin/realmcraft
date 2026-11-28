@@ -33,10 +33,11 @@ export async function handleWorkshopScene(req, res, [id]) {
     const result = parseCli(await runCli(campaign, ['scene', 'read', '--campaign', campaign, '--json']));
     if (!result || result.exit !== 0) return sendIssues(res, 409, [serverIssue('server.cli', 'Scene unavailable')]);
     const scene = result.scene;
-    if (!scene?.rules?.length && !scene?.ferry) return sendJson(res, 200, { scene });
+    if (!scene?.rules?.length && !scene?.ferry && !scene?.theatre) return sendJson(res, 200, { scene });
     const latest = new Map(scene.rules.map(rule => [rule.id, rule]));
     const types = new Set([...latest.values()].map(rule => rule.actionType));
     const instruments = scene.ferry ? [{ kind: 'ferry', ...ferryManifest(scene.ferry) }] : [];
+    if (scene.theatre) instruments.push({ kind: 'theatre', ...scene.theatre });
     for (const type of types) {
       const preview = previewAction(scene, { type });
       for (const budget of preview.budgets ?? []) instruments.push({ kind: 'budget', action: type, ...budget });

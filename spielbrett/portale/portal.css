@@ -1,3 +1,11 @@
+.gallery-intro { max-width:100rem; margin:auto; padding:1.2rem var(--gutter, 3vw); display:grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap:1rem 5vw; align-items:center; }
+.gallery-intro h2 { font:normal clamp(1.6rem, 3vw, 2.65rem)/1.1 Georgia,serif; margin:0 0 .45rem; }
+.gallery-intro p { max-width:65ch; margin:0; line-height:1.5; }
+.gallery-example { border-inline-start:2px solid #b28866; padding-inline-start:1.2rem; }
+.gallery-example a { text-underline-offset:.18em; }
+[data-shape="dragon"] { background-image:radial-gradient(ellipse at 35% 39%, #f7d790 0 18%, #cc875d 35%, #7b3a39 57%, #482036 80%); }
+[data-shape="dragon"]::before { content:""; position:absolute; left:7%; top:10%; width:76%; height:73%; background:#30212a; clip-path:polygon(0 94%,8% 72%,16% 64%,11% 39%,29% 52%,24% 15%,45% 42%,51% 47%,60% 28%,61% 12%,68% 26%,74% 7%,75% 25%,88% 31%,99% 36%,95% 43%,78% 41%,86% 49%,96% 46%,89% 54%,72% 50%,66% 53%,62% 71%,56% 87%,69% 92%,64% 96%,47% 92%,38% 84%,22% 86%,8% 98%); }
+@media (max-width:700px) { .gallery-intro {grid-template-columns:1fr;} .gallery-example {font-size:.9rem;} }
 @font-face { font-family: Space; src: url('../../fonts/space-grotesk-latin.woff2'); }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
