@@ -29,7 +29,7 @@ Continue from the relevant section below with one bounded task and its acceptanc
 
 ### Open-ended portal play
 
-A portal supplies the starting situation. Its template may establish a role or leave it to emerge through the player's words. The research lab supports both directing the team and working at the bench. See [initialization](new-game-design.md) for the handoff to the existing harness. [Design](design.md#realm-portal-prototype-28-november-2026) describes the static and local handoff. The sluice playtest exercised two free intentions with a named save and restore between them. The playtest agent answered the restored scene with an action the narrator had not suggested. D26 permits tested rules for that campaign. Whether the player finds this exchange worth continuing remains a human playtest question.
+A portal supplies the starting situation. Its template may establish a role or leave it to emerge through the player's words. The research lab supports both directing the team and working at the bench. See [initialization](new-game-design.md) for the handoff to the existing harness. [Design](design.md#realm-portal-prototype-28-november-2026) describes the static and local handoff. The sluice playtest exercised two free intentions with a named save and restore between them. The playtest agent answered the restored scene with an action the narrator had not suggested. D26 permits tested rules for that campaign. The travelling theatre call book is complete for the current portal. Both preparations and the return to the afternoon save were checked in the browser. On resumption, check whether the same way of showing consequences helps in another realm.
 
 ## Playable candidate 0.2.0
 

@@ -104,6 +104,8 @@ The [independent lab games test](../tests/e2e/portal-lab-sessions.spec.mjs) open
 
 The [travelling theatre test](../tests/acceptance/scene-theatre.test.js) restores the same opening-night save before each preparation. Rehearsing a cue permits improvisation at Salt Hall. Repairing the lift permits a below-stage entrance. Either company can stage a plain finale. Trying the unprepared action leaves the guest performance open and its preparation intact. The test checks which actions the kernel permits. The players supply the dialogue and staging.
 
+The [company call book browser test](../tests/e2e/company-calls.spec.mjs) binds the dragon portal to a local campaign. It follows the current stage through opening night, rehearsal and arrival at Salt Hall. Loading the named save restores the afternoon without the rehearsed cue. The repair branch then shows the lift entrance and records the completed finale.
+
 [The ferry campaign test](../tests/acceptance/scene-ferry.test.js) follows an activated cargo rule through booking, low water and a refused crossing. After releasing freight and crossing, restoring the earlier save recovers the overload and the same blocked preview. Seasonal exchange uses its own [trade offer test](../tests/acceptance/scene-trade-offer.test.js).
 
 ## Realm start coverage

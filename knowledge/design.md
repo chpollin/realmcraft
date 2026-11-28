@@ -235,6 +235,8 @@ The realm gallery shows every authored opening together. Each portal pairs its s
 
 Create a realm accepts a free world and role premise and prepares it for the existing harness chat. A copied prompt can travel from the static gallery into the local harness. The gallery does not display private campaign changes on GitHub Pages.
 
+In The Dragon Has Your Voice, the company call book follows opening night, the afternoon call and Salt Hall. It marks the current stage and records the preparation and the performed finale as they occur. At Salt Hall the recorded rehearsal permits improvisation, the repaired lift permits an entrance through the floor, and either preparation permits a finale on the boards. The player directs the troupe in the harness. The browser reads the phase and outcome from the bound campaign.
+
 The gallery opens with Ways to play. Its dial cycles through the views offered by the adjacent selector. Opening scene shows the starting situation or the recorded return passage. The other views let players compare activities or a dimension of the realm. Each dimension has editorial groupings drawn from the openings. Selecting a group moves its members to the front in catalogue order, marks their edges and keeps the other realms reachable. Keyboard order follows the visual order, and leaving a story restores focus by realm identity. Portal titles use a compact serif face above the smaller sans-serif scene text.
 
 Realm founding is designed for desktop play in an AI harness with the browser open alongside it as a manuscript. The first sentence opens the document. The primary handoff continues play in the harness. The browser can add an optional world note and display recorded turns from the started local workshop.

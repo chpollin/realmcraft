@@ -26,6 +26,12 @@ The curated backward-looking provenance index of the project. Current specificat
 
 ## Entries
 
+### 28 November 2026, company call book
+
+The travelling theatre shows the stage, preparation and finale in the browser. The same afternoon save was restored to check the rehearsal and lift branches. The browser test verified the current stage, the preparations and the completed lift finale. The project suite and the full Edge suite passed on commit `106fb38`.
+
+The public Pages check reported a successful build from the root of the main branch. The public root, knowledge index and agent instructions returned HTTP 200. The portal route returned HTTP 404. The repository's Actions workflow defines a curated publication tree. Its public deployment remains pending.
+
 ### 28 November 2026, late campaign play with separate roles
 
 Three subagents handled research, rivals, and world narration in an isolated Hochland endgame scenario. The initial fixture set three milestones as reached and the streak of seasons with at least four clans to five. Three resolved seasons brought that streak to eight and ended the campaign with a victory. World events used the standard draw. The research commission yielded Winterfutter im Tragtuch. Assigning it spent two knowledge and the first autumn charged one food in upkeep. The campaign ended before the winter benefit could be observed.
