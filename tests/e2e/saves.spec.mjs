@@ -84,15 +84,16 @@ async function load(page, id, slot) {
   const dialog = await menu(page, 'load');
   await dialog.locator(`[data-load-slot="${slot}"]`).click();
   await expect(dialog.locator('#save-load-confirm')).toBeVisible();
-  // Read while the response still belongs to this document, before load navigates.
-  const response = page.waitForResponse((r) => isWrite(r.request(), `/api/campaigns/${id}/load`))
-    .then(async (loaded) => {
-      expect(loaded.status()).toBe(200);
-      return loaded.json();
-    });
+  // Capture the real load receipt before the application replaces its document.
+  let result;
+  await page.route('**/api/campaigns/' + id + '/load', async route => {
+    const loaded = await route.fetch();
+    expect(loaded.status()).toBe(200);
+    result = await loaded.json();
+    await route.fulfill({ response: loaded });
+  }, { times: 1 });
   const navigation = page.waitForEvent('framenavigated', { predicate: (frame) => frame === page.mainFrame() });
   await dialog.locator('#save-load-confirm').click();
-  const result = await response;
   await navigation;
   await expect(page.locator('html')).toHaveAttribute('data-ready', 'true');
   return result;
@@ -277,7 +278,7 @@ for (const [language, width] of [['de', 1440], ['en', 390]]) {
     cli(id, 'save', '--name', 'Eine weitere Planung für das Hochland');
     await page.setViewportSize({ width, height: 900 });
     await page.addInitScript((language) => localStorage.setItem('realmcraft.settings', JSON.stringify({ language, reduced: true })), language);
-    await page.goto(`${base}/spielbrett/`);
+    await page.goto(`${base}/spielbrett/?inspector=1`);
     await expect(page.locator('html')).toHaveAttribute('data-ready', 'true');
     await expect(page.locator('html')).toHaveAttribute('lang', language);
     const trigger = page.locator(`[data-campaign-saves="${id}"]`);
@@ -417,7 +418,7 @@ for (const failFirst of [false, true]) {
       await page.unroute('**/api/draft');
       await leave.click();
     }
-    await page.waitForURL(`${base}/spielbrett/`);
+    await page.waitForURL(`${base}/spielbrett/?inspector=1`);
     await expect(page.locator('html')).toHaveAttribute('data-ready', 'true');
     expect((await storedDraft(page, id)).assign).toEqual(LATEST);
     expect((await storedDraft(page, id)).orders).toEqual(orders);

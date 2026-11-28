@@ -28,13 +28,33 @@ test('a plain file is served', async () => {
 });
 
 test('only index.html and the folders of the board are served', async () => {
-  for (const p of ['/', '/spielbrett/', '/engine/core/turn.js', '/welten/hochland/welt.json', '/fonts/inter-latin.woff2']) {
+  for (const p of ['/', '/spielbrett/?inspector=1', '/engine/core/turn.js', '/welten/hochland/welt.json', '/fonts/inter-latin.woff2']) {
     assert.equal(await status(p), 200, p);
   }
   // savegame.json exists only on the owner's machines, package.json always.
   // No route hands .env values to the browser, so /env.js answers 404 as well.
   for (const p of ['/savegame.json', '/package.json', '/serve.mjs', '/server/config.mjs', '/tools/check.mjs', '/knowledge/INDEX.md', '/tests/lib/server.mjs', '/env.js']) {
     assert.equal(await status(p), 404, p);
+  }
+});
+
+test('normal entries open realms and existing simulation links keep their state', async () => {
+  const rootPage = await http(server.port, 'GET', '/');
+  assert.match(rootPage.text, /url=spielbrett\/portale\//);
+  for (const page of ['/spielbrett', '/spielbrett/', '/spielbrett/index.html', '/spielbrett/portale']) {
+    const redirect = await http(server.port, 'GET', page);
+    assert.equal(redirect.status, 302, page);
+    assert.equal(redirect.headers.location, '/spielbrett/portale/');
+  }
+  const portal = await http(server.port, 'GET', '/spielbrett/portale/');
+  assert.equal(portal.status, 200);
+  assert.match(portal.text, /portal\.js/);
+  for (const search of ['?inspector=1', '?campaign=demo&ansicht=gemeinschaft', '?workshop=demo']) {
+    const short = await http(server.port, 'GET', '/spielbrett' + search);
+    assert.equal(short.headers.location, '/spielbrett/' + search);
+    const board = await http(server.port, 'GET', '/spielbrett/' + search);
+    assert.equal(board.status, 200);
+    assert.match(board.text, /js\/main\.js/);
   }
 });
 

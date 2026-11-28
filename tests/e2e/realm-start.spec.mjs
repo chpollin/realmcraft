@@ -38,7 +38,7 @@ const isPost = (request, endpoint) => request.method() === 'POST' && new URL(req
 
 async function enter(page, language = 'de') {
   await page.addInitScript((language) => localStorage.setItem('realmcraft.settings', JSON.stringify({ language, reduced: true })), language);
-  await page.goto(`${base}/spielbrett/`);
+  await page.goto(`${base}/spielbrett/?inspector=1`);
   await expect(page.locator('html')).toHaveAttribute('data-ready', 'true');
   await page.locator('#start-new').click();
   if (await page.locator('#realm-open-manual').count()) await page.locator('#realm-open-manual').click();
@@ -457,7 +457,7 @@ test('an activation failure keeps the created realm recoverable and retry activa
   expect(created.status()).toBe(201);
   const result = await created.json();
   await expect(page.locator('#realm-flow [role="alert"]')).toBeVisible();
-  await expect(page).toHaveURL(`${base}/spielbrett/`);
+  await expect(page).toHaveURL(`${base}/spielbrett/?inspector=1`);
   expect(activations).toBe(1);
   expect(await campaigns(page)).toEqual([...before, result.id].sort());
   expect(await page.evaluate(() => sessionStorage.getItem('realmcraft.creation.v1'))).not.toBeNull();

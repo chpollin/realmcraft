@@ -1,4 +1,4 @@
-// Entry of the Spielbrett. Without parameters the page is the start screen
+// The local simulation inspector opens its start screen at ?inspector=1
 // (new game, continue, settings, rules); ?campaign=<cid> opens that campaign
 // and plays it against the rules kernel.
 

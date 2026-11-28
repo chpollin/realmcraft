@@ -7,7 +7,12 @@ function load() {
   if (draft) return draft;
   draft = { document: '', note: '', workshop: null, scene: null };
   try {
-    const saved = JSON.parse(sessionStorage.getItem(key));
+    const requested = new URLSearchParams(location.search).get('workshop');
+    let saved = JSON.parse(sessionStorage.getItem(key));
+    if (requested && requested !== saved?.workshop && /^[a-f0-9-]{36}$/i.test(requested)) {
+      const linked = JSON.parse(localStorage.getItem(key + '.' + requested));
+      if (linked?.workshop === requested) saved = linked;
+    }
     if (saved && typeof saved.document === 'string' && typeof saved.note === 'string') {
       Object.assign(draft, saved);
     } else {
@@ -22,7 +27,11 @@ function load() {
 }
 
 function remember() {
-  try { sessionStorage.setItem(key, JSON.stringify(draft)); } catch {}
+  const text = JSON.stringify(draft);
+  try { sessionStorage.setItem(key, text); } catch {}
+  if (draft.workshop) {
+    try { localStorage.setItem(key + '.' + draft.workshop, text); } catch {}
+  }
 }
 
 function manuscript() {
@@ -127,7 +136,7 @@ export function founding(heading, scene, actions, openWorkshop) {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   });
   const companion = el('a', 'Open companion workshop');
-  function updateLink() { companion.href = '../?workshop=' + encodeURIComponent(draft.workshop || ''); }
+  function updateLink() { companion.href = '../?workshop=' + encodeURIComponent(draft.workshop || '') + '&returnRealm=create'; }
   const harness = button('Develop in my AI harness', async () => {
     if (!draft.document && entry.value.trim()) add.click();
     harness.disabled = true;

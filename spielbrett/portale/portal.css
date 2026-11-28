@@ -155,3 +155,12 @@ body[data-world=ninthbell] .instrument-layout { color: #403c32; background: #d6c
 .scene-mechanics h2 { margin: 0; font: 600 1rem/1.35 Space,system-ui,sans-serif; }
 .scene-mechanics p { margin: .2rem 0; font: .9rem/1.4 Space,system-ui,sans-serif; }
 .scene-mechanics meter { display: block; width: min(15rem,100%); margin-top: .25rem; }
+
+#campaign-scene { min-height: calc(100svh - 3rem); background: #252a27; }
+.campaign-scene { min-height: inherit; margin: 0 auto; padding: clamp(2rem, 8vw, 8rem); display: flex; flex-flow: column; justify-content: center; align-items: flex-start; color: #fcf3db; }
+.campaign-scene h1 { font: normal clamp(2.5rem, 6vw, 6rem)/1 Georgia, serif; text-wrap: balance; margin: 0 0 1rem; }
+.campaign-scene p { max-width: 32em; font: normal clamp(1.1rem, 1.7vw, 1.55rem)/1.5 Georgia, serif; text-wrap: pretty; margin: .55em 0; }
+.campaign-scene[data-kind=pasture] { padding-left: 54%; background: linear-gradient(90deg,transparent 20%,#1c2620b8 51%,#17211ee8), url('pasture.webp') center / cover; }
+@media(max-width: 760px) {
+  .campaign-scene[data-kind=pasture] { padding: 45svh 1.5rem 2rem; justify-content: flex-end; background-image: linear-gradient(0deg,#18251ef5 8%,#18251ed9 44%,transparent 72%),url('pasture.webp'); background-position: 28% center; }
+}

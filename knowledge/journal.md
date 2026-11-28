@@ -26,6 +26,10 @@ The curated backward-looking provenance index of the project. Current specificat
 
 ## Entries
 
+### 2026-11-28 The portal remains the place of play
+
+The owner found that the seasonal inspector had become the apparent entry to play and that role titles gave little indication of a story. The refactor separates local inspection from returning to a realm. The catalogue now supplies scene-specific titles, playable openings and contextual story threads. The campaign companion and edition boundaries are described in [design.md](design.md#portal-stories-and-the-campaign-companion). Whether the stories sustain human play remains open.
+
 ### 2026-11-28 Campaign mechanics evaluated in play
 
 Spoken trade offers now enter the seasonal draft explicitly. A pastoral founding choice exposes recoverable pasture and its labour decision in the camp. Local portals render action allowances and evidence from the confirmed preview. The [evaluation](playtests.md#adaptive-mechanics-evaluation-28-november-2026) distinguishes kernel results, browser behaviour and scripted narrative.

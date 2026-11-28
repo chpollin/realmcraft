@@ -97,7 +97,7 @@ const ROUTES = [
   { path: /^\/api\/realms\/start$/, on: { POST: handleRealmStart } },
   { path: /^\/welten\/([^/]+)\/(.+)$/, on: { GET: handleWorldFile } },
   { path: /^\/api\/campaigns$/, on: { GET: handleCampaignList, POST: handleCreate } },
-  { path: /^\/api\/campaigns\/([^/]+)\/(content|draft|chronik)$/, on: { GET: handleCampaignApi } },
+  { path: /^\/api\/campaigns\/([^/]+)\/(content|draft|chronik|scene)$/, on: { GET: handleCampaignApi } },
   { path: /^\/api\/campaigns\/([^/]+)\/activate$/, on: { POST: handleActivate } },
   { path: /^\/api\/campaigns\/([^/]+)\/saves$/, on: { GET: handleSaveList, POST: handleSaveCreate } },
   { path: /^\/api\/campaigns\/([^/]+)\/load$/, on: { POST: handleLoad } },

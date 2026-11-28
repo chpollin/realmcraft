@@ -111,7 +111,7 @@ for (const surface of ['start', 'board']) {
     await page.addInitScript((settings) => localStorage.setItem('realmcraft.audio', JSON.stringify({ ...settings, ambience: 1 })), retained);
     if (surface === 'board') await openBoard(page);
     else {
-      await page.goto(`${BASE}/spielbrett/`);
+      await page.goto(`${BASE}/spielbrett/?inspector=1`);
       await expect(page.locator('html')).toHaveAttribute('data-ready', 'true');
     }
     expect(await page.evaluate(async () => (await import('/spielbrett/js/audio/index.js')).getAudio().settings)).toEqual(retained);

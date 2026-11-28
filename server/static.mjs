@@ -17,7 +17,7 @@ const realOrNull = (p) => {
 // (package.json, tools/, the owner's untracked saves) is never served by
 // default. That matters most under the HOST=0.0.0.0 opt-in, where the Host
 // check is off. The board loads only from these folders and the root
-// index.html, which redirects to spielbrett/.
+// index.html, which opens the realm gallery.
 const SERVED_DIRS = new Set(['spielbrett', 'engine', 'welten', 'fonts']);
 const ROOT_REAL = realOrNull(ROOT);
 
@@ -35,6 +35,15 @@ export async function handleStatic(req, res, pathname) {
   // backslash too: /%5C.env decodes to /\.env, which path.join on Windows turns
   // back into ROOT\.env.
   if (pathname.split(/[\\/]/).some((seg) => seg.startsWith('.'))) return notFound(res);
+  if (['/spielbrett', '/spielbrett/', '/spielbrett/index.html', '/spielbrett/portale'].includes(pathname)) {
+    const { search, searchParams } = new URL(req.url, 'http://localhost');
+    const inspector = searchParams.get('inspector') === '1' || searchParams.has('campaign') || searchParams.has('workshop');
+    const target = pathname === '/spielbrett/portale' || !inspector ? '/spielbrett/portale/' : '/spielbrett/';
+    if (pathname === '/spielbrett/portale' || !inspector || pathname === '/spielbrett') {
+      res.writeHead(302, { Location: target + search, 'Cache-Control': 'no-cache' });
+      return res.end();
+    }
+  }
   if (pathname === '/' || pathname.endsWith('/')) pathname += 'index.html';
 
   const filePath = normalize(join(ROOT, pathname));

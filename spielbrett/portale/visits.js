@@ -53,10 +53,27 @@ export function consequence(record) {
   return record.scene?.turns.at(-1)?.outcome || '';
 }
 
+export function visitTitle(realm, record) {
+  if (record.scene) return record.scene.title;
+  if (record.portable) return /^#[ \t]+([^\r\n]+)/m.exec(record.portable)?.[1]?.trim() || 'Realm Document';
+  return realm.name;
+}
+
+export function visitPassage(realm, record) {
+  const outcome = consequence(record);
+  if (outcome) return outcome;
+  if (record.scene) return record.scene.situation;
+  if (record.portable) {
+    const opening = record.portable.replace(/^.*?-->\s*/s, '').replace(/^#[ \t]+[^\r\n]*\s*/m, '');
+    return opening.split(/^## /m)[0].trim().split(/\r?\n\s*\r?\n/)[0] || 'Continue from your Realm Document.';
+  }
+  return realm.scene;
+}
+
 export function portalDocument(realm, record) {
   if (record.portable) return record.portable;
   const scene = record.scene;
-  const parts = ['<!-- RealmCraft portal: ' + realm.id + ' -->', '# ' + realm.name, scene?.situation || realm.scene];
+  const parts = ['<!-- RealmCraft portal: ' + realm.id + ' -->', '# ' + visitTitle(realm, record), scene?.situation || realm.scene];
   for (const [i, turn] of (scene?.turns ?? []).entries()) {
     parts.push('## Turn ' + (i + 1), turn.intention, turn.outcome);
     for (const item of turn.observations) parts.push(item.witness + ': ' + item.description);

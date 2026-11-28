@@ -29,7 +29,7 @@ test.afterEach(async () => {
 });
 
 async function enter(page) {
-  await page.goto(`${base}/spielbrett/`);
+  await page.goto(`${base}/spielbrett/?inspector=1`);
   await expect(page.locator('html')).toHaveAttribute('data-ready', 'true');
   await page.locator('#start-new').click();
   await expect(page.locator('#realm-flow')).toHaveAttribute('data-step', 'chat');
@@ -455,11 +455,21 @@ test('a sentence grows into a portable document as the bound campaign plays', as
   const { workshop } = await (await creating).json();
   publish(workshop, { draft: await creation(page), questions: [], ruleIdeas: [] });
   const board = await page.context().newPage();
-  await board.goto(base + '/spielbrett/?workshop=' + workshop.id);
+  const workshopLink = page.getByRole('link', { name:'Open companion workshop' });
+  await expect(workshopLink).toHaveAttribute('href', '../?workshop=' + workshop.id + '&returnRealm=create');
+  const reviewUrl = new URL(await workshopLink.getAttribute('href'), page.url()).href;
+  await board.goto(reviewUrl);
   await review(board);
   const starting = board.waitForResponse(res => res.url().endsWith('/api/realms/start'));
   await board.locator('#realm-start').click();
   const { id } = await (await starting).json();
+  const manuscriptUrl = base + '/spielbrett/portale/?workshop=' + workshop.id + '#create';
+  await expect(board).toHaveURL(manuscriptUrl);
+  await expect(board.getByRole('article', { name:'Realm Document' })).toHaveText(first);
+  await board.reload();
+  await expect(board.getByRole('article', { name:'Realm Document' })).toHaveText(first);
+  await board.goto(reviewUrl);
+  await expect(board).toHaveURL(manuscriptUrl);
   await board.close();
   await page.bringToFront();
   function scene(op, packet, rev) {

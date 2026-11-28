@@ -1,4 +1,4 @@
-import { visit, bind, refreshVisit, consequence, portalDocument, readPortalDocument } from './visits.js';
+import { visit, bind, refreshVisit, visitTitle, visitPassage, portalDocument, readPortalDocument } from './visits.js';
 import { showInstrument, instrumentNotes } from './instruments.js';
 import { startPrompt } from './start-prompt.js';
 import { founding, importDocument } from './founding.js';
@@ -30,13 +30,16 @@ function picture(element, realm) {
 const creation = { id: 'create', name: 'Create a realm', scene: 'What is happening in your world, and who are you in it?', ground: '#2f3842', type: 'Georgia' };
 const drafts = new Map();
 
-async function prepareWorkshop(draft, persist, existing = false) {
+async function prepareWorkshop(draft, persist, existing = false, origin = 'create') {
   draft.workshop ??= crypto.randomUUID();
   persist();
   const { server } = await import('../js/data/server.js');
   const reply = existing ? await server.workshop(draft.workshop) : await server.createWorkshop(draft.workshop, 'en');
   if (!reply?.ok || reply.workshop?.id !== draft.workshop || typeof reply.prompt !== 'string') throw new Error('Workshop unavailable');
-  return { campaign: reply.workshop.start?.campaign, prompt: reply.prompt, manuscriptPrompt: reply.manuscriptPrompt ?? ('Use local RealmCraft workshop ' + draft.workshop + '. Follow the workshop and free-scene protocols in knowledge/operations.md.'), companion: '../?workshop=' + encodeURIComponent(draft.workshop) };
+  const mark = 'realmcraft.portal.origin.' + draft.workshop;
+  try { sessionStorage.setItem(mark, origin); } catch {}
+  try { localStorage.setItem(mark, origin); } catch {}
+  return { campaign: reply.workshop.start?.campaign, prompt: reply.prompt, manuscriptPrompt: reply.manuscriptPrompt ?? ('Use local RealmCraft workshop ' + draft.workshop + '. Follow the workshop and free-scene protocols in knowledge/operations.md.') };
 }
 
 function opening(realm, focus) {
@@ -100,23 +103,25 @@ function opening(realm, focus) {
       if (local && !visit(realm.id).portable) {
         draft.workshop = visit(realm.id).workshop ?? draft.workshop;
         try {
-          const workshop = await prepareWorkshop(draft,persist,Boolean(visit(realm.id).workshop));
+          const workshop = await prepareWorkshop(draft,persist,Boolean(visit(realm.id).workshop),realm.id);
           bind(realm.id, draft.workshop);
           campaign = workshop.campaign;
           instructions = campaign
             ? 'Continue the recorded campaign ' + workshop.campaign + ' bound to workshop ' + draft.workshop + '. Read the current scene before planning the next move.'
             : workshop.manuscriptPrompt;
-          companion = workshop.companion;
+          updateWorkshopLink();
         } catch { /* The portable opening is available offline. */ }
       }
-      const context = {
-        realm: realm.name, premise: realm.teaser, situation: realm.scene, dimensions: realm.profile
-      };
-      const inspected = instrumentNotes(realm.id);
-      if (inspected.length) context.inspectedDetails = inspected;
       const reachable = !local || await refreshVisit(realm.id);
       const record = visit(realm.id);
       const resume = Boolean(campaign || record.scene || record.portable);
+      const context = resume ? { portal: realm.id } : {
+        realm: realm.name, premise: realm.teaser, situation: realm.scene, dimensions: realm.profile, storyThreads: realm.threads
+      };
+      if (!resume) {
+        const inspected = instrumentNotes(realm.id);
+        if (inspected.length) context.inspectedDetails = inspected;
+      }
       if (resume) {
         if (record.scene) context.recordedScene = record.scene;
         else if (record.portable) context.document = record.portable;
@@ -146,12 +151,6 @@ function opening(realm, focus) {
         status.textContent = 'Copy the selected prompt, then paste it into your AI harness chat.';
       }
       if (resume && status.textContent.startsWith('Prompt copied.')) status.textContent = 'Prompt copied. Paste it into your AI harness to continue.';
-      if (companion) {
-        const link = document.createElement('a');
-        link.href = companion;
-        link.textContent = 'Open the companion board';
-        output.append(link);
-      }
     } catch {
       status.textContent = 'The local workshop could not be reached. Your intention is still here.';
     } finally {
@@ -170,14 +169,25 @@ function opening(realm, focus) {
   const notice = document.createElement('p');
   notice.className = 'handoff-status';
   notice.setAttribute('role','status');
-  actions.append(status,output,download,notice);
+  const workshopLink = document.createElement('a');
+  workshopLink.textContent = 'Open the companion board';
+  function updateWorkshopLink() {
+    const record = visit(realm.id);
+    workshopLink.hidden = !local || !record.workshop || Boolean(record.scene || record.portable);
+    if (!workshopLink.hidden) workshopLink.href = '../?workshop=' + encodeURIComponent(record.workshop) +
+      '&returnRealm=' + encodeURIComponent(realm.id);
+  }
+  actions.append(status,output,workshopLink,download,notice);
   let shownScene;
   function renderVisit(reachable) {
     if (!actions.contains(composer)) return;
+    updateWorkshopLink();
     const record = visit(realm.id);
     const returning = Boolean(record.portable || record.scene);
-    const latest = consequence(record);
-    const passage = latest || record.scene?.situation || realm.scene;
+    const title = visitTitle(realm, record);
+    find('h1').textContent = title;
+    document.title = title + ' | RealmCraft';
+    const passage = visitPassage(realm, record);
     if (find('#scene').textContent !== passage) find('#scene').textContent = passage;
     const instruments = local && record.workshop && !record.portable ? record.instruments ?? [] : [];
     const signature = JSON.stringify([record.scene ?? null, instruments]);
@@ -206,8 +216,31 @@ function enter(index) {
 }
 
 let redrawVisit = null;
+let stopCampaign;
+let navigation = 0;
 function draw(focus = false) {
   redrawVisit = null;
+  const ticket = ++navigation;
+  stopCampaign?.();
+  stopCampaign = null;
+  const host = find('#campaign-scene');
+  const id = new URLSearchParams(location.search).get('campaign');
+  const inCampaign = local && location.hash === '#play' && Boolean(id);
+  host.hidden = !inCampaign;
+  host.replaceChildren();
+  find('#manage').href = inCampaign ? '../?campaign=' + encodeURIComponent(id) + '&inspector=1' : '../?inspector=1';
+  if (inCampaign) {
+    const home = find('header a');
+    home.textContent = '← Realms';
+    home.classList.add('back');
+    find('.gallery').hidden = stage.hidden = true;
+    document.body.dataset.world = 'campaign';
+    document.title = 'RealmCraft';
+    import('./campaign.js').then(({ mountCampaign }) => {
+      if (navigation === ticket) stopCampaign = mountCampaign(host, id);
+    }).catch(() => { if (navigation === ticket) host.textContent = 'Could not open the local campaign.'; });
+    return;
+  }
   const index = realms.findIndex(r => '#' + r.id === location.hash);
   const realm = location.hash === '#create' ? creation : realms[index];
   const home = find('header a');
@@ -228,8 +261,8 @@ function draw(focus = false) {
   stage.style.setProperty('--ink','#e6d4b0');
   stage.style.setProperty('--type',realm.type);
   picture(find('#scenery'),realm);
-  opening(realm,focus);
   document.title = realm.name + ' | RealmCraft';
+  opening(realm,focus);
   followVisits();
 
 }
@@ -275,6 +308,11 @@ function bringForward(dimension, affinity) {
   }
 }
 
+function overviewPassage(realm) {
+  const record = visit(realm.id);
+  return record.scene || record.portable ? visitPassage(realm, record) : realm.opening;
+}
+
 function compareRealms() {
   const dimension = lens.value;
   const overview = dimension === 'opening';
@@ -283,7 +321,7 @@ function compareRealms() {
   mark.classList.toggle('engaged', !overview);
   mark.style.setProperty('--bearing', (lens.selectedIndex - 1) * 45 + 'deg');
   for (const realm of realms) {
-    find('#detail-' + realm.id).textContent = overview ? consequence(visit(realm.id)) || realm.opening : realm.profile[dimension];
+    find('#detail-' + realm.id).textContent = overview ? overviewPassage(realm) : realm.profile[dimension];
   }
   affinities.replaceChildren();
   if (!overview) {
@@ -305,7 +343,11 @@ lens.onchange = compareRealms;
 compareRealms();
 
 function updateCaption(realm) {
-  if (lens.value === 'opening') find('#detail-' + realm.id).textContent = consequence(visit(realm.id)) || realm.opening;
+  const label = visitTitle(realm, visit(realm.id));
+  const portal = find('#portal-' + realm.id);
+  portal.querySelector('strong').textContent = label;
+  portal.setAttribute('aria-label',label);
+  if (lens.value === 'opening') find('#detail-' + realm.id).textContent = overviewPassage(realm);
 }
 async function followVisits() {
   if (document.hidden) return;
@@ -346,7 +388,7 @@ function search() {
     const title = c.people?.name ?? c.id;
     if (!title.toLowerCase().includes(q)) continue;
     const link = document.createElement('a');
-    link.href = '../?campaign=' + encodeURIComponent(c.id);
+    link.href = '?campaign=' + encodeURIComponent(c.id) + '#play';
     link.textContent = title;
     list.append(link);
   }

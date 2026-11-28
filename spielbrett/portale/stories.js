@@ -1,10 +1,10 @@
 export const realms = [
   {
     "id": "rootwitness",
-    "name": "The Root Witness",
+    "name": "The Hayfield Oath",
     "time": "The alder remembers",
-    "teaser": "You keep the valley’s flood oaths. A felled alder has exposed a red knot beneath the western causeway.",
-    "scene": "You are the oldest alder on the bank. At sundown the council will open the floodgate. You recognise the red knot: someone promised the land on the far bank would stay dry.",
+    "teaser": "You are the alder that witnessed the oath. Opening the mill gate will flood the hayfield.",
+    "scene": "The miller's daughter lays the iron key in a fork of your trunk, just where her father used to leave his lunch. By dusk the millpond will be up to the grinding floor. Across the river someone is still cutting hay. You remember tying a red thread round a sapling there, the day the council promised that field would stay dry. The girl has brought the thread back.",
     "ground": "#364633",
     "type": "Georgia",
     "image": "worlds.webp",
@@ -18,7 +18,7 @@ export const realms = [
       "style": "Woodcut, red thread and tree rings.",
       "memory": "Remember who spoke for the western bank."
     },
-    "opening": "The council has the sluice key. Your roots remember a promise.",
+    "opening": "You are the alder that witnessed the oath. Opening the mill gate will flood the hayfield.",
     "affinities": {
       "setting": "Land & water",
       "role": "Give direction",
@@ -28,14 +28,17 @@ export const realms = [
       "time": "Against a deadline",
       "style": "Print & paper",
       "memory": "Witness accounts"
-    }
+    },
+    "threads": [
+      "The miller's daughter learned the gate from her father. She can describe what a partial opening did last spring. The western hay cutter remembers the promise in terms of who would carry the hay if the water came early. Let their accounts meet through what the player does."
+    ]
   },
   {
     "id": "nightbuild",
-    "name": "The City Fork",
+    "name": "The Passenger at 02:17",
     "time": "Night shift, 2027",
-    "teaser": "You maintain the tram system. Two frontier coding models have rebuilt last night from different records. Only one reconstruction has a crossing.",
-    "scene": "Two frontier coding models reconstructed the same station. At 02:17 a passenger stepped off the platform. In one build she crossed the street. In the other the street ends at a wall. The first tram leaves in six minutes.",
+    "teaser": "You maintain the tram simulation. Two models disagree on how a passenger got home.",
+    "scene": "At the depot you can hear the driver scraping frost off the first tram. In your left monitor a woman leaves the 02:17 and turns down a lane. On the right she walks into a tiled wall. Both reconstructions passed last night's tests. Someone taps on the control-room glass. The woman from the monitors holds up a child's woollen hat. “Did anybody hand in the other one?”",
     "ground": "#102843",
     "type": "monospace",
     "image": "city-fork.webp",
@@ -49,7 +52,7 @@ export const realms = [
       "style": "Close portrait beside a two-channel receiver.",
       "memory": "Keep the discrepancies you have actually checked."
     },
-    "opening": "Two models rebuilt last night. Only one gives the passenger a way home.",
+    "opening": "You maintain the tram simulation. Two models disagree on how a passenger got home.",
     "affinities": {
       "setting": "Cities & institutions",
       "role": "Give direction",
@@ -59,14 +62,17 @@ export const realms = [
       "time": "Against a deadline",
       "style": "Instruments & screens",
       "memory": "Witness accounts"
-    }
+    },
+    "threads": [
+      "The driver saw where she boarded and never saw her leave. The woman knows the lane by a bakery window that steams up before dawn. Each witness can settle a different part of the route. A repair based on one account leaves the other claim open."
+    ]
   },
   {
     "id": "schwarm",
-    "name": "People of the Swarm",
+    "name": "Two Flags for Locust Weather",
     "time": "North ridge",
-    "teaser": "You lead the Aru. Giant locusts cast their shadows over your seed terraces. News travels by signal flag.",
-    "scene": "A child raises two flags on the north ridge. Your oldest signal keeper goes pale. The younger ones know only the new code.",
+    "teaser": "You run the ridge towers. A child signals giant locusts in a code your crews retired.",
+    "scene": "Above the seed terraces, something catches the sun. Then the shadows of the insects slide uphill, against the wind. You send the swarm warning. On the north ridge a child hoists both flags together. The old keeper beside you folds her lunch into its cloth. “My mother taught him that.” The next tower is waiting for you to repeat the signal.",
     "ground": "#583a18",
     "type": "Space",
     "image": "swarm.webp",
@@ -80,7 +86,7 @@ export const realms = [
       "style": "Ochre field print with an enormous insect silhouette.",
       "memory": "Remember which towers returned the signal."
     },
-    "opening": "The swarm crossed the ridge. The next tower has not answered.",
+    "opening": "You run the ridge towers. A child signals giant locusts in a code your crews retired.",
     "affinities": {
       "setting": "Land & water",
       "role": "Give direction",
@@ -90,14 +96,17 @@ export const realms = [
       "time": "Across seasons",
       "style": "Print & paper",
       "memory": "Routes & signals"
-    }
+    },
+    "threads": [
+      "Under the old code two flags called the terrace workers home. The new code sends the workers to cover the seed beds. Nobody keeps a machine copy. A runner can take the old keeper's words over the ridge, but the next tower will act on whatever it sees first."
+    ]
   },
   {
     "id": "mond",
-    "name": "Radio Watch on the Moon Ferry",
+    "name": "Ferry Nine, Say Again",
     "time": "Lunar orbit",
-    "teaser": "A silent station is transmitting your ferry’s call sign.",
-    "scene": "You have five minutes before the moon comes between you. The station knows your last landing clearance.",
+    "teaser": "On the lunar ferry radio, a station closed for years reads back your landing clearance.",
+    "scene": "The crew have already folded the jump seats for the blind side of the Moon. In your headset a woman reads out your landing clearance, right down to the correction you pencilled in. The call sign belongs to a shuttered relay. Then you hear the click of a kettle switching off. Your captain takes her hand off the transmit key and leaves it to you.",
     "ground": "#21314b",
     "type": "Georgia",
     "profile": {
@@ -111,7 +120,7 @@ export const realms = [
       "memory": "Keep the words actually heard on the radio."
     },
     "image": "mond.webp",
-    "opening": "The silent station is calling your ferry by name.",
+    "opening": "On the lunar ferry radio, a station closed for years reads back your landing clearance.",
     "affinities": {
       "setting": "Routes & crossings",
       "role": "Keep watch",
@@ -121,14 +130,17 @@ export const realms = [
       "time": "Against a deadline",
       "style": "Instruments & screens",
       "memory": "Routes & signals"
-    }
+    },
+    "threads": [
+      "The relief operator still keeps the paper handover book for the closed relay. Its last page has room for a reply that nobody entered. The ferry can send a question while the antenna has line of sight. What the next crew knows depends on what you log as heard and what you mark as inference."
+    ]
   },
   {
     "id": "flut",
-    "name": "Tenant on the Eighth Floor",
+    "name": "The Eighth-Floor Key",
     "time": "High water",
-    "teaser": "You have the only key to a dry attic. Someone is knocking below.",
-    "scene": "Your neighbours wait with wet blankets. The owner wants the attic cleared for the building records.",
+    "teaser": "The attic has room for six mattresses. The landlord's boxes are already on the stairs.",
+    "scene": "You turn the attic key in your pocket. On the landing, your neighbours wring brown water out of a blanket. The landlord has sent up the building records in cardboard boxes. Somebody has written the tenants’ names on the lids. From the floor below come three knocks, a pause, then three more. The water has reached the chalk mark you made on the stairs this morning.",
     "ground": "#163d43",
     "type": "monospace",
     "profile": {
@@ -142,7 +154,7 @@ export const realms = [
       "memory": "Remember whom you let upstairs."
     },
     "image": "flut.webp",
-    "opening": "Water climbs the stairs. You hold the only attic key.",
+    "opening": "You rent the top flat. The only dry attic key is yours, and someone is knocking downstairs.",
     "affinities": {
       "setting": "Cities & institutions",
       "role": "Keep watch",
@@ -152,14 +164,19 @@ export const realms = [
       "time": "Against a deadline",
       "style": "Print & paper",
       "memory": "Decisions & obligations"
-    }
+    },
+    "threads": [
+      "The landing bends out of sight, so answering the knocks requires a reply or someone going downstairs.",
+      "Anyone who carries a box or helps a neighbour upstairs can report what they passed on the way.",
+      "The caretaker keeps the old rent book in her apron. For tenants who paid in cash, the landlord’s ledgers upstairs are the only other proof they live here. She has a personal reason to carry papers out of a flood."
+    ]
   },
   {
     "id": "studio",
-    "name": "Two Agents on Night Shift",
+    "name": "Dry Run",
     "time": "Heat relief",
-    "teaser": "You are building the city’s water dispatch app with two agents. The build passed. One district is blank.",
-    "scene": "One model counted missing reports as zero. The other wants to call the district. Dispatch is waiting.",
+    "teaser": "Two coding agents disagree about why a whole district vanished from the water run.",
+    "scene": "The route printer spits out the first sheet for tonight’s water trucks. You look for your own street. Your district has gone blank. One of the two coding agents shows you a passing test for zero requests. The other has an unanswered call open to the district desk. A driver taps the printout with a fingernail. Her tank is full and her shift has started.",
     "ground": "#26243c",
     "type": "Space",
     "profile": {
@@ -173,7 +190,7 @@ export const realms = [
       "memory": "Carry verified reports into the next release."
     },
     "image": "studio.webp",
-    "opening": "Both agents cleared the build. Your own street is missing.",
+    "opening": "You wrote the water-routing app. Tonight it gives your own district nothing.",
     "affinities": {
       "setting": "Cities & institutions",
       "role": "Give direction",
@@ -183,14 +200,19 @@ export const realms = [
       "time": "Against a deadline",
       "style": "Instruments & screens",
       "memory": "Witness accounts"
-    }
+    },
+    "threads": [
+      "The test used a zero where an incoming district report was missing. It can explain the printout but cannot establish demand.",
+      "Dispatch can change a load while its truck is in the yard. After departure, a change needs to reach the driver.",
+      "Tonight is the driver’s last shift on this route. She knows the caretaker who used to phone in orders for three blocks. If somebody reaches that caretaker, what she says may change the next release as well as tonight’s route."
+    ]
   },
   {
     "id": "archiv",
-    "name": "Keeper of the Clay Archive",
+    "name": "While the Clay Is Soft",
     "time": "The kiln district",
-    "teaser": "The flood is rising. You can fire one basket of clay records before the kiln goes cold.",
-    "scene": "Three families bring conflicting copies of the same well agreement.",
+    "teaser": "Three wet tablets disagree about the well. The kiln has heat for one last basket.",
+    "scene": "Three families set their tablets beside your kiln. The well is drawn the same way on all three, down to the split in the coping stone. The seal beside it belongs to a different household on each copy. Water runs under the archive door. Your last basket has room for the tablets if you lift out the old rent rolls already packed for firing.",
     "ground": "#533024",
     "type": "Georgia",
     "profile": {
@@ -204,7 +226,7 @@ export const realms = [
       "memory": "Record which version survived the firing."
     },
     "image": "archiv.webp",
-    "opening": "Three families claim the well. Your kiln can save one basket.",
+    "opening": "You keep the clay archive. Three families have brought three versions of the same well agreement.",
     "affinities": {
       "setting": "Cities & institutions",
       "role": "Keep watch",
@@ -214,14 +236,19 @@ export const realms = [
       "time": "Against a deadline",
       "style": "Material studies",
       "memory": "Witness accounts"
-    }
+    },
+    "threads": [
+      "A witness can identify their own seal; establishing when it was pressed requires other evidence.",
+      "Space given to the well tablets comes out of the same basket that holds the rent rolls. Track what leaves it while the clay is still soft.",
+      "The potter at the back of the queue paid for lining the well with a year of jars. His household has no seal. He has brought the last jar, still plugged with the clay used on the lining."
+    ]
   },
   {
     "id": "nebel",
-    "name": "Keeper of the Fog Light",
+    "name": "The Borrowed Light",
     "time": "Outer reef",
-    "teaser": "Your lamp is the only light on the reef. Tonight a second light answers from open water.",
-    "scene": "The other light repeats your signal with one extra pause.",
+    "teaser": "Somewhere beyond the reef a lamp copies your warning, with one extra pause.",
+    "scene": "On the outer reef your shutter cuts the same warning into the fog every night. Tonight a light offshore gives it back, with a long pause before the last flash. You set a pencil at the edge of the logbook to count the next interval. From the landing below comes the scrape of the pilot boat against its steps. Its crew is waiting for a light to steer by.",
     "ground": "#173a47",
     "type": "monospace",
     "profile": {
@@ -235,7 +262,7 @@ export const realms = [
       "memory": "Keep a log of the intervals you observed."
     },
     "image": "nebel.webp",
-    "opening": "Your lamp flashes. Open water answers one beat late.",
+    "opening": "You keep the reef light. A second lamp has begun answering yours through the fog.",
     "affinities": {
       "setting": "Land & water",
       "role": "Keep watch",
@@ -245,14 +272,19 @@ export const realms = [
       "time": "Beat by beat",
       "style": "Print & paper",
       "memory": "Routes & signals"
-    }
+    },
+    "threads": [
+      "An altered flash is visible to the pilot boat as well as to whoever tends the offshore light.",
+      "The fog hides hulls before it hides lamps. Timing a reply can establish a pattern while leaving its source unknown.",
+      "The pilot learned the outer reef from her father, who used to hang a riding light over the side while hauling pots. She can recognise a working habit more readily than a formal distress signal."
+    ]
   },
   {
     "id": "zug",
-    "name": "Conductor of the Last Train",
+    "name": "The Stop in Red Ink",
     "time": "The border line",
-    "teaser": "A passenger presents a ticket to a station your train has skipped for years.",
-    "scene": "She knows the old stationmaster’s name. The stop has been struck from your timetable.",
+    "teaser": "A ticket names a closed station, and the old junction is still ahead.",
+    "scene": "The last border train rattles the windows as you punch your way down the carriage. A woman unfolds a ticket for a station crossed out in red on your timetable. She knows the old stationmaster’s name and has written it on her suitcase tag. Outside, the telegraph poles turn white. You remember the driver once used those painted poles to judge the distance to the junction.",
     "ground": "#482321",
     "type": "Space",
     "profile": {
@@ -266,7 +298,7 @@ export const realms = [
       "memory": "Keep track of whose tickets you honoured."
     },
     "image": "zug.webp",
-    "opening": "Her ticket names a station struck from your timetable.",
+    "opening": "You conduct the last train. A passenger hands you a ticket for a station your timetable skips.",
     "affinities": {
       "setting": "Routes & crossings",
       "role": "Carry or guide",
@@ -276,14 +308,19 @@ export const realms = [
       "time": "Against a deadline",
       "style": "Print & paper",
       "memory": "Decisions & obligations"
-    }
+    },
+    "threads": [
+      "Punching the ticket records that you honoured it. Changing where the train stops requires a message to the driver.",
+      "Once the train passes the junction, the station lies behind it. The passenger still has her own reasons for making the journey.",
+      "The passenger is a piano tuner. Her case holds the felt and brass she needs for a school concert at the missing stop. The driver used to take his daughter to that concert."
+    ]
   },
   {
     "id": "saat",
-    "name": "Keeper of the Ice Seeds",
+    "name": "A Handspan of Thaw",
     "time": "Glacier vault",
-    "teaser": "One seed box feels warm from the inside.",
-    "scene": "Unfamiliar roots are stirring. The village is waiting for its first sowing in years.",
+    "teaser": "The growers have come for seed. A circle of bare stone has appeared beneath one sealed box.",
+    "scene": "Beneath the glacier you keep the village seed in tin boxes bedded in frost. One has melted a ring the width of your palm. A pale root has found the join under its lid. At the vault door a grower waits with an empty sled and a scrap of cloth from the last field they sowed. It bears the same three stitches as the cord around the box.",
     "ground": "#303a27",
     "type": "Georgia",
     "profile": {
@@ -297,7 +334,7 @@ export const realms = [
       "memory": "Record the provenance of the seeds you sow."
     },
     "image": "saat.webp",
-    "opening": "One seed box is thawing from the inside.",
+    "opening": "You keep seed under the glacier. One box feels warm through your mitten.",
     "affinities": {
       "setting": "Land & water",
       "role": "Keep watch",
@@ -307,14 +344,19 @@ export const realms = [
       "time": "Across seasons",
       "style": "Material studies",
       "memory": "Decisions & obligations"
-    }
+    },
+    "threads": [
+      "The stitching gives the grower something to recognise; recognition alone does not identify the living root.",
+      "Opening the lid exposes its contents to the vault air. Record which box or sample leaves before advancing to the sowing season.",
+      "The grower embroidered the cloth with her sister when they sealed the vault. They disagreed about planting the whole sample in the first spring. She remembers where her sister kept her half of their field notebook."
+    ]
   },
   {
     "id": "buehne",
-    "name": "The Second Stage Manager",
+    "name": "The Spare Hand",
     "time": "Dress rehearsal",
-    "teaser": "You cue the actors by hand. Someone behind the curtain answers a cue you have yet to give.",
-    "scene": "The chorus watches you. In the wings, a second hand rises.",
+    "teaser": "Half the chorus watches you. The other half has already seen the cue.",
+    "scene": "You are calling the dress rehearsal from the prompt corner. Your hand is still around a chipped mug when the chorus steps forward. Only the singers who can see into the far wing have moved. Through a slit in the painted orchard you glimpse a bare wrist and two raised fingers, the sign you taught them yesterday. The pianist’s last chord is still hanging in the room.",
     "ground": "#42192c",
     "type": "monospace",
     "profile": {
@@ -328,7 +370,7 @@ export const realms = [
       "memory": "Remember which actors followed which hand."
     },
     "image": "buehne.webp",
-    "opening": "A hand in the wings gives your cue a beat early.",
+    "opening": "You call the cues. From the opposite wing, another hand gives your next entrance early.",
     "affinities": {
       "setting": "Cities & institutions",
       "role": "Give direction",
@@ -338,14 +380,19 @@ export const realms = [
       "time": "Beat by beat",
       "style": "Print & paper",
       "memory": "Decisions & obligations"
-    }
+    },
+    "threads": [
+      "The painted scenery divides the chorus by sightline, so witnesses in different places can truthfully describe different cues.",
+      "A spoken cue will reach the pianist as well as the chorus. The person in the far wing can also hear it.",
+      "The understudy designed the raised-finger cue when the old prompter began to lose his hearing. The programme credits only the stage manager. Several singers would follow her hand even if both prompts were visible."
+    ]
   },
   {
     "id": "ballon",
-    "name": "Pilot of the Cloud Post",
+    "name": "Dead Letters of the Eastern Current",
     "time": "The eastern current",
-    "teaser": "A gap in the clouds reveals a town erased from every chart.",
-    "scene": "You find a bundle of letters for the town in your mail sack. The wind turns east.",
+    "teaser": "A break in the clouds reveals the town on the undelivered letters in your sack.",
+    "scene": "Below the basket, a tear in the clouds shows roofs laid out like the teeth of a comb. The postmark on a bundle in your sack has those same roofs around its rim. Your chart gives their position as open sky. The loose end of your sounding line swings east. At roof level, smoke from a chimney runs the other way.",
     "ground": "#22394a",
     "type": "Space",
     "profile": {
@@ -359,7 +406,7 @@ export const realms = [
       "memory": "Add only witnessed landmarks to your chart."
     },
     "image": "ballon.webp",
-    "opening": "Your mailbag holds letters for a town erased from the chart.",
+    "opening": "You fly the cloud post. A town missing from your chart is written on half your morning mail.",
     "affinities": {
       "setting": "Routes & crossings",
       "role": "Carry or guide",
@@ -369,14 +416,19 @@ export const realms = [
       "time": "Against a deadline",
       "style": "Print & paper",
       "memory": "Routes & signals"
-    }
+    },
+    "threads": [
+      "A change in height can put the balloon into a different current. The smoke gives evidence about the air below.",
+      "A letter dropped through the gap leaves your custody. Seeing where it lands is a separate matter.",
+      "The undelivered bundle includes replies, all stamped at this month’s rate. Someone below still sells postage. Finding that counter would give the town a way to answer as well as a place to receive its mail."
+    ]
   },
   {
     "id": "broadcast",
-    "name": "Last Broadcast Club",
+    "name": "My Brother on Side B",
     "time": "Twenty seconds to air, 1998",
-    "teaser": "At a coastal high school in Japan, a cassette arrives at the radio club just before airtime. The first voice on it belongs to your missing brother.",
-    "scene": "Twenty seconds before you go live, you press PLAY and lift one headphone cup to your ear. Your missing brother says your childhood nickname. A chair scrapes, then another voice begins. The tape deck feeding your headphones is also the one wired to the school loudspeakers.",
+    "teaser": "You're on school radio in twenty seconds. The voice on the unmarked tape is your missing brother.",
+    "scene": "The usual lunch tape has a dent where you dropped it on the art-room floor. This one doesn't. You press PLAY with one headphone cup to your ear. Your brother calls you by the name he used when he couldn't say yours. He's been missing since September. A chair scrapes on the recording. Beyond the studio glass your friend points to the school-speaker fader and mouths, “This one?”",
     "ground": "#6d3851",
     "type": "monospace",
     "image": "broadcast.webp",
@@ -390,7 +442,7 @@ export const realms = [
       "style": "Cassette plastic, sun-bleached curtains and a red studio bulb.",
       "memory": "Keep the words heard in private apart from those heard at school."
     },
-    "opening": "Your missing brother is on the tape. The red ON AIR bulb is still dark.",
+    "opening": "You're on school radio in twenty seconds. The voice on the unmarked tape is your missing brother.",
     "affinities": {
       "setting": "Cities & institutions",
       "role": "Give direction",
@@ -400,14 +452,17 @@ export const realms = [
       "time": "Beat by beat",
       "style": "Instruments & screens",
       "memory": "Witness accounts"
-    }
+    },
+    "threads": [
+      "The librarian dubbed yesterday's assembly on the same deck and knows its fault: the left channel drops out when the desk shakes. Your brother used to swap tapes at the harbour café. Neither fact dates this recording on its own. Keep track of which words the club heard and which went out over lunch."
+    ]
   },
   {
     "id": "orchard",
-    "name": "The Orchard Siege",
+    "name": "The Cider Cart Has Right of Way",
     "time": "Before the bridge floods",
-    "teaser": "Three work crews wait above a flooded orchard. The valley’s only ox cart is on the other side of a narrow bridge.",
-    "scene": "From the cider loft you see water spilling through the upper orchard wall. The three work crews on the west bank look up for your flag. Across the bridge, the miller has hitched the valley’s only ox cart. Once it starts across, nobody can pass it.",
+    "teaser": "You command three orchard crews. Their flood timbers are across a one-cart bridge.",
+    "scene": "From the cider loft you can see straight through the gap in the upper wall. The west crews have begun stuffing it with apple sacks. On the east bank the miller is loading oak boards on the ox cart. His mother comes down to the bridge pulling an empty handbarrow. She plants it squarely between the parapets. “My son owes this bank a crossing.” All three crews look up for your flag.",
     "ground": "#395437",
     "type": "Space",
     "image": "orchard.webp",
@@ -421,7 +476,7 @@ export const realms = [
       "style": "A bird’s-eye valley of green terraces, stone and brown floodwater.",
       "memory": "Track which bank each crew and the cart have reached."
     },
-    "opening": "Three crews, one ox cart and a bridge just wide enough for its wheels.",
+    "opening": "You command three orchard crews. Their flood timbers are across a one-cart bridge.",
     "affinities": {
       "setting": "Land & water",
       "role": "Give direction",
@@ -431,14 +486,17 @@ export const realms = [
       "time": "Against a deadline",
       "style": "Print & paper",
       "memory": "Routes & signals"
-    }
+    },
+    "threads": [
+      "The miller's mother ferried the east bank's ladders west at blossom time. She wants them back before water reaches her loft. Sending a crew on foot, loading the cart and promising a return crossing change who can work on which bank. Keep the bridge's occupied length and the cart's actual bank consistent."
+    ]
   },
   {
     "id": "ninthbell",
-    "name": "Below the Ninth Bell",
+    "name": "The Pump They Buried Twice",
     "time": "Waterworks survey, 1911",
-    "teaser": "Beneath the town, you can hear a pump that was struck from the waterworks survey years ago.",
-    "scene": "You stand at the foot of the inspection stairs with a brass lamp and a hand-drawn survey dated 1911. Through the soles of your boots comes the slow knock of a pump. On the sheet, beside the room ahead, someone has written ‘pump removed’. The knock stops when the ninth bell sounds overhead.",
+    "teaser": "You inspect a buried pump in 1911. The council paid to remove it. You can feel it running.",
+    "scene": "At the foot of the inspection stair your lamp catches the old surveyor's grease mark. You know his hand. He taught you to draw a valve before he'd let you ink a pipe. His plan says the pump beyond this wall was taken out in 1896. Something knocks slowly through your boot soles. Up in town the ninth bell sounds, and for the first time since you came down, the water is quiet.",
     "ground": "#453e34",
     "type": "Georgia",
     "image": "ninthbell.webp",
@@ -452,7 +510,7 @@ export const realms = [
       "style": "A brass lamp picks out brickwork at the edge of a pencil survey.",
       "memory": "Mark where you stood for each sound, and which passages you actually saw."
     },
-    "opening": "The plan says the pump is gone. Through your boots you can feel it running.",
+    "opening": "You inspect a buried pump in 1911. The council paid to remove it. You can feel it running.",
     "affinities": {
       "setting": "Cities & institutions",
       "role": "Keep watch",
@@ -462,6 +520,9 @@ export const realms = [
       "time": "Beat by beat",
       "style": "Material studies",
       "memory": "Witness accounts"
-    }
+    },
+    "threads": [
+      "The removal receipt charges for two journeys out but only one load at the weighbridge. The bell ringer hears the knock on weekdays when the laundry boiler draws water. What connects those records is for the player to establish by position, sound and a route they have actually walked."
+    ]
   }
 ];

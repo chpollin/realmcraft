@@ -184,6 +184,13 @@ export async function handleCampaignApi(req, res, [cid, what]) {
   const player = await playerOf(cid);
   if (!player) return notFound(res);
   const dir = join(CAMPAIGNS_DIR, cid);
+  if (what === 'scene') {
+    const scene = await readJson(join(dir, 'free-scene.json'));
+    // Only passages already recorded for this player are part of the companion.
+    return sendJson(res, 200, { scene: scene ? {
+      title: scene.title, situation: scene.situation, outcome: scene.turns?.at(-1)?.outcome ?? null,
+    } : null });
+  }
   if (what === 'content') {
     const view = await readJson(join(dir, 'view', `${player}.json`));
     const library = await readJson(join(dir, 'library.json'));

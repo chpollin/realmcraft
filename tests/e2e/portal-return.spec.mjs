@@ -27,11 +27,27 @@ for (const portal of ['rootwitness','orchard']) test(portal + ' follows kernel i
     execFileSync(process.execPath, ['tools/harness/realm-workshop.mjs', 'publish', '--id', workshop.id, '--root', root, '--file', file,
       '--expect-rev', String(workshop.rev), '--generation', workshop.generation ?? 'legacy'], fromRepo);
     const board = await context.newPage();
-    await board.goto(base + '/spielbrett/?workshop=' + workshop.id);
+    await page.reload();
+    const workshopLink = page.getByRole('link', {name:'Open the companion board'});
+    await expect(workshopLink).toHaveAttribute('href', '../?workshop=' + workshop.id + '&returnRealm=' + portal);
+    const reviewUrl = new URL(await workshopLink.getAttribute('href'), page.url()).href;
+    await board.goto(reviewUrl);
+    await board.reload();
     await board.locator('#realm-workshop-preview').click();
     const start = board.waitForResponse(r => r.url().endsWith('/api/realms/start'));
     await board.locator('#realm-start').click();
     const { id } = await (await start).json();
+    const returned = base + '/spielbrett/portale/?workshop=' + workshop.id + '#' + portal;
+    await expect(board).toHaveURL(returned);
+    await board.goto(reviewUrl);
+    await expect(board).toHaveURL(returned);
+    if (portal === 'rootwitness') {
+      await board.goto(base + '/spielbrett/?workshop=' + workshop.id + '&returnRealm=orchard');
+      await expect(board.locator('#realm-workshop-retry')).toBeVisible();
+      await board.goto(base + '/spielbrett/?workshop=' + workshop.id);
+      await board.locator('#realm-workshop-retry').click();
+      await expect(board).toHaveURL(base + '/spielbrett/?campaign=' + id);
+    }
     await board.close();
     const cli = (...args) => JSON.parse(execFileSync(process.execPath, ['engine/cli.mjs',...args,'--campaign',id,'--json'], fromRepo));
     function scene(op, packet, revision) {
@@ -65,6 +81,12 @@ for (const portal of ['rootwitness','orchard']) test(portal + ' follows kernel i
     const prompt = await tab.getByRole('textbox', {name:'Game prompt for your AI harness'}).inputValue();
     expect(prompt).toContain('Resume from the last recorded position');
     expect(prompt).toContain(outcome);
+    expect(prompt).not.toContain('"storyThreads"');
+    expect(prompt).not.toContain('"premise"');
+    await expect(tab.getByRole('heading', {name:'The Root Witness',exact:true})).toBeVisible();
+    const download = tab.waitForEvent('download');
+    await tab.getByRole('button',{name:'Download Realm Document'}).click();
+    expect(readFileSync(await (await download).path(),'utf8')).toContain('# The Root Witness\n');
     expect(prompt).toContain(workshop.id);
     expect(cli('scene','read').scene).toEqual(recorded);
     const nextOutcome = 'The miller confirms the flood mark at the sounding site.';
@@ -103,7 +125,7 @@ for (const portal of ['rootwitness','orchard']) test(portal + ' follows kernel i
     await tab.unrouteAll({behavior:'wait'});
     await expect(tab.locator('#scene')).toHaveText(situation);
     await tab.getByRole('link',{name:'← Realms'}).click();
-    await expect(tab.locator('#detail-' + portal)).not.toContainText(outcome);
+    await expect(tab.locator('#detail-' + portal)).toHaveText(situation);
   } finally {
     await server.stop();
     rmSync(root, {recursive:true, force:true});
@@ -123,10 +145,22 @@ test('a portable portal document returns to its own realm and exports unchanged'
   const packet = await page.getByRole('textbox',{name:'Game prompt for your AI harness'}).inputValue();
   expect(packet).toContain('<!-- RealmCraft portal: schwarm -->');
   expect(packet).toContain('## Latest consequence');
+  expect(packet).toContain('"storyThreads"');
+  expect(packet).toContain('Under the old code two flags');
+  const newEditionTitle = await page.locator('h1').textContent();
   const doc = '<!-- RealmCraft portal: schwarm -->\n\n# People of the Swarm\n\n## Turn 1\n\nAsk the keeper.\n\n## Latest consequence\n\nThe western flag answers.\n';
   await page.getByRole('button', {name:'Game menu'}).click();
   await page.locator('#document-file').setInputFiles({name:'swarm.md',mimeType:'text/markdown',buffer:Buffer.from(doc)});
   await expect(page).toHaveURL(/#schwarm$/);
+  await expect(page.locator('h1')).toHaveText('People of the Swarm');
+  await expect(page).toHaveTitle('People of the Swarm | RealmCraft');
+  await page.getByRole('button', {name:'Copy prompt for AI harness'}).click();
+  const resumed = await page.getByRole('textbox',{name:'Game prompt for your AI harness'}).inputValue();
+  expect(resumed).toContain('People of the Swarm');
+  expect(resumed).not.toContain(newEditionTitle);
+  expect(resumed).not.toContain('"storyThreads"');
+  expect(resumed).not.toContain('"premise"');
+  expect(resumed).not.toContain('Under the old code two flags');
   await expect(page.locator('#scene')).toHaveText('The western flag answers.');
   const downloaded = page.waitForEvent('download');
   await page.getByRole('button',{name:'Download Realm Document'}).click();

@@ -12,7 +12,7 @@ import { openRegeln } from './regeln.js';
 import { openSaves, saveFailure } from './saves.js';
 
 /** The start screen is the board page without a campaign. */
-export const toStart = () => { location.href = location.pathname; };
+export const toStart = () => { location.search = '?inspector=1'; };
 
 /**
  * @param {{ api: object, regeln: () => object|null, ended: () => boolean, onResult: () => void }} opts

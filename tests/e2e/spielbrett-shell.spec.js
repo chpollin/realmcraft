@@ -60,7 +60,7 @@ test.afterAll(async () => {
   if (root) rmSync(root, { recursive: true, force: true });
 });
 
-async function open(page, query = '') {
+async function open(page, query = '?inspector=1') {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(`${BASE}/spielbrett/${query}`);

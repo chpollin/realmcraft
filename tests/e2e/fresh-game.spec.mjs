@@ -25,7 +25,7 @@ test.afterAll(async () => {
 });
 
 async function newGame(page) {
-  await page.goto(`${base}/spielbrett/`);
+  await page.goto(`${base}/spielbrett/?inspector=1`);
   await expect(page.locator('html')).toHaveAttribute('data-ready', 'true');
   await page.locator('#start-new').click();
   await page.locator('[data-new-mode="template"]').click();

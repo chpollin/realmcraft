@@ -5,6 +5,7 @@ import { t, language } from '../i18n/index.js';
 import { server } from '../data/server.js';
 import { issueText } from '../data/adapter.js';
 import { normalizeCreation } from '../../../engine/creation/realm.js';
+import { realms } from '../../portale/stories.js';
 import { landscapeArt, workshopArt, svgNode } from './realm-art.js';
 
 const STORAGE = 'realmcraft.creation.v1';
@@ -17,6 +18,15 @@ const draftFields = ['brief', 'draft', 'step', 'preview', 'error', 'issues', 'st
 
 export function createRealmStart({ generation, workshopId = null } = {}) {
   const root = el('div', { id: 'realm-flow', class: 'realm-flow' });
+  const origin = new URLSearchParams(location.search).get('returnRealm');
+  let returnUrl = null;
+  if (workshopId && (origin === 'create' || realms.some(realm => realm.id === origin))) {
+    const mark = 'realmcraft.portal.origin.' + workshopId;
+    let source;
+    try { source = sessionStorage.getItem(mark); } catch {}
+    if (!source) { try { source = localStorage.getItem(mark); } catch {} }
+    if (source === origin) returnUrl = 'portale/?workshop=' + encodeURIComponent(workshopId) + '#' + origin;
+  }
   const storageKey = workshopId ? STORAGE + '.' + workshopId : STORAGE;
   let cached;
   try { cached = JSON.parse(sessionStorage.getItem(storageKey)); } catch { /* Optional per-tab recovery. */ }
@@ -59,6 +69,10 @@ export function createRealmStart({ generation, workshopId = null } = {}) {
     const next = result?.workshop;
     if (!validWorkshop(next) || typeof result.prompt !== 'string') throw new Error('Invalid workshop response');
     if (st.workshop && next.rev < st.workshop.rev) return;
+    if (returnUrl && next.state === 'started' && next.start?.campaign && !st.busy && st.mode === 'chat') {
+      location.replace(returnUrl);
+      return;
+    }
     const differs = JSON.stringify(next) !== JSON.stringify(st.workshop) || result.prompt !== st.prompt;
     if (!differs) return;
     st.notice = '';
@@ -450,7 +464,8 @@ export function createRealmStart({ generation, workshopId = null } = {}) {
       const active = await server.activate(result.id);
       if (!active?.active) { st.error = t('realm.activation-failed'); return; }
       st.completed = true; persist();
-      location.search = `?campaign=${encodeURIComponent(result.id)}`;
+      if (returnUrl && source?.id === workshopId) location.replace(returnUrl);
+      else location.search = `?campaign=${encodeURIComponent(result.id)}`;
     }, 'realm-start');
   }
   function render(focus) {
