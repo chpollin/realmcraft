@@ -227,3 +227,7 @@ Both examples run against the effective rules. Activation takes effect only afte
 ### Portable Realm Document
 
 The first committed sentence becomes the first line of the Realm Document. Subsequent passages remain in the tab's manuscript. The game menu opens an existing Markdown document. Download becomes available once there is content. In a local workshop that has been explicitly started, the open manuscript reads its own campaign's free scene and includes the recorded intentions, outcomes, observations and rule versions in the download. On the static site the player can carry the updated Markdown from the harness back through the game menu. Exact kernel recovery uses the campaign's named save.
+
+### Common harness start prompt
+
+The portal gallery, the opening sentence and the imported Realm Document share the game-master contract in `spielbrett/portale/start-prompt.js`. Each handoff includes the repository URL, the rule and knowledge entry points, the player's authority over actions and the distinction between narrative commitments and verified kernel rules. Founding preserves the first sentence, a portal supplies the chosen role and dimensions, and importing a document resumes the recorded position even when its text contains no numbered turns. The local workshop can supply commands for the active checkout. The static page supplies the same contract and the portable record without assuming filesystem access.

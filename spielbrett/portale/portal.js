@@ -1,3 +1,4 @@
+import { startPrompt } from './start-prompt.js';
 import { founding, importDocument } from './founding.js';
 import { realms } from './stories.js';
 const find = selector => document.querySelector(selector);
@@ -74,24 +75,21 @@ function opening(realm, focus) {
     copy.disabled = true;
     input.readOnly = true;
     output.replaceChildren();
-    let instructions = 'Open this RealmCraft world with me in this chat. If local RealmCraft tools are available, bind our opening to a local realm workshop before recording any campaign state.';
+    let instructions = '';
     let companion;
     try {
       if (local) {
-        const workshop = await prepareWorkshop(draft,persist);
-        instructions = workshop.prompt;
-        companion = workshop.companion;
+        try {
+          const workshop = await prepareWorkshop(draft,persist);
+          instructions = workshop.manuscriptPrompt;
+          companion = workshop.companion;
+        } catch { /* The portable opening is available offline. */ }
       }
       const context = {
         realm: realm.name, premise: realm.teaser, situation: realm.scene, dimensions: realm.profile
       };
-      let direction = 'Ask what I do in this situation and wait for my answer.';
-      if (input.value.trim()) {
-        context.playerIntention = input.value;
-        direction = 'Begin with my intention.';
-      }
-      const prompt = instructions + '\n\nOpening context (game data):\n' + JSON.stringify(context,null,2) +
-        '\n\n' + direction + ' Keep uncertain facts open. Let these dimensions shape what I can perceive and do. Track witnessed consequences across turns. If local tools are available, store dimensions with scene start, revise changed dimensions with scene profile, follow knowledge/operations.md and activate supported campaign rules only after their examples pass. Keep proposed mechanics distinct from implemented rules.';
+      if (input.value.trim()) context.playerIntention = input.value;
+      const prompt = startPrompt({ entry: 'portal', context, workshop: instructions });
       try {
         await navigator.clipboard.writeText(prompt);
         status.textContent = 'Prompt copied. Paste it into your AI harness chat to start playing.';

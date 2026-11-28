@@ -1,3 +1,4 @@
+import { startPrompt } from './start-prompt.js';
 const key = 'realmcraft.portal.manuscript.v2';
 let draft;
 let stopReading;
@@ -40,9 +41,9 @@ function manuscript() {
 
 export function importDocument(text) {
   load();
-  if (text === manuscript()) return true;
+  if (text === manuscript()) { draft.imported = true; remember(); return true; }
   if ((draft.document || draft.note) && !window.confirm('Replace the document in this tab with the selected file?')) return false;
-  draft = { document: text, note: '', workshop: null, scene: null };
+  draft = { imported: true, document: text, note: '', workshop: null, scene: null };
   remember();
   return true;
 }
@@ -130,16 +131,18 @@ export function founding(heading, scene, actions, openWorkshop) {
   const harness = button('Develop in my AI harness', async () => {
     if (!draft.document && entry.value.trim()) add.click();
     harness.disabled = true;
+    const resume = draft.imported || Boolean(draft.scene) || /^(?:#{1,3} )?(?:Turn|Zug) [1-9]\d*\b/im.test(draft.document);
     let instructions = '';
     try {
-      if (openWorkshop) {
+      if (openWorkshop && (!resume || draft.workshop)) {
         const workshop = await openWorkshop(draft, remember);
         instructions = workshop.manuscriptPrompt + '\n\n';
         updateLink(); companion.hidden = false;
       }
     } catch { /* The portable handoff also works without a local workshop. */ }
-    const prompt = instructions + 'Continue my Realm Document. Keep my first sentence verbatim. Let the details I give guide one story-specific question at a time. Wait for my free move, then append my intention and its observed outcome to the document. Return the updated Markdown for another chat. For a started local workshop, record each resolved move using the scene protocol in knowledge/operations.md so the open document can follow play.' +
-      '\n\n' + [manuscript(), entry.value.trim()].filter(Boolean).join('\n\n');
+    const context = { document: manuscript() };
+    if (entry.value.trim()) context.uncommittedNote = entry.value;
+    const prompt = startPrompt({ entry: resume ? 'resume' : 'found', context, workshop: instructions });
     try { await navigator.clipboard.writeText(prompt); status.textContent = 'Prompt copied. Paste it into your AI harness.'; }
     catch {
       const field = el('textarea'); field.value = prompt; field.readOnly = true;

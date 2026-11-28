@@ -81,6 +81,15 @@ test('the static portal copies an opening before or after the player writes a fi
   await expect(downloadButton).toBeHidden();
   await answer.press('Enter');
   const book = page.getByRole('article', { name: 'Realm Document' });
+  const harness = page.getByRole('button', { name: 'Continue in my AI harness' });
+  const handoff = page.getByRole('textbox', { name: 'Prompt to copy into your AI harness' });
+  await harness.click();
+  const firstPrompt = await handoff.inputValue();
+  const common = firstPrompt.split('\n\nKeep my first sentence verbatim.')[0];
+  expect(common).toContain('https://github.com/chpollin/realmcraft');
+  expect(common).toContain('knowledge/INDEX.md');
+  expect(common).toContain('kernel-activated rules');
+  expect(firstPrompt).toContain('Keep my first sentence verbatim.');
   await expect(book).toHaveText('I keep lost letters on an orbital station.');
   await page.getByText('Add a world note', { exact: true }).click();
   await answer.fill('The next letter arrived yesterday.');
@@ -93,6 +102,14 @@ test('the static portal copies an opening before or after the player writes a fi
   const download = await downloadEvent;
   expect(download.suggestedFilename()).toBe('realm-document.md');
   expect(await readFile(await download.path(), 'utf8')).toBe(revised);
+  await page.getByRole('button', {name:'Game menu'}).click();
+  page.once('dialog', dialog => dialog.accept());
+  const savedRecord = 'Two dispatch windows remain. Signal 7 has no reply.';
+  await page.locator('#document-file').setInputFiles({name:'saved.md', mimeType:'text/markdown',buffer:Buffer.from(savedRecord)});
+  await harness.click();
+  const resumed = await handoff.inputValue();
+  expect(resumed.startsWith(common + '\n\nResume from the last recorded position.')).toBe(true);
+  expect(resumed).toContain(savedRecord);
   await page.getByRole('link', { name: '← Realms' }).click();
   await expect(page.getByRole('link', { name: 'Create a realm' })).toBeFocused();
   await page.getByRole('button', { name: 'Pilot of the Cloud Post' }).click();
@@ -105,6 +122,7 @@ test('the static portal copies an opening before or after the player writes a fi
   await copy.click();
   const blank = await packet.inputValue();
   expect(blank).toContain(await page.locator('#scene').innerText());
+  expect(blank.startsWith(common + '\n\nEnter the selected portal')).toBe(true);
   expect(blank).toContain('Ask what I do');
   expect(blank).not.toContain('playerIntention');
   const intention = '  I ask twice.\nWho remembers?  ';
