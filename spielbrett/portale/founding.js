@@ -1,4 +1,4 @@
-import { sceneSections } from './scene-document.js';
+import { composeDocument, readWorkshopScene } from './scene-document.js';
 import { startPrompt } from './start-prompt.js';
 const key = 'realmcraft.portal.manuscript.v2';
 let draft;
@@ -38,18 +38,17 @@ function remember() {
 function manuscript() {
   const scene = draft.scene;
   if (!scene) return draft.document;
-  const sections = [draft.document];
-  if (scene.situation && scene.situation !== draft.document) sections.push(scene.situation);
-  sections.push(...sceneSections(scene));
-  return sections.filter(Boolean).join('\n\n');
+  return composeDocument({ opening: draft.document, scene });
 }
 
 export function importDocument(text) {
   load();
-  if (text === manuscript()) { draft.imported = true; remember(); return true; }
-  if ((draft.document || draft.note) && !window.confirm('Replace the document in this tab with the selected file?')) return false;
-  draft = { imported: true, document: text, note: '', workshop: null, scene: null };
-  remember();
+  const same = text === manuscript();
+  if (!same && (draft.document || draft.note) && !window.confirm('Replace the document in this tab with the selected file?')) return false;
+  const next = same ? { ...draft, imported: true } : { imported: true, document: text, note: '', workshop: null, scene: null };
+  try { sessionStorage.setItem(key, JSON.stringify(next)); }
+  catch { throw new Error('The document could not be saved in this browser. Your previous game is still selected.'); }
+  draft = next;
   return true;
 }
 
@@ -166,21 +165,19 @@ export function founding(heading, scene, actions, openWorkshop) {
     if (openWorkshop && draft.workshop && !document.hidden) {
       const id = draft.workshop;
       try {
-        const response = await fetch('/api/realms/workshops/' + encodeURIComponent(id) + '/scene', { cache: 'no-store' });
-        if (!response.ok) {
-          if (!syncMessage && !status.querySelector('textarea')) {
-            syncMessage = 'Live scene unavailable. Your last document is still here.';
-            status.textContent = syncMessage;
-          }
-        } else {
-          if (syncMessage && status.textContent === syncMessage) status.textContent = '';
-          syncMessage = '';
-          const result = await response.json();
-          if (active && draft.workshop === id && JSON.stringify(result.scene) !== JSON.stringify(draft.scene)) {
-            draft.scene = result.scene; remember(); display();
-          }
+        const result = await readWorkshopScene(id);
+        if (!active || draft.workshop !== id || !actions.contains(page)) return;
+        if (syncMessage && status.textContent === syncMessage) status.textContent = '';
+        syncMessage = '';
+        if (JSON.stringify(result.scene) !== JSON.stringify(draft.scene)) {
+          draft.scene = result.scene; remember(); display();
         }
-      } catch { /* Retain the last readable scene while disconnected. */ }
+      } catch {
+        if (active && draft.workshop === id && !syncMessage && !status.querySelector('textarea')) {
+          syncMessage = 'Live scene unavailable. Your last document is still here.';
+          status.textContent = syncMessage;
+        }
+      }
     }
     if (active) timer = setTimeout(follow, 2500);
   }

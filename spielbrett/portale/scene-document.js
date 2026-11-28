@@ -32,3 +32,43 @@ export function sceneSections(scene) {
   }
   return parts;
 }
+
+export function documentHeader(portal, game) {
+  const marker = '<!-- RealmCraft portal: ' + portal + ' -->';
+  return game ? marker + '\n<!-- RealmCraft game: ' + game + ' -->' : marker;
+}
+
+export function parseDocument(text) {
+  const marker = /^\uFEFF?<!-- RealmCraft portal: ([a-z0-9-]+) -->\r?(?:\n|$)/.exec(text);
+  const body = marker ? text.slice(marker[0].length) : text;
+  const identity = /^<!-- RealmCraft game: ([a-z0-9-]{1,80}) -->\r?(?:\n|$)/.exec(body);
+  const prose = identity ? body.slice(identity[0].length) : body;
+  const heading = /^#[ \t]+([^\r\n]+)/m.exec(prose);
+  const last = [...prose.matchAll(/^## Latest consequence\s*$/gm)].at(-1);
+  return {
+    portal: marker?.[1], game: identity?.[1],
+    title: heading?.[1].trim(),
+    opening: prose.replace(/^#[ \t]+[^\r\n]*\s*/m, '').trim().split(/^## /m)[0].trim().split(/\r?\n\s*\r?\n/)[0],
+    consequence: last && prose.slice(last.index + last[0].length).split(/^## /m)[0].trim()
+  };
+}
+
+export function composeDocument({ header, title, opening, scene, note, latest = false }) {
+  const parts = [header, title && '# ' + title, opening].filter(Boolean);
+  if (scene?.situation && scene.situation !== opening) parts.push(scene.situation);
+  if (note?.trim()) parts.push('## Opening note (unresolved)', note);
+  parts.push(...sceneSections(scene));
+  if (latest) parts.push('## Latest consequence', scene?.turns.at(-1)?.outcome || '');
+  return parts.join('\n\n');
+}
+
+export async function readWorkshopScene(id) {
+  const reply = await fetch('/api/realms/workshops/' + encodeURIComponent(id) + '/scene', { cache: 'no-store' });
+  if (!reply.ok) throw new Error('Live scene unavailable.');
+  const { scene, instruments = [] } = await reply.json();
+  if (scene !== null && !(scene?.format === 'realmcraft-free-scene' && Array.isArray(scene.turns))) {
+    throw new Error('Invalid scene.');
+  }
+  if (!Array.isArray(instruments)) throw new Error('Invalid instruments.');
+  return { scene, instruments };
+}

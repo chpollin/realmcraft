@@ -26,24 +26,15 @@ const instruments = {
 };
 
 const openingObjects = {
-  rootwitness: ['Look at the red thread', 'One end still holds the loop you tied around the sapling. Where it lay against the bark, the wool has kept its red. The loose ends have faded pink.'],
-  lab2027: ['Read the envelope label', 'Site B. The technician’s initials cross the flap onto the brown paper. The two halves of each letter still meet at the seam.'],
-  riverferry: ['Check the mooring post', 'The upper chalk stripe is dry. At this mark the ferryman allows two sacks per crossing. A fresh leaf in the ferry book has no names on it yet.'],
-  mond: ['Read the handover book', 'On the last ruled page the outgoing operator signed off in pencil. The space beside that signature, for the watch taking over, is empty.']
+  rootwitness: 'One end still holds the loop you tied around the sapling. Where it lay against the bark, the wool has kept its red. The loose ends have faded pink.',
+  lab2027: 'Site B. The technician’s initials cross the flap onto the brown paper. The two halves of each letter still meet at the seam.',
+  riverferry: 'The upper chalk stripe is dry. At this mark the ferryman allows two sacks per crossing. A fresh leaf in the ferry book has no names on it yet.',
+  mond: 'On the last ruled page the outgoing operator signed off in pencil. The space beside that signature, for the watch taking over, is empty.'
 };
 
-function inspected(realmId) {
-  try {
-    const stored = JSON.parse(sessionStorage.getItem('realmcraft.inspection.' + realmId));
-    return Array.isArray(stored) ? stored : [];
-  } catch { return []; }
-}
-const seen = new Map();
-
-export function instrumentNotes(realmId) {
-  const items = openingObjects[realmId] ? [openingObjects[realmId]] : instruments[realmId]?.parts ?? [];
-  const known = seen.get(realmId) ?? inspected(realmId);
-  return items.filter(([name]) => known.includes(name)).map(([name, note]) => name + ': ' + note);
+export function openingPerceptions(realmId) {
+  if (openingObjects[realmId]) return [openingObjects[realmId]];
+  return instruments[realmId]?.parts.map(([name, note]) => name + ': ' + note) ?? [];
 }
 
 export function ferryBook(manifest) {
@@ -123,63 +114,40 @@ function mechanicPanel(items) {
   return panel;
 }
 
-function rememberInspection(item, realmId, name) {
-  item.ontoggle = () => {
-    if (!item.open) return;
-    const names = new Set(seen.get(realmId) ?? inspected(realmId));
-    names.add(name);
-    seen.set(realmId, [...names]);
-    try { sessionStorage.setItem('realmcraft.inspection.' + realmId, JSON.stringify([...names])); } catch {}
-  };
-}
-
 export function showInstrument(realmId, scene, items = [], returning = Boolean(scene)) {
   const host = document.querySelector('#realm-instrument');
+  const content = document.createDocumentFragment();
   const instrument = instruments[realmId];
-  const object = returning ? null : openingObjects[realmId];
-  host.hidden = !instrument && !object && !items.length;
-  const key = realmId ? realmId + (object ? '/opening' : '') : '';
-  const changed = host.dataset.realm !== key;
-  if (changed) host.replaceChildren();
-  if (object && changed) {
-    const [name, note] = object;
-    const sheet = document.createElement('details');
-    const caption = document.createElement('summary');
-    caption.textContent = name;
+  if (!returning && openingObjects[realmId]) {
     const text = document.createElement('p');
     text.className = 'instrument-report';
-    text.textContent = note;
-    sheet.append(caption, text);
-    rememberInspection(sheet, realmId, name);
-    host.append(sheet);
+    text.textContent = openingObjects[realmId];
+    content.append(text);
   }
-  if (instrument && changed) {
-    const sheet = document.createElement('details');
-    const caption = document.createElement('summary');
-    caption.textContent = instrument.title;
-    const layout = document.createElement('div');
+  if (!returning && instrument) {
+    const title = document.createElement('h2');
+    title.textContent = instrument.title;
+    const layout = document.createElement('dl');
     layout.className = 'instrument-layout';
     for (const [name, note] of instrument.parts) {
-      const item = document.createElement('details');
-      const label = document.createElement('summary');
-      label.textContent = name;
-      const text = document.createElement('p');
-      text.textContent = note;
-      item.append(label, text);
-      rememberInspection(item, realmId, name);
-      layout.append(item);
+      const group = document.createElement('div');
+      const term = document.createElement('dt');
+      term.textContent = name;
+      const detail = document.createElement('dd');
+      detail.textContent = note;
+      group.append(term, detail);
+      layout.append(group);
     }
+    content.append(title, layout);
+  }
+  if (items.length) content.append(mechanicPanel(items));
+  const observation = scene?.turns?.at(-1)?.observations?.at(-1);
+  if (observation) {
     const report = document.createElement('p');
     report.className = 'instrument-report';
-    sheet.append(caption, layout, report);
-    host.replaceChildren(sheet);
+    report.textContent = observation.witness + ': ' + observation.description;
+    content.append(report);
   }
-  host.dataset.realm = key;
-  host.querySelector('.scene-mechanics')?.remove();
-  if (items.length) host.append(mechanicPanel(items));
-  if (!instrument) return;
-  const observation = scene?.turns?.at(-1)?.observations?.at(-1);
-  const report = host.querySelector('.instrument-report');
-  report.hidden = !observation;
-  report.textContent = observation ? observation.witness + ': ' + observation.description : '';
+  host.hidden = !content.childElementCount;
+  host.replaceChildren(content);
 }

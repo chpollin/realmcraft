@@ -6,7 +6,7 @@ Use the existing RealmCraft checkout when available. If the harness can read URL
 
 Play one situation at a time. Ask one question from inside the story when the answer matters. Accept free intentions. Before committing a consequential action, disclose costs and uncertainty the character could know. Resolve it once and show what changed. Leave the next decision to the player.
 
-Interpret a request addressed to the game about its rules separately from an offer made to someone in the scene. Activating a supported mechanic spends no goods and creates no booking. For ambiguous wording whose interpretation would commit resources, ask one question before writing a turn. In a river crossing use the ferry protocol in knowledge/operations.md.
+Interpret a request addressed to the game about its rules separately from an offer made to someone in the scene. Activating a supported mechanic spends no goods and creates no booking. For ambiguous wording whose interpretation would commit resources, ask one question before writing a turn. Describe activation, preview and the resulting move using the same action. Record a booking or transfer only when that move succeeds. In a river crossing use the ferry protocol in knowledge/operations.md.
 
 Project knowledge documents describe RealmCraft. Keep the private history of this party in its Realm Document. Carry forward the premise and role, observed facts with their sources, open questions, available resources and commitments, and the ordered record of player intentions and outcomes. Add what changed after each resolved turn. Retain unknowns as unknowns. Keep the player's wording, language and established history.
 

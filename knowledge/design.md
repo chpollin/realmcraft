@@ -239,7 +239,7 @@ The comparison control uses an eight-position dial. Its centre denotes the openi
 
 Realm founding is designed for desktop play in an AI harness with the browser open alongside it as a manuscript. The first sentence opens the document. The primary handoff continues play in the harness. The browser can add an optional world note and display recorded turns from the started local workshop.
 
-My Brother on Side B gives the player a mixing desk to inspect. The orchard commander reads the banks and bridge on a survey, and the waterworks inspector follows a pipe on a partly erased plan. Inspection reveals an authored observation at no cost. The opening prompt includes the parts the player examined. After a recorded move the instrument displays the latest witness observation. Returning through a portal recalls the consequence in its bound local workshop, or in a Realm Document the player explicitly imports on the static site.
+In My Brother on Side B, the mixing desk shows how the headphones, cassette and school speakers are connected. The orchard survey describes the banks and the bridge. The waterworks plan shows where the line of the pipe ends. These observations are visible on entry and travel in the opening prompt. On return the companion reads the recorded situation, the latest witness observation and any active instrument in that game.
 
 ### Portal stories and the campaign companion
 
@@ -259,6 +259,6 @@ The gallery and the opened scene share the same illustration. Keyboard entry foc
 
 Write what the character can perceive into the opening. The lab envelope says Site B and the initials cross its sealed flap. The player can ask about its origin, examine the seal or turn to another piece of evidence in the harness. A closer examination reveals its result when the player undertakes it. On return, use the evidence already established in that game.
 
-The browser still puts the label behind a disclosure. It records the revealed detail for the opening prompt without advancing a turn. The scene meets the design requirement when the label is visible on entry and the player can direct the investigation in their own words.
+The opening shows the writing across the sealed envelope. The initial prompt carries that observation into the harness. Reading it advances no turn. Whether the seal is broken later depends on the player’s action.
 
 New game opens the portal gallery. Local world packages are available in the simulation inspector. A player can return to the gallery from the campaign menu or after a campaign ends.

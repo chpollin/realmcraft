@@ -19,7 +19,7 @@ test('the ferry book follows reservations, water, delivery and a named restore',
       return response.json();
     };
     await page.goto(base + '/spielbrett/portale/#riverferry');
-    await page.getByText('Check the mooring post').click();
+    await expect(page.getByRole('region',{name:'Ferry book'})).toHaveCount(0);
     await expect(page.locator('#realm-instrument')).toContainText('two sacks per crossing');
     const created = page.waitForResponse(r => r.url().endsWith('/api/realms/workshops') && r.request().method() === 'POST');
     await page.getByRole('button', {name:'Copy prompt for AI harness'}).click();

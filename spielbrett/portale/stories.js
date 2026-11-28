@@ -1,6 +1,9 @@
 export const realms = [
   {
     "id": "rootwitness",
+    "playstyles": {
+      "Negotiate": "Bring the hay cutter and the miller’s daughter together before the gate opens."
+    },
     "name": "The Hayfield Oath",
     "time": "The alder remembers",
     "teaser": "You are the alder that witnessed the oath. Opening the mill gate will flood the hayfield.",
@@ -35,6 +38,10 @@ export const realms = [
   },
   {
     "id": "lab2027",
+    "playstyles": {
+      "Investigate": "Design a trial on the sealed data before either team sees the result.",
+      "Coordinate": "Give two teams the same records and find someone to judge their work blind."
+    },
     "name": "Three Copies of Tuesday",
     "time": "Research lab, 2027",
     "teaser": "Three printouts line up at 05:12. In the lab notebook they occupy three separate entries.",
@@ -76,6 +83,9 @@ export const realms = [
   },
   {
     "id": "nightbuild",
+    "playstyles": {
+      "Investigate": "Follow the passenger past the point where the two tram records split."
+    },
     "name": "The Passenger at 02:17",
     "time": "Night shift, 2027",
     "teaser": "You maintain the tram simulation. Two models disagree on how a passenger got home.",
@@ -110,6 +120,10 @@ export const realms = [
   },
   {
     "id": "schwarm",
+    "playstyles": {
+      "Coordinate": "Move the harvest crews while the ridge towers are still passing the warning.",
+      "Signal": "Choose which flag code the next tower sees before the swarm reaches it."
+    },
     "name": "Two Flags for Locust Weather",
     "time": "North ridge",
     "teaser": "Two flags rise above the seed terraces. Half the valley goes home. The other half unrolls the nets.",
@@ -151,6 +165,10 @@ export const realms = [
   },
   {
     "id": "mond",
+    "playstyles": {
+      "Investigate": "Find the last entry in the shuttered relay’s handover book.",
+      "Signal": "Key the microphone and answer the station before the Moon cuts the link."
+    },
     "name": "Ferry Nine, Say Again",
     "time": "Lunar orbit",
     "teaser": "On the lunar ferry radio, a station closed for years reads back your landing clearance.",
@@ -192,6 +210,10 @@ export const realms = [
   },
   {
     "id": "flut",
+    "playstyles": {
+      "Coordinate": "Clear a route to the attic before the water reaches the next landing.",
+      "Negotiate": "Ask the landlord which boxes can come back down to make room upstairs."
+    },
     "name": "The Eighth-Floor Key",
     "time": "High water",
     "teaser": "The attic has room for six mattresses. The landlord's boxes are already on the stairs.",
@@ -228,6 +250,9 @@ export const realms = [
   },
   {
     "id": "studio",
+    "playstyles": {
+      "Investigate": "Ask the missing district to check the agents’ water map against its own records."
+    },
     "name": "Dry Run",
     "time": "Heat relief",
     "teaser": "Two coding agents disagree about why a whole district vanished from the water run.",
@@ -264,6 +289,10 @@ export const realms = [
   },
   {
     "id": "archiv",
+    "playstyles": {
+      "Investigate": "Compare the seals before the kiln makes one version of the agreement permanent.",
+      "Negotiate": "Hear the three families before deciding whose claim the well record will preserve."
+    },
     "name": "While the Clay Is Soft",
     "time": "The kiln district",
     "teaser": "Three wet tablets disagree about the well. The kiln has heat for one last basket.",
@@ -300,6 +329,10 @@ export const realms = [
   },
   {
     "id": "nebel",
+    "playstyles": {
+      "Investigate": "Change one beat of the lamp and watch for the same change offshore.",
+      "Signal": "Send the reef warning back to the second light and listen for its reply."
+    },
     "name": "The Borrowed Light",
     "time": "Outer reef",
     "teaser": "Somewhere beyond the reef a lamp copies your warning, with one extra pause.",
@@ -336,6 +369,9 @@ export const realms = [
   },
   {
     "id": "zug",
+    "playstyles": {
+      "Investigate": "Find out who sold a ticket for a station missing from the timetable."
+    },
     "name": "The Stop in Red Ink",
     "time": "The border line",
     "teaser": "A ticket names a closed station, and the old junction is still ahead.",
@@ -372,6 +408,9 @@ export const realms = [
   },
   {
     "id": "saat",
+    "playstyles": {
+      "Investigate": "Trace the warmth under the seed box before breaking its seal."
+    },
     "name": "A Handspan of Thaw",
     "time": "Glacier vault",
     "teaser": "The growers have come for seed. A circle of bare stone has appeared beneath one sealed box.",
@@ -408,6 +447,10 @@ export const realms = [
   },
   {
     "id": "buehne",
+    "playstyles": {
+      "Coordinate": "Get both halves of the chorus moving on the same cue.",
+      "Signal": "Give a cue that the singers in both wings can see."
+    },
     "name": "The Spare Hand",
     "time": "Dress rehearsal",
     "teaser": "Half the chorus watches you. The other half has already seen the cue.",
@@ -444,6 +487,9 @@ export const realms = [
   },
   {
     "id": "ballon",
+    "playstyles": {
+      "Coordinate": "Pick a current that will keep the uncharted town in reach."
+    },
     "name": "Dead Letters of the Eastern Current",
     "time": "The eastern current",
     "teaser": "A break in the clouds reveals the town on the undelivered letters in your sack.",
@@ -480,6 +526,9 @@ export const realms = [
   },
   {
     "id": "broadcast",
+    "playstyles": {
+      "Signal": "Choose which part of the tape reaches the school radio audience."
+    },
     "name": "My Brother on Side B",
     "time": "Twenty seconds to air, 1998",
     "teaser": "You're on school radio in twenty seconds. The voice on the unmarked tape is your missing brother.",
@@ -514,6 +563,10 @@ export const realms = [
   },
   {
     "id": "orchard",
+    "playstyles": {
+      "Coordinate": "Bring the flood timbers home while the cider cart holds the only bridge.",
+      "Negotiate": "Ask what it would take for the driver to move the cider cart."
+    },
     "name": "The Cider Cart Has Right of Way",
     "time": "Before the bridge floods",
     "teaser": "You command three orchard crews. Their flood timbers are across a one-cart bridge.",
@@ -548,6 +601,10 @@ export const realms = [
   },
   {
     "id": "riverferry",
+    "playstyles": {
+      "Coordinate": "Read the gauge before promising room for the next load.",
+      "Negotiate": "Ask the two carters what they will offer for room on the ferry."
+    },
     "name": "The Chalk Line at Reed Steps",
     "time": "The morning ferry",
     "teaser": "Two farms have grain on the steps. Overnight the river has uncovered a white stripe on the post.",
@@ -589,6 +646,9 @@ export const realms = [
   },
   {
     "id": "ninthbell",
+    "playstyles": {
+      "Investigate": "Follow the vibration through the pipes to the pump the council paid to remove."
+    },
     "name": "The Pump They Buried Twice",
     "time": "Waterworks survey, 1911",
     "teaser": "You inspect a buried pump in 1911. The council paid to remove it. You can feel it running.",

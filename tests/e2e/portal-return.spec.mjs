@@ -76,7 +76,7 @@ for (const portal of ['rootwitness','orchard']) test(portal + ' follows kernel i
     await expect(rules).toContainText('Awaiting evidence: miller agreed');
     await expect(rules).not.toContainText('witness offer');
     await expect(meter).toHaveJSProperty('value', 2);
-    if (portal === 'orchard') await expect(tab.getByText('Bridge survey',{exact:true})).toBeVisible();
+    if (portal === 'orchard') await expect(tab.getByRole('heading',{name:'Bridge survey'})).toHaveCount(0);
     await tab.getByRole('button', {name:'Copy prompt for AI harness'}).click();
     const prompt = await tab.getByRole('textbox', {name:'Game prompt for your AI harness'}).inputValue();
     expect(prompt).toContain('Resume from the last recorded position');
@@ -181,6 +181,8 @@ test('a portable portal document returns to its own realm and exports unchanged'
   page.once('dialog', dialog => dialog.accept());
   await page.getByRole('button', {name:'Game menu'}).click();
   await page.locator('#document-file').setInputFiles({name:'updated.md',mimeType:'text/markdown',buffer:Buffer.from(newer)});
-  await expect(page.locator('#scene')).toHaveText('A third flag rises.');
+  await expect(page.locator('#archive-status')).toContainText('The document could not be saved');
+  await page.reload();
+  await expect(page.locator('#detail-schwarm')).toHaveText('The western flag answers.');
   expect(requests).toEqual([]);
 });

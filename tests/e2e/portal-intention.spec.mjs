@@ -68,12 +68,12 @@ test('the static portal copies an opening before or after the player writes a fi
   await expect(page.locator('.portal:visible')).toHaveCount(realms.length);
   await page.getByRole('button', { name: 'All realms', exact: true }).click();
   await page.getByRole('button', { name: 'My Brother on Side B' }).click();
-  await page.getByText('Mixing desk', { exact: true }).click();
-  await page.getByText('Headphones', { exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Mixing desk' })).toBeVisible();
+  await expect(page.getByText('Headphones', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Copy prompt for AI harness' }).click();
   const inspected = await page.getByRole('textbox', { name: 'Game prompt for your AI harness' }).inputValue();
   expect(inspected).toContain('The headphone level has its own dial.');
-  expect(inspected).not.toContain('Its handwritten label is facing the desk.');
+  expect(inspected).toContain('Its handwritten label is facing the desk.');
   await page.getByRole('link', { name: '← Realms' }).click();
   const lens = page.getByRole('combobox', { name: 'Explore by' });
   const swarm = realms.find(realm => realm.id === 'schwarm');

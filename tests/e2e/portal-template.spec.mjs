@@ -16,17 +16,17 @@ test('the lab portal accepts different perspectives on Pages and restores a port
   const copy = page.getByRole('button', { name: 'Copy prompt for AI harness' });
   const download = page.getByRole('button', { name: 'Download Realm Document' });
   const packet = page.getByRole('textbox', { name: 'Game prompt for your AI harness' });
-  const envelope = page.getByText('Read the envelope label', { exact: true });
-  await expect(download).toBeHidden();
-  await envelope.press('Enter');
-  await expect(page.locator('#realm-instrument .instrument-report')).toContainText('still meet at the seam');
+  const envelope = page.locator('#realm-instrument .instrument-report');
+  await expect(envelope).toBeVisible();
+  await expect(envelope).toContainText('still meet at the seam');
+  await expect(page.locator('#realm-instrument details')).toHaveCount(0);
   await expect(download).toBeHidden();
   await copy.click();
   await expect(packet).toHaveValue(/Ask the template’s role question and wait/);
   const freshPrompt = await packet.inputValue();
   const opening = JSON.parse(freshPrompt.slice(freshPrompt.indexOf('\n{') + 1));
-  expect(opening.inspectedDetails).toHaveLength(1);
-  expect(opening.inspectedDetails[0]).toContain('still meet at the seam');
+  expect(opening.openingPerceptions).toHaveLength(1);
+  expect(opening.openingPerceptions[0]).toContain('still meet at the seam');
   expect(opening.playerIntention).toBeUndefined();
   for (const intention of ['I ask each team to design a test.', 'I will repeat the calibration myself.']) {
     await note.fill(intention);
@@ -47,6 +47,6 @@ test('the lab portal accepts different perspectives on Pages and restores a port
   await copy.click();
   await expect(packet).toHaveValue(/Resume from the last recorded position/);
   expect(await packet.inputValue()).not.toContain('Ask the template’s role question');
-  expect(await packet.inputValue()).not.toContain('inspectedDetails');
+  expect(await packet.inputValue()).not.toContain('openingPerceptions');
 });
 

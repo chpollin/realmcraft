@@ -26,6 +26,12 @@ The curated backward-looking provenance index of the project. Current specificat
 
 ## Entries
 
+### 28 November 2026, independent games in one research portal
+
+In two isolated games of Three Copies of Tuesday, the director registered two competing predictions while the instrument technician investigated the clock setting after a battery change. Each resumed from a named save. A fresh agent received only the [director's browser export](../research-artefacts/handoffs/lab-blind-predictions.md) and asked to open Site B under blinding and check its power record. The portable copy continued to that decision. Both local records still exported the same bytes as before.
+
+The portable history contained the signed predictions and no sealed measurement. The continuation requested the original trace and power record and kept the comparison open. This run tests whether another player can continue the recorded position. It supplies no evidence of an advantage for research with agents. The regression and local restore boundary are in [testing.md](testing.md#portal-and-portable-save-coverage).
+
 ### 28 November 2026, portal and seasonal knowledge review
 
 The index and development plan described the seasonal board as the entry to every game. The review traced role formation through the [lab handoff test](../tests/e2e/portal-template.spec.mjs), campaign-specific rules through the [ferry test](../tests/acceptance/scene-ferry.test.js) and the two-turn research handoff through its [portable save](../research-artefacts/handoffs/three-copies-lab-lead.md). The current plan distinguishes these paths, records desktop harness play as the target and keeps the owner's judgement of sustained play open.

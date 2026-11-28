@@ -271,7 +271,7 @@ The following feedback concerns concept images and the first selection prototype
 
 - The owner rejected the stacked intention label, field, copy command and standing harness explanation. The portal openings now share one writing area with an inline copy action. Clipboard guidance appears only when a handoff takes place.
 
-The owner questioned the lab control “Read the envelope label”. It makes reading a visible object look like a proposed move. The design implication is to describe what the character can already see, then let the player decide whether to examine the seal, open the envelope or do something else. The browser test still exercises the disclosure in the implemented opening. See [design](design.md) and [portal coverage](testing.md#portal-and-portable-save-coverage).
+The owner questioned the lab control “Read the envelope label”. It makes reading a visible object look like a proposed move. The design implication is to describe what the character can already see, then let the player decide whether to examine the seal, open the envelope or do something else. The revised opening shows the label immediately. The browser regression checks that the handoff includes the visible writing and that reading it leaves the envelope sealed. See [design](design.md) and [portal coverage](testing.md#portal-and-portable-save-coverage).
 
 ## Adaptive mechanics evaluation, 28 November 2026
 

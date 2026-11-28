@@ -98,6 +98,8 @@ The draft-persistence checks exercise serial writes, edits arriving during a wri
 
 ## Portal and portable save coverage
 
+The [independent lab games test](../tests/e2e/portal-lab-sessions.spec.mjs) opens the same research situation as director and bench researcher. It follows both games through save, restore and the next decision, imports a portable copy alongside the originals, then checks the selected game and its recorded consequence in two browser tabs. A separate case opens a visit saved before game identifiers existed. The [import regressions](../tests/e2e/portal-import.spec.mjs) check independent export identities for legacy games and preservation of the selected game when the browser refuses a storage write.
+
 [The research portal browser test](../tests/e2e/portal-template.spec.mjs) opens the static lab template, checks the role question when an intention is missing, supplies two differently worded intentions, downloads an unresolved opening note and imports it again. A resumed document bypasses the opening role question. The test inspects the handoff text. An independent agent's continuation and the limits of that observation are recorded in the [journal](journal.md#28-november-2026-research-roles-and-river-transport).
 
 [The ferry campaign test](../tests/acceptance/scene-ferry.test.js) follows an activated cargo rule through booking, low water and a refused crossing. After releasing freight and crossing, restoring the earlier save recovers the overload and the same blocked preview. Seasonal exchange uses its own [trade offer test](../tests/acceptance/scene-trade-offer.test.js).
@@ -130,7 +132,7 @@ The isolated CLI reset cases exercise complete campaign/snapshot/restore removal
 
 The refresh-queue unit cases pin coalescing, serial execution, retries, pause generations and disposal. Browser live-update cases exercise transient failures without further SSE, queued notifications, missed events, unchanged-read behavior, paired projection/content fingerprints and preserved same-turn planning. They also cover bootstrap retry, discarded in-flight responses while hidden or disposed, and stopped reads after disposal. Existing snapshot cases remain the checks for permanent restore barriers and old-page draft-write exclusion.
 
-Tile-boundary cases reject oversized agent proposals before derived geometry through a guarded world lookup. They check schema/runtime agreement, exact positive and negative limits, canonical syntax, persisted coordinate fields, primitives and core/module order checks. Valid fixture campaigns and normal negative-coordinate feature ingest remain accepted. These cases do not validate arbitrary numeric region identifiers or pathological world-generator configuration.
+Tile-boundary cases reject oversized agent proposals before derived geometry through a guarded world lookup. They check schema/runtime agreement, exact positive and negative limits, canonical syntax, persisted coordinate fields, primitives and core/module order checks. Valid fixture campaigns and normal negative-coordinate feature ingest remain accepted. The world-generation tests also check invalid region keys before lookup and oversized chunks before allocation. The world-package tests check the same chunk-size boundary at import.
 
 The creator lost-response regression also returns through unchanged descriptions before reload and retry, proving that the existing campaign identity remains. A separate changed-description case requires a new preview while retaining unrelated edits.
 
@@ -158,7 +160,7 @@ The curation rechecked the current source for `collapseCore`, region parsing, ge
 
 The studio correction later that day closes the last two gaps on the Weltenstrom. `weltenstrom.spec.mjs` now asserts that every rolled d10 glyph in the timeline shows the raw face from the draft, answers the fixture's pending choice explicitly before sealing, and has a separate case in which the seal leaves an injected unanswered choice untouched and hands over to the main board. That case fails against the former auto-answer. The alternative renderers still have no browser case of their own.
 
-A read-only request to the existing local assessment server confirms package 0.2.0 with offline demo capability. That response does not identify the server's imported backend revision or establish a new human playtest. Existing assessment and owner campaigns were not advanced or edited during curation. Numeric region bounds, pathological generator configuration and trade identifier inference remain open. Artistic acceptance and sustained play with real LLM agents remain separate evidence.
+A read-only request to the existing local assessment server confirms package 0.2.0 with offline demo capability. That response does not identify the server's imported backend revision or establish a new human playtest. Existing assessment and owner campaigns were not advanced or edited during curation. Later world-generation and trade regressions cover those input boundaries and the independence of new offer references from other parties’ trades. Artistic acceptance and sustained play with real LLM agents remain separate evidence.
 
 
 ## Studio and mobile interaction regressions
