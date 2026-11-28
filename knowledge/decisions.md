@@ -9,7 +9,7 @@ method:
 status: active
 language: en
 created: 2026-10-03
-updated: 2026-10-16
+updated: 2026-11-28
 authors: [Christopher Pollin]
 generated-with: Claude Code (Claude Opus 5.5)
 related: [vision, game-design, rules-kernel, agents-harness, plan-m1, journal]
@@ -17,7 +17,7 @@ related: [vision, game-design, rules-kernel, agents-harness, plan-m1, journal]
 
 # Decisions
 
-Standing fundamental decisions of the rebuild with date, decision, reason, consequences and the occasion to revisit them. A revision gets a new entry that names the old one. What follows from them is specified in [game-design.md](game-design.md), [rules-kernel.md](rules-kernel.md), [agents-harness.md](agents-harness.md) and [plan-m1.md](plan-m1.md).
+Standing fundamental decisions of the rebuild with date, decision, reason, consequences and the occasion to revisit them. The season length, core resources and map projection agreed for the strategy rebuild apply within that simulation. D26 also permits campaign-local rules in free scenes. A revision gets a new entry that names the old one. What follows from them is specified in [game-design.md](game-design.md), [rules-kernel.md](rules-kernel.md), [agents-harness.md](agents-harness.md) and [plan-m1.md](plan-m1.md).
 
 ## Earlier decisions of 3 October 2026
 

@@ -9,7 +9,7 @@ method:
 status: active
 language: en
 created: 2026-10-03
-updated: 2026-10-16
+updated: 2026-11-28
 authors: [Christopher Pollin]
 generated-with: Claude Code (Claude Opus 5.5)
 related: [frontend, game-design, decisions, plan-m1, journal]
@@ -267,9 +267,11 @@ The following feedback concerns concept images and the first selection prototype
 - The owner preferred the image of Treebeard, Neo and a people faced with giant locusts, then objected to extending the same woodcut treatment: “jedes protal muss ja einen komplett eigene stil haben.” The additional generated prints were withheld from the prototype. Independent art direction and interaction for every realm remain open.
 - The software developer cooperating with AI agents is one possible protagonist. A science-fiction society without AI must remain playable on its own terms. See the [portal prototype](design.md#realm-portal-prototype-28-november-2026).
 
-- The owner rejected the two-answer scene and its replay ending: “das ist doch nicht die spiel mechnaik! es ist ja kein klick spiel.” Portal selection is navigation. The player supplies the in-world intention. The corrected entrance prepares the handoff to the game master. Actual free play through a second turn remains to be observed.
+- The owner rejected the two-answer scene and its replay ending: “das ist doch nicht die spiel mechnaik! es ist ja kein klick spiel.” Portal selection is navigation. The player supplies the in-world intention. The corrected entrance prepares the handoff to the game master. A later agent-led sluice playtest continued after a named save and restore. Human enjoyment over successive free turns remains open. See the [playtest record](journal.md#2026-11-28-portal-play-belongs-in-the-harness).
 
 - The owner rejected the stacked intention label, field, copy command and standing harness explanation. The portal openings now share one writing area with an inline copy action. Clipboard guidance appears only when a handoff takes place.
+
+The owner questioned the lab control “Read the envelope label”. It makes reading a visible object look like a proposed move. The design implication is to describe what the character can already see, then let the player decide whether to examine the seal, open the envelope or do something else. The browser test still exercises the disclosure in the implemented opening. See [design](design.md) and [portal coverage](testing.md#portal-and-portable-save-coverage).
 
 ## Adaptive mechanics evaluation, 28 November 2026
 

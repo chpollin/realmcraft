@@ -9,7 +9,7 @@ method:
 status: complete
 language: en
 created: 2026-10-03
-updated: 2026-10-16
+updated: 2026-11-28
 authors: [Christopher Pollin]
 generated-with: Claude Code (Claude Opus 5.5)
 related: [rules-kernel, data-contracts, agents-harness, frontend, testing, operations]
@@ -17,7 +17,7 @@ related: [rules-kernel, data-contracts, agents-harness, frontend, testing, opera
 
 # Architecture
 
-RealmCraft is plain ES modules without a build step on Node 21 or later. Four parts cooperate around one campaign folder, namely the deterministic rules kernel with its CLI, the world packages, the agent harness in Claude Code and the game board, with a world map and an optional code-drawn community surface, served by a small Node server. The only writer of campaign state is `engine/cli.mjs`.
+The static portal gallery prepares a [shared start prompt](operations.md#common-harness-start-prompt) for the player's harness. A portable Realm Document preserves the position across chats. With a local checkout, the CLI can also bind play to a campaign folder. The free scene keeps its own revision there. World packages and the seasonal kernel supply the strategy simulation and its map. Both paths use plain ES modules. The local server runs on Node 21 or later and serves the companion browser. Campaign writes go through `engine/cli.mjs`.
 
 ## Components
 

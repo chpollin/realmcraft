@@ -9,7 +9,7 @@ method:
 status: complete
 language: en
 created: 2026-10-17
-updated: 2026-11-19
+updated: 2026-11-28
 authors: [Christopher Pollin]
 generated-with: Antigravity
 related: [frontend, game-design, new-game-design, architecture]
@@ -17,9 +17,11 @@ related: [frontend, game-design, new-game-design, architecture]
 
 # Design
 
-The visual surface of RealmCraft (`spielbrett/`) follows the Weltenwerkstatt direction, a cartographic command table that pairs an illustrated world map with a dark slate and brass instrument frame. The browser board uses plain ES modules, native HTML5 `<dialog>` elements, SVG diagrams and Canvas 2D without a build step or external framework. While the AI harness chat acts as the conversational control deck for world creation and season planning, the browser surfaces render spatial geography, resource flows, council standing and historical stratigraphy from the player's fog-safe projection and kernel `preview()`.
+The gallery gives each portal its own illustration. The shared frame and the transition into the scene are described under [Entering and leaving a realm](#entering-and-leaving-a-realm).
 
-Authored realms open in the community. The spring field, summer irrigation and stored harvest use the existing food work area. A free decision keeps the player's wording in the order bar and chronicle. The forecast reports the maximum harvest before storage limits, and the harvest entry reports the quantity actually admitted to stock.
+The seasonal simulation inspector follows the Weltenwerkstatt direction, a cartographic command table that pairs an illustrated world map with a dark slate and brass instrument frame. The browser board uses plain ES modules, native HTML5 `<dialog>` elements, SVG diagrams and Canvas 2D without a build step or external framework. While the AI harness chat acts as the conversational control deck for world creation and season planning, the browser surfaces render spatial geography, resource flows, council standing and historical stratigraphy from the player's fog-safe projection and kernel `preview()`.
+
+Authored communities can open at their settlement on the seasonal board. The spring field, summer irrigation and stored harvest use the existing food work area. A free decision keeps the player's wording in the order bar and chronicle. The forecast reports the maximum harvest before storage limits, and the harvest entry reports the quantity actually admitted to stock.
 
 ## Token architecture and typography
 
@@ -222,9 +224,9 @@ The shared `studioModel` adapter derives display probes without changing the can
 
 The entrance at `spielbrett/portale/` explores the player's request for parallel realms. The owner accepted the illustrated selection beside a compact detail area and wanted the portals themselves to be selectable. Their feedback on role clarity, individual art direction and repeated styles is recorded in [playtests.md](playtests.md#realm-selection-28-november-2026).
 
-Each entry combines a role, a world and an unresolved situation. A planet, a district, a social position or a moment may provide the entrance. Several roles may belong to one world. The chronology belongs to an individual campaign. The visual and interaction language inside a realm is an open design task, with the shared entrance kept recognizable. The selected print of Fangorn, Neo and the swarm is a reference for those motifs. Repeating its treatment across the library was rejected.
+Each entry establishes a world and an unresolved situation. The template can supply a role or leave it open. A planet, a district, a social position or a moment may provide the entrance. Several roles may belong to one world. The chronology belongs to an individual campaign. The visual and interaction language inside a realm is an open design task, with the shared entrance kept recognizable. The selected print of Fangorn, Neo and the swarm is a reference for those motifs. Repeating its treatment across the library was rejected.
 
-The first visual study used authored branches and browser-local choice memory. The owner rejected that play loop. The directory also links to the server's existing campaign list. A proposed harness integration would derive a portal's returning scene from what the player knows and the campaign records. D26 permits tested action conditions in a free scene. Generating new controls remains an open design question. Test it on an unforeseen intention followed by a later decision in both chat and browser. Fictional franchise studies are local prototype material pending any publication decision.
+The first visual study used authored branches and browser-local choice memory. The owner rejected that play loop. The directory also links to the server's existing campaign list. A returning local workshop now reads its recorded scene. The static gallery can resume an imported Realm Document. D26 permits tested action conditions in a free scene. Generating new controls remains an open design question. Test it on an unforeseen intention followed by a later decision in both chat and browser. Fictional franchise studies are local prototype material pending any publication decision.
 
 The subsequent English entrance opens encounters directly from the portal art. The first two locally illustrated studies were replaced by original settings: The Root Witness and The City Fork. The latter is a fictional 2027 transit reconstruction made by competing frontier coding models. The owner preferred a close character facing a legible object over distant figures in a tree diagram or overlapping transit plans. The replacement portraits pair the alder with a red oath knot and the transit engineer with a two-channel receiver. The existing board and live campaign management remain available locally. The current static entrance prepares a portable prompt with the setting and the player’s own intention. On the local server the prompt and companion link refer to the same private workshop. The tab remembers the unfinished intention. Copying neither starts a campaign nor enacts a move. Earlier binary choices have no authority over the opening.
 
@@ -247,7 +249,7 @@ A catalogue title names something the character can encounter. Its short caption
 
 ### Starting a realm from an open role
 
-A portal template establishes a situation shared by several possible roles. At the lab, an engineer can design a replication or a team lead can commission one. Keep the same reports and sealed data in both openings. At the relay towers, someone observing the signal and someone moving the harvest have different access to information. On the moon ferry, radio traffic reaches people with different responsibilities. Accept a role the player supplies in their own words. When the role is still open, ask one question grounded in the scene. A saved campaign resumes with the role and history already established.
+A template with an open role establishes a situation shared by several possible roles. At the lab, an engineer can design a replication or a team lead can commission one. Keep the same reports and sealed data in both openings. At the relay towers, someone observing the signal and someone moving the harvest have different access to information. On the moon ferry, radio traffic reaches people with different responsibilities. Accept a role the player supplies in their own words. When the role is still open, ask one question grounded in the scene. A saved campaign resumes with the role and history already established.
 
 In the gallery, a player can bring related activities together while keeping every portal in reach. A world may support several activities. The caption should say what the player could do in that particular scene. Selecting an activity compares worlds; it neither assigns the player a role nor commits a move.
 
@@ -255,6 +257,8 @@ In the gallery, a player can bring related activities together while keeping eve
 
 The gallery and the opened scene share the same illustration. Keyboard entry focuses the scene title. Returning restores focus to the selected portal. The transition also works as a direct cut when the player prefers reduced motion. The gallery header, image frames and captions identify RealmCraft across the different art styles.
 
-A first object offers an optional observation. In the lab the player can read the seal on the envelope. On the ferry the handover book shows an empty signature space. At the sluice the faded thread still bears the loop tied around the sapling. The inspected detail enters the fresh opening prompt. Inspection spends no turn. A resumed scene takes its evidence from the saved game.
+Write what the character can perceive into the opening. The lab envelope says Site B and the initials cross its sealed flap. The player can ask about its origin, examine the seal or turn to another piece of evidence in the harness. A closer examination reveals its result when the player undertakes it. On return, use the evidence already established in that game.
+
+The browser still puts the label behind a disclosure. It records the revealed detail for the opening prompt without advancing a turn. The scene meets the design requirement when the label is visible on entry and the player can direct the investigation in their own words.
 
 New game opens the portal gallery. Local world packages are available in the simulation inspector. A player can return to the gallery from the campaign menu or after a campaign ends.

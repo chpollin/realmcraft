@@ -9,7 +9,7 @@ method:
 status: complete
 language: en
 created: 2026-10-03
-updated: 2026-10-15
+updated: 2026-11-28
 authors: [Christopher Pollin]
 generated-with: Claude Code (Claude Opus 5.5)
 related: [game-design, data-contracts, world-packages, architecture, agents-harness, glossary]
@@ -17,7 +17,7 @@ related: [game-design, data-contracts, world-packages, architecture, agents-harn
 
 # Rules Kernel
 
-The binding rules of RealmCraft as the deterministic kernel under `engine/` executes them. The code is authoritative. Every constant lives in `RULES` of `engine/core/rules.js` (bound to `RULES_VERSION`), in the optional `tuning` of the world's `regeln.json` read through `tune()`, or in `WEIGHTS`, `SPEC_WEIGHTS` and `TIERS` of `engine/schemas/effects.js`. This document names constants by their key and quotes values only where they define a rule. The intent behind the rules is in [game-design.md](game-design.md), the file formats in [data-contracts.md](data-contracts.md). Code comments that cite "Regelkern section N" refer to the section of the same number here.
+These numbered sections describe the seasonal strategy simulation under `engine/`. A portal scene uses a separate turn record. Its actions can require evidence, consume a limited use or change a ferry booking. [Growing a mechanic during play](operations.md#growing-a-mechanic-during-play) specifies when the harness may activate a supported rule. The seasonal constants below live in `RULES` of `engine/core/rules.js` (bound to `RULES_VERSION`), in the optional `tuning` of the world's `regeln.json` read through `tune()`, or in `WEIGHTS`, `SPEC_WEIGHTS` and `TIERS` of `engine/schemas/effects.js`. This document names constants by their key and quotes values only where they define a rule. The intent behind the rules is in [game-design.md](game-design.md), the file formats in [data-contracts.md](data-contracts.md). Code comments that cite "Regelkern section N" refer to the section of the same number here.
 
 ## 1 Principles
 

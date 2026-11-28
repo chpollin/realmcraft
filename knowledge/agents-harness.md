@@ -9,7 +9,7 @@ method:
 status: complete
 language: en
 created: 2026-10-03
-updated: 2026-10-17
+updated: 2026-11-28
 authors: [Christopher Pollin]
 generated-with: Claude Code (Claude Opus 5.5)
 related: [architecture, data-contracts, rules-kernel, operations, decisions]
@@ -17,7 +17,7 @@ related: [architecture, data-contracts, rules-kernel, operations, decisions]
 
 # Agents and Harness
 
-Which agents take part in a turn, what they read and write, in which formats they propose, how the kernel ingests their proposals and how `/zug` runs a turn. The harness is Claude Code with project subagents, two commands, three hook scripts and helpers without game logic ([decisions.md](decisions.md), D12 and D14). Every state change goes through `node engine/cli.mjs`. Agents never write state, they propose content within the canonical primitive set that the validator accepts or refuses (D10).
+The player brings the [common start prompt](operations.md#common-harness-start-prompt) into their existing AI harness. In a portal scene the game master follows the player's free intention and records the outcome in the Realm Document. Locally, scene turns use the [scene commands](operations.md#running-a-portal-scene). For seasonal simulation, Claude Code runs `/zug` with project subagents, hooks and helpers ([decisions.md](decisions.md), D12 and D14). Every local campaign write goes through `node engine/cli.mjs`. Seasonal agents propose content within the primitive set that the validator checks (D10).
 
 During planning the game master can attach the player's short original intention to an order as `intent`. The order catalogue and preview govern what the action can do. The player confirms a narrower interpretation. See [operations](operations.md#guided-assessment-and-recovery) for the three-season river-field example.
 
@@ -100,7 +100,7 @@ The player plans and confirms the season in the harness chat (or clicks "end tur
 6. Judges. Coherence and balance judges run every turn, the narrative judge when the turn is divisible by four or the player announces a chapter change. `/zug` does not wait for them, the next `/zug` handles their proposals. `run-marker.mjs end` closes the run.
 7. Report and next season curation. The game master presents the resolved season report in the unified `### REALMCRAFT v0.2.0 · <World Name>` pure Markdown layout with numbers exclusively from the kernel's answers and, once the campaign is in `planning`, immediately follows with the curated Season Action Packages and `Steuerungs-Modi` for the new season.
 
-CLI and package/template campaigns start in turn 0 in phase `agents`, so the first `/zug` runs only phase B and releases planning. The free realm start deliberately calls CLI `open` after `new` and begins in planning with validated pool content. It makes no initial LLM call; subsequent agent rounds use the same harness. A new game is created in the browser, where the server calls `new`, or through `/partie neu` with the options of `new` (rivals, difficulty, language). `/partie` lists campaigns, shows the state of an existing one, curates Season Action Packages in `planning`, and offers to run the first turn of a new one by the procedure of `/zug` ([operations.md](operations.md)). The game master speaks to the player in the narrative language the status names (`settings.language`). Both commands carry `disable-model-invocation`, so a development session never starts them on its own. The browser also records the chosen campaign through `POST /api/campaigns/<cid>/activate`, so `/zug` can use that selection. A separate in-browser LLM chat interface and a listening mode in which `/partie` watches the phase and runs the turn without typing `/zug` remain unimplemented.
+CLI and package/template campaigns start in turn 0 in phase `agents`, so the first `/zug` runs only phase B and releases planning. The local workshop for a seasonal campaign calls CLI `open` after `new` and begins in planning with validated pool content. It makes no initial LLM call; subsequent agent rounds use the same harness. A new game is created in the browser, where the server calls `new`, or through `/partie neu` with the options of `new` (rivals, difficulty, language). `/partie` lists campaigns, shows the state of an existing one, curates Season Action Packages in `planning`, and offers to run the first turn of a new one by the procedure of `/zug` ([operations.md](operations.md)). The game master speaks to the player in the narrative language the status names (`settings.language`). Both commands carry `disable-model-invocation`, so a development session never starts them on its own. The browser also records the chosen campaign through `POST /api/campaigns/<cid>/activate`, so `/zug` can use that selection. A separate in-browser LLM chat interface and a listening mode in which `/partie` watches the phase and runs the turn without typing `/zug` remain unimplemented.
 
 ## Hooks
 

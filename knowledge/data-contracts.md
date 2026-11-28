@@ -9,7 +9,7 @@ method:
 status: complete
 language: en
 created: 2026-10-03
-updated: 2026-10-16
+updated: 2026-11-28
 authors: [Christopher Pollin]
 generated-with: Claude Code (Claude Opus 5.5)
 related: [rules-kernel, architecture, agents-harness, world-packages, testing]
@@ -17,7 +17,9 @@ related: [rules-kernel, architecture, agents-harness, world-packages, testing]
 
 # Data Contracts
 
-The data contracts of RealmCraft are the schemas under `engine/schemas/`. Where this document and a schema differ, the schema holds and this document is corrected. Every file carries `format` and `version`, and the kernel refuses unknown major versions. The schemas are interpreted by `engine/content/schema.js`, a dependency-free interpreter of the JSON Schema subset the schemas use, which judges like Ajv on the fixture corpus and runs in Node and browser alike.
+Schemas under `engine/schemas/` govern seasonal campaign files. The versioned formats carry `format` and `version`, and the kernel refuses unknown major versions. The schemas are interpreted by `engine/content/schema.js`, a dependency-free interpreter of the JSON Schema subset the schemas use, which judges like Ajv on the fixture corpus and runs in Node and browser alike.
+
+The local free scene uses `free-scene.json`. `engine/harness/free-scene.js` checks its write packets against the current scene revision and records intentions, outcomes, observations and the rule versions applied to each move. A named save preserves this file with the campaign. The [portable Realm Document](operations.md#portable-realm-document) is Markdown that the player can take into another harness. Its account of a rule records what held in the source game. Exact local recovery uses the [save manifest](#saves).
 
 ## Versions and evolution
 

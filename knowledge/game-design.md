@@ -9,7 +9,7 @@ method:
 status: complete
 language: en
 created: 2026-10-03
-updated: 2026-10-15
+updated: 2026-11-28
 authors: [Christopher Pollin]
 generated-with: Claude Code (Claude Opus 5.5)
 related: [vision, rules-kernel, decisions, playtests, plan-m1, world-packages]
@@ -17,15 +17,17 @@ related: [vision, rules-kernel, decisions, playtests, plan-m1, world-packages]
 
 # Game Design
 
-A season of RealmCraft combines clan assignment, orders, research and council decisions. The binding rules and formulas are in [rules-kernel.md](rules-kernel.md), the intentions in [vision.md](vision.md), the browser interaction in [frontend.md](frontend.md) and open development in [plan.md](plan.md). [plan-m1.md](plan-m1.md) preserves the M1 contracts.
+In free play, the player speaks or acts from an established role in the existing harness chat. Asking the lab team what its two curves measure can establish a fact about its notebook while leaving the quality of the findings open. The player decides what to investigate next. The [Realm Document](glossary.md#realm-document) records the situation for later play. The [scene procedure](operations.md#running-a-portal-scene) describes local adjudication and how a tested mechanic enters a game.
+
+A campaign using the seasonal strategy rules combines clan assignment, orders, research and council decisions. The binding rules and formulas are in [rules-kernel.md](rules-kernel.md), the intentions in [vision.md](vision.md), the browser interaction in [frontend.md](frontend.md) and open development in [plan.md](plan.md). [plan-m1.md](plan-m1.md) preserves the M1 contracts.
 
 ## Consequences before the decision
 
-Every decision shows its consequences where they act before it is fixed ([decisions.md](decisions.md), D15). Next to the stocks stand the changes, at the council member the loyalty change, on the map the affected tiles, at the probe the success probability, recomputed after every change. The preview is the kernel's `preview()` run in the browser on the player's projection, so what the board shows is what `apply()` will do. Only outcomes of foreign rolls stay open and are marked as such. The owner singled out this support of play in the first playtest ([playtests.md](playtests.md), entry 7).
+On the seasonal board each supported order shows its projected consequences before the player commits ([decisions.md](decisions.md), D15). Next to the stocks stand the changes, at the council member the loyalty change, on the map the affected tiles, at the probe the success probability, recomputed after every change. The preview is the kernel's `preview()` run in the browser on the player's projection, so what the board shows is what `apply()` will do. Only outcomes of foreign rolls stay open and are marked as such. The owner singled out this support of play in the first playtest ([playtests.md](playtests.md), entry 7).
 
 ## A season
 
-A turn is one season and passes three phases.
+A seasonal turn passes three phases.
 
 1. Planning. The player assigns clans to work, chooses one main action and the minor actions the slots allow, sets the research target and uses free actions such as talks or a first Machtprobe. For every probe the board shows target, every modifier with its source and the probability, then the player rolls 1d10 on the board. The player also rolls the world event of the own people, whose band is thereby fixed before resolution.
 2. Resolution. "End turn" seals the orders. The world agent writes an event card for each people's band, the validator checks it, and the kernel resolves the season in a fixed order ([rules-kernel.md](rules-kernel.md), section 14).

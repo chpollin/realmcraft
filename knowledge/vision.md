@@ -9,7 +9,7 @@ method:
 status: complete
 language: en
 created: 2026-10-03
-updated: 2026-10-17
+updated: 2026-11-28
 authors: [Christopher Pollin]
 generated-with: Claude Code (Claude Opus 5.5)
 related: [game-design, decisions, architecture, plan-m1]
@@ -17,28 +17,25 @@ related: [game-design, decisions, architecture, plan-m1]
 
 # Vision
 
-RealmCraft is a turn-based open-world strategy game played through an existing AI harness chat and a companion browser board, in which a people develops its own way over the seasons. A deterministic rules kernel keeps every number, language-model agents in Claude Code propose events, achievements, council voices, rival moves and chronicle, and a validator with a power budget keeps their proposals fair. It is a Promptotyping research project of DHCraft and the owner's own game. Code is MIT, text CC BY 4.0.
+RealmCraft is a narrative simulation for players who want to decide how to act in a world and see how that world responds. The player speaks or acts through a role in an existing AI harness. A companion in the browser can show the part of the world they are working with, such as a laboratory notebook or a ferry book.
+
+A portal supplies an opening situation. Its author can give the player a particular history, as with the alder who remembers a promise at the sluice. An opening can also leave room for the player to find their role. At the research lab in 2027, the same disputed result gives the team lead a reason to commission a comparison and the person at the bench a reason to examine a sensor. Each can pursue a different question. [New Game Design](new-game-design.md) describes what the first exchange establishes.
 
 ## Intentions
 
-The owner's intention combines goals that depend on each other.
+The player can attempt an action in their own words. The game master draws its consequences from what this character can know, what others have committed to and which rules are active in this game. The Realm Document records the outcome and the uncertainties that survive it. Another player can pick up that record and face the next decision.
 
-1. Individual development. Every people takes a way that grows out of what it does. Two campaigns with the same start should end in different peoples.
-2. Mechanics follow the direction. A trading people gets trade mechanics, a people that discovers magic gets a magic economy. During a free scene, the harness can introduce a rule grounded in what the people have done. The kernel checks the rule before it takes effect in that campaign.
-3. A fair frame. Whatever a people gains it pays for. AI peoples play by the same rules, with the same view and the same budget.
-4. An agent harness. Language models propose content and the kernel checks and books every proposal. No agent sets a value.
-5. Spatial and community play. The world map carries movement, settlement, exploration and conflict. The optional community surface makes clan assignment and home management directly accessible. Both use the same campaign and planning controls ([frontend.md](frontend.md)).
-6. Consequences before the decision. Every decision shows its consequences where they act before it is fixed, computed by the same kernel function that later resolves the turn ([decisions.md](decisions.md), D15).
+A recurring activity can acquire rules. A promise to carry a passenger has consequences in the story. Tracking how much cargo the ferry can carry at a given water level requires a supported rule and a record of the crossing. [Operations](operations.md#growing-a-mechanic-during-play) describes how the harness checks and activates a rule for the campaign. Its record distinguishes a proposed rule, a narrative commitment and a verified kernel effect.
+
+In seasonal strategy play the player leads a people. Its development follows its actions. Resources have costs, rivals have limited knowledge, and the deterministic kernel calculates orders and previews. The map, clan assignments and seasonal calendar belong to that form of play. See [Game Design](game-design.md) for the underlying decisions.
 
 ## Campaign authoring direction
 
-On October 15 the owner requested free world and people description, adaptive questions, an editable generated draft and a fresh campaign. Role and visual treatment should respond to each campaign. The owner also requested a chat simulation with process observation to develop this flow. The exploration is specified in [new-game-design.md](new-game-design.md). The map-first board and Hochland acceptance criteria below describe the implemented M1 scope. The optional community layout is implemented as a Hochland experiment. Its drawing style remains subject to owner review.
-
-On October 17 the owner concretized the harness chat's game-master system-prompt style and conversational controls as an integral game mechanic. Player-facing responses use a pure Markdown layout without fenced code blocks or bullet lists (`### REALMCRAFT v0.2.0` during discovery and `### REALMCRAFT v0.2.0 · <World Name>` once named, browser sync status line, `>` scene impulse, and `####` option subheadings with short paragraphs and bold key terms). The helper `realm-workshop.mjs` runs silently in the background without exposing internal enum keys, JSON paths or revision numbers. A two-stage diagnostic funnel (`draft: null` with open `questions` before a derived `draft`) leads from general concepts (core conflict and drive, community organization and movement) to story-concrete setting elements at the end (science fiction, fantasy, historical or real-world, or custom setting). Every step ends with the conversational control set covering direct selection (`Direktwahl`), combination (`Verbinden`), custom concepts (`Eigenes Konzept`), and curated synthesis or perspective shift (`Synthese-Modus`, where the player asks the game master for a coherent and professional combination, a high-tension combination or unconventional new perspectives). The shared chat workshop publishes confirmed drafts and supported choices for a reversible kernel preview and explicit independent campaign start. Arbitrary new mechanics and world-specific rendering remain open. The visual studio is a prototype whose artistic acceptance is not established.
+The October workshop established editable world and people descriptions, adaptive questions and a reversible preview for the seasonal campaign. The player confirms the draft before a local campaign starts. Its conversation format, development history and technical limits are documented in [New Game Design](new-game-design.md). The map and community views below belong to the Hochland milestone.
 
 ## Shape of the game
 
-One turn is one season. The player plans orders, assigns clans to work, chooses research, talks to the council and rolls 1d10 for the probes of the own people. Clicking "end turn" seals the orders, the game master session runs `/zug`, the world agent writes the season's event cards, the kernel resolves the season, and the other agents work in parallel while the player already plans the next season ([game-design.md](game-design.md)).
+In the seasonal campaign, one turn is one season. The player plans orders, assigns clans to work, chooses research, talks to the council and rolls 1d10 for the probes of the own people. Clicking "end turn" seals the orders, the game master session runs `/zug`, the world agent writes the season's event cards, the kernel resolves the season, and the other agents work in parallel while the player already plans the next season ([game-design.md](game-design.md)).
 
 Victory comes from the Bestimmung, a destiny with three or four milestones that the kernel can check. Collapse of the own people is defeat. A people that changes its direction can adopt a new destiny.
 
@@ -48,11 +45,11 @@ RealmCraft began in May 2026 as a dashboard for game-master campaigns played in 
 
 ## Milestone M1
 
-The owner's direction for M1 is to implement the game to completion. M1 adds the research paths model, English as default UI language with German selectable, a start screen and menus, synthesized audio, polished event cards and end-of-game screens, and turns the playtest entries into requirements ([decisions.md](decisions.md), D16 to D21, [playtests.md](playtests.md)). The binding plan and the lane contracts are in [plan-m1.md](plan-m1.md).
+M1 covers the seasonal strategy game. M1 adds the research paths model, English as default UI language with German selectable, a start screen and menus, synthesized audio, polished event cards and end-of-game screens, and turns the playtest entries into requirements ([decisions.md](decisions.md), D16 to D21, [playtests.md](playtests.md)). The historical plan and the lane contracts are in [plan-m1.md](plan-m1.md).
 
 ## Acceptance by the owner
 
-The owner accepts the game by playing a campaign in the browser with live agents. The criteria carried over from the first plan are these:
+The following M1 criteria concern the Hochland strategy campaign played with live agents. For a portal scene, whether the player understands their role and wants to take another free turn remains a separate playtest question.
 
 1. A new campaign in Hochland starts with Bergnomaden, Schädelklan and Talbund on a generated map that grows when explored.
 2. The map is the main surface. Planning, rolling and ending the turn work without the terminal apart from running `/zug`.

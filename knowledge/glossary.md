@@ -9,7 +9,7 @@ method:
 status: complete
 language: en
 created: 2026-10-03
-updated: 2026-10-15
+updated: 2026-11-28
 authors: [Christopher Pollin]
 generated-with: Claude Code (Claude Opus 5.5)
 related: [INDEX, game-design, rules-kernel, world-packages]
@@ -17,7 +17,21 @@ related: [INDEX, game-design, rules-kernel, world-packages]
 
 # Glossary
 
-German project terms with their id in code where one exists and an English explanation. German terms keep their German ids in code and data, mechanical building blocks carry English ids. Visible texts come from the world package's label files for the selected language, so the label of a term can differ by world.
+The tables give German terms used by the seasonal simulation and their code identifiers. German terms keep their German ids in code and data, mechanical building blocks carry English ids. Visible texts come from the world package's label files for the selected language, so the label of a term can differ by world.
+
+## Portal play
+
+### Portal
+
+A reusable entrance into a situation. It establishes what is happening and can supply a role or leave one to be worked out in the opening conversation.
+
+### Realm
+
+The playable world of a particular game. Its inhabitants, established events and active rules can develop through the player's moves. Another game can begin at the same portal and develop its own history.
+
+### Realm Document
+
+The portable account of a game that the player can give to the harness to continue. It preserves the recorded position and open questions. A local named save also keeps the campaign files required for a kernel restore. See [data contracts](data-contracts.md).
 
 ## Game and people
 
@@ -34,7 +48,7 @@ German project terms with their id in code where one exists and an English expla
 | Ansehen | `standing` | Standing of a people from 0 to 3 |
 | Lagewerte | `stats` | Stats from −2 to +3. In Hochland Verteidigung (defence), Mobilität (mobility) and Wohlstand (prosperity) |
 | Zustimmung | `meters.zustimmung` | Approval of the people, a kernel meter from −5 to 5 |
-| Kernwerte | | Core values every world carries, Nahrung (food), Material, Wissen (knowledge), Volk and Zustimmung |
+| Kernwerte | | Core values of seasonal world packages, Nahrung (food), Material, Wissen (knowledge), Volk and Zustimmung |
 | Herden, Erz, Salz, Psil, Opferkraft | resource ids `herden`, `erz`, `salz`, `psil`, `opfer` | World goods of Hochland. Salz is the trade currency, Psil and Opferkraft are magic sources |
 | Meter | `meters`, primitive `meter` | A bounded counter with rise, decay and threshold consequences, the typical price of a discipline (Begehrlichkeit, Furcht, Aufruhr, Glutzehrung, Psilhunger in Hochland) |
 

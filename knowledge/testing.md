@@ -9,7 +9,7 @@ method:
 status: complete
 language: en
 created: 2026-10-03
-updated: 2026-11-19
+updated: 2026-11-28
 authors: [Christopher Pollin]
 generated-with: Claude Code (Claude Opus 5.5)
 related: [architecture, rules-kernel, agents-harness, frontend, operations]
@@ -95,6 +95,12 @@ The draft-persistence checks exercise serial writes, edits arriving during a wri
 - No browser end-to-end test of a full turn including live agents.
 - Earlier intermittent live-refresh timeouts did not establish a particular cause. The current deterministic recovery and ordering cases are described below. Sustained live-agent play remains a separate requirement.
 - The module spec still waits a fixed time before it looks for event cards in the agent-round campaign and after a reload, because the board exposes no signal that its card queue has settled.
+
+## Portal and portable save coverage
+
+[The research portal browser test](../tests/e2e/portal-template.spec.mjs) opens the static lab template, checks the role question when an intention is missing, supplies two differently worded intentions, downloads an unresolved opening note and imports it again. A resumed document bypasses the opening role question. The test inspects the handoff text. An independent agent's continuation and the limits of that observation are recorded in the [journal](journal.md#28-november-2026-research-roles-and-river-transport).
+
+[The ferry campaign test](../tests/acceptance/scene-ferry.test.js) follows an activated cargo rule through booking, low water and a refused crossing. After releasing freight and crossing, restoring the earlier save recovers the overload and the same blocked preview. Seasonal exchange uses its own [trade offer test](../tests/acceptance/scene-trade-offer.test.js).
 
 ## Realm start coverage
 
