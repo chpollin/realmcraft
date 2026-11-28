@@ -1,3 +1,4 @@
+import { founding } from './founding.js';
 import { realms } from './stories.js';
 const find = selector => document.querySelector(selector);
 const archive = find('dialog');
@@ -26,8 +27,21 @@ function picture(element, realm) {
 const creation = { id: 'create', name: 'Create a realm', scene: 'What is happening in your world, and who are you in it?', ground: '#2f3842', type: 'Georgia' };
 const drafts = new Map();
 
+async function prepareWorkshop(draft, persist) {
+  draft.workshop ??= crypto.randomUUID();
+  persist();
+  const { server } = await import('../js/data/server.js');
+  const reply = await server.createWorkshop(draft.workshop, 'en');
+  if (!reply?.ok || reply.workshop?.id !== draft.workshop || typeof reply.prompt !== 'string') throw new Error('Workshop unavailable');
+  return { prompt: reply.prompt, companion: '../?workshop=' + encodeURIComponent(draft.workshop) };
+}
+
 function opening(realm, focus) {
-  const creating = realm === creation;
+  if (realm === creation) {
+    founding(find('h1'), find('#scene'), find('#actions'), local ? prepareWorkshop : null);
+    if (focus) find('h1').focus();
+    return;
+  }
   const key = 'realmcraft.portal.opening.' + realm.id;
   let draft = drafts.get(key) ?? { intention: '', workshop: null };
   try {
@@ -47,7 +61,7 @@ function opening(realm, focus) {
   const input = document.createElement('textarea');
   input.value = draft.intention;
   input.rows = 2;
-  input.placeholder = creating ? 'Your world and role' : 'Your first move (optional)';
+  input.placeholder = 'Your first move (optional)';
   input.setAttribute('aria-label',input.placeholder);
   composer.append(input);
   actions.append(composer);
@@ -63,21 +77,15 @@ function opening(realm, focus) {
     let companion;
     try {
       if (local) {
-        draft.workshop ??= crypto.randomUUID();
-        persist();
-        const {server} = await import('../js/data/server.js');
-        const reply = await server.createWorkshop(draft.workshop,'en');
-        if (!reply?.ok || reply.workshop?.id !== draft.workshop || typeof reply.prompt !== 'string') throw new Error('Workshop unavailable');
-        instructions = reply.prompt;
-        companion = '../?workshop=' + encodeURIComponent(draft.workshop);
+        const workshop = await prepareWorkshop(draft,persist);
+        instructions = workshop.prompt;
+        companion = workshop.companion;
       }
-      const context = creating ? { worldIdea: input.value } : {
+      const context = {
         realm: realm.name, premise: realm.teaser, situation: realm.scene, dimensions: realm.profile
       };
       let direction = 'Ask what I do in this situation and wait for my answer.';
-      if (creating) {
-        direction = 'Found an original realm from my idea. Develop its setting, role, perception, conflict, mechanics, time scale, art direction and memory. Open with one concrete situation, then wait for my free move.';
-      } else if (input.value.trim()) {
+      if (input.value.trim()) {
         context.playerIntention = input.value;
         direction = 'Begin with my intention.';
       }
@@ -109,10 +117,8 @@ function opening(realm, focus) {
       copy.disabled = false;
     }
   });
-  copy.disabled = creating && !input.value.trim();
   copy.title = 'Copy the game prompt to paste into your AI harness chat';
   input.oninput = () => {
-    copy.disabled = creating && !input.value.trim();
     draft.intention = input.value;
     persist();
     status.replaceChildren();

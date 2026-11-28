@@ -105,3 +105,14 @@ header .back { font: inherit; }
 .portal-detail { max-width: 44ch; margin-top: .35rem; font-size: clamp(.81rem,.92vw,.95rem); line-height: 1.36; color: #e5dfd2; }
 @media(max-width:950px) { #affinities { order: 1; width: 100%; } }
 @media(max-width:420px) { .gallery-tools label { gap: .25rem; } .gallery-tools { font-size: .78rem; } .dimension-mark { width: 1.6rem; height: 1.6rem; } }
+
+body[data-world=create] .stage { display: block; padding: 0; }
+body[data-world=create] .manuscript { width: min(90%,42rem); margin: 0 auto; padding: clamp(2rem,7vh,5rem) 0; }
+body[data-world=create] .stage h1 { position: static; padding: 0; background: none; text-align: left; }
+body[data-world=create] #actions { gap: .75rem; }
+.founding-intro { margin: 0 0 .6rem; line-height: 1.5; max-width: 60ch; }
+#founding-answer { width: 100%; padding: .85rem; line-height: 1.45; background: #202930; border: 1px solid #a39d91; resize: vertical; }
+.founding-controls { display: flex; flex-wrap: wrap; gap: .4rem 1rem; }
+#actions .founding-controls button { padding: .55rem .2rem; }
+#founding-answer::placeholder { color: #a6b0b2; }
+#actions .founding-controls button:disabled { opacity: .55; cursor: default; }

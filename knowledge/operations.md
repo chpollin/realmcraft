@@ -223,3 +223,7 @@ For a new local condition, submit a rule to `scene activate rule.json` with the 
 ```
 
 Both examples run against the effective rules. Activation takes effect only after they pass. Preview and turn recording use those rules. For each operation above supply `--campaign <id> --json` and for writes add `--expect-rev <scene revision>`. If another turn intervened, reread the scene. Use the normal campaign save and load commands between turns, then read the restored scene before asking for the next move.
+
+### Portable Realm Document
+
+The founding page offers a guided interview, a prompt for a conversational interview in an external harness and a Markdown editor for the resulting document. Download or copy its current contents. A Realm Document starts at turn zero with a world, a role, an opening, proposed rules, style and memory. The game master updates the current position and play record as play proceeds. A player can paste that updated document into another chat or back into the editor. Exact kernel recovery uses the campaign's named save, including its manifest, rule versions and journal.
