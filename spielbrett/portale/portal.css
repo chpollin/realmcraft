@@ -277,3 +277,7 @@ body:not([data-world="create"]) .stage h1 {
 @media (prefers-reduced-motion:reduce) {
   ::view-transition-group(*) { animation-duration: 0s; }
 }
+
+.ferry-book table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.ferry-book th, .ferry-book td { text-align: end; padding: .4rem .15rem; border-bottom: 1px solid currentColor; }
+.ferry-book th:first-child { text-align: start; }

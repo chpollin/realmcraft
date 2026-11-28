@@ -3,6 +3,7 @@
 // read-only; everything else in a campaign (state, library, world lock,
 // drafts of other peoples, agent tasks, journal, raw reports) stays
 // unreachable.
+import { ferryManifest } from '../engine/harness/ferry.js';
 import { readFile, readdir } from 'node:fs/promises';
 import { join, posix } from 'node:path';
 import { CAMPAIGNS_DIR, ID_RE } from './config.mjs';
@@ -189,6 +190,7 @@ export async function handleCampaignApi(req, res, [cid, what]) {
     // Only passages already recorded for this player are part of the companion.
     return sendJson(res, 200, { scene: scene ? {
       title: scene.title, situation: scene.situation, outcome: scene.turns?.at(-1)?.outcome ?? null,
+      ...(scene.ferry ? { ferry: ferryManifest(scene.ferry) } : {}),
     } : null });
   }
   if (what === 'content') {

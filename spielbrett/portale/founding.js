@@ -1,3 +1,4 @@
+import { sceneSections } from './scene-document.js';
 import { startPrompt } from './start-prompt.js';
 const key = 'realmcraft.portal.manuscript.v2';
 let draft;
@@ -39,12 +40,7 @@ function manuscript() {
   if (!scene) return draft.document;
   const sections = [draft.document];
   if (scene.situation && scene.situation !== draft.document) sections.push(scene.situation);
-  scene.turns.forEach((turn, i) => {
-    sections.push('## Turn ' + (i + 1), turn.intention, turn.outcome);
-    for (const observation of turn.observations) sections.push(observation.witness + ': ' + observation.description);
-  });
-  if (scene.rules.length) sections.push('## Campaign rules', ...scene.rules.map(rule =>
-    rule.id + ' v' + rule.version + ': ' + rule.actionType + ' requires ' + rule.requiresFact));
+  sections.push(...sceneSections(scene));
   return sections.filter(Boolean).join('\n\n');
 }
 

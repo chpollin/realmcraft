@@ -26,6 +26,12 @@ The curated backward-looking provenance index of the project. Current specificat
 
 ## Entries
 
+### 28 November 2026, research roles and river transport
+
+Two independent starts of Three Copies of Tuesday reached different decisions after a named save and load. The director funded an audit of the source records. The person at the light table traced two plots to a shared acquisition ID and still needed the missing edge of the third printout. Both kept Site B sealed. The [director's portable document](../research-artefacts/handoffs/three-copies-lab-lead.md) was handed to an independent agent without the earlier chat. The agent continued with a provenance-blind review. Its updated document reopened at that decision in the browser. A human player's assessment of the two roles remains open.
+
+At Reed Steps, installing the cargo rule creates no transport order. The CLI and browser playtests kept both farms' existing bookings after a drop in the water level. A named restore recovered the overload after a separate continuation released cargo and crossed. Seasonal trade still settles through the existing offer and acceptance protocol.
+
 ### 2026-11-28 The portal remains the place of play
 
 The owner found that the seasonal inspector had become the apparent entry to play and that role titles gave little indication of a story. The refactor separates local inspection from returning to a realm. The catalogue now supplies scene-specific titles, playable openings and contextual story threads. The campaign companion and edition boundaries are described in [design.md](design.md#portal-stories-and-the-campaign-companion). Whether the stories sustain human play remains open.

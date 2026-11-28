@@ -3,6 +3,8 @@ import { join } from 'node:path';
 import { readJson, writeJsonAtomic } from './io.js';
 import { activateRule, checkSceneFacts, previewAction, sceneIdentifier } from './scene-rules.js';
 
+import { activateFerry, ferryAction, ferryDecision, ferryManifest } from './ferry.js';
+
 const file = 'free-scene.json';
 function text(value, limit) {
   if (typeof value !== 'string' || !value.trim() || value.length > limit) throw new Error('Missing or oversized scene text');
@@ -21,6 +23,21 @@ function dimensions(packet) {
   return Object.fromEntries(entries);
 }
 
+function resolveAction(state, packet) {
+  const type = sceneIdentifier(packet.type);
+  const action = ferryAction(packet);
+  const checked = previewAction(state, {type});
+  if (!action) return {action:{type}, checked};
+  const decision = ferryDecision(state.ferry, action);
+  if (state.ferry) checked.ruleVersions.push({id:state.ferry.id,version:state.ferry.version});
+  if (decision.reason) {
+    checked.allowed = false;
+    checked.ferryIssue = decision.reason;
+  }
+  if (state.ferry) checked.ferry = ferryManifest(checked.allowed ? decision.next : state.ferry);
+  return {action, checked, ferry:decision.next};
+}
+
 export function readScene(dir) {
   const path = join(dir,file);
   return existsSync(path) ? readJson(path) : null;
@@ -32,7 +49,7 @@ export function sceneCommand(dir, operation, packet, expected, seasonTurn) {
   if (operation === 'read') return {scene: state};
   if (operation === 'preview') {
     if (!state) throw new Error('Open the scene first');
-    return {revision:state.revision, preview:previewAction(state,{type:sceneIdentifier(packet.type)})};
+    return {revision:state.revision, preview:resolveAction(state, packet).checked};
   }
   if (expected !== String(state?.revision ?? 0)) throw new Error('Scene revision changed; reread before writing');
   let next;
@@ -47,13 +64,17 @@ export function sceneCommand(dir, operation, packet, expected, seasonTurn) {
       next = { ...state, revision: state.revision + 1,
         dimensions: { ...state.dimensions, ...dimensions(packet.dimensions) } };
     } else if (operation === 'activate') {
-      next = activateRule(state,packet).state;
+      if (packet.kind === 'ferry') next = activateFerry(state,packet);
+      else {
+        if (state.ferry && packet.id === state.ferry.id) throw new Error('Rule id reserved by this ferry');
+        next = activateRule(state,packet).state;
+      }
     } else if (operation === 'turn') {
-      const action = {type:sceneIdentifier(packet.type)};
-      const checked = previewAction(state,action);
+      const {action, checked, ferry} = resolveAction(state, packet);
       if (!checked.allowed) {
         const exhausted = (checked.budgets ?? []).filter(budget => budget.remaining === 0)
           .map(budget => 'budget exhausted: ' + budget.id);
+        if (checked.ferryIssue) exhausted.push(checked.ferryIssue);
         throw new Error('Action blocked: ' + [...checked.missingFacts, ...exhausted].join(', '));
       }
       if (!Array.isArray(packet.observations) || packet.observations.length > 24) throw new Error('Expected up to 24 observations');
@@ -65,6 +86,7 @@ export function sceneCommand(dir, operation, packet, expected, seasonTurn) {
       if (seasonTurn !== undefined) turn.seasonTurn = seasonTurn;
       if (checked.budgets) turn.spentBudgets = checked.budgets.map(budget => budget.id);
       next = {...state,revision:turn.revision,facts, turns:[...state.turns,turn]};
+      if (ferry) next.ferry = ferry;
     } else throw new Error('Unknown scene operation');
   }
   writeJsonAtomic(join(dir,file),next);

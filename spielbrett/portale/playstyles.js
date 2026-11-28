@@ -11,6 +11,7 @@ export const playstyles = {
     ninthbell: 'Follow the vibration through the pipes to the pump the council paid to remove.',
   },
   Coordinate: {
+    riverferry: 'Read the gauge before promising room for the next load.',
     schwarm: 'Move the harvest crews while the ridge towers are still passing the warning.',
     lab2027: 'Give two teams the same records and find someone to judge their work blind.',
     flut: 'Clear a route to the attic before the water reaches the next landing.',
@@ -19,6 +20,7 @@ export const playstyles = {
     ballon: 'Pick a current that will keep the uncharted town in reach.',
   },
   Negotiate: {
+    riverferry: 'Ask the two carters what they will offer for room on the ferry.',
     rootwitness: 'Bring the hay cutter and the miller’s daughter together before the gate opens.',
     flut: 'Ask the landlord which boxes can come back down to make room upstairs.',
     archiv: 'Hear the three families before deciding whose claim the well record will preserve.',

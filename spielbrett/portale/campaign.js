@@ -1,3 +1,4 @@
+import { ferryBook } from './instruments.js';
 import { calendarOf } from '../../engine/core/calendar.js';
 import { hashValue } from '../../engine/core/hash.js';
 import { regionName } from '../../engine/world/regions.js';
@@ -63,6 +64,7 @@ function render(host, view, pack, life, scene) {
     }
     if (scene.situation && scene.situation !== land?.description) article.append(paragraph(scene.situation));
     if (scene.outcome) article.append(paragraph(scene.outcome, 'campaign-outcome'));
+    if (scene.ferry) article.append(ferryBook(scene.ferry));
   } else if (!life?.pasture) {
     const calendar = calendarOf(pack.regeln, view.turn);
     article.append(paragraph(de ? `${people.name}, Jahr ${calendar.year}.` : `${people.name}, year ${calendar.year}.`));

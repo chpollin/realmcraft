@@ -247,6 +247,20 @@ Start with a player's request or a recorded event. Identify the decision it woul
 
 A change of viewpoint can use a scene profile update. Changing to a mode with its own clock or resource accounting requires an executor for that clock and a defined return to the previous mode. Local portals choose evidence and allowance instruments from the kernel preview. Their authored props remain available alongside them.
 
+### Booking a crossing at Reed Steps
+
+The portal `riverferry` begins with two carters seeking passage. A question about trade opens a conversation with a carter or the ferryman. An explicit request to add a recurring cargo mechanic establishes a ferry book. If the player's request is ambiguous, ask whether they are making a particular offer or setting a standing rule. A new rule leaves every sack with its owner. A sale between seasonal trading partners uses the separate offer procedure below.
+
+Read the scene and use its current revision. For the situation in this portal, the gauge shows low water, each farm has three sacks and the crossing can carry four at normal water or two at low water. To install the ferry book, send the following packet to `scene activate`:
+
+```json
+{"kind":"ferry","id":"reed-steps","version":1,"water":"low","capacity":{"normal":4,"low":2},"lots":[{"id":"elm-farm","label":"Elm Farm grain","units":3},{"id":"ash-farm","label":"Ash Farm grain","units":3}]}
+```
+
+Activation tests the normal and low limits before recording them. Inspect the returned scene. For a different river, use the readings and cargo actually established in that campaign. Record a request to reserve two sacks from Elm Farm with `{"type":"ferry-book","lot":"elm-farm","units":2}`. Pass this action to `scene preview`. If permitted, submit the same fields with the player's exact `intention`, an observable `outcome` and `observations` to `scene turn`. Use the current revision for each write. A reservation keeps cargo on the bank until departure.
+
+An observed change of water uses `{"type":"ferry-water","water":"low"}` or `"normal"`. If an earlier reservation now exceeds capacity, keep it in the book and show both carters the shortfall. A player may wait or release a specified lot and quantity with `ferry-release`. An explicit `{"type":"ferry-cross"}` transports the cargo currently booked, after checking the current gauge. A refusal leaves the lots and clock unchanged. The workshop and campaign companion show the latest water level, available spaces and each lot's reservations and deliveries. Load a named save to restore their historical values. With a portable document, disclose the saved values and apply any narrated continuation in the document unless a bound local campaign has been verified.
+
 ### Drafting an offer spoken in a scene
 
 When the player gives explicit terms, record a scene turn with type `offer-trade`. Keep a question about prices or a possible deal in an ordinary conversation turn. Use the recorded turn revision as `sceneTurn` and its `seasonTurn` as the seasonal reference. Read the partner and the permitted resources from the current campaign. The following packet illustrates a one-season exchange in the highland test campaign.

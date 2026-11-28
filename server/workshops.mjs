@@ -1,6 +1,7 @@
 // The existing harness writes the private workshop through its Node helper.
 // The browser creates a session and reads it; no provider or chat service runs.
 import { createWorkshop, readWorkshop, workshopPrompt } from '../engine/harness/workshop.js';
+import { ferryManifest } from '../engine/harness/ferry.js';
 import { previewAction } from '../engine/harness/scene-rules.js';
 import { parseCli, runCli } from './kernel.mjs';
 import { CAMPAIGN_ROOT } from './config.mjs';
@@ -32,10 +33,10 @@ export async function handleWorkshopScene(req, res, [id]) {
     const result = parseCli(await runCli(campaign, ['scene', 'read', '--campaign', campaign, '--json']));
     if (!result || result.exit !== 0) return sendIssues(res, 409, [serverIssue('server.cli', 'Scene unavailable')]);
     const scene = result.scene;
-    if (!scene?.rules?.length) return sendJson(res, 200, { scene });
+    if (!scene?.rules?.length && !scene?.ferry) return sendJson(res, 200, { scene });
     const latest = new Map(scene.rules.map(rule => [rule.id, rule]));
     const types = new Set([...latest.values()].map(rule => rule.actionType));
-    const instruments = [];
+    const instruments = scene.ferry ? [{ kind: 'ferry', ...ferryManifest(scene.ferry) }] : [];
     for (const type of types) {
       const preview = previewAction(scene, { type });
       for (const budget of preview.budgets ?? []) instruments.push({ kind: 'budget', action: type, ...budget });

@@ -28,6 +28,7 @@ const instruments = {
 const openingObjects = {
   rootwitness: ['Look at the red thread', 'One end still holds the loop you tied around the sapling. Where it lay against the bark, the wool has kept its red. The loose ends have faded pink.'],
   lab2027: ['Read the envelope label', 'Site B. The technician’s initials cross the flap onto the brown paper. The two halves of each letter still meet at the seam.'],
+  riverferry: ['Check the mooring post', 'The upper chalk stripe is dry. At this mark the ferryman allows two sacks per crossing. A fresh leaf in the ferry book has no names on it yet.'],
   mond: ['Read the handover book', 'On the last ruled page the outgoing operator signed off in pencil. The space beside that signature, for the watch taking over, is empty.']
 };
 
@@ -45,6 +46,45 @@ export function instrumentNotes(realmId) {
   return items.filter(([name]) => known.includes(name)).map(([name, note]) => name + ': ' + note);
 }
 
+export function ferryBook(manifest) {
+  const section = document.createElement('section');
+  section.className = 'ferry-book';
+  section.setAttribute('aria-label', 'Ferry book');
+  const heading = document.createElement('h2');
+  heading.textContent = 'Ferry book';
+  const gauge = document.createElement('p');
+  const water = manifest.water === 'low' ? 'Low water' : 'Normal water';
+  gauge.textContent = water + ' allows ' + manifest.capacity + ' units per crossing. ' +
+    manifest.booked + ' booked, ' + manifest.remaining + ' free.';
+  section.append(heading, gauge);
+  if (manifest.overbooked > 0) {
+    const warning = document.createElement('p');
+    warning.textContent = 'Release ' + manifest.overbooked + (manifest.overbooked === 1 ? ' unit' : ' units') + ' or wait for deeper water before crossing.';
+    section.append(warning);
+  }
+  const table = document.createElement('table');
+  const head = table.createTHead().insertRow();
+  for (const label of ['Cargo', 'Available', 'Booked', 'Delivered']) {
+    const cell = document.createElement('th');
+    cell.scope = 'col';
+    cell.textContent = label;
+    head.append(cell);
+  }
+  const body = table.createTBody();
+  for (const lot of manifest.lots) {
+    const row = body.insertRow();
+    const label = document.createElement('th');
+    label.scope = 'row';
+    label.textContent = lot.label;
+    row.append(label);
+    for (const quantity of [lot.available, lot.booked, lot.delivered]) {
+      row.insertCell().textContent = String(quantity);
+    }
+  }
+  section.append(table);
+  return section;
+}
+
 function mechanicPanel(items) {
   const panel = document.createElement('div');
   panel.className = 'scene-mechanics';
@@ -54,6 +94,10 @@ function mechanicPanel(items) {
     names.set(key, (names.get(key) ?? 0) + 1);
   }
   for (const item of items) {
+    if (item.kind === 'ferry') {
+      panel.append(ferryBook(item));
+      continue;
+    }
     const group = document.createElement('section');
     const action = item.action.replaceAll('-', ' ');
     const title = document.createElement('h2');

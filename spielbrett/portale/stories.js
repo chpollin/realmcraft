@@ -547,6 +547,47 @@ export const realms = [
     ]
   },
   {
+    "id": "riverferry",
+    "name": "The Chalk Line at Reed Steps",
+    "time": "The morning ferry",
+    "teaser": "Two farms have grain on the steps. Overnight the river has uncovered a white stripe on the post.",
+    "scene": "The ferryman runs a thumb over the chalk mark on the mooring post. “When that stripe dries, I leave half the deck empty.” Elm Farm has brought three sacks. Ash Farm has brought three. The mill across the river will take every sack it can grind before supper. Both carters have a price in mind. The booking page is blank.",
+    "template": {
+      "roleQuestion": "Whose business brings you to the landing this morning?",
+      "roles": [
+        "Keep the ferry book and decide what can cross.",
+        "Bring a cart to the bank and bargain for passage."
+      ]
+    },
+    "ground": "#384c41",
+    "type": "Georgia",
+    "image": "riverferry.webp",
+    "profile": {
+      "setting": "Two grain farms share a cable ferry to the mill.",
+      "role": "Take the ferry book or stand beside either cart.",
+      "perception": "Compare the river with the chalk mark on the post.",
+      "conflict": "Two farms want to reach the mill before supper.",
+      "mechanic": "Agree a shipment and reserve space at the current water level.",
+      "time": "A change in the gauge can interrupt loading.",
+      "style": "Green and chalk linocut of a cable ferry at its landing.",
+      "memory": "Carry the river reading, cargo reservations and completed crossings forward."
+    },
+    "opening": "Two farms have grain on the steps. Overnight the river has uncovered a white stripe on the post.",
+    "affinities": {
+      "setting": "Land & water",
+      "role": "Give direction",
+      "perception": "Read a signal",
+      "conflict": "Competing claims",
+      "mechanic": "Allocate access",
+      "time": "Against a deadline",
+      "style": "Print & paper",
+      "memory": "Routes & signals"
+    },
+    "threads": [
+      "Elm Farm repaired the ferry chain in winter. Ash Farm has a standing appointment at the mill. Ask what either carter is prepared to offer. A conversation can secure a reply without committing cargo. Each farm begins with three sacks. The ferry carries four sacks at the usual mark and two at low water. The dry stripe establishes low water at this opening. The booking page starts empty. If the player asks to organise cargo trade, activate the tested ferry rule using the procedure for Reed Steps in knowledge/operations.md. Make a booking only when the player commits sacks. When water falls below an earlier booking, keep the promise on record until someone renegotiates or the water rises."
+    ]
+  },
+  {
     "id": "ninthbell",
     "name": "The Pump They Buried Twice",
     "time": "Waterworks survey, 1911",

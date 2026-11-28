@@ -1,3 +1,4 @@
+import { sceneSections } from './scene-document.js';
 const prefix = 'realmcraft.portal.visit.';
 const unsaved = new Map();
 const pending = new Map();
@@ -77,12 +78,7 @@ export function portalDocument(realm, record, openingNote = '') {
   if (!scene && realm.template && openingNote.trim()) {
     parts.push('## Opening note (unresolved)', openingNote);
   }
-  for (const [i, turn] of (scene?.turns ?? []).entries()) {
-    parts.push('## Turn ' + (i + 1), turn.intention, turn.outcome);
-    for (const item of turn.observations) parts.push(item.witness + ': ' + item.description);
-  }
-  if (scene?.rules.length) parts.push('## Rules recorded in the source campaign', JSON.stringify(scene.rules, null, 2));
-  if (scene?.dimensions) parts.push('## Realm dimensions', JSON.stringify(scene.dimensions, null, 2));
+  parts.push(...sceneSections(scene));
   parts.push('## Latest consequence', consequence(record));
   return parts.join('\n\n');
 }
