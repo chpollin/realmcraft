@@ -418,8 +418,9 @@ for (const failFirst of [false, true]) {
       await page.unroute('**/api/draft');
       await leave.click();
     }
-    await page.waitForURL(`${base}/spielbrett/?inspector=1`);
-    await expect(page.locator('html')).toHaveAttribute('data-ready', 'true');
+    await expect(page).toHaveURL(`${base}/spielbrett/portale/#realms`);
+    await expect(page.locator('#portal-rootwitness')).toBeVisible();
+    await page.goto(`${base}/spielbrett/?inspector=1`);
     expect((await storedDraft(page, id)).assign).toEqual(LATEST);
     expect((await storedDraft(page, id)).orders).toEqual(orders);
     await page.locator(`[data-campaign="${id}"]`).click();

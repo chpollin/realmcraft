@@ -191,10 +191,10 @@ function opening(realm, focus) {
     const passage = visitPassage(realm, record);
     if (find('#scene').textContent !== passage) find('#scene').textContent = passage;
     const instruments = local && record.workshop && !record.portable ? record.instruments ?? [] : [];
-    const signature = JSON.stringify([record.scene ?? null, instruments]);
+    const signature = JSON.stringify([returning, record.scene ?? null, instruments]);
     if (shownScene !== signature) {
       shownScene = signature;
-      showInstrument(realm.id, record.scene ?? null, instruments);
+      showInstrument(realm.id, record.scene ?? null, instruments, returning);
     }
     const hint = returning ? 'Your next move (optional)' : realm.template?.roleQuestion ?? 'Your first move (optional)';
     input.placeholder = hint;
@@ -450,5 +450,46 @@ find('#open').onclick = async ()=>{
 };
 archive.addEventListener('keydown',e=>{ if(e.key==='Escape'){e.preventDefault();archive.close();} });
 find('#query').oninput = search;
-window.addEventListener('hashchange',()=>draw(true));
+// Pair the artwork only while crossing between a portal and its gallery tile.
+let crossing;
+window.addEventListener('hashchange', event => {
+  const previous = new URL(event.oldURL).hash;
+  const next = new URL(event.newURL).hash;
+  const galleryHash = hash => !hash || hash === '#realms';
+  const render = () => {
+    draw(true);
+    if (!galleryHash(next)) window.scrollTo(0, 0);
+  };
+  if (crossing) {
+    crossing.transition.skipTransition();
+    crossing.clear();
+    crossing = null;
+  }
+  const id = galleryHash(previous) ? next.slice(1) : galleryHash(next) ? previous.slice(1) : '';
+  const art = document.getElementById('portal-' + id)?.querySelector('.art');
+  if (!art || !document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    render();
+    return;
+  }
+  const scenery = find('#scenery');
+  const source = galleryHash(previous) ? art : scenery;
+  const destination = source === art ? scenery : art;
+  const clear = () => {
+    source.style.removeProperty('view-transition-name');
+    destination.style.removeProperty('view-transition-name');
+  };
+  source.style.viewTransitionName = 'realm-art';
+  const transition = document.startViewTransition(() => {
+    if (crossing?.transition !== transition) return;
+    source.style.removeProperty('view-transition-name');
+    render();
+    destination.style.viewTransitionName = 'realm-art';
+  });
+  crossing = { transition, clear };
+  transition.finished.finally(() => {
+    if (crossing?.transition !== transition) return;
+    clear();
+    crossing = null;
+  });
+});
 draw();

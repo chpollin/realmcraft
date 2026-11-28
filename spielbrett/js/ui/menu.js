@@ -11,8 +11,8 @@ import { openEinstellungen } from './einstellungen.js';
 import { openRegeln } from './regeln.js';
 import { openSaves, saveFailure } from './saves.js';
 
-/** The start screen is the board page without a campaign. */
-export const toStart = () => { location.search = '?inspector=1'; };
+/** Leaving the board keeps the saved campaign and returns to realm selection. */
+export const toStart = () => { location.assign('portale/#realms'); };
 
 /**
  * @param {{ api: object, regeln: () => object|null, ended: () => boolean, onResult: () => void }} opts

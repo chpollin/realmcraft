@@ -16,9 +16,18 @@ test('the lab portal accepts different perspectives on Pages and restores a port
   const copy = page.getByRole('button', { name: 'Copy prompt for AI harness' });
   const download = page.getByRole('button', { name: 'Download Realm Document' });
   const packet = page.getByRole('textbox', { name: 'Game prompt for your AI harness' });
+  const envelope = page.getByText('Read the envelope label', { exact: true });
+  await expect(download).toBeHidden();
+  await envelope.press('Enter');
+  await expect(page.locator('#realm-instrument .instrument-report')).toContainText('still meet at the seam');
   await expect(download).toBeHidden();
   await copy.click();
   await expect(packet).toHaveValue(/Ask the template’s role question and wait/);
+  const freshPrompt = await packet.inputValue();
+  const opening = JSON.parse(freshPrompt.slice(freshPrompt.indexOf('\n{') + 1));
+  expect(opening.inspectedDetails).toHaveLength(1);
+  expect(opening.inspectedDetails[0]).toContain('still meet at the seam');
+  expect(opening.playerIntention).toBeUndefined();
   for (const intention of ['I ask each team to design a test.', 'I will repeat the calibration myself.']) {
     await note.fill(intention);
     await copy.click();
@@ -33,9 +42,11 @@ test('the lab portal accepts different perspectives on Pages and restores a port
   await page.getByRole('button', { name: 'Game menu' }).click();
   await page.locator('#document-file').setInputFiles({ name: 'lab2027.md', mimeType: 'text/markdown', buffer: Buffer.from(content) });
   await expect(note).toHaveAccessibleName('Your next move (optional)');
+  await expect(envelope).toHaveCount(0);
   await expect(note).toHaveValue('');
   await copy.click();
   await expect(packet).toHaveValue(/Resume from the last recorded position/);
   expect(await packet.inputValue()).not.toContain('Ask the template’s role question');
+  expect(await packet.inputValue()).not.toContain('inspectedDetails');
 });
 

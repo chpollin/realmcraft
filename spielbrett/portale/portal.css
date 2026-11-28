@@ -12,7 +12,7 @@ header { display: flex; justify-content: space-between; align-items: center; hei
 header a { font: bold 1.4rem Georgia,serif; text-decoration: none; }
 header button, nav button { border: 0; }
 
-.portals { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); grid-auto-rows: clamp(9rem,calc((100svh - 7rem) / 3),19rem); max-width: 100rem; margin-inline: auto; }
+.portals { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); max-width: 100rem; margin-inline: auto; }
 .portal { position: relative; isolation: isolate; border: 0; overflow: hidden; text-align: left; min-width: 0; padding: 0; }
 .art { position: absolute; inset: 0; background-position: center; background-size: cover; }
 .portal::after { content: ''; position: absolute; inset: 35% 0 0; background: linear-gradient(transparent, #10100ef2); }
@@ -51,15 +51,6 @@ dialog a { display: inline-block; margin: .5rem; }
 }
 
 .art, #scenery { display:grid; place-items:center; font: normal clamp(80px,15vw,260px) Georgia; color: #e6d4b0; }
-
-.portals { padding: .65rem 2vw 1rem; gap: .65rem; }
-.portal { border: 1px solid #5c5a50; }
-.portal:has(.art[data-shape="rootwitness"]) { border-radius: 48% 48% 5% 5% / 38% 38% 5% 5%; }
-.portal:has(.art[data-shape="schwarm"]) { border-radius: 48% 48% 0 0 / 35% 35% 0 0; }
-@media(max-width:700px) {
-  .portals { padding: 0 .6rem; gap: .4rem; }
-  .portal:has(.art[data-shape]) { border-radius: 3px; }
-}
 
 .composer { display: flex; align-items: end; gap: .75rem; border-bottom: 1px solid var(--ink); }
 .composer:focus-within { border-color: white; }
@@ -163,4 +154,126 @@ body[data-world=ninthbell] .instrument-layout { color: #403c32; background: #d6c
 .campaign-scene[data-kind=pasture] { padding-left: 54%; background: linear-gradient(90deg,transparent 20%,#1c2620b8 51%,#17211ee8), url('pasture.webp') center / cover; }
 @media(max-width: 760px) {
   .campaign-scene[data-kind=pasture] { padding: 45svh 1.5rem 2rem; justify-content: flex-end; background-image: linear-gradient(0deg,#18251ef5 8%,#18251ed9 44%,transparent 72%),url('pasture.webp'); background-position: 28% center; }
+}
+
+:root {
+  --gallery-ground: #171917;
+  --gallery-ink: #f3eada;
+  --gallery-muted: #c7c5b8;
+  --threshold: #e6c58e;
+  --rule: #515448;
+  --gutter: clamp(1rem, 3vw, 3rem);
+}
+html { background: var(--gallery-ground); color: var(--gallery-ink); }
+header {
+  height: 4.25rem;
+  padding-inline: var(--gutter);
+  border-bottom: 1px solid var(--rule);
+}
+header a {
+  display: inline-flex;
+  align-items: center;
+  gap: .75rem;
+  font: normal 1.85rem/1 Georgia, serif;
+  letter-spacing: -.045em;
+}
+header a::before {
+  content: '';
+  width: .8rem;
+  height: 1.14rem;
+  border: 1px solid var(--threshold);
+  border-radius: 60% 60% 0 0 / 40% 40% 0 0;
+  box-shadow: inset .18rem 0 var(--gallery-ground), inset .24rem 0 var(--threshold);
+}
+header .back { letter-spacing: normal; }
+header button { background: none; color: var(--gallery-muted); }
+.gallery-tools {
+  padding: .75rem var(--gutter);
+  border-bottom: 1px solid var(--rule);
+}
+.portals { padding: 1.25rem var(--gutter) 2rem; gap: 1.8rem clamp(.75rem,1.35vw,1.5rem); }
+.portal {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  align-content: start;
+  overflow: visible;
+  background: transparent;
+  border: 0;
+}
+.portal::after { content: none; }
+.art {
+  position: relative;
+  inset: auto;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1.45;
+  border: 1px solid var(--rule);
+}
+:is(.art, #scenery)[data-shape="rootwitness"],
+:is(.art, #scenery)[data-shape="schwarm"] {
+  border-radius: 50% 50% 0 0 / 62% 62% 0 0;
+}
+:is(.art, #scenery)[data-shape="mond"] { border-radius: 2% 24% 2% 2% / 2% 38% 2% 2%; }
+.portal .caption {
+  position: relative;
+  inset: auto;
+  display: block;
+  padding: .65rem .1rem 0;
+  background: none;
+}
+.portal .caption strong { color: var(--gallery-ink); font-size: clamp(1.2rem,1.75vw,1.85rem); }
+.portal-detail { color: var(--gallery-muted); }
+.portal.related { box-shadow: none; }
+.portal.related .art { border-color: var(--threshold); }
+.portal:is(:hover,:focus-visible) .art { border-color: var(--threshold); }
+.portal:focus-visible { outline: 2px solid var(--threshold); outline-offset: .3rem; }
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .art { transition: transform .18s ease-out; }
+  .portal:hover .art { transform: translateY(-3px); }
+}
+@media (min-width:701px) {
+  body:not([data-world="create"]) .stage {
+    grid-template-columns: minmax(0,1.04fr) minmax(0,1fr);
+    align-items: start;
+    gap: clamp(2rem,5vw,6rem);
+    padding: clamp(1.75rem,4vw,4.5rem) var(--gutter);
+    min-height: calc(100svh - 4.25rem);
+    background: color-mix(in srgb,var(--ground) 48%,var(--gallery-ground));
+  }
+  .stage:has(#scenery[data-shape="create"]) { min-height: calc(100svh - 4.25rem); }
+  body:not([data-world="create"]) .stage::after { content: none; }
+  body:not([data-world="create"]) #scenery {
+    position: sticky; top: var(--gutter); z-index: auto;
+    width: 100%; height: clamp(22rem,72svh,51rem);
+    inset-inline: auto; background-position: center; background-size: cover;
+    border: 1px solid var(--rule);
+  }
+  body:not([data-world="create"]) .stage .manuscript {
+    width: auto; max-width: 46rem; align-self: center;
+    border: 0; padding: .5rem 0; margin: 0; background: transparent;
+  }
+}
+body:not([data-world="create"]) .stage h1 {
+  font: normal clamp(2.1rem,3.9vw,4.25rem)/1.02 var(--type,Georgia),serif;
+  letter-spacing: -.045em; text-wrap: balance;
+}
+#scene { font-size: clamp(1.1rem,1.36vw,1.45rem); line-height: 1.55; max-width: 56ch; }
+#actions .composer { flex-wrap: wrap; align-items: center; padding-block: .35rem; }
+#actions .composer textarea { flex: 1 1 16rem; }
+#actions .composer button { color: var(--gallery-ink); }
+:where(select, summary, textarea):focus-visible { outline: 2px solid var(--threshold); outline-offset: 2px; }
+@media(max-width:700px) {
+  .portals { grid-auto-rows: auto; gap: 1.35rem .8rem; }
+  .portal { min-height: auto; }
+  body:not([data-world="create"]) .stage h1 { position: static; max-width: none; background: none; padding: 0; text-align: left; }
+  body:not([data-world="create"]) .stage { padding-top: 0; }
+  body:not([data-world="create"]) #scenery {
+    position: relative; z-index: auto; height: 35svh; width: 100%; border-radius: 0;
+  }
+  body:not([data-world="create"]) .stage::after { content: none; }
+}
+::view-transition-group(realm-art) { animation-duration: .34s; animation-timing-function: ease-out; }
+::view-transition-image-pair(realm-art) { overflow: hidden; }
+@media (prefers-reduced-motion:reduce) {
+  ::view-transition-group(*) { animation-duration: 0s; }
 }

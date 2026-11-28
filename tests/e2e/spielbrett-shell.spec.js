@@ -68,6 +68,21 @@ async function open(page, query = '?inspector=1') {
   return errors;
 }
 
+test('the inspector new-game link opens the gallery from the world package form', async ({ page }) => {
+  await open(page);
+  await page.locator('[data-new-mode="template"]').click();
+  await page.getByRole('link', { name: en['shell.start.new'] }).click();
+  await expect(page).toHaveURL(BASE + '/spielbrett/portale/#realms');
+  await expect(page.locator('#portal-rootwitness')).toBeVisible();
+});
+
+test('a static server serving the raw board entry opens realms without booting the inspector', async ({ page }) => {
+  const raw = BASE + '/spielbrett/index.html';
+  await page.route(raw, route => route.fulfill({ contentType: 'text/html', body: readFileSync(join(REPO, 'spielbrett/index.html'), 'utf8') }));
+  await page.goto(raw + '#create');
+  await expect(page).toHaveURL(BASE + '/spielbrett/portale/#create');
+});
+
 const kernPhase = (page) => page.evaluate(() => window.spielbrett?.model.kernPhase ?? null);
 
 test('a new game starts from the start screen and reaches its first planning view', async ({ page }) => {
@@ -83,7 +98,7 @@ test('a new game starts from the start screen and reaches its first planning vie
   await expect(page.locator('#start-continue')).toHaveAttribute('aria-disabled', 'true');
 
   await page.locator('[data-new-mode="template"]').click();
-  await expect(page.locator('#start-pane-titel')).toHaveText(en['shell.start.new']);
+  await expect(page.locator('#start-pane-titel')).toHaveText(en['realm.mode.template']);
   await page.locator('.start-voelker label[data-wert="talbund"]').click();
   await expect(page.locator('#ng-volk-talbund')).toBeChecked();
   await expect(page.locator('#ng-rivale-bergnomaden')).toBeChecked();
@@ -147,7 +162,7 @@ test('settings change language, sound and motion and survive a reload', async ({
   await dlg.locator('[data-lang="de"]').click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'de');
   await expect(dlg.locator('h2')).toHaveText(de['shell.settings.title']);
-  await expect(page.locator('#start-new span')).toHaveText(de['shell.start.new']);
+  await expect(page.locator('#start-new span')).toHaveText(de['shell.start.simulation']);
   await expect(dlg.locator('[data-lang="de"]')).toBeFocused();
 
   await expect(dlg.locator('[data-volume="ambience"]')).toHaveCount(0);
@@ -217,8 +232,8 @@ test('Escape opens the game menu, which leads to settings, rules and back to the
 
   await page.keyboard.press('Escape');
   await menu.locator('[data-menu="to-start"]').click();
-  await page.waitForURL((url) => !url.search.includes('campaign'));
-  await expect(page.locator('html')).toHaveAttribute('data-shell', 'start');
+  await expect(page).toHaveURL(BASE + '/spielbrett/portale/#realms');
+  await expect(page.locator('#portal-rootwitness')).toBeVisible();
   expect(errors).toEqual([]);
 });
 
@@ -261,7 +276,8 @@ test('an ended campaign opens in its victory or defeat screen with the summary',
   const name = readCampaign('e2e-ende', 'view/bergnomaden.json').peoples.bergnomaden.name;
   await expect(end.locator('.overlay-kopf .unter')).toHaveText(en['shell.end.collapse.sub'].replace('{people}', name));
   await end.locator('[data-ende="menu"]').click();
-  await page.waitForURL((url) => !url.search.includes('campaign'));
+  await expect(page).toHaveURL(BASE + '/spielbrett/portale/#realms');
+  await open(page);
   await expect(page.locator('.kampagne[data-campaign="e2e-sieg"] .k-stand')).toHaveAttribute('data-stand', 'sieg');
   await expect(page.locator('.kampagne[data-campaign="e2e-ende"] .k-stand')).toHaveAttribute('data-stand', 'niederlage');
   expect(errors).toEqual([]);

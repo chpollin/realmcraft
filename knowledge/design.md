@@ -250,3 +250,11 @@ A catalogue title names something the character can encounter. Its short caption
 A portal template establishes a situation shared by several possible roles. At the lab, an engineer can design a replication or a team lead can commission one. Keep the same reports and sealed data in both openings. At the relay towers, someone observing the signal and someone moving the harvest have different access to information. On the moon ferry, radio traffic reaches people with different responsibilities. Accept a role the player supplies in their own words. When the role is still open, ask one question grounded in the scene. A saved campaign resumes with the role and history already established.
 
 In the gallery, a player can bring related activities together while keeping every portal in reach. A world may support several activities. The caption should say what the player could do in that particular scene. Selecting an activity compares worlds; it neither assigns the player a role nor commits a move.
+
+### Entering and leaving a realm
+
+The gallery and the opened scene share the same illustration. Keyboard entry focuses the scene title. Returning restores focus to the selected portal. The transition also works as a direct cut when the player prefers reduced motion. The gallery header, image frames and captions identify RealmCraft across the different art styles.
+
+A first object offers an optional observation. In the lab the player can read the seal on the envelope. On the ferry the handover book shows an empty signature space. At the sluice the faded thread still bears the loop tied around the sapling. The inspected detail enters the fresh opening prompt. Inspection spends no turn. A resumed scene takes its evidence from the saved game.
+
+New game opens the portal gallery. Local world packages are available in the simulation inspector. A player can return to the gallery from the campaign menu or after a campaign ends.

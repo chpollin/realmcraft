@@ -3,7 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="refresh" content="0; url=spielbrett/portale/">
+  <script>
+    const portal = new URL('spielbrett/portale/', location.href);
+    portal.search = location.search;
+    portal.hash = location.hash;
+    location.replace(portal.href);
+  </script>
+  <noscript><meta http-equiv="refresh" content="0; url=spielbrett/portale/"></noscript>
   <title>RealmCraft</title>
 </head>
 <body>

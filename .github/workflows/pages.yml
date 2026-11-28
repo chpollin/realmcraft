@@ -34,6 +34,7 @@ jobs:
           sed -i 's/<html lang="en">/<html lang="en" data-static>/' _site/spielbrett/portale/index.html
           sed -i 's|<head>|<head><link rel="icon" href="data:,">|' _site/index.html _site/spielbrett/portale/index.html
           grep -q 'data-static' _site/spielbrett/portale/index.html
+          sed 's|spielbrett/portale/|portale/|g' _site/index.html > _site/spielbrett/index.html
           touch _site/.nojekyll
       - uses: actions/upload-pages-artifact@v3
         with:

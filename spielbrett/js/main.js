@@ -71,6 +71,6 @@ if (params.has('campaign')) {
   installAudio({ game });
   if (game) installShell(startBoard(model, game), game);
   else noCampaign(error);
-} else {
+} else if (!document.documentElement.dataset.portalRedirect) {
   await startScreen();
 }

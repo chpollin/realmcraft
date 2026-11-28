@@ -25,6 +25,12 @@ const instruments = {
   }
 };
 
+const openingObjects = {
+  rootwitness: ['Look at the red thread', 'One end still holds the loop you tied around the sapling. Where it lay against the bark, the wool has kept its red. The loose ends have faded pink.'],
+  lab2027: ['Read the envelope label', 'Site B. The technician’s initials cross the flap onto the brown paper. The two halves of each letter still meet at the seam.'],
+  mond: ['Read the handover book', 'On the last ruled page the outgoing operator signed off in pencil. The space beside that signature, for the watch taking over, is empty.']
+};
+
 function inspected(realmId) {
   try {
     const stored = JSON.parse(sessionStorage.getItem('realmcraft.inspection.' + realmId));
@@ -34,7 +40,7 @@ function inspected(realmId) {
 const seen = new Map();
 
 export function instrumentNotes(realmId) {
-  const items = instruments[realmId]?.parts ?? [];
+  const items = openingObjects[realmId] ? [openingObjects[realmId]] : instruments[realmId]?.parts ?? [];
   const known = seen.get(realmId) ?? inspected(realmId);
   return items.filter(([name]) => known.includes(name)).map(([name, note]) => name + ': ' + note);
 }
@@ -73,12 +79,37 @@ function mechanicPanel(items) {
   return panel;
 }
 
-export function showInstrument(realmId, scene, items = []) {
+function rememberInspection(item, realmId, name) {
+  item.ontoggle = () => {
+    if (!item.open) return;
+    const names = new Set(seen.get(realmId) ?? inspected(realmId));
+    names.add(name);
+    seen.set(realmId, [...names]);
+    try { sessionStorage.setItem('realmcraft.inspection.' + realmId, JSON.stringify([...names])); } catch {}
+  };
+}
+
+export function showInstrument(realmId, scene, items = [], returning = Boolean(scene)) {
   const host = document.querySelector('#realm-instrument');
   const instrument = instruments[realmId];
-  host.hidden = !instrument && !items.length;
-  if (host.dataset.realm !== realmId) host.replaceChildren();
-  if (instrument && host.dataset.realm !== realmId) {
+  const object = returning ? null : openingObjects[realmId];
+  host.hidden = !instrument && !object && !items.length;
+  const key = realmId ? realmId + (object ? '/opening' : '') : '';
+  const changed = host.dataset.realm !== key;
+  if (changed) host.replaceChildren();
+  if (object && changed) {
+    const [name, note] = object;
+    const sheet = document.createElement('details');
+    const caption = document.createElement('summary');
+    caption.textContent = name;
+    const text = document.createElement('p');
+    text.className = 'instrument-report';
+    text.textContent = note;
+    sheet.append(caption, text);
+    rememberInspection(sheet, realmId, name);
+    host.append(sheet);
+  }
+  if (instrument && changed) {
     const sheet = document.createElement('details');
     const caption = document.createElement('summary');
     caption.textContent = instrument.title;
@@ -91,13 +122,7 @@ export function showInstrument(realmId, scene, items = []) {
       const text = document.createElement('p');
       text.textContent = note;
       item.append(label, text);
-      item.ontoggle = () => {
-        if (!item.open) return;
-        const names = new Set(seen.get(realmId) ?? inspected(realmId));
-        names.add(name);
-        seen.set(realmId, [...names]);
-        try { sessionStorage.setItem('realmcraft.inspection.' + realmId, JSON.stringify([...names])); } catch {}
-      };
+      rememberInspection(item, realmId, name);
       layout.append(item);
     }
     const report = document.createElement('p');
@@ -105,7 +130,7 @@ export function showInstrument(realmId, scene, items = []) {
     sheet.append(caption, layout, report);
     host.replaceChildren(sheet);
   }
-  host.dataset.realm = realmId ?? '';
+  host.dataset.realm = key;
   host.querySelector('.scene-mechanics')?.remove();
   if (items.length) host.append(mechanicPanel(items));
   if (!instrument) return;

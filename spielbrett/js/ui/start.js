@@ -114,7 +114,8 @@ export async function startScreen() {
     }, icon(iconName, { size: 22 }), el('span', { text: label })));
     return el('nav', { class: 'start-menu', 'aria-label': t('shell.start.menu') },
       el('ul', { class: 'plain' },
-        item('new', 'plus', t('shell.start.new'), () => setPane('new'), { 'aria-current': String(st.pane === 'new'), 'aria-controls': 'start-pane' }),
+        el('li', {}, el('a', { id: 'start-gallery', class: 'start-punkt', href: 'portale/#realms' }, icon('plus', { size: 22 }), t('shell.start.new'))),
+        item('new', 'zahnrad', t('shell.start.simulation'), () => setPane('new'), { 'aria-current': String(st.pane === 'new'), 'aria-controls': 'start-pane' }),
         item('continue', 'weiter', t('shell.start.continue'), () => { if (st.campaigns.length) setPane('continue'); }, {
           'aria-current': String(st.pane === 'continue'), 'aria-controls': 'start-pane', 'aria-disabled': st.campaigns.length ? null : 'true',
         }),
@@ -271,7 +272,7 @@ export async function startScreen() {
   function render(focusId) {
     const pane = st.pane === 'new'
       ? el(st.creationMode === 'realm' ? 'section' : 'form', { class: 'start-pane', id: 'start-pane', 'data-creation-mode': st.creationMode, 'aria-labelledby': st.creationMode === 'realm' ? 'realm-step-title' : 'start-pane-titel', ...(st.creationMode === 'template' ? { novalidate: true, onsubmit: create } : {}) },
-        st.creationMode === 'template' ? el('h2', { id: 'start-pane-titel', text: t('shell.start.new') }) : null, creationMode(), ...(st.creationMode === 'realm' ? [realm.element] : newPane()))
+        st.creationMode === 'template' ? el('h2', { id: 'start-pane-titel', text: t('realm.mode.template') }) : null, creationMode(), ...(st.creationMode === 'realm' ? [realm.element] : newPane()))
       : el('section', { class: 'start-pane', id: 'start-pane', 'aria-labelledby': 'start-pane-titel' },
         el('h2', { id: 'start-pane-titel', text: t('shell.start.continue') }), ...continuePane());
     root.replaceChildren(el('div', { class: 'start-buehne' },
