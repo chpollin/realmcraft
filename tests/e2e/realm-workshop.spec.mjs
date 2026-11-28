@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
@@ -444,3 +444,38 @@ for (const width of [1440, 390]) {
     expect(await page.evaluate(() => window.spielbrett.game.draft)).toEqual(displaced);
   });
 }
+
+test('a sentence grows into a portable document as the bound campaign plays', async ({ page }) => {
+  await page.goto(base + '/spielbrett/portale/#create');
+  const first = 'The river remembers every letter it carries.';
+  await page.getByRole('textbox', { name: 'Your first sentence' }).fill(first);
+  await page.getByRole('button', { name: 'Begin', exact: true }).click();
+  const creating = page.waitForResponse(res => res.request().method() === 'POST' && res.url().endsWith('/api/realms/workshops'));
+  await page.getByRole('button', { name: 'Continue in my AI harness' }).click();
+  const { workshop } = await (await creating).json();
+  publish(workshop, { draft: await creation(page), questions: [], ruleIdeas: [] });
+  const board = await page.context().newPage();
+  await board.goto(base + '/spielbrett/?workshop=' + workshop.id);
+  await review(board);
+  const starting = board.waitForResponse(res => res.url().endsWith('/api/realms/start'));
+  await board.locator('#realm-start').click();
+  const { id } = await (await starting).json();
+  await board.close();
+  await page.bringToFront();
+  function scene(op, packet, rev) {
+    const path = join(root, 'turn-packet.json');
+    writeFileSync(path, JSON.stringify(packet));
+    execFileSync(process.execPath, ['engine/cli.mjs','scene',op,path,'--campaign',id,'--expect-rev',String(rev),'--json'],
+      { cwd: REPO, env: { ...process.env, REALMCRAFT_ROOT: root } });
+  }
+  scene('start', {title:'Letter river', situation:first}, 0);
+  scene('turn', { type:'listen', intention:'I listen beneath the bridge.', outcome:'A voice reads the lost address.', observations:[] }, 1);
+  const book = page.getByRole('article', { name: 'Realm Document' });
+  await expect(book).toContainText('A voice reads the lost address.', {timeout:15000});
+  await expect(book.getByRole('heading', { name: 'Turn 1' })).toBeVisible();
+  expect(await book.locator('p').allTextContents()).toEqual([first, 'I listen beneath the bridge.', 'A voice reads the lost address.']);
+  const saved = page.waitForEvent('download');
+  await page.getByRole('button', {name:'Download Realm Document'}).click();
+  const downloaded = await saved;
+  expect(readFileSync(await downloaded.path(), 'utf8')).toBe(first + '\n\n## Turn 1\n\nI listen beneath the bridge.\n\nA voice reads the lost address.');
+});

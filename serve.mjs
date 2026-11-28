@@ -16,7 +16,7 @@ import { handleEvents, watchCampaigns } from './server/sse.mjs';
 import { handleStatic } from './server/static.mjs';
 import { handleWorldFile, handleWorlds } from './server/worlds.mjs';
 import { handleRealmDraft, handleRealmPreview, handleRealmStart } from './server/realms.mjs';
-import { handleWorkshopCreate, handleWorkshopGet } from './server/workshops.mjs';
+import { handleWorkshopCreate, handleWorkshopGet, handleWorkshopScene } from './server/workshops.mjs';
 
 /**
  * Route table, matched in order on the decoded path after the Host check.
@@ -89,6 +89,7 @@ import { handleWorkshopCreate, handleWorkshopGet } from './server/workshops.mjs'
 const ROUTES = [
   { path: /^\/api\/app$/, on: { GET: handleApp } },
   { path: /^\/api\/campaigns\/([^/]+)\/demo-turn$/, on: { POST: handleDemo } },
+  { path: /^\/api\/realms\/workshops\/([^/]+)\/scene$/, on: { GET: handleWorkshopScene } },
   { path: /^\/api\/realms\/workshops$/, on: { POST: handleWorkshopCreate } },
   { path: /^\/api\/realms\/workshops\/([^/]+)$/, on: { GET: handleWorkshopGet } },
   { path: /^\/api\/realms\/draft$/, on: { POST: handleRealmDraft } },

@@ -116,3 +116,17 @@ body[data-world=create] #actions { gap: .75rem; }
 #actions .founding-controls button { padding: .55rem .2rem; }
 #founding-answer::placeholder { color: #a6b0b2; }
 #actions .founding-controls button:disabled { opacity: .55; cursor: default; }
+
+body[data-world=create] .stage { background: #282c28; }
+body[data-world=create] .manuscript { max-width: 39rem; }
+body[data-world=create] #founding-answer { border: 0; border-bottom: 1px solid #989786; background: transparent; font: 1.2rem/1.5 Georgia,serif; border-radius: 0; padding: .65rem 0; }
+.realm-pages { white-space: pre-wrap; overflow-wrap: anywhere; color: #f6ecd7; font: 1.22rem/1.58 Georgia,serif; margin: 1.4rem 0; }
+.manuscript-tools { display: flex; flex-wrap: wrap; align-items: baseline; gap: .35rem 1rem; }
+#actions .manuscript-tools button, .manuscript-tools a { border: 0; font: .87rem/1.4 Space,system-ui,sans-serif; color: #d5cfbf; text-decoration: underline; text-underline-offset: .25em; }
+#actions .founding-controls:has(> [hidden]) { display: none; }
+
+.realm-pages p { margin: 0 0 .9rem; }
+.realm-pages h2 { margin: 1.5rem 0 .4rem; font: normal .95rem/1.4 Space,system-ui,sans-serif; color: #d6c6a7; }
+
+body[data-world=create] #actions summary { width: fit-content; cursor: pointer; color: #c6c4b5; font-size: .84rem; }
+body[data-world=create] #actions details[open] summary { margin-bottom: .5rem; }

@@ -1,4 +1,4 @@
-import { founding } from './founding.js';
+import { founding, importDocument } from './founding.js';
 import { realms } from './stories.js';
 const find = selector => document.querySelector(selector);
 const archive = find('dialog');
@@ -33,7 +33,7 @@ async function prepareWorkshop(draft, persist) {
   const { server } = await import('../js/data/server.js');
   const reply = await server.createWorkshop(draft.workshop, 'en');
   if (!reply?.ok || reply.workshop?.id !== draft.workshop || typeof reply.prompt !== 'string') throw new Error('Workshop unavailable');
-  return { prompt: reply.prompt, companion: '../?workshop=' + encodeURIComponent(draft.workshop) };
+  return { prompt: reply.prompt, manuscriptPrompt: reply.manuscriptPrompt ?? ('Use local RealmCraft workshop ' + draft.workshop + '. Follow the workshop and free-scene protocols in knowledge/operations.md.'), companion: '../?workshop=' + encodeURIComponent(draft.workshop) };
 }
 
 function opening(realm, focus) {
@@ -42,6 +42,7 @@ function opening(realm, focus) {
     if (focus) find('h1').focus();
     return;
   }
+  find('#scene').hidden = false;
   const key = 'realmcraft.portal.opening.' + realm.id;
   let draft = drafts.get(key) ?? { intention: '', workshop: null };
   try {
@@ -247,6 +248,21 @@ function search() {
   }
   if (!list.childElementCount) list.textContent = 'No matching realm.';
 }
+find('#open-document').onclick = () => find('#document-file').click();
+find('#document-file').onchange = async event => {
+  const file = event.target.files[0];
+  event.target.value = '';
+  if (!file) return;
+  try {
+    if (file.size > 4 * 1024 * 1024) throw new Error('Choose a document smaller than 4 MB.');
+    const contents = await file.text();
+    if (!contents.trim()) throw new Error('This document is empty.');
+    if (!importDocument(contents)) return;
+    archive.close();
+    if (location.hash === '#create') draw(true);
+    else location.hash = 'create';
+  } catch (error) { find('#archive-status').textContent = error.message; }
+};
 find('#manage').hidden = !local;
 find('#open').onclick = async ()=>{
   archive.showModal(); search(); find('#query').focus();
