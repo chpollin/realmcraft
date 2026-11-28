@@ -28,7 +28,7 @@ The curated backward-looking provenance index of the project. Current specificat
 
 ### 2026-11-28 Portal play belongs in the harness
 
-The fixed binary encounters were rejected. The portal passes the premise and free intention into the chat workflow. The local companion can reopen the matching workshop. The next assessment is [a second free turn in actual play](plan.md#open-ended-portal-play).
+The fixed binary encounters were rejected. The portal passes the premise and free intention into the chat workflow. The local companion can reopen the matching workshop. In the sluice playtest the player lowered the branch with the red knot over the council table. The council withheld the key pending testimony from the western bank. The harness activated that condition after testing it, saved the campaign and restored it. Given the restored scene, the player tapped a flood warning through the roots. Three floorboards knocked back and a woman raised a lamp. That established contact while leaving the hearing open. The kernel continued to block release of the key. Both turns were played by a subagent.
 
 ### 2026-11-19 First player decision in the Orin playtest
 

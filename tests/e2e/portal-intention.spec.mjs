@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { mkdtemp, rm } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { startServer } from '../lib/server.mjs';
@@ -20,7 +21,7 @@ test('a free portal intention reaches the matching workshop without resolving a 
     await page.reload();
     await expect(text).toHaveValue(intent);
     await expect(page.getByText('Replay this encounter')).toHaveCount(0);
-    const copy = page.getByRole('button', { name: 'Copy to chat' });
+    const copy = page.getByRole('button', { name: 'Copy opening' });
     await copy.click();
     const prompt = page.getByRole('textbox', { name: 'Opening to copy into your game chat' });
     await expect(prompt).toHaveValue(new RegExp(intent.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
@@ -38,4 +39,34 @@ test('a free portal intention reaches the matching workshop without resolving a 
     await server.stop();
     await rm(root, { recursive: true, force: true });
   }
+});
+
+test('the static portal copies an opening before or after the player writes a first move', async ({ page }) => {
+  const apiRequests = [];
+  await page.route('https://realmcraft.test/**', async route => {
+    const path = new URL(route.request().url()).pathname;
+    if (path.startsWith('/api/')) {
+      apiRequests.push(path);
+      return route.abort();
+    }
+    const asset = path.endsWith('/') ? path + 'index.html' : path;
+    return route.fulfill({ path: fileURLToPath(new URL('../..' + asset, import.meta.url)) });
+  });
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true });
+  });
+  await page.goto('https://realmcraft.test/spielbrett/portale/#rootwitness');
+  const copy = page.getByRole('button', { name: 'Copy opening' });
+  const packet = page.getByRole('textbox', { name: 'Opening to copy into your game chat' });
+  await copy.click();
+  const blank = await packet.inputValue();
+  expect(blank).toContain(await page.locator('#scene').innerText());
+  expect(blank).toContain('Ask what I do');
+  expect(blank).not.toContain('playerIntention');
+  const intention = '  I ask twice.\nWho remembers?  ';
+  await page.getByRole('textbox', { name: 'What do you do?' }).fill(intention);
+  await copy.click();
+  expect(await packet.inputValue()).toContain(JSON.stringify(intention));
+  await expect(page.getByRole('link', { name: 'Open the companion board' })).toHaveCount(0);
+  expect(apiRequests).toEqual([]);
 });

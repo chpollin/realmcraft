@@ -24,7 +24,7 @@ A session in this repository is either game master or developer.
 - Never read, print or commit `.env` or any API key.
 - Never write under `campaigns/` by hand, the live campaign of the owner lives there. Read it through `node engine/cli.mjs`.
 - Existing campaigns stay loadable. A schema or state change is additive or carries a migration with a test on a fixture campaign in a temporary directory, and a changed world package needs `repin`.
-- Agents propose, the kernel writes. New mechanics are code, never agent output.
+- Agents propose, the kernel writes. During free play the harness may activate a campaign rule after its examples pass. Use the scene commands in knowledge/operations.md. New executable mechanics still require a development change.
 - The board contains no game logic. Every consequence it shows comes from the kernel's `preview()`.
 - Tests and development servers never use the owner's ports 4173, 4185, 4186, 4187 and 4190.
 - `npm test` is green before a commit. Board or server changes also need `npm run test:e2e`.

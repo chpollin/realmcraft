@@ -222,3 +222,9 @@ The owner settled the open questions for M1 as follows. Each can be revised by t
 - Decision. Remove background music and all ambient generators, their world-mood API and the ambience volume control. Keep short synthesized interaction and event cues, with master, interface and event volumes, mute and reduced intensity. Passive pointer hover stays silent.
 - Reason. The owner asked to remove background music entirely and retain useful sound in the UI. Quiet intervals leave room for the player while concrete actions and outcomes remain audible.
 - Consequence. Each sound source has a scheduled finite end. Old viewer settings discard ambience and preserve supported fields. Campaigns and saves are unaffected.
+
+### D26 Tested rules in a free scene
+
+- Date 2026-11-28, qualifies D10 for campaign-local rules.
+- The harness may activate a declarative rule during play once the kernel checks a blocked case and a permitted case. The first supported condition requires a witnessed fact before a named action can succeed. Rule history lives in the campaign and travels with its named saves.
+- GitHub Pages provides the portal and opening handoff. The existing game chat and the local campaign kernel run the ensuing turns.

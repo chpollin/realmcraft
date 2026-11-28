@@ -29,7 +29,7 @@ Continue from the relevant section below with one bounded task and its acceptanc
 
 ### Open-ended portal play
 
-A portal selects a world and role. The player supplies a free intention. The existing harness continues the conversation. [Design](design.md#realm-portal-prototype-28-november-2026) describes the static and local handoff. Assess the next increment with one unexpected intention, an independent response by another actor and a second freely chosen action in the changed situation. Inspect what the player can know and what consequences the kernel supports. Dynamic new rules remain a proposed change to the kernel contract. Technical handoff does not establish two-turn play or enjoyment.
+A portal selects a world and role. The player supplies a free intention. The existing harness continues the conversation. [Design](design.md#realm-portal-prototype-28-november-2026) describes the static and local handoff. The sluice playtest exercised two free intentions with a named save and restore between them. The player answered the restored scene with an action the narrator had not suggested. D26 permits tested rules for that campaign. Whether the player finds this exchange worth continuing remains a human playtest question.
 
 ## Playable candidate 0.2.0
 

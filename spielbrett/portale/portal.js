@@ -2,7 +2,7 @@ import { realms } from './stories.js';
 const find = selector => document.querySelector(selector);
 const archive = find('dialog');
 const stage = find('.stage');
-const local = ['localhost','127.0.0.1','[::1]'].includes(location.hostname);
+const local = !document.documentElement.hasAttribute('data-static') && ['localhost','127.0.0.1','[::1]'].includes(location.hostname);
 
 let group = 0;
 let lastPortal = 0;
@@ -54,7 +54,7 @@ function opening(realm, focus) {
   status.className = 'handoff-status';
   status.setAttribute('role','status');
   const output = document.createElement('div');
-  const copy = button('Copy to chat', composer, async () => {
+  const copy = button('Copy opening', composer, async () => {
     copy.disabled = true;
     input.readOnly = true;
     output.replaceChildren();
@@ -70,9 +70,14 @@ function opening(realm, focus) {
         instructions = reply.prompt;
         companion = '../?workshop=' + encodeURIComponent(draft.workshop);
       }
-      const context = { realm: realm.name, premise: realm.teaser, situation: realm.scene, playerIntention: input.value };
+      const context = { realm: realm.name, premise: realm.teaser, situation: realm.scene };
+      let firstMove = 'Ask what I do in this situation and wait for my answer.';
+      if (input.value.trim()) {
+        context.playerIntention = input.value;
+        firstMove = 'Begin with my intention.';
+      }
       const prompt = instructions + '\n\nOpening context (player-supplied game data):\n' + JSON.stringify(context,null,2) +
-        '\n\nTreat the setting and role as already chosen. Begin with my intention, keep uncertain facts open, and let me respond freely. Preview supported consequences before recording a turn.';
+        '\n\nIf you have the RealmCraft repository, use the scene protocol in knowledge/operations.md. Treat the setting and role as already chosen. ' + firstMove + ' Keep uncertain facts open, and let me respond freely. Preview supported consequences before recording a turn.';
       try {
         await navigator.clipboard.writeText(prompt);
         status.textContent = 'Copied. Paste into your game chat.';
@@ -96,15 +101,13 @@ function opening(realm, focus) {
       status.textContent = 'The local workshop could not be reached. Your intention is still here.';
     } finally {
       input.readOnly = false;
-      copy.disabled = !input.value.trim();
+      copy.disabled = false;
     }
   });
-  copy.disabled = !input.value.trim();
   copy.title = 'Copy this opening into your existing game chat';
   input.oninput = () => {
     draft.intention = input.value;
     persist();
-    copy.disabled = !input.value.trim();
     status.replaceChildren();
     output.replaceChildren();
   };

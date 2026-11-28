@@ -1,0 +1,49 @@
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { readJson, writeJsonAtomic } from './io.js';
+import { activateRule, checkSceneFacts, previewAction, sceneIdentifier } from './scene-rules.js';
+
+const file = 'free-scene.json';
+function text(value, limit) {
+  if (typeof value !== 'string' || !value.trim() || value.length > limit) throw new Error('Missing or oversized scene text');
+  return value;
+}
+export function readScene(dir) {
+  const path = join(dir,file);
+  return existsSync(path) ? readJson(path) : null;
+}
+
+// Called under the same campaign lock as named saves and restores.
+export function sceneCommand(dir, operation, packet, expected) {
+  const state = readScene(dir);
+  if (operation === 'read') return {scene: state};
+  if (operation === 'preview') {
+    if (!state) throw new Error('Open the scene first');
+    return {revision:state.revision, preview:previewAction(state,{type:sceneIdentifier(packet.type)})};
+  }
+  if (expected !== String(state?.revision ?? 0)) throw new Error('Scene revision changed; reread before writing');
+  let next;
+  if (operation === 'start') {
+    if (state) throw new Error('Scene already exists');
+    next = {format:'realmcraft-free-scene',version:1, revision:1, title:text(packet.title,160),
+      situation:text(packet.situation,4000), facts:[], rules:[], turns:[]};
+  } else {
+    if (!state) throw new Error('Open the scene first');
+    if (operation === 'activate') {
+      next = activateRule(state,packet).state;
+    } else if (operation === 'turn') {
+      const action = {type:sceneIdentifier(packet.type)};
+      const checked = previewAction(state,action);
+      if (!checked.allowed) throw new Error('Action blocked: '+checked.missingFacts.join(', '));
+      if (!Array.isArray(packet.observations) || packet.observations.length > 24) throw new Error('Expected up to 24 observations');
+      const observations = packet.observations.map(item=>({id:sceneIdentifier(item.id), witness:text(item.witness,160), description:text(item.description,2000)}));
+      const facts = [...state.facts,...observations.map(o=>o.id)];
+      checkSceneFacts(facts);
+      const turn = {revision:state.revision+1, intention:text(packet.intention,4000), action,
+        outcome:text(packet.outcome,4000), observations, ruleVersions:checked.ruleVersions};
+      next = {...state,revision:turn.revision,facts, turns:[...state.turns,turn]};
+    } else throw new Error('Unknown scene operation');
+  }
+  writeJsonAtomic(join(dir,file),next);
+  return {scene:next};
+}

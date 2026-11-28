@@ -209,3 +209,17 @@ Prepare a separate fresh campaign on the isolated demo server and save its openi
 4. Open Menu > Load and restore `Beginn der gemeinsamen Spielprobe`. Confirm the return to the opening season. The displaced later state remains available as the automatic pre-load backup. Loading that backup returns to the later plan.
 
 Human assessment asks whether the player can distinguish assigned work, a planned order, reserved costs and effects that depend on the roll. The fallback workflow establishes no live LLM interaction, narrative quality or artistic acceptance. Retain the normal harness as the separate route for an explicitly authorized real-agent test.
+
+## Running a portal scene
+
+After opening a playing campaign in planning, run `node engine/cli.mjs scene start opening.json --campaign <id> --expect-rev 0 --json`. The opening packet contains a title and situation. Read the current record with `scene read --campaign <id> --json`. Use its revision for every write. Scene turns have their own revision and leave the seasonal clock untouched.
+
+Let the player supply a free intention. The narrator interprets it as an action type and checks `scene preview action.json` with a packet such as `{"type":"release-key"}`. Record the exact intention, type, outcome and observations with `scene turn turn.json`. Each new observation has an id, witness and description. A reply to a warning can establish contact while the content of the witness statement remains unknown. The narrator is responsible for this distinction.
+
+For a new local condition, submit a rule to `scene activate rule.json` with the campaign id and expected revision. Example packet:
+
+```json
+{"id":"west-bank-hearing","version":1,"actionType":"release-key","requiresFact":"west-bank-heard","examples":{"open":[],"proven":["west-bank-heard"]}}
+```
+
+Both examples run against the effective rules. Activation takes effect only after they pass. Preview and turn recording use those rules. For each operation above supply `--campaign <id> --json` and for writes add `--expect-rev <scene revision>`. If another turn intervened, reread the scene. Use the normal campaign save and load commands between turns, then read the restored scene before asking for the next move.

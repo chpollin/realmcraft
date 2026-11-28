@@ -74,7 +74,7 @@ From M1 research is organised in six fixed paths per domain, Nahrung (food), Gem
 
 ## Modules
 
-A module is a mechanics block in code with its own state, orders, primitives and panel. A development activates it, and only then may agents use its tags and orders. So the mechanics adapt to the chosen direction without an agent inventing rules. New modules are written by developers, never by agents (D10).
+A module is a mechanics block in code with its own state, orders, primitives and panel. A development activates it, and only then may agents use its tags and orders. So the mechanics adapt to the chosen direction without an agent inventing rules. Developers implement executable modules (D10). A free scene can also acquire a campaign-specific condition on an action when the harness tests and activates it (D26).
 
 - Lebensweise, always active, nomadic or settled. Nomads move with camp and herds over high pastures and hold land by grazing right. Settled peoples build villages, fields and walls. The change takes two seasons and needs the council.
 - Handel, activated by a market development. Contracts between peoples run over road-aware routes, a market exchanges at a moving price in the currency Salz.

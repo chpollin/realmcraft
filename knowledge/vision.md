@@ -24,7 +24,7 @@ RealmCraft is a turn-based open-world strategy game played through an existing A
 The owner's intention combines goals that depend on each other.
 
 1. Individual development. Every people takes a way that grows out of what it does. Two campaigns with the same start should end in different peoples.
-2. Mechanics follow the direction. A trading people gets trade mechanics, a people that discovers magic gets a magic economy. The rules grow with the people, and nobody invents a rule during play.
+2. Mechanics follow the direction. A trading people gets trade mechanics, a people that discovers magic gets a magic economy. During a free scene, the harness can introduce a rule grounded in what the people have done. The kernel checks the rule before it takes effect in that campaign.
 3. A fair frame. Whatever a people gains it pays for. AI peoples play by the same rules, with the same view and the same budget.
 4. An agent harness. Language models propose content and the kernel checks and books every proposal. No agent sets a value.
 5. Spatial and community play. The world map carries movement, settlement, exploration and conflict. The optional community surface makes clan assignment and home management directly accessible. Both use the same campaign and planning controls ([frontend.md](frontend.md)).

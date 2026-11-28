@@ -28,9 +28,12 @@ jobs:
       - name: Assemble the published tree
         run: |
           mkdir _site
-          git ls-files -z -- index.html LICENSE CITATION.cff codemeta.json \
-              spielbrett engine fonts welten schwarzkaemme \
-            | xargs -0 cp --parents -t _site
+          cp --parents -t _site index.html LICENSE \
+            fonts/space-grotesk-latin.woff2 fonts/OFL-SpaceGrotesk.txt \
+            spielbrett/portale/{index.html,portal.css,portal.js,stories.js,worlds.webp,city-fork.webp,swarm.webp}
+          sed -i 's/<html lang="en">/<html lang="en" data-static>/' _site/spielbrett/portale/index.html
+          sed -i 's|<head>|<head><link rel="icon" href="data:,">|' _site/index.html _site/spielbrett/portale/index.html
+          grep -q 'data-static' _site/spielbrett/portale/index.html
           touch _site/.nojekyll
       - uses: actions/upload-pages-artifact@v3
         with:

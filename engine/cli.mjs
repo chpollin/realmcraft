@@ -12,6 +12,7 @@
 //   validate <path> [--campaign <cid> | --world <id>]       budget <file>
 //   replay [--to <turn>]              schema <name>
 //   repin                             pin the campaign to the current world package
+//   scene read | scene start|turn|activate|preview <packet.json>  (writes need --expect-rev)
 //   save --name <label>               saves                 load --slot <slot>
 //   reset --all --offline              removes runtime campaigns and their saves
 //
@@ -58,6 +59,7 @@ import { copyFileSync, cpSync, existsSync, readFileSync, readdirSync, renameSync
 import { randomBytes } from 'node:crypto';
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readScene, sceneCommand } from './harness/free-scene.js';
 import { SCHEMAS } from './schemas/index.js';
 import { validate as schemaIssues } from './content/schema.js';
 import { issue, hasErrors } from './core/issues.js';
@@ -1194,6 +1196,7 @@ function manifestOf(cc, slot, label, auto) {
   const { state } = cc;
   const cal = calendarOf(cc.env.regeln, state.turn);
   return {
+    sceneHash: hashValue(readScene(cc.dir)),
     format: SAVE_FORMAT,
     version: 1,
     slot,
@@ -1323,6 +1326,15 @@ function verifySave(cc, dir, manifest) {
   if (manifest.campaign !== cc.cid || sc.state.campaign.id !== cc.cid) {
     return [issue('tamper', '/slot', `the save belongs to campaign ${manifest.campaign}`, { params: { reason: 'save-campaign', campaign: String(manifest.campaign) } })];
   }
+  let sceneHash;
+  try {
+    sceneHash = hashValue(readScene(dir));
+  } catch {
+    return [issue('tamper', '/slot', 'The saved free scene is unreadable')];
+  }
+  if ((manifest.sceneHash ?? hashValue(null)) !== sceneHash) {
+    return [issue('tamper', '/slot', 'The saved free scene differs from its manifest')];
+  }
   if (manifest.stateHash !== stateHash(sc.state) || manifest.journalHead !== head) {
     return [issue('tamper', '/slot', 'the save differs from its manifest', { params: { reason: 'save-edited', slot: manifest.slot } })];
   }
@@ -1401,6 +1413,27 @@ function cmdLoad(c, a) {
   }, { allowDrift: true });
 }
 
+function cmdScene(c, a) {
+  const [op, path] = a.positional;
+  if (!['start','turn','activate','preview','read'].includes(op) ||
+      a.positional.length !== (op === 'read' ? 1 : 2)) {
+    return fail(2,[cliIssue('format','/scene','Expected scene read or scene start|turn|activate|preview <packet.json>')]);
+  }
+  return locked(c, cc => {
+    if (op !== 'read') {
+      const blocked = saveGateIssue(cc, 'save');
+      if (blocked) return fail(4,[blocked]);
+    }
+    try {
+      if (path && statSync(path).size > 128 * 1024) throw new Error('Scene packet too large');
+      const data = sceneCommand(cc.dir,op,path ? readJson(path) : null,flag(a,'expect-rev'));
+      return ok(data,JSON.stringify(data,null,2));
+    } catch (err) {
+      return fail(2,[cliIssue('format','/scene',err.message,{reason:'scene-command'})]);
+    }
+  });
+}
+
 function cmdReset(a) {
   if (a.positional.length || a.flags.all !== true || a.flags.offline !== true || Object.keys(a.flags).some((key) => !['all', 'offline', 'json'].includes(key))) {
     return fail(2, [cliIssue('format', '/reset', 'usage: reset --all --offline (stop the server and all harness writers first)', { reason: 'reset-confirmation' })]);
@@ -1416,7 +1449,7 @@ function cmdReset(a) {
 
 // --- main --------------------------------------------------------------------
 
-const NEEDS_CAMPAIGN = new Set(['status', 'preview', 'roll', 'seal', 'apply', 'open', 'tasks', 'ingest', 'replay', 'repin', 'save', 'saves', 'load']);
+const NEEDS_CAMPAIGN = new Set(['scene','status', 'preview', 'roll', 'seal', 'apply', 'open', 'tasks', 'ingest', 'replay', 'repin', 'save', 'saves', 'load']);
 
 /** An interrupted load is settled before any command reads the campaign, also one that takes no lock. */
 function settleFirst(root, cid) {
@@ -1456,6 +1489,7 @@ function run(argv) {
 
 function dispatch(cmd, c, a) {
   switch (cmd) {
+    case 'scene': return cmdScene(c, a);
     case 'status': return cmdStatus(c, a);
     case 'preview': return cmdPreview(c, a);
     case 'roll': return cmdRoll(c, a);
