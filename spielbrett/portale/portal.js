@@ -4,7 +4,6 @@ const archive = find('dialog');
 const stage = find('.stage');
 const local = !document.documentElement.hasAttribute('data-static') && ['localhost','127.0.0.1','[::1]'].includes(location.hostname);
 
-let group = 0;
 let lastPortal = 0;
 let campaigns = [];
 
@@ -20,7 +19,7 @@ function button(label, parent, onClick) {
 function picture(element, realm) {
   element.dataset.shape = realm.id;
   element.style.backgroundColor = realm.ground;
-  element.style.backgroundImage = realm.image ? 'url(' + realm.image + ')' : 'none';
+  element.style.backgroundImage = realm.image ? 'url(' + realm.image + ')' : '';
   element.textContent = realm.symbol;
 }
 
@@ -46,15 +45,15 @@ function opening(realm, focus) {
   const input = document.createElement('textarea');
   input.value = draft.intention;
   input.rows = 2;
-  input.placeholder = 'What do you do?';
-  input.setAttribute('aria-label','What do you do?');
+  input.placeholder = 'Your first move (optional)';
+  input.setAttribute('aria-label','Your first move (optional)');
   composer.append(input);
   actions.append(composer);
   const status = document.createElement('p');
   status.className = 'handoff-status';
   status.setAttribute('role','status');
   const output = document.createElement('div');
-  const copy = button('Copy opening', composer, async () => {
+  const copy = button('Copy prompt for AI harness', composer, async () => {
     copy.disabled = true;
     input.readOnly = true;
     output.replaceChildren();
@@ -80,16 +79,16 @@ function opening(realm, focus) {
         '\n\nIf you have the RealmCraft repository, use the scene protocol in knowledge/operations.md. Treat the setting and role as already chosen. ' + firstMove + ' Keep uncertain facts open, and let me respond freely. Preview supported consequences before recording a turn.';
       try {
         await navigator.clipboard.writeText(prompt);
-        status.textContent = 'Copied. Paste into your game chat.';
+        status.textContent = 'Prompt copied. Paste it into your AI harness chat to start playing.';
       } catch {
         const field = document.createElement('textarea');
         field.readOnly = true;
         field.value = prompt;
-        field.setAttribute('aria-label','Opening to copy into your game chat');
+        field.setAttribute('aria-label','Game prompt for your AI harness');
         output.append(field);
         field.focus();
         field.select();
-        status.textContent = 'Select and copy this opening into your game chat.';
+        status.textContent = 'Copy the selected prompt, then paste it into your AI harness chat.';
       }
       if (companion) {
         const link = document.createElement('a');
@@ -104,7 +103,7 @@ function opening(realm, focus) {
       copy.disabled = false;
     }
   });
-  copy.title = 'Copy this opening into your existing game chat';
+  copy.title = 'Copy the game prompt to paste into your AI harness chat';
   input.oninput = () => {
     draft.intention = input.value;
     persist();
@@ -131,13 +130,10 @@ function draw(focus = false) {
   stage.hidden = !realm;
   if (!realm) {
     document.title = 'RealmCraft';
-    document.querySelectorAll('.portal').forEach((p,i) => { p.hidden = Math.floor(i/3) !== group; });
-    find('#folio').textContent = (group+1) + ' / ' + Math.ceil(realms.length/3);
     if (focus) document.querySelectorAll('.portal')[lastPortal].focus();
     return;
   }
   lastPortal = index;
-  group = Math.floor(index/3);
   document.body.dataset.world = realm.id;
   stage.style.setProperty('--ground',realm.ground);
   stage.style.setProperty('--ink','#e6d4b0');
@@ -159,15 +155,6 @@ realms.forEach((realm,i) => {
   title.textContent = realm.name;
   portal.append(art,title);
 });
-
-function page(step) {
-  const count = Math.ceil(realms.length/3);
-  group = (group+step+count)%count;
-  lastPortal = group*3;
-  draw();
-}
-find('#prev').onclick = ()=>page(-1);
-find('#next').onclick = ()=>page(1);
 
 function search() {
   const q = find('#query').value.toLowerCase().trim();

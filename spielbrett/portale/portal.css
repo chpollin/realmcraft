@@ -11,12 +11,12 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
 header { display: flex; justify-content: space-between; align-items: center; height: 3rem; padding: 0 3vw; }
 header a { font: bold 1.4rem Georgia,serif; text-decoration: none; }
 header button, nav button { border: 0; }
-.gallery { display: grid; grid-template-rows: 1fr 3rem; min-height: calc(100svh - 3rem); }
-.portals { display: flex; gap: 3px; }
-.portal { flex: 1 1 0; position: relative; isolation: isolate; border: 0; overflow: hidden; text-align: left; min-width: 0; padding: 0; }
+
+.portals { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); grid-auto-rows: clamp(9rem,calc((100svh - 7rem) / 3),19rem); max-width: 100rem; margin-inline: auto; }
+.portal { position: relative; isolation: isolate; border: 0; overflow: hidden; text-align: left; min-width: 0; padding: 0; }
 .art { position: absolute; inset: 0; background-position: center; background-size: cover; }
 .portal::after { content: ''; position: absolute; inset: 35% 0 0; background: linear-gradient(transparent, #10100ef2); }
-.portal strong { position: absolute; z-index: 1; inset: auto 6% 6%; font: 500 clamp(24px,3.2vw,60px)/1.04 Space,system-ui,sans-serif; text-wrap: balance; }
+.portal strong { position: absolute; z-index: 1; inset: auto 6% 6%; font: 500 clamp(1rem,1.45vw,1.6rem)/1.04 Space,system-ui,sans-serif; text-wrap: balance; }
 .portal:is(:hover,:focus-visible) strong { text-decoration: underline; text-underline-offset: .16em; }
 nav { display: flex; justify-content: center; align-items: center; gap: 1.5rem; }
 .stage { min-height: calc(100svh - 3rem); display: grid; align-items: end; isolation: isolate; position: relative; background: var(--ground); overflow: hidden; }
@@ -39,11 +39,11 @@ dialog input { padding: .6rem; width: 100%; }
 dialog a { display: inline-block; margin: .5rem; }
 .matches button { text-align: left; }
 @media(max-width:700px) {
-  .portals { flex-direction: column; }
+  .portals { grid-template-columns: repeat(2,minmax(0,1fr)); grid-auto-rows: clamp(9rem,28vw,13rem); }
   .portal { min-height: 8rem; }
   .art { background-position: center 40%; }
   .portal::after { inset: 0; background: linear-gradient(90deg,#10100ee6,transparent 86%); }
-  .portal strong { inset: auto 20% .9rem 5%; }
+  .portal strong { inset: auto 5% .7rem; }
   .stage { display: block; padding-top: 31svh; }
   #scenery { height: 37svh; background-size: cover; background-position: center 35%; }
   .stage::after { background: linear-gradient(transparent 22svh,var(--ground) 37svh); }
@@ -52,7 +52,7 @@ dialog a { display: inline-block; margin: .5rem; }
 
 .art, #scenery { display:grid; place-items:center; font: normal clamp(80px,15vw,260px) Georgia; color: #e6d4b0; }
 
-.portals { padding: 1rem 2vw 0; gap: 1.2vw; }
+.portals { padding: .65rem 2vw 1rem; gap: .65rem; }
 .portal { border: 1px solid #5c5a50; }
 .portal:has(.art[data-shape="rootwitness"]) { border-radius: 48% 48% 5% 5% / 38% 38% 5% 5%; }
 .portal:has(.art[data-shape="schwarm"]) { border-radius: 48% 48% 0 0 / 35% 35% 0 0; }
@@ -79,3 +79,14 @@ body[data-world=schwarm] #actions { border: 0; padding: 0; }
   .stage h1 { position: absolute; top: .65rem; right: 4vw; max-width: 60%; padding: .25rem .5rem; color: #fff8e7; background: #151512e8; text-align: right; }
 }
 header .back { font: inherit; }
+
+.portal .art { font-size: clamp(4rem,7vw,8rem); padding-bottom: 1.5rem; }
+.art[data-shape="mond"] { background: radial-gradient(ellipse at 20% 130%, #77849e 0 44%, transparent 44.5%); }
+.art[data-shape="flut"] { background: repeating-linear-gradient(0deg,transparent 0 27%,#8caba8 27% 28%),linear-gradient(90deg,#305153 60%,#183637 60%); }
+.art[data-shape="studio"] { font-family: monospace; justify-items: start; padding-left: 12%; color: #b9e8d0; background: linear-gradient(109deg,#242136 58%,#45425d 58% 60%,#312d47 60%); }
+.art[data-shape="archiv"] { background: repeating-linear-gradient(168deg,#935c41 0 7px,#895239 8px 10px); }
+.art[data-shape="nebel"] { background: conic-gradient(from 55deg at 23% 52%,#cadecc 0deg,transparent 20deg 360deg); }
+.art[data-shape="zug"] { background: repeating-linear-gradient(90deg,#c79765 0 2px,transparent 2px 6px) 88% 20% / 15% 55% no-repeat; }
+.art[data-shape="saat"] { background: radial-gradient(ellipse at 50% 30%,#577761,#293e39 55%,#729089 56%,#233832 58%); }
+.art[data-shape="buehne"] { background: repeating-linear-gradient(104deg,#582239 0 7%,#743348 8%,#421a2e 14%); }
+.art[data-shape="ballon"] { background: repeating-radial-gradient(ellipse at 85% 115%,#324751 0 15px,#7a9295 16px,#324751 17px 29px); }
