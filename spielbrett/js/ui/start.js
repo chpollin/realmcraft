@@ -68,10 +68,12 @@ export async function startScreen() {
     server.campaigns().catch(() => []),
     server.index().catch(() => undefined),
   ]);
+  const candidate = new URLSearchParams(location.search).get('workshop');
+  const workshopId = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(candidate ?? '') ? candidate : null;
   const st = {
     worlds,
     campaigns,
-    pane: campaigns.length ? 'continue' : 'new',
+    pane: campaigns.length && !workshopId ? 'continue' : 'new',
     creationMode: 'realm',
     world: worlds[0] ?? null,
     regeln: null,
@@ -82,7 +84,7 @@ export async function startScreen() {
 
   const generation = index?.format === 'realmcraft-campaigns' && index.version === 1 && Array.isArray(index.campaigns)
     ? index.generation ?? null : undefined;
-  const realm = createRealmStart({ generation });
+  const realm = createRealmStart({ generation, workshopId });
 
   async function loadWorld(world) {
     st.world = world;

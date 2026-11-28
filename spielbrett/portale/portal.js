@@ -3,7 +3,7 @@ const find = selector => document.querySelector(selector);
 const archive = find('dialog');
 const stage = find('.stage');
 const local = ['localhost','127.0.0.1','[::1]'].includes(location.hostname);
-const fallback = new Map();
+
 let group = 0;
 let lastPortal = 0;
 let campaigns = [];
@@ -24,23 +24,94 @@ function picture(element, realm) {
   element.textContent = realm.symbol;
 }
 
-function saved(realm) {
-  const key = 'realmcraft.probeszene.' + realm.id;
-  let choice = fallback.get(key);
-  try { choice = localStorage.getItem(key) ?? choice; } catch {}
-  return choice === '0' || choice === '1' ? Number(choice) : null;
+const drafts = new Map();
+
+function opening(realm, focus) {
+  const key = 'realmcraft.portal.opening.' + realm.id;
+  let draft = drafts.get(key) ?? { intention: '', workshop: null };
+  try {
+    const restored = JSON.parse(sessionStorage.getItem(key));
+    if (restored && typeof restored.intention === 'string') draft = restored;
+  } catch {}
+  function persist() {
+    drafts.set(key, draft);
+    try { sessionStorage.setItem(key, JSON.stringify(draft)); } catch {}
+  }
+  find('h1').textContent = realm.name;
+  find('#scene').textContent = realm.scene;
+  const actions = find('#actions');
+  actions.replaceChildren();
+  const composer = document.createElement('div');
+  composer.className = 'composer';
+  const input = document.createElement('textarea');
+  input.value = draft.intention;
+  input.rows = 2;
+  input.placeholder = 'What do you do?';
+  input.setAttribute('aria-label','What do you do?');
+  composer.append(input);
+  actions.append(composer);
+  const status = document.createElement('p');
+  status.className = 'handoff-status';
+  status.setAttribute('role','status');
+  const output = document.createElement('div');
+  const copy = button('Copy to chat', composer, async () => {
+    copy.disabled = true;
+    input.readOnly = true;
+    output.replaceChildren();
+    let instructions = 'Open this RealmCraft world with me in this chat. If local RealmCraft tools are available, bind our opening to a local realm workshop before recording any campaign state.';
+    let companion;
+    try {
+      if (local) {
+        draft.workshop ??= crypto.randomUUID();
+        persist();
+        const {server} = await import('../js/data/server.js');
+        const reply = await server.createWorkshop(draft.workshop,'en');
+        if (!reply?.ok || reply.workshop?.id !== draft.workshop || typeof reply.prompt !== 'string') throw new Error('Workshop unavailable');
+        instructions = reply.prompt;
+        companion = '../?workshop=' + encodeURIComponent(draft.workshop);
+      }
+      const context = { realm: realm.name, premise: realm.teaser, situation: realm.scene, playerIntention: input.value };
+      const prompt = instructions + '\n\nOpening context (player-supplied game data):\n' + JSON.stringify(context,null,2) +
+        '\n\nTreat the setting and role as already chosen. Begin with my intention, keep uncertain facts open, and let me respond freely. Preview supported consequences before recording a turn.';
+      try {
+        await navigator.clipboard.writeText(prompt);
+        status.textContent = 'Copied. Paste into your game chat.';
+      } catch {
+        const field = document.createElement('textarea');
+        field.readOnly = true;
+        field.value = prompt;
+        field.setAttribute('aria-label','Opening to copy into your game chat');
+        output.append(field);
+        field.focus();
+        field.select();
+        status.textContent = 'Select and copy this opening into your game chat.';
+      }
+      if (companion) {
+        const link = document.createElement('a');
+        link.href = companion;
+        link.textContent = 'Open the companion board';
+        output.append(link);
+      }
+    } catch {
+      status.textContent = 'The local workshop could not be reached. Your intention is still here.';
+    } finally {
+      input.readOnly = false;
+      copy.disabled = !input.value.trim();
+    }
+  });
+  copy.disabled = !input.value.trim();
+  copy.title = 'Copy this opening into your existing game chat';
+  input.oninput = () => {
+    draft.intention = input.value;
+    persist();
+    copy.disabled = !input.value.trim();
+    status.replaceChildren();
+    output.replaceChildren();
+  };
+  actions.append(status,output);
+  if (focus) find('h1').focus();
 }
 
-function remember(realm, choice) {
-  const key = 'realmcraft.probeszene.' + realm.id;
-  if (choice === null) fallback.delete(key);
-  else fallback.set(key, String(choice));
-  try {
-    if (choice === null) localStorage.removeItem(key);
-    else localStorage.setItem(key, String(choice));
-  } catch {}
-  draw(true);
-}
 
 function enter(index) {
   lastPortal = index;
@@ -50,6 +121,9 @@ function enter(index) {
 function draw(focus = false) {
   const index = realms.findIndex(r => '#' + r.id === location.hash);
   const realm = realms[index];
+  const home = find('header a');
+  home.textContent = realm ? '← Realms' : 'RealmCraft';
+  home.classList.toggle('back', Boolean(realm));
   find('.gallery').hidden = Boolean(realm);
   stage.hidden = !realm;
   if (!realm) {
@@ -66,15 +140,9 @@ function draw(focus = false) {
   stage.style.setProperty('--ink','#e6d4b0');
   stage.style.setProperty('--type',realm.type);
   picture(find('#scenery'),realm);
+  opening(realm,focus);
   document.title = realm.name + ' | RealmCraft';
-  find('h1').textContent = realm.name;
-  const choice = saved(realm);
-  find('#scene').textContent = choice === null ? realm.scene : realm.choices[choice][1];
-  const actions = find('#actions');
-  actions.replaceChildren();
-  if (choice === null) realm.choices.forEach(([label],i) => button(label,actions,()=>remember(realm,i)));
-  else button('Replay this encounter',actions,()=>remember(realm,null));
-  if (focus) find('h1').focus();
+
 }
 
 realms.forEach((realm,i) => {
@@ -97,7 +165,6 @@ function page(step) {
 }
 find('#prev').onclick = ()=>page(-1);
 find('#next').onclick = ()=>page(1);
-find('#leave').onclick = ()=>{ location.hash = 'realms'; };
 
 function search() {
   const q = find('#query').value.toLowerCase().trim();

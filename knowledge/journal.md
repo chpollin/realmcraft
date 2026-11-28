@@ -26,6 +26,10 @@ The curated backward-looking provenance index of the project. Current specificat
 
 ## Entries
 
+### 2026-11-28 Portal play belongs in the harness
+
+The fixed binary encounters were rejected. The portal passes the premise and free intention into the chat workflow. The local companion can reopen the matching workshop. The next assessment is [a second free turn in actual play](plan.md#open-ended-portal-play).
+
 ### 2026-11-19 First player decision in the Orin playtest
 
 The player offered seed on condition that two families cultivate the field together and share the harvest. The board displayed the player's wording and the corresponding sowing order. A read-only kernel preview at handoff found order `saatgut` valid in spring planning. It reserves two food and one minor action, requires no action roll and forecasts up to three food in autumn. Only the world-event roll was outstanding.

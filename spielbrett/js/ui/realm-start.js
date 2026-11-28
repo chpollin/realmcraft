@@ -15,17 +15,18 @@ const WORKSHOP_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}
 const copy = (value) => value == null ? value : JSON.parse(JSON.stringify(value));
 const draftFields = ['brief', 'draft', 'step', 'preview', 'error', 'issues', 'startKey', 'attempted', 'fingerprint', 'created'];
 
-export function createRealmStart({ generation } = {}) {
+export function createRealmStart({ generation, workshopId = null } = {}) {
   const root = el('div', { id: 'realm-flow', class: 'realm-flow' });
+  const storageKey = workshopId ? STORAGE + '.' + workshopId : STORAGE;
   let cached;
-  try { cached = JSON.parse(sessionStorage.getItem(STORAGE)); } catch { /* Optional per-tab recovery. */ }
+  try { cached = JSON.parse(sessionStorage.getItem(storageKey)); } catch { /* Optional per-tab recovery. */ }
   const cachedGeneration = cached?.generation ?? null;
   const observed = validGeneration(generation);
   // A confirmed library reset invalidates old attempts. Failed reads and empty
   // campaign lists do not establish a reset and must preserve unfinished work.
   if (observed && validGeneration(cachedGeneration) && generation !== cachedGeneration) {
     cached = null;
-    try { sessionStorage.removeItem(STORAGE); } catch { /* Recovery storage is optional. */ }
+    try { sessionStorage.removeItem(storageKey); } catch { /* Recovery storage is optional. */ }
   }
   const cacheGeneration = observed ? generation : cached && validGeneration(cachedGeneration) ? cachedGeneration : 'unknown';
   const attempt = cached?.chatAttempt;
@@ -39,7 +40,7 @@ export function createRealmStart({ generation } = {}) {
     draft, step: draft ? 'edit' : 'brief', preview: null, busy: false, error: '', issues: [],
     startKey: typeof cached?.startKey === 'string' ? cached.startKey : null,
     attempted: cached?.attempted === true, completed: false, fingerprint: typeof cached?.fingerprint === 'string' ? cached.fingerprint : null, created: null,
-    mode: cached?.mode === 'manual' ? 'manual' : 'chat', workshopId: WORKSHOP_ID.test(cached?.workshopId ?? '') ? cached.workshopId : null,
+    mode: cached?.mode === 'manual' ? 'manual' : 'chat', workshopId: workshopId ?? (WORKSHOP_ID.test(cached?.workshopId ?? '') ? cached.workshopId : null),
     workshop: null, prompt: '', notice: '', promptOpen: false, previewRev: null, chatAttempt,
   };
   let manual = Object.fromEntries(draftFields.map((key) => [key, copy(st[key])]));
@@ -225,7 +226,7 @@ export function createRealmStart({ generation } = {}) {
   }, true);
   // Storage is a convenience. Every cached draft is validated again by the server.
   function persist() {
-    try { if (st.completed) { sessionStorage.removeItem(STORAGE); return; } const saved = st.mode === 'manual' ? st : manual; sessionStorage.setItem(STORAGE, JSON.stringify({ generation: cacheGeneration, mode: st.mode, workshopId: st.workshopId, chatAttempt: st.chatAttempt, brief: saved.brief, draft: saved.draft, startKey: saved.startKey, fingerprint: saved.fingerprint, attempted: saved.attempted })); } catch { /* The current form still works without storage. */ }
+    try { if (st.completed) { sessionStorage.removeItem(storageKey); return; } const saved = st.mode === 'manual' ? st : manual; sessionStorage.setItem(storageKey, JSON.stringify({ generation: cacheGeneration, mode: st.mode, workshopId: st.workshopId, chatAttempt: st.chatAttempt, brief: saved.brief, draft: saved.draft, startKey: saved.startKey, fingerprint: saved.fingerprint, attempted: saved.attempted })); } catch { /* The current form still works without storage. */ }
   }
   function changed() { st.attempted = false; st.preview = null; st.fingerprint = null; st.startKey = null; st.created = null; persist(); refreshFolio(); }
   function edit(group, key, value) { st.draft[group][key] = value; changed(); }

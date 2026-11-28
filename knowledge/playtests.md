@@ -266,3 +266,7 @@ The following feedback concerns concept images and the first selection prototype
 - The owner found the software alternatives too text-heavy and the first titles vague: “unter den titel kann man sich nichts vorstellen.” The proposed entries name the playable role and open on a specific event.
 - The owner preferred the image of Treebeard, Neo and a people faced with giant locusts, then objected to extending the same woodcut treatment: “jedes protal muss ja einen komplett eigene stil haben.” The additional generated prints were withheld from the prototype. Independent art direction and interaction for every realm remain open.
 - The software developer cooperating with AI agents is one possible protagonist. A science-fiction society without AI must remain playable on its own terms. See the [portal prototype](design.md#realm-portal-prototype-28-november-2026).
+
+- The owner rejected the two-answer scene and its replay ending: “das ist doch nicht die spiel mechnaik! es ist ja kein klick spiel.” Portal selection is navigation. The player supplies the in-world intention. The corrected entrance prepares the handoff to the game master. Actual free play through a second turn remains to be observed.
+
+- The owner rejected the stacked intention label, field, copy command and standing harness explanation. The portal openings now share one writing area with an inline copy action. Clipboard guidance appears only when a handoff takes place.

@@ -27,6 +27,10 @@ Continue from the relevant section below with one bounded task and its acceptanc
 
 [plan-m1.md](plan-m1.md) retains the milestone contract and its current evidence limits. [playtests.md](playtests.md) retains owner feedback and the historical UI audits. The `## Open` section of the [journal](journal.md) lists only what the next session needs to continue and is no second backlog.
 
+### Open-ended portal play
+
+A portal selects a world and role. The player supplies a free intention. The existing harness continues the conversation. [Design](design.md#realm-portal-prototype-28-november-2026) describes the static and local handoff. Assess the next increment with one unexpected intention, an independent response by another actor and a second freely chosen action in the changed situation. Inspect what the player can know and what consequences the kernel supports. Dynamic new rules remain a proposed change to the kernel contract. Technical handoff does not establish two-turn play or enjoyment.
+
 ## Playable candidate 0.2.0
 
 REALMCRAFT-PLAYABLE-INCREMENT-2026-10-17 implements the season planning and continuation journey as a local candidate. The application version advances from package 0.1.0 to 0.2.0. Campaign schema, kernel rules version and knowledge schema keep their own existing versions.

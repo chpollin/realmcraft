@@ -1,0 +1,41 @@
+import { test, expect } from '@playwright/test';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { startServer } from '../lib/server.mjs';
+
+test('a free portal intention reaches the matching workshop without resolving a turn', async ({ page }) => {
+  const root = await mkdtemp(join(tmpdir(), 'rc-portal-workshop-'));
+  const server = await startServer(root);
+  try {
+    const base = 'http://localhost:' + server.port;
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true });
+      localStorage.setItem('realmcraft.probeszene.rootwitness', '1');
+    });
+    await page.goto(base + '/spielbrett/portale/#rootwitness');
+    const intent = 'I ask the river to name the families who moved uphill.';
+    const text = page.getByRole('textbox', { name: 'What do you do?' });
+    await text.fill(intent);
+    await page.reload();
+    await expect(text).toHaveValue(intent);
+    await expect(page.getByText('Replay this encounter')).toHaveCount(0);
+    const copy = page.getByRole('button', { name: 'Copy to chat' });
+    await copy.click();
+    const prompt = page.getByRole('textbox', { name: 'Opening to copy into your game chat' });
+    await expect(prompt).toHaveValue(new RegExp(intent.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+    const board = page.getByRole('link', { name: 'Open the companion board' });
+    const href = await board.getAttribute('href');
+    const id = new URL(href, base).searchParams.get('workshop');
+    expect(await prompt.inputValue()).toContain(id);
+    await copy.click();
+    await expect(board).toHaveAttribute('href', href);
+    const response = page.waitForResponse(r => r.url().endsWith('/api/realms/workshops/' + id));
+    await board.click();
+    expect((await (await response).json()).workshop.id).toBe(id);
+    expect(await (await page.request.get(base + '/api/campaigns')).json()).toEqual([]);
+  } finally {
+    await server.stop();
+    await rm(root, { recursive: true, force: true });
+  }
+});
