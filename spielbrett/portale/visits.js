@@ -70,10 +70,13 @@ export function visitPassage(realm, record) {
   return realm.scene;
 }
 
-export function portalDocument(realm, record) {
+export function portalDocument(realm, record, openingNote = '') {
   if (record.portable) return record.portable;
   const scene = record.scene;
   const parts = ['<!-- RealmCraft portal: ' + realm.id + ' -->', '# ' + visitTitle(realm, record), scene?.situation || realm.scene];
+  if (!scene && realm.template && openingNote.trim()) {
+    parts.push('## Opening note (unresolved)', openingNote);
+  }
   for (const [i, turn] of (scene?.turns ?? []).entries()) {
     parts.push('## Turn ' + (i + 1), turn.intention, turn.outcome);
     for (const item of turn.observations) parts.push(item.witness + ': ' + item.description);

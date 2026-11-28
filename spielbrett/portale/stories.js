@@ -34,6 +34,47 @@ export const realms = [
     ]
   },
   {
+    "id": "lab2027",
+    "name": "Three Copies of Tuesday",
+    "time": "Research lab, 2027",
+    "teaser": "Three printouts line up at 05:12. In the lab notebook they occupy three separate entries.",
+    "scene": "On Friday the lab owes its review panel one finding worth another week. The notebook lists eight entries from the manual run and twenty-seven from the run with AI agents. At the light table someone slides three printouts over one another. The gap in every trace starts on Tuesday at 05:12. A technician puts a kraft envelope on the bench. It holds the unread measurements from Site B.",
+    "template": {
+      "roleQuestion": "What part of this investigation do you want in your hands?",
+      "roles": [
+        "Lead the lab and decide who gets the next week on the bench.",
+        "Work at the bench and design a check against Site B."
+      ]
+    },
+    "ground": "#153a3d",
+    "type": "monospace",
+    "image": "lab2027.webp",
+    "profile": {
+      "setting": "A small sensor lab reviewing its AI-assisted research in 2027.",
+      "role": "Lead the research team or work at the test bench.",
+      "perception": "Lay the three printouts together and trace each entry to its source.",
+      "conflict": "Friday’s review panel wants to know which finding deserves another week.",
+      "mechanic": "Choose an independent check, run it or ask a colleague to carry it out.",
+      "time": "A working week before the review.",
+      "style": "Overhead lab photograph, tracing paper and pencil marks.",
+      "memory": "Track predictions, who saw the sealed measurements and which tests actually ran."
+    },
+    "opening": "Three printouts line up at 05:12. In the lab notebook they occupy three separate entries.",
+    "affinities": {
+      "setting": "Cities & institutions",
+      "role": "Give direction",
+      "perception": "Compare accounts",
+      "conflict": "Competing claims",
+      "mechanic": "Verify a claim",
+      "time": "Against a deadline",
+      "style": "Material studies",
+      "memory": "Witness accounts"
+    },
+    "threads": [
+      "The counts measure notebook entries, not independent findings. Three entries share one sensor outage. Site A was cold and lost power overnight. Site B also gets cold and keeps its power on. The second site can test a specific explanation. A claim about the value of agents needs a comparison with comparable time and independent evaluation. Before a player prediction, privately fix the historical measurement if it has not been fixed already. Track who has seen it. Asking about the notebook leaves the envelope sealed. Let a lab lead delegate design and review; let a bench researcher choose and run a test."
+    ]
+  },
+  {
     "id": "nightbuild",
     "name": "The Passenger at 02:17",
     "time": "Night shift, 2027",
@@ -71,14 +112,14 @@ export const realms = [
     "id": "schwarm",
     "name": "Two Flags for Locust Weather",
     "time": "North ridge",
-    "teaser": "You run the ridge towers. A child signals giant locusts in a code your crews retired.",
-    "scene": "Above the seed terraces, something catches the sun. Then the shadows of the insects slide uphill, against the wind. You send the swarm warning. On the north ridge a child hoists both flags together. The old keeper beside you folds her lunch into its cloth. “My mother taught him that.” The next tower is waiting for you to repeat the signal.",
+    "teaser": "Two flags rise above the seed terraces. Half the valley goes home. The other half unrolls the nets.",
+    "scene": "Bedsheets disappear from the roofs so the valley can see the signal tower. On the highest ridge a child hoists both flags. Three families climb home from the seed terraces. Below them a crew begins to drag the nets uphill. The old keeper shades her eyes. “My mother taught him that call.” A locust shadow passes over her hands. The tower one ridge east still has its flags down.",
     "ground": "#583a18",
     "type": "Space",
     "image": "swarm.webp",
     "profile": {
       "setting": "Seed terraces on a planet without AI.",
-      "role": "You lead the Aru and their signal keepers.",
+      "role": "A keeper can relay a warning. The crews below can move the nets.",
       "perception": "A flag can only be seen from the next tower.",
       "conflict": "The oldest keeper reads the flags differently.",
       "mechanic": "Relay a warning or send someone to verify it.",
@@ -86,7 +127,7 @@ export const realms = [
       "style": "Ochre field print with an enormous insect silhouette.",
       "memory": "Remember which towers returned the signal."
     },
-    "opening": "You run the ridge towers. A child signals giant locusts in a code your crews retired.",
+    "opening": "Two flags rise above the seed terraces. Half the valley goes home. The other half unrolls the nets.",
     "affinities": {
       "setting": "Land & water",
       "role": "Give direction",
@@ -98,20 +139,27 @@ export const realms = [
       "memory": "Routes & signals"
     },
     "threads": [
-      "Under the old code two flags called the terrace workers home. The new code sends the workers to cover the seed beds. Nobody keeps a machine copy. A runner can take the old keeper's words over the ridge, but the next tower will act on whatever it sees first."
-    ]
+      "The Aru keep their signal codes by hand on a planet without AI. Under the old code two flags called the terrace workers home. The new code sends them to cover the seed beds. Track which message each ridge has seen. A runner can carry an explanation, but the next tower may pass the sign before the runner arrives. A keeper sees distant flags; a worker on the terraces knows which nets can still be moved."
+    ],
+    "template": {
+      "roleQuestion": "When the second flag goes up, where are you working?",
+      "roles": [
+        "On the tower, deciding which signal to pass east.",
+        "Down on the terraces, getting people and nets into place."
+      ]
+    }
   },
   {
     "id": "mond",
     "name": "Ferry Nine, Say Again",
     "time": "Lunar orbit",
     "teaser": "On the lunar ferry radio, a station closed for years reads back your landing clearance.",
-    "scene": "The crew have already folded the jump seats for the blind side of the Moon. In your headset a woman reads out your landing clearance, right down to the correction you pencilled in. The call sign belongs to a shuttered relay. Then you hear the click of a kettle switching off. Your captain takes her hand off the transmit key and leaves it to you.",
+    "scene": "The jump seats are folded for the blind side of the Moon when the cabin speaker crackles. A woman reads back the landing clearance, including the correction pencilled in less than a minute ago. Her call sign belongs to a station that closed years ago. In the quiet between transmissions a kettle clicks off at the other end. By the radio lies the old station handover book. There is time for one more call before the ridge cuts the link.",
     "ground": "#21314b",
     "type": "Georgia",
     "profile": {
       "setting": "A ferry about to pass behind the moon.",
-      "role": "Radio operator on the lunar night crossing.",
+      "role": "The radio watch has the microphone. A former relay worker knows the handover book.",
       "perception": "You hear a call sign and a landing clearance.",
       "conflict": "An abandoned station knows your last clearance.",
       "mechanic": "Use a radio window to challenge or relay a call.",
@@ -133,7 +181,14 @@ export const realms = [
     },
     "threads": [
       "The relief operator still keeps the paper handover book for the closed relay. Its last page has room for a reply that nobody entered. The ferry can send a question while the antenna has line of sight. What the next crew knows depends on what you log as heard and what you mark as inference."
-    ]
+    ],
+    "template": {
+      "roleQuestion": "What brings you to the ferry radio on this crossing?",
+      "roles": [
+        "On the radio watch, able to reply before contact drops.",
+        "A former relay worker travelling aboard, familiar with the handover book."
+      ]
+    }
   },
   {
     "id": "flut",

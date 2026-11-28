@@ -12,7 +12,13 @@ Distinguish proposed mechanics, agreed narrative constraints and kernel-activate
 
 export function startPrompt({ entry, context, workshop = '' }) {
   let opening;
-  if (entry === 'portal') {
+  if (entry === 'portal' && context.template) {
+    opening = 'Enter the selected portal as an open-role template. Keep its situation and setting. The suggested roles are examples. ' +
+      (context.playerIntention
+        ? 'Keep the player’s words. If their role or action establishes a perspective, begin there without an extra role question. If the choice would change what they can know or do, ask one grounded question first.'
+        : 'Ask the template’s role question and wait for the player. Do not assign a role or advance the scene.') +
+      ' Record the established perspective in the Realm Document and carry it forward.';
+  } else if (entry === 'portal') {
     opening = 'Enter the selected portal with its established role, setting and eight dimensions. ' +
       (context.playerIntention ? 'Begin with my intention.' : 'Ask what I do and wait for my answer.');
   } else if (entry === 'resume') {
