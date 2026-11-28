@@ -28,13 +28,14 @@ export function refreshVisit(id) {
     try {
       const reply = await fetch('/api/realms/workshops/' + encodeURIComponent(before.workshop) + '/scene', { cache: 'no-store' });
       if (!reply.ok) return false;
-      const { scene } = await reply.json();
+      const { scene, instruments = [] } = await reply.json();
       if (scene !== null && !(scene?.format === 'realmcraft-free-scene' && Array.isArray(scene.turns))) return false;
+      if (!Array.isArray(instruments)) return false;
       const current = visit(id);
       // A save restore can legitimately lower the revision. Discard an in-flight
       // read only if another tab changed our starting snapshot in the meantime.
-      if (JSON.stringify(current) === JSON.stringify(before) && JSON.stringify(current.scene ?? null) !== JSON.stringify(scene)) {
-        save(id, { ...current, scene });
+      if (JSON.stringify(current) === JSON.stringify(before) && (JSON.stringify(current.scene ?? null) !== JSON.stringify(scene) || JSON.stringify(current.instruments ?? []) !== JSON.stringify(instruments))) {
+        save(id, { ...current, scene, instruments });
       }
       return true;
     } catch { return false; }

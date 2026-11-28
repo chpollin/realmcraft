@@ -27,7 +27,7 @@ export function readScene(dir) {
 }
 
 // Called under the same campaign lock as named saves and restores.
-export function sceneCommand(dir, operation, packet, expected) {
+export function sceneCommand(dir, operation, packet, expected, seasonTurn) {
   const state = readScene(dir);
   if (operation === 'read') return {scene: state};
   if (operation === 'preview') {
@@ -62,6 +62,7 @@ export function sceneCommand(dir, operation, packet, expected) {
       checkSceneFacts(facts);
       const turn = {revision:state.revision+1, intention:text(packet.intention,4000), action,
         outcome:text(packet.outcome,4000), observations, ruleVersions:checked.ruleVersions};
+      if (seasonTurn !== undefined) turn.seasonTurn = seasonTurn;
       if (checked.budgets) turn.spentBudgets = checked.budgets.map(budget => budget.id);
       next = {...state,revision:turn.revision,facts, turns:[...state.turns,turn]};
     } else throw new Error('Unknown scene operation');

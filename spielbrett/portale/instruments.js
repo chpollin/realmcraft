@@ -39,13 +39,46 @@ export function instrumentNotes(realmId) {
   return items.filter(([name]) => known.includes(name)).map(([name, note]) => name + ': ' + note);
 }
 
-export function showInstrument(realmId, scene) {
+function mechanicPanel(items) {
+  const panel = document.createElement('div');
+  panel.className = 'scene-mechanics';
+  const names = new Map();
+  for (const item of items) {
+    const key = item.action + '/' + item.kind;
+    names.set(key, (names.get(key) ?? 0) + 1);
+  }
+  for (const item of items) {
+    const group = document.createElement('section');
+    const action = item.action.replaceAll('-', ' ');
+    const title = document.createElement('h2');
+    title.textContent = action[0].toUpperCase() + action.slice(1);
+    if (names.get(item.action + '/' + item.kind) > 1) title.textContent += ' (' + item.id.replaceAll('-', ' ') + ')';
+    group.append(title);
+    const reading = document.createElement('p');
+    if (item.kind === 'budget') {
+      const meter = document.createElement('meter');
+      meter.min = 0;
+      meter.max = item.limit;
+      meter.value = item.remaining;
+      meter.setAttribute('aria-label', title.textContent + ' uses remaining');
+      reading.textContent = item.remaining + ' of ' + item.limit + ' uses remaining';
+      group.append(meter);
+    } else if (item.kind === 'evidence') {
+      const fact = item.fact.replaceAll('-', ' ');
+      reading.textContent = (item.confirmed ? 'Established: ' : 'Awaiting evidence: ') + fact;
+    } else continue;
+    group.append(reading);
+    panel.append(group);
+  }
+  return panel;
+}
+
+export function showInstrument(realmId, scene, items = []) {
   const host = document.querySelector('#realm-instrument');
   const instrument = instruments[realmId];
-  host.hidden = !instrument;
-  if (!instrument) { host.replaceChildren(); delete host.dataset.realm; return; }
-  if (host.dataset.realm !== realmId) {
-    host.dataset.realm = realmId;
+  host.hidden = !instrument && !items.length;
+  if (host.dataset.realm !== realmId) host.replaceChildren();
+  if (instrument && host.dataset.realm !== realmId) {
     const sheet = document.createElement('details');
     const caption = document.createElement('summary');
     caption.textContent = instrument.title;
@@ -72,6 +105,10 @@ export function showInstrument(realmId, scene) {
     sheet.append(caption, layout, report);
     host.replaceChildren(sheet);
   }
+  host.dataset.realm = realmId ?? '';
+  host.querySelector('.scene-mechanics')?.remove();
+  if (items.length) host.append(mechanicPanel(items));
+  if (!instrument) return;
   const observation = scene?.turns?.at(-1)?.observations?.at(-1);
   const report = host.querySelector('.instrument-report');
   report.hidden = !observation;

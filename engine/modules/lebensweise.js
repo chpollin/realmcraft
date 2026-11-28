@@ -11,6 +11,7 @@
 // Resource role herd (default "herden"): a world without that resource simply
 // has no herd rules.
 
+import { pastureAt, projectPastures, resolvePastures } from './pasture-ecology.js';
 import { isTileKey as isTile } from '../world/hex.js';
 import { RULES } from '../core/rules.js';
 import { issue } from '../core/issues.js';
@@ -169,12 +170,19 @@ function tendHerds(tc, pid, mx) {
   // A region grazes like it harvests: its dominant terrain or the land around
   // an own settlement in it (economy regionPotential), so a camp on an alm in
   // a mountain region keeps its herds. yield.mod plays no part, hence no standing.
-  const pasture = regionPotential(tc.s0, tc.env, pid, [], tc.cal.season)
-    .filter((p) => p.terrains.some((t) => rules.pastureTerrains.includes(t))).length;
-  // The season's labour is already in tc.state (set when apply starts), S0 holds the previous one.
   const hueten = tc.state.peoples[pid].population.assigned?.hueten ?? 0;
-  const growth = Math.min(people.population.core, rules.growth * pasture) + Math.floor(hueten / 2);
-  if (growth > 0) addResource(tc, pid, herd, growth, `the herds graze on ${pasture} pasture region(s), ${hueten} clan(s) tend them`);
+  const pasture = pastureAt(tc.s0, tc.env, pid, herd, campOf(tc.s0, pid));
+  if (pasture) {
+    if (hueten > 0 && pasture.canGraze) {
+      (tc.scratch.grazedPastures ??= new Set()).add(pasture.region);
+      if (pasture.grazeGrowth > 0) addResource(tc, pid, herd, pasture.grazeGrowth, 'The herd grows on the camp pasture');
+    }
+  } else {
+    const regions = regionPotential(tc.s0, tc.env, pid, [], tc.cal.season)
+      .filter((p) => p.terrains.some((t) => rules.pastureTerrains.includes(t))).length;
+    const growth = Math.min(people.population.core, rules.growth * regions) + Math.floor(hueten / 2);
+    if (growth > 0) addResource(tc, pid, herd, growth, `the herds graze on ${regions} pasture region(s), ${hueten} clan(s) tend them`);
+  }
   const food = Math.floor((people.resources[herd] ?? 0) / RULES.herdFoodDivisor);
   // Food comes before the economy step so it counts against consumption.
   if (food > 0 && tc.env.resourceIds.includes(RULES.food)) addResource(tc, pid, RULES.food, food, 'the herds feed the people');
@@ -187,6 +195,8 @@ export default {
   initPeople: (state, env, pid) => ({ camp: settlementsOf(state, pid).find((s) => s.mobile)?.id ?? null, migratedAt: 0, transition: null }),
   orders: ORDERS,
   hooks: {
+    global: resolvePastures,
+    project: projectPastures,
     resolve(tc, pid, mx) {
       const transition = sliceOf(tc.s0.peoples[pid]).transition;
       if (transition && transition.completeAt <= tc.turn) completeTransition(tc, pid, transition);
@@ -198,7 +208,9 @@ export default {
       const slice = sliceOf(people);
       const camp = campOf(state, pid);
       const herd = mx.bind.herd;
+      const pasture = pastureAt(state, env, pid, herd, camp);
       return {
+        ...(pasture ? { pasture } : {}),
         camp: camp ? { id: camp.id, tile: camp.tile, regionId: camp.regionId } : null,
         migratedAt: slice.migratedAt,
         transition: slice.transition,

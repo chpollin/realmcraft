@@ -479,3 +479,36 @@ test('a sentence grows into a portable document as the bound campaign plays', as
   const downloaded = await saved;
   expect(readFileSync(await downloaded.path(), 'utf8')).toBe(first + '\n\n## Turn 1\n\nI listen beneath the bridge.\n\nA voice reads the lost address.');
 });
+
+test('a pastoral workshop previews the chosen mechanic and offers herding at the camp', async ({ page }) => {
+  await enter(page);
+  const workshop = await session(page);
+  const draft = await creation(page);
+  draft.world.landscape = 'highlands';
+  draft.world.pastureEcology = 1;
+  draft.people.way = 'nomadic';
+  publish(workshop, { draft, questions: [], ruleIdeas: [] });
+  await expect(page.locator('#realm-shared-draft')).toContainText('Lagerweide');
+  const preview = await review(page);
+  expect(preview.draft.world.pastureEcology).toBe(1);
+  const start = page.waitForResponse(res => res.url().endsWith('/api/realms/start'));
+  await page.locator('#realm-start').click();
+  const campaign = await (await start).json();
+  await page.waitForURL('**/spielbrett/?campaign=' + campaign.id);
+  await page.locator('[data-modul="lebensweise"]').click();
+  await expect(page.locator('#pasture-h')).toHaveText('Lagerweide');
+  await expect(page.locator('#kontext')).toContainText('Beanspruchung 0/2');
+  await page.getByRole('button', { name: 'Hirten einteilen' }).click();
+  const row = page.locator('#dlg-saison [data-arbeit="hueten"]');
+  await expect(row).toContainText('Hüten');
+  const add = row.getByRole('button').last();
+  if (await add.getAttribute('aria-disabled') === 'true') {
+    await page.locator('#dlg-saison [data-fk="labour:nahrung:-1"]').click();
+  }
+  await add.click();
+  await expect(row.locator('.arbeit-zahl')).toHaveText('1');
+  await expect.poll(async () => {
+    const reply = await page.request.get(base + '/api/campaigns/' + campaign.id + '/draft');
+    return (await reply.json()).draft?.assign?.hueten;
+  }).toBe(1);
+});

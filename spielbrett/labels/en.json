@@ -864,6 +864,12 @@
     "season.demo-error": "Continuation not confirmed. Reload and check the state before trying again.",
     "board.labour.no-yield.one": "One clan assigned to {name} finds no usable local yield.",
     "board.labour.no-yield.other": "{n} clans assigned to {name} find no usable local yield.",
+    "board.labour.herding": "Herding",
+    "board.life.plan-herding": "Assign herders",
+    "board.life.pasture": "Camp pasture",
+    "board.life.pasture-wear": "{region}: wear {wear}/{limit}.",
+    "board.life.pasture-choice": "Assign a herding clan for herd growth of {growth} this season. Leave the pasture idle to let it recover.",
+    "board.life.pasture-closed": "The herd cannot graze here this season.",
     "board.labour.full-hint": "All clans assigned, use − to free a clan before reassigning."
   }
 }

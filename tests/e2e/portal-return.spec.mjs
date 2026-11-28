@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { REPO, startServer } from '../lib/server.mjs';
 
-test('a recorded portal follows its bound campaign across tabs, outages and save restores', async ({ page, context }) => {
+for (const portal of ['rootwitness','orchard']) test(portal + ' follows kernel instruments across tabs, outages and save restores', async ({ page, context }) => {
   const root = mkdtempSync(join(tmpdir(), 'rc-portal-return-'));
   const server = await startServer(root);
   const base = 'http://127.0.0.1:' + server.port;
@@ -14,7 +14,7 @@ test('a recorded portal follows its bound campaign across tabs, outages and save
   const file = join(root, 'packet.json');
   try {
     await context.addInitScript(() => Object.defineProperty(navigator, 'clipboard', { value: undefined }));
-    await page.goto(base + '/spielbrett/portale/#rootwitness');
+    await page.goto(base + '/spielbrett/portale/#' + portal);
     const workshopResponse = page.waitForResponse(r => r.url().endsWith('/api/realms/workshops') && r.request().method() === 'POST');
     await page.getByRole('button', { name: 'Copy prompt for AI harness' }).click();
     const { workshop } = await (await workshopResponse).json();
@@ -51,27 +51,33 @@ test('a recorded portal follows its bound campaign across tabs, outages and save
     const recorded = scene('turn', { type:'ask-miller', intention:'Whose mark is this?', outcome, observations:[] }, 4);
     const tab = await context.newPage();
     await tab.goto(base + '/spielbrett/portale/');
-    await expect(tab.locator('#detail-rootwitness')).toHaveText(outcome);
+    await expect(tab.locator('#detail-' + portal)).toHaveText(outcome);
     await expect(tab.locator('#detail-schwarm')).not.toContainText(outcome);
-    await tab.locator('#portal-rootwitness').click();
+    await tab.locator('#portal-' + portal).click();
     await expect(tab.locator('#scene')).toHaveText(outcome);
-    const rules = tab.locator('#actions details').filter({hasText:'Active rules'});
-    await expect(rules).toBeVisible();
-    await expect(rules).not.toHaveAttribute('open', '');
-    await rules.locator('summary').click();
-    expect(await rules.getByRole('listitem').allTextContents()).toEqual([
-      'Report flood. Requires miller agreed.', 'Sound channel. Limit of 2 uses.'
-    ]);
+    const rules = tab.locator('.scene-mechanics');
+    const meter = rules.getByRole('meter',{name:'Sound channel uses remaining'});
+    await expect(rules).toContainText('Awaiting evidence: miller agreed');
+    await expect(rules).not.toContainText('witness offer');
+    await expect(meter).toHaveJSProperty('value', 2);
+    if (portal === 'orchard') await expect(tab.getByText('Bridge survey',{exact:true})).toBeVisible();
     await tab.getByRole('button', {name:'Copy prompt for AI harness'}).click();
     const prompt = await tab.getByRole('textbox', {name:'Game prompt for your AI harness'}).inputValue();
     expect(prompt).toContain('Resume from the last recorded position');
     expect(prompt).toContain(outcome);
     expect(prompt).toContain(workshop.id);
     expect(cli('scene','read').scene).toEqual(recorded);
+    const nextOutcome = 'The miller confirms the flood mark at the sounding site.';
+    scene('turn', {type:'sound-channel', intention:'Take one sounding with the miller.', outcome:nextOutcome,
+      observations:[{id:'miller-agreed',witness:'Miller',description:'The flood mark is confirmed.'}]}, recorded.revision);
+    await tab.reload();
+    await expect(rules).toContainText('Established: miller agreed');
+    await expect(meter).toHaveJSProperty('value', 1);
+    await expect(rules).toContainText('1 of 2 uses remaining');
     await tab.route('**/workshops/*/scene', route => route.abort());
     await tab.reload();
     await expect(tab.getByText('Live scene unavailable.',{ exact:false })).toBeVisible();
-    await expect(tab.locator('#scene')).toHaveText(outcome);
+    await expect(tab.locator('#scene')).toHaveText(nextOutcome);
     await tab.unroute('**/workshops/*/scene');
     let release;
     const gate = new Promise(resolve => { release = resolve; });
@@ -97,7 +103,7 @@ test('a recorded portal follows its bound campaign across tabs, outages and save
     await tab.unrouteAll({behavior:'wait'});
     await expect(tab.locator('#scene')).toHaveText(situation);
     await tab.getByRole('link',{name:'← Realms'}).click();
-    await expect(tab.locator('#detail-rootwitness')).not.toContainText(outcome);
+    await expect(tab.locator('#detail-' + portal)).not.toContainText(outcome);
   } finally {
     await server.stop();
     rmSync(root, {recursive:true, force:true});

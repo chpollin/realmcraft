@@ -243,7 +243,21 @@ Start with a player's request or a recorded event. Identify the decision it woul
 5. When the effect requires new arithmetic or a new simulation, keep the observation in the Realm Document and mark the proposed behaviour as pending. For example, a dead fish is evidence a player can investigate. A population model would also need a stock, reproduction and loss rules, a clock, and tested bounds. Its numerical consequences require a supported kernel implementation.
 6. Verify the difference over two free moves with a save and reload between them. Check an allowed move, a refusal, repeated submission and the restored view. A rule revision applies to later decisions and preserves previously recorded costs. Record the active version and its consequence in the manuscript.
 
-A change of viewpoint can use a scene profile update. Changing to a mode with its own clock or resource accounting requires an executor for that clock and a defined return to the previous mode. Current portal instruments are authored. A future renderer could select an existing instrument from the player-visible action and state; that automatic selection is a design proposal.
+A change of viewpoint can use a scene profile update. Changing to a mode with its own clock or resource accounting requires an executor for that clock and a defined return to the previous mode. Local portals choose evidence and allowance instruments from the kernel preview. Their authored props remain available alongside them.
+
+### Drafting an offer spoken in a scene
+
+When the player gives explicit terms, record a scene turn with type `offer-trade`. Keep a question about prices or a possible deal in an ordinary conversation turn. Use the recorded turn revision as `sceneTurn` and its `seasonTurn` as the seasonal reference. Read the partner and the permitted resources from the current campaign. The following packet illustrates a one-season exchange in the highland test campaign.
+
+```json
+{"sceneTurn":3,"seasonTurn":0,"partner":"talbund","give":{"material":1},"get":{"salz":1},"seasons":1}
+```
+
+Run `node engine/cli.mjs scene trade-offer terms.json --campaign <id> --expect-rev <current scene revision> --json`. Use the actual revisions and terms. Repeating a packet reports whether the order remains drafted, was edited or was withdrawn. The ordinary seasonal draft owns it. Once the season is resolved the partner can accept. Read the later delivery entries before telling the player that supplies changed hands.
+
+### Founding a pastoral realm
+
+For a realm whose premise calls for recovery of grazing land, include `world.pastureEcology: 1` in the shared creation draft. For a mobile player community choose `people.way: "nomadic"`. Preview the shared draft and start through the ordinary workshop. In a qualifying camp, the way-of-life panel shows pasture wear and potential herd growth. The season planner offers herding even with no assigned clans. A settled community may gain the mechanic later by adopting a mobile way of life in a world with this setting.
 
 ### Portable Realm Document
 

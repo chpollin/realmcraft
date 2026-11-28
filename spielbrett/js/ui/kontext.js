@@ -11,7 +11,7 @@ import { tileInfo, objectsAt, peopleName, relationOf } from '../data/adapter.js'
 import { budgetState, hintSlot, slotOf, slotName, SLOT_ICON } from './leiste.js';
 import { withTip } from './tip.js';
 import { portrait } from './portrait.js';
-import { unitReach } from '../data/options.js';
+import { moduleData, unitReach } from '../data/options.js';
 import { t } from '../i18n/index.js';
 import { RULES } from '../../../engine/core/rules.js';
 import { province } from './provinz.js';
@@ -242,11 +242,12 @@ export function labour(api, headingId = 'arbeit-h') {
   const assign = { ...(game.draft.assign ?? people.population.assigned ?? {}) };
   const resources = labourResources(game.env, game.view, game.pid);
   const productive = new Set([...resources, ...RULES.activities]);
-  const keys = [...new Set([...resources, 'research', ...Object.keys(assign).filter((k) => assign[k] > 0)])];
+  const pasture = game.env.regeln.tuning.pastureEcology === 1 && moduleData(game.view, game.env).lebensweise?.pasture;
+  const keys = [...new Set([...resources, 'research', ...(pasture ? ['hueten'] : []), ...Object.keys(assign).filter((k) => assign[k] > 0)])];
   const total = Object.values(assign).reduce((a, n) => a + n, 0);
   const core = people.population.core;
   const locked = model.phase === 'A';
-  const label = (k) => (k === 'research' ? t('ui.forschung') : t(`resource.${k}`, k));
+  const label = (k) => (k === 'research' ? t('ui.forschung') : k === 'hueten' ? t('board.labour.herding') : t(`resource.${k}`, k));
   const step = (k, d) => ({ ...assign, [k]: Math.max(0, (assign[k] ?? 0) + d) });
   const hover = (k, d) => {
     const next = step(k, d);

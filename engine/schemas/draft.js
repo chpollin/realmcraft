@@ -38,11 +38,12 @@ export const DRAFT_DEFS = Object.freeze({
     lead: map(str(PATTERNS.orderId), ref('id')),
     // Orders pushed through without a council majority.
     mandate: map(str(PATTERNS.id), { const: 'decree' }),
+    sceneOffers: map(str('^scene-offer-[1-9][0-9]*$'), ref('hash')),
     rolls: map(ref('probe'), obj(roll)),
     // A withdrawn rolled order stays visible in the round report.
     withdrawn: arr(obj({ probe: ref('probe'), ...roll }), 16),
     sealed: { type: 'boolean' },
-  }, ['assign', 'choices', 'venture', 'lead']),
+  }, ['assign', 'choices', 'venture', 'lead', 'sceneOffers']),
 });
 
 export const draft = bundle('draft/1', DRAFT_DEFS.draft, COMMON_DEFS, DRAFT_DEFS);

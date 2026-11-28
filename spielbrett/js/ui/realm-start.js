@@ -181,6 +181,7 @@ export function createRealmStart({ generation, workshopId = null } = {}) {
     const facts = d ? [
       ['welt', t('realm.landscape'), t(`realm.landscape.${d.world.landscape}`)],
       ['volk', t('realm.way'), t(`realm.way.${d.people.way}`)],
+      ...(d.world.pastureEcology === 1 ? [['lager', t('board.life.pasture'), t('board.labour.herding')]] : []),
       ['kompass', t('realm.goal'), t(`realm.goal.${d.goal}`)],
       ['dafuer', t('realm.strength'), t(`tag.${d.people.strength}`)],
       ['dagegen', t('realm.weakness'), t(`tag.${d.people.weakness}`)],
@@ -272,6 +273,7 @@ export function createRealmStart({ generation, workshopId = null } = {}) {
     const facts = d ? [
       ['welt', t('realm.landscape'), t(`realm.landscape.${d.world.landscape}`)],
       ['volk', t('realm.way'), t(`realm.way.${d.people.way}`)],
+      ...(d.world.pastureEcology === 1 ? [['lager', t('board.life.pasture'), t('board.labour.herding')]] : []),
       ['bestimmung', t('realm.goal'), t(`realm.goal.${d.goal}`)],
     ] : [];
     return el('aside', { id: 'realm-folio', class: 'realm-folio', 'aria-label': t('realm.folio') },

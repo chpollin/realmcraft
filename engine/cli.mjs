@@ -12,7 +12,7 @@
 //   validate <path> [--campaign <cid> | --world <id>]       budget <file>
 //   replay [--to <turn>]              schema <name>
 //   repin                             pin the campaign to the current world package
-//   scene read | scene start|profile|turn|activate|preview <packet.json>  (writes need --expect-rev)
+//   scene read | scene start|profile|turn|activate|preview|trade-offer <packet.json>  (writes need --expect-rev)
 //   save --name <label>               saves                 load --slot <slot>
 //   reset --all --offline              removes runtime campaigns and their saves
 //
@@ -64,7 +64,7 @@ import { SCHEMAS } from './schemas/index.js';
 import { validate as schemaIssues } from './content/schema.js';
 import { issue, hasErrors } from './core/issues.js';
 import { hashValue } from './core/hash.js';
-import { reservedKeyPaths } from './core/canon.js';
+import { canonEqual, reservedKeyPaths } from './core/canon.js';
 import { makeEnv } from './core/env.js';
 import { calendarOf } from './core/calendar.js';
 import { DEFAULT_SETTINGS, peopleIds, settingsOf } from './core/state.js';
@@ -783,6 +783,12 @@ function cmdPreview(c, a) {
     const phase = draftPhaseIssue(cc.state);
     if (phase) return fail(4, [phase]);
     const incoming = r.value;
+    // Retry receipts are owned by the bridge, including after ordinary planner edits.
+    if (isRecord(incoming)) {
+      delete incoming.sceneOffers;
+      const receipts = storedDraft(cc, pid).sceneOffers;
+      if (receipts) incoming.sceneOffers = receipts;
+    }
     const view = projectFor(cc.state, cc.env, pid);
     // A draft that does not parse as a draft or names another turn is not stored.
     const shape = errorsOf(checkDraft(view, cc.env, { ...incoming, sealed: false }, { as: pid, mode: 'preview' }).issues);
@@ -1413,11 +1419,49 @@ function cmdLoad(c, a) {
   }, { allowDrift: true });
 }
 
+// The order and its retry receipt are committed by one atomic draft write. A later
+// edit or withdrawal through the normal planner keeps the receipt for this season.
+function sceneTradeOffer(c, packet, expected) {
+  const keys = ['sceneTurn', 'seasonTurn', 'partner', 'give', 'get', 'seasons'];
+  if (!isRecord(packet) || Object.keys(packet).length !== keys.length || keys.some(key => !Object.hasOwn(packet, key))) {
+    throw new Error('Expected sceneTurn, seasonTurn, partner, give, get and seasons');
+  }
+  const { sceneTurn, seasonTurn, partner, give, get, seasons } = packet;
+  const scene = readScene(c.dir);
+  const source = scene?.turns.find(turn => turn.revision === sceneTurn);
+  if (!source || source.action.type !== 'offer-trade' || source.seasonTurn !== seasonTurn || seasonTurn !== c.state.turn) {
+    throw new Error('Expected an explicit offer-trade intention recorded in the current season');
+  }
+  const pid = c.state.campaign.player;
+  const path = draftPath(c, pid);
+  const existing = readJson(path, { fallback: null });
+  const draft = existing?.turn === seasonTurn ? existing : emptyDraft(c.state, pid);
+  const id = 'scene-offer-' + sceneTurn;
+  const order = { id, type: 'trade.offer', params: { partner, give, get, seasons } };
+  // Longer wording stays verbatim in the scene turn referenced by the order id.
+  if (source.intention.length <= 180) order.intent = source.intention;
+  const fingerprint = hashValue({ intention: source.intention, params: order.params });
+  const prior = draft.sceneOffers?.[id];
+  const planned = draft.orders.find(item => item.id === id);
+  const answer = status => ok({ status, orderId: id, sceneTurn, seasonTurn }, status + ': ' + id);
+  if (prior) {
+    if (prior !== fingerprint) throw new Error('Scene offer already bound to different terms');
+    return answer(!planned ? 'withdrawn' : canonEqual(planned, order) ? 'drafted' : 'edited');
+  }
+  if (expected !== String(scene.revision)) throw new Error('Scene revision changed; reread before writing');
+  if (planned) throw new Error('Scene order id already used');
+  const next = { ...draft, orders: [...draft.orders, order], sceneOffers: { ...draft.sceneOffers, [id]: fingerprint } };
+  const checked = previewResult(c, pid, next);
+  if (errorsOf(checked.issues).length) return fail(exitFor(checked.issues), checked.issues);
+  writeJsonAtomic(path, next);
+  return answer('drafted');
+}
+
 function cmdScene(c, a) {
   const [op, path] = a.positional;
-  if (!['start','profile','turn','activate','preview','read'].includes(op) ||
+  if (!['start','profile','turn','activate','preview','trade-offer','read'].includes(op) ||
       a.positional.length !== (op === 'read' ? 1 : 2)) {
-    return fail(2,[cliIssue('format','/scene','Expected scene read or scene start|profile|turn|activate|preview <packet.json>')]);
+    return fail(2,[cliIssue('format','/scene','Expected scene read or scene start|profile|turn|activate|preview|trade-offer <packet.json>')]);
   }
   return locked(c, cc => {
     if (op !== 'read') {
@@ -1426,7 +1470,10 @@ function cmdScene(c, a) {
     }
     try {
       if (path && statSync(path).size > 128 * 1024) throw new Error('Scene packet too large');
-      const data = sceneCommand(cc.dir,op,path ? readJson(path) : null,flag(a,'expect-rev'));
+      const packet = path ? readJson(path) : null;
+      const expected = flag(a, 'expect-rev');
+      if (op === 'trade-offer') return sceneTradeOffer(cc, packet, expected);
+      const data = sceneCommand(cc.dir, op, packet, expected, cc.state.turn);
       return ok(data,JSON.stringify(data,null,2));
     } catch (err) {
       return fail(2,[cliIssue('format','/scene',err.message,{reason:'scene-command'})]);

@@ -170,13 +170,7 @@ function opening(realm, focus) {
   const notice = document.createElement('p');
   notice.className = 'handoff-status';
   notice.setAttribute('role','status');
-  const rules = document.createElement('details');
-  const summary = document.createElement('summary');
-  summary.textContent = 'Active rules';
-  const list = document.createElement('ul');
-  rules.append(summary, list);
-  rules.hidden = true;
-  actions.append(status,output,download,notice,rules);
+  actions.append(status,output,download,notice);
   let shownScene;
   function renderVisit(reachable) {
     if (!actions.contains(composer)) return;
@@ -185,29 +179,11 @@ function opening(realm, focus) {
     const latest = consequence(record);
     const passage = latest || record.scene?.situation || realm.scene;
     if (find('#scene').textContent !== passage) find('#scene').textContent = passage;
-    const signature = JSON.stringify(record.scene ?? null);
+    const instruments = local && record.workshop && !record.portable ? record.instruments ?? [] : [];
+    const signature = JSON.stringify([record.scene ?? null, instruments]);
     if (shownScene !== signature) {
       shownScene = signature;
-      showInstrument(realm.id, record.scene ?? null);
-      const active = new Map();
-      if (local && record.workshop && !record.portable) {
-        for (const receipt of record.scene?.rules ?? []) {
-          if (Number.isSafeInteger(receipt.effectiveRevision) && receipt.effectiveRevision > 0 &&
-              receipt.effectiveRevision <= record.scene.revision) active.set(receipt.id, receipt);
-        }
-      }
-      list.replaceChildren();
-      for (const rule of active.values()) {
-        const action = rule.actionType.replaceAll('-', ' ');
-        const condition = rule.requiresFact
-          ? 'Requires ' + rule.requiresFact.replaceAll('-', ' ') + '.'
-          : 'Limit of ' + rule.maxUses + (rule.maxUses === 1 ? ' use.' : ' uses.');
-        const item = document.createElement('li');
-        item.textContent = action[0].toUpperCase() + action.slice(1) + '. ' + condition;
-        list.append(item);
-      }
-      rules.hidden = !active.size;
-      if (rules.hidden) rules.open = false;
+      showInstrument(realm.id, record.scene ?? null, instruments);
     }
     const hint = returning ? 'Your next move (optional)' : 'Your first move (optional)';
     input.placeholder = hint;

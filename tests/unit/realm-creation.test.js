@@ -182,3 +182,20 @@ test('all landscape and way combinations also start with the second existing API
     assert.equal(result.state.map.settlements.length, 2);
   }
 });
+
+test('pasture ecology survives explicit authoring and leaves existing draft fingerprints alone', () => {
+  const original = draft();
+  const authored = structuredClone(original);
+  authored.people.way = 'nomadic';
+  authored.world.pastureEcology = 1;
+  assert.equal(compileRealm(authored, base).regeln.tuning.pastureEcology, 1);
+  assert.deepEqual(normalizeCreation(authored).draft, authored);
+  assert.equal(Object.hasOwn(compileRealm(original, base).regeln.tuning, 'pastureEcology'), false);
+  const legacy = structuredClone(authored);
+  delete legacy.world.pastureEcology;
+  assert.notEqual(creationFingerprint(legacy), creationFingerprint(authored));
+  for (const invalid of [false, 2, '1']) {
+    authored.world.pastureEcology = invalid;
+    assert.equal(normalizeCreation(authored).draft, null);
+  }
+});

@@ -30,6 +30,13 @@ export function renderLebensweise(api, close) {
     camp && data.migratedAt ? fact('bewegung', when(game, data.migratedAt), t('board.life.migrated'), null, { cls: 'is-text' }) : null,
     data.herds ? fact(data.herds.res, String(data.herds.stock), api.resourceName(data.herds.res), [el('span', { text: t.fmt('board.life.tending', { n: data.herds.tending }) })]) : null,
   ));
+  if (data.pasture) {
+    const p = data.pasture;
+    body.push(section('pasture-h', 'lager', t('board.life.pasture'),
+      el('p', { text: t.fmt('board.life.pasture-wear', { region: regionName(model, p.region), wear: p.wear, limit: p.limit }) }),
+      el('p', { text: p.canGraze ? t.fmt('board.life.pasture-choice', { growth: p.grazeGrowth }) : t('board.life.pasture-closed') }),
+      el('button', { type: 'button', text: t('board.life.plan-herding'), onclick: () => api.openDialog('saison') })));
+  }
   if (data.transition) {
     body.push(section('wandel-h', 'praxis', t('board.life.transition'),
       facts(

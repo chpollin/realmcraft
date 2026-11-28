@@ -15,9 +15,9 @@ const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v)
 /** Validates the bounded authoring contract without interpreting free prose. */
 export function normalizeCreation(value) {
   const issues = [];
-  function object(v, keys, path) {
+  function object(v, keys, path, optional = []) {
     if (!isObject(v)) { issues.push(issue(path, 'object')); return {}; }
-    for (const key of Object.keys(v)) if (!keys.includes(key)) issues.push(issue(`${path}/${key}`, 'unknown-field'));
+    for (const key of Object.keys(v)) if (!keys.includes(key) && !optional.includes(key)) issues.push(issue(`${path}/${key}`, 'unknown-field'));
     for (const key of keys) if (!Object.hasOwn(v, key)) issues.push(issue(`${path}/${key}`, 'required'));
     return v;
   }
@@ -35,7 +35,7 @@ export function normalizeCreation(value) {
   const v = object(value, ['format', 'version', 'language', 'seed', 'difficulty', 'world', 'people', 'council', 'neighbour', 'goal'], '');
   if (v.format !== 'realmcraft-creation') issues.push(issue('/format', 'format'));
   if (v.version !== CREATION_VERSION) issues.push(issue('/version', 'version'));
-  const world = object(v.world, ['name', 'description', 'landscape'], '/world');
+  const world = object(v.world, ['name', 'description', 'landscape'], '/world', ['pastureEcology']);
   const people = object(v.people, ['name', 'description', 'way', 'strength', 'weakness'], '/people');
   const neighbour = object(v.neighbour, ['name', 'description'], '/neighbour');
   if (!Number.isSafeInteger(v.seed) || v.seed < 0 || v.seed > 0xffffffff) issues.push(issue('/seed', 'seed'));
@@ -54,6 +54,9 @@ export function normalizeCreation(value) {
     neighbour: { name: text(neighbour.name, 80, '/neighbour/name', false, 2), description: text(neighbour.description, 1000, '/neighbour/description', true) },
     goal: choice(v.goal, GOALS, '/goal'),
   };
+  if (Object.hasOwn(world, 'pastureEcology')) {
+    draft.world.pastureEcology = choice(world.pastureEcology, [1], '/world/pastureEcology');
+  }
   if (draft.people.strength === draft.people.weakness) issues.push(issue('/people/weakness', 'distinct-traits'));
   return { draft: issues.length ? null : draft, issues };
 }
@@ -213,6 +216,7 @@ export function compileRealm(value, basePack) {
   regeln.moduleBindings = { handel: { currency: 'salz' } };
   regeln.pfade.paths = regeln.pfade.paths.filter((p) => p.id !== 'magie');
   regeln.tuning.maxTier = 2;
+  if (draft.world.pastureEcology === 1) regeln.tuning.pastureEcology = 1;
   regeln.councilTemplates = councils(draft, en);
   const template = (way) => {
     const found = basePack.regeln.peopleTemplates.find((p) => p.lebensweise === (way === 'nomadic' ? 'nomadisch@1' : 'sesshaft@1'));
