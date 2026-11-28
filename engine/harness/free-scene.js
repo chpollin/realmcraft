@@ -8,6 +8,19 @@ function text(value, limit) {
   if (typeof value !== 'string' || !value.trim() || value.length > limit) throw new Error('Missing or oversized scene text');
   return value;
 }
+const dimensionNames = new Set(['setting', 'role', 'perception', 'conflict', 'mechanic', 'time', 'style', 'memory']);
+
+function dimensions(packet) {
+  if (!packet || typeof packet !== 'object' || Array.isArray(packet)) throw new Error('Expected a realm profile');
+  const entries = Object.entries(packet);
+  if (!entries.length) throw new Error('Expected at least one realm dimension');
+  for (const [name, description] of entries) {
+    if (!dimensionNames.has(name)) throw new Error('Unknown realm dimension');
+    text(description, 1000);
+  }
+  return Object.fromEntries(entries);
+}
+
 export function readScene(dir) {
   const path = join(dir,file);
   return existsSync(path) ? readJson(path) : null;
@@ -27,9 +40,13 @@ export function sceneCommand(dir, operation, packet, expected) {
     if (state) throw new Error('Scene already exists');
     next = {format:'realmcraft-free-scene',version:1, revision:1, title:text(packet.title,160),
       situation:text(packet.situation,4000), facts:[], rules:[], turns:[]};
+    if (packet.dimensions !== undefined) next.dimensions = dimensions(packet.dimensions);
   } else {
     if (!state) throw new Error('Open the scene first');
-    if (operation === 'activate') {
+    if (operation === 'profile') {
+      next = { ...state, revision: state.revision + 1,
+        dimensions: { ...state.dimensions, ...dimensions(packet.dimensions) } };
+    } else if (operation === 'activate') {
       next = activateRule(state,packet).state;
     } else if (operation === 'turn') {
       const action = {type:sceneIdentifier(packet.type)};

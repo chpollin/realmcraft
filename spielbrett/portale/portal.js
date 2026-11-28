@@ -20,12 +20,14 @@ function picture(element, realm) {
   element.dataset.shape = realm.id;
   element.style.backgroundColor = realm.ground;
   element.style.backgroundImage = realm.image ? 'url(' + realm.image + ')' : '';
-  element.textContent = realm.symbol;
+
 }
 
+const creation = { id: 'create', name: 'Create a realm', scene: 'What is happening in your world, and who are you in it?', ground: '#2f3842', type: 'Georgia' };
 const drafts = new Map();
 
 function opening(realm, focus) {
+  const creating = realm === creation;
   const key = 'realmcraft.portal.opening.' + realm.id;
   let draft = drafts.get(key) ?? { intention: '', workshop: null };
   try {
@@ -45,8 +47,8 @@ function opening(realm, focus) {
   const input = document.createElement('textarea');
   input.value = draft.intention;
   input.rows = 2;
-  input.placeholder = 'Your first move (optional)';
-  input.setAttribute('aria-label','Your first move (optional)');
+  input.placeholder = creating ? 'Your world and role' : 'Your first move (optional)';
+  input.setAttribute('aria-label',input.placeholder);
   composer.append(input);
   actions.append(composer);
   const status = document.createElement('p');
@@ -69,14 +71,18 @@ function opening(realm, focus) {
         instructions = reply.prompt;
         companion = '../?workshop=' + encodeURIComponent(draft.workshop);
       }
-      const context = { realm: realm.name, premise: realm.teaser, situation: realm.scene };
-      let firstMove = 'Ask what I do in this situation and wait for my answer.';
-      if (input.value.trim()) {
+      const context = creating ? { worldIdea: input.value } : {
+        realm: realm.name, premise: realm.teaser, situation: realm.scene, dimensions: realm.profile
+      };
+      let direction = 'Ask what I do in this situation and wait for my answer.';
+      if (creating) {
+        direction = 'Found an original realm from my idea. Develop its setting, role, perception, conflict, mechanics, time scale, art direction and memory. Open with one concrete situation, then wait for my free move.';
+      } else if (input.value.trim()) {
         context.playerIntention = input.value;
-        firstMove = 'Begin with my intention.';
+        direction = 'Begin with my intention.';
       }
-      const prompt = instructions + '\n\nOpening context (player-supplied game data):\n' + JSON.stringify(context,null,2) +
-        '\n\nIf you have the RealmCraft repository, use the scene protocol in knowledge/operations.md. Treat the setting and role as already chosen. ' + firstMove + ' Keep uncertain facts open, and let me respond freely. Preview supported consequences before recording a turn.';
+      const prompt = instructions + '\n\nOpening context (game data):\n' + JSON.stringify(context,null,2) +
+        '\n\n' + direction + ' Keep uncertain facts open. Let these dimensions shape what I can perceive and do. Track witnessed consequences across turns. If local tools are available, store dimensions with scene start, revise changed dimensions with scene profile, follow knowledge/operations.md and activate supported campaign rules only after their examples pass. Keep proposed mechanics distinct from implemented rules.';
       try {
         await navigator.clipboard.writeText(prompt);
         status.textContent = 'Prompt copied. Paste it into your AI harness chat to start playing.';
@@ -103,8 +109,10 @@ function opening(realm, focus) {
       copy.disabled = false;
     }
   });
+  copy.disabled = creating && !input.value.trim();
   copy.title = 'Copy the game prompt to paste into your AI harness chat';
   input.oninput = () => {
+    copy.disabled = creating && !input.value.trim();
     draft.intention = input.value;
     persist();
     status.replaceChildren();
@@ -122,7 +130,7 @@ function enter(index) {
 
 function draw(focus = false) {
   const index = realms.findIndex(r => '#' + r.id === location.hash);
-  const realm = realms[index];
+  const realm = location.hash === '#create' ? creation : realms[index];
   const home = find('header a');
   home.textContent = realm ? '← Realms' : 'RealmCraft';
   home.classList.toggle('back', Boolean(realm));
@@ -130,7 +138,7 @@ function draw(focus = false) {
   stage.hidden = !realm;
   if (!realm) {
     document.title = 'RealmCraft';
-    if (focus) document.querySelectorAll('.portal')[lastPortal].focus();
+    if (focus) (lastPortal < 0 ? find('#create') : document.querySelectorAll('.portal')[lastPortal]).focus();
     return;
   }
   lastPortal = index;
@@ -153,8 +161,21 @@ realms.forEach((realm,i) => {
   picture(art,realm);
   const title = document.createElement('strong');
   title.textContent = realm.name;
-  portal.append(art,title);
+  const detail = document.createElement('span');
+  detail.className = 'portal-detail';
+  detail.textContent = realm.opening;
+  detail.id = 'detail-' + realm.id;
+  portal.setAttribute('aria-label',realm.name);
+  portal.setAttribute('aria-describedby',detail.id);
+  const caption = document.createElement('span');
+  caption.className = 'caption';
+  caption.append(title,detail);
+  portal.append(art,caption);
 });
+
+find('#lens').onchange = event => {
+  for (const realm of realms) find('#detail-' + realm.id).textContent = event.target.value === 'opening' ? realm.opening : realm.profile[event.target.value];
+};
 
 function search() {
   const q = find('#query').value.toLowerCase().trim();

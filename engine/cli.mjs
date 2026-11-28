@@ -12,7 +12,7 @@
 //   validate <path> [--campaign <cid> | --world <id>]       budget <file>
 //   replay [--to <turn>]              schema <name>
 //   repin                             pin the campaign to the current world package
-//   scene read | scene start|turn|activate|preview <packet.json>  (writes need --expect-rev)
+//   scene read | scene start|profile|turn|activate|preview <packet.json>  (writes need --expect-rev)
 //   save --name <label>               saves                 load --slot <slot>
 //   reset --all --offline              removes runtime campaigns and their saves
 //
@@ -1415,9 +1415,9 @@ function cmdLoad(c, a) {
 
 function cmdScene(c, a) {
   const [op, path] = a.positional;
-  if (!['start','turn','activate','preview','read'].includes(op) ||
+  if (!['start','profile','turn','activate','preview','read'].includes(op) ||
       a.positional.length !== (op === 'read' ? 1 : 2)) {
-    return fail(2,[cliIssue('format','/scene','Expected scene read or scene start|turn|activate|preview <packet.json>')]);
+    return fail(2,[cliIssue('format','/scene','Expected scene read or scene start|profile|turn|activate|preview <packet.json>')]);
   }
   return locked(c, cc => {
     if (op !== 'read') {

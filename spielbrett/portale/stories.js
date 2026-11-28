@@ -8,7 +8,17 @@ export const realms = [
     "ground": "#364633",
     "type": "Georgia",
     "image": "worlds.webp",
-    "symbol": ""
+    "profile": {
+      "setting": "A floodplain held together by old oaths.",
+      "role": "The alder who witnessed the oath.",
+      "perception": "Footsteps travel through your roots.",
+      "conflict": "The council wants to open the gate at sunset.",
+      "mechanic": "Call a witness before the key changes hands.",
+      "time": "One hearing before the evening bell.",
+      "style": "Woodcut, red thread and tree rings.",
+      "memory": "Remember who spoke for the western bank."
+    },
+    "opening": "The council has the sluice key. Your roots remember a promise."
   },
   {
     "id": "nightbuild",
@@ -19,7 +29,17 @@ export const realms = [
     "ground": "#102843",
     "type": "monospace",
     "image": "city-fork.webp",
-    "symbol": ""
+    "profile": {
+      "setting": "A tram control room in 2027.",
+      "role": "The engineer responsible for the morning service.",
+      "perception": "Compare two incompatible reconstructions.",
+      "conflict": "A passenger crossed a street that one model erased.",
+      "mechanic": "Check a reconstruction against a witness.",
+      "time": "Six minutes until the first tram.",
+      "style": "Close portrait beside a two-channel receiver.",
+      "memory": "Keep the discrepancies you have actually checked."
+    },
+    "opening": "Two models rebuilt last night. Only one gives the passenger a way home."
   },
   {
     "id": "schwarm",
@@ -30,7 +50,17 @@ export const realms = [
     "ground": "#583a18",
     "type": "Space",
     "image": "swarm.webp",
-    "symbol": ""
+    "profile": {
+      "setting": "Seed terraces on a planet without AI.",
+      "role": "You lead the Aru and their signal keepers.",
+      "perception": "A flag can only be seen from the next tower.",
+      "conflict": "The oldest keeper reads the flags differently.",
+      "mechanic": "Relay a warning or send someone to verify it.",
+      "time": "Minutes for a warning, a season for a harvest.",
+      "style": "Ochre field print with an enormous insect silhouette.",
+      "memory": "Remember which towers returned the signal."
+    },
+    "opening": "The swarm crossed the ridge. The next tower has not answered."
   },
   {
     "id": "mond",
@@ -40,7 +70,18 @@ export const realms = [
     "scene": "You have five minutes before the moon comes between you. The station knows your last landing clearance.",
     "ground": "#21314b",
     "type": "Georgia",
-    "symbol": "◒"
+    "profile": {
+      "setting": "A ferry about to pass behind the moon.",
+      "role": "Radio operator on the lunar night crossing.",
+      "perception": "You hear a call sign and a landing clearance.",
+      "conflict": "An abandoned station knows your last clearance.",
+      "mechanic": "Use a radio window to challenge or relay a call.",
+      "time": "Five minutes until lunar occultation.",
+      "style": "Silver lunar horizon and an analogue radio dial.",
+      "memory": "Keep the words actually heard on the radio."
+    },
+    "image": "mond.webp",
+    "opening": "The silent station is calling your ferry by name."
   },
   {
     "id": "flut",
@@ -50,7 +91,18 @@ export const realms = [
     "scene": "Your neighbours wait with wet blankets. The owner wants the attic cleared for the building records.",
     "ground": "#163d43",
     "type": "monospace",
-    "symbol": "Ⅷ"
+    "profile": {
+      "setting": "An apartment block cut off by floodwater.",
+      "role": "The tenant with a key to the last dry floor.",
+      "perception": "You can hear the landing below, but cannot see it.",
+      "conflict": "Neighbours and the landlord both need dry space.",
+      "mechanic": "Decide who can reach the attic and when.",
+      "time": "Measure the flood by the steps it covers.",
+      "style": "An architectural section through a flooded stairwell.",
+      "memory": "Remember whom you let upstairs."
+    },
+    "image": "flut.webp",
+    "opening": "Water climbs the stairs. You hold the only attic key."
   },
   {
     "id": "studio",
@@ -60,7 +112,18 @@ export const realms = [
     "scene": "One model counted missing reports as zero. The other wants to call the district. Dispatch is waiting.",
     "ground": "#26243c",
     "type": "Space",
-    "symbol": "{ }"
+    "profile": {
+      "setting": "A city water dispatch office on night shift.",
+      "role": "Developer on call with two coding agents.",
+      "perception": "A blank district can mean silence or missing reports.",
+      "conflict": "Dispatch wants to use the build tonight.",
+      "mechanic": "Compare an agent's claim with a district report.",
+      "time": "One shift before the water routes go out.",
+      "style": "Pixel-lit dispatch desk and a dark district map.",
+      "memory": "Carry verified reports into the next release."
+    },
+    "image": "studio.webp",
+    "opening": "Both agents cleared the build. Your own street is missing."
   },
   {
     "id": "archiv",
@@ -70,7 +133,18 @@ export const realms = [
     "scene": "Three families bring conflicting copies of the same well agreement.",
     "ground": "#533024",
     "type": "Georgia",
-    "symbol": "◈"
+    "profile": {
+      "setting": "A clay archive beside a rising river.",
+      "role": "Archivist tending the last hot kiln.",
+      "perception": "Each family brings a different wet tablet.",
+      "conflict": "Each copy gives a different family the well.",
+      "mechanic": "Choose which records to fire while the kiln is hot.",
+      "time": "The last firing before the flood arrives.",
+      "style": "Terracotta and charcoal close-ups of hands and clay.",
+      "memory": "Record which version survived the firing."
+    },
+    "image": "archiv.webp",
+    "opening": "Three families claim the well. Your kiln can save one basket."
   },
   {
     "id": "nebel",
@@ -80,7 +154,18 @@ export const realms = [
     "scene": "The other light repeats your signal with one extra pause.",
     "ground": "#173a47",
     "type": "monospace",
-    "symbol": "◭"
+    "profile": {
+      "setting": "A fogbound lighthouse above a reef.",
+      "role": "Keeper of the reef light.",
+      "perception": "You can time flashes, but cannot see their source.",
+      "conflict": "An unknown light repeats your warning.",
+      "mechanic": "Vary a signal and listen for the reply.",
+      "time": "One lamp cycle at a time.",
+      "style": "Two narrow beams cut across a maritime print.",
+      "memory": "Keep a log of the intervals you observed."
+    },
+    "image": "nebel.webp",
+    "opening": "Your lamp flashes. Open water answers one beat late."
   },
   {
     "id": "zug",
@@ -90,7 +175,18 @@ export const realms = [
     "scene": "She knows the old stationmaster’s name. The stop has been struck from your timetable.",
     "ground": "#482321",
     "type": "Space",
-    "symbol": "⇌"
+    "profile": {
+      "setting": "The final service on a border railway.",
+      "role": "Conductor of the last train.",
+      "perception": "The ticket and the timetable disagree.",
+      "conflict": "A passenger asks you to honour an obsolete stop.",
+      "mechanic": "Check the ticket before requesting a stop.",
+      "time": "Until the train passes the old junction.",
+      "style": "A punched ticket in a red railway lithograph.",
+      "memory": "Keep track of whose tickets you honoured."
+    },
+    "image": "zug.webp",
+    "opening": "Her ticket names a station struck from your timetable."
   },
   {
     "id": "saat",
@@ -100,7 +196,18 @@ export const realms = [
     "scene": "Unfamiliar roots are stirring. The village is waiting for its first sowing in years.",
     "ground": "#303a27",
     "type": "Georgia",
-    "symbol": "❧"
+    "profile": {
+      "setting": "A seed vault under a glacier.",
+      "role": "Keeper of the village's winter seed stock.",
+      "perception": "Warmth seeps through one sealed box.",
+      "conflict": "The village needs seed before the thaw.",
+      "mechanic": "Inspect a box or preserve its cold seal.",
+      "time": "Minutes inside the vault, seasons in the field.",
+      "style": "A pale seedling against a cyanotype ice field.",
+      "memory": "Record the provenance of the seeds you sow."
+    },
+    "image": "saat.webp",
+    "opening": "One seed box is thawing from the inside."
   },
   {
     "id": "buehne",
@@ -110,7 +217,18 @@ export const realms = [
     "scene": "The chorus watches you. In the wings, a second hand rises.",
     "ground": "#42192c",
     "type": "monospace",
-    "symbol": "Ⅱ"
+    "profile": {
+      "setting": "The wings of a theatre in dress rehearsal.",
+      "role": "Stage manager calling the performance.",
+      "perception": "Half the chorus sees a hand you cannot place.",
+      "conflict": "A second caller is anticipating your cues.",
+      "mechanic": "Hold or change a cue and watch who follows.",
+      "time": "A breath between cues.",
+      "style": "Cut-paper hands against a torn crimson curtain.",
+      "memory": "Remember which actors followed which hand."
+    },
+    "image": "buehne.webp",
+    "opening": "A hand in the wings gives your cue a beat early."
   },
   {
     "id": "ballon",
@@ -120,6 +238,17 @@ export const realms = [
     "scene": "You find a bundle of letters for the town in your mail sack. The wind turns east.",
     "ground": "#22394a",
     "type": "Space",
-    "symbol": "✧"
+    "profile": {
+      "setting": "A postal balloon above a changing cloud deck.",
+      "role": "Pilot responsible for the eastern mail.",
+      "perception": "The town is visible only through a break in cloud.",
+      "conflict": "Your chart and your letters disagree.",
+      "mechanic": "Choose a current while the landing is visible.",
+      "time": "One wind shift before the gap closes.",
+      "style": "Watercolour contours beneath a hanging mailbag.",
+      "memory": "Add only witnessed landmarks to your chart."
+    },
+    "image": "ballon.webp",
+    "opening": "Your mailbag holds letters for a town erased from the chart."
   }
 ];

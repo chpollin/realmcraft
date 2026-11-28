@@ -25,7 +25,7 @@ test('a named save restores the scene evidence, active rule, and available decis
     observations: [{ id: 'driver-offered', witness: 'Night driver', description: 'She offered to meet the first tram.' }] };
   const preview = () => command('preview', { type: report.type }).json.preview;
 
-  command('start', { title: 'The City Fork', situation: 'The first tram leaves in six minutes.' }, 0);
+  command('start', { title: 'The City Fork', situation: 'The first tram leaves in six minutes.', dimensions: { role: 'Engineer', time: 'Six minutes' } }, 0);
   command('activate', { id: 'report-testimony', version: 1, actionType: report.type, requiresFact: 'driver-offered',
     examples: { open: [], proven: ['driver-offered'] } }, 1);
   const atSave = read();
@@ -35,7 +35,13 @@ test('a named save restores the scene evidence, active rule, and available decis
   assert.match(command('turn', report, atSave.revision, 2).issues[0].message, /blocked/i);
   assert.deepEqual(read(), atSave);
 
-  command('turn', witness, atSave.revision);
+  command('profile', { dimensions: { role: 'Night dispatcher' } }, atSave.revision);
+  assert.deepEqual(read().dimensions, { role: 'Night dispatcher', time: 'Six minutes' });
+  const updated = read();
+  command('profile', { dimensions: { role: 'Driver' } }, atSave.revision, 2);
+  command('profile', { dimensions: { rules: 'Skip activation' } }, updated.revision, 2);
+  assert.deepEqual(read(), updated);
+  command('turn', witness, updated.revision);
   const afterWitness = read();
   assert.match(command('turn', report, atSave.revision, 2).issues[0].message, /revision/i);
   assert.deepEqual(read(), afterWitness);
