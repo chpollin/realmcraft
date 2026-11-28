@@ -11,7 +11,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
-const FILES = ['fuzz-content.test.js', 'fuzz-kernel.test.js'].map((f) => resolve(REPO, 'tests', 'unit', 'sim', f));
+const FILES = ['fuzz-content.test.js', 'fuzz-kernel.test.js', 'fuzz-ingest.test.js'].map((f) => resolve(REPO, 'tests', 'unit', 'sim', f));
 
 let runs = '20';
 let seeds = ['1', '2', '3'];

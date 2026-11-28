@@ -2,10 +2,12 @@ import { visit, bind, games, currentGame, selectGame, enterGame, newGame, markOp
 import { showInstrument, openingPerceptions } from './instruments.js';
 import { startPrompt } from './start-prompt.js';
 import { founding, importDocument } from './founding.js';
+import { openingReader } from './opening-reader.js';
 import { realms } from './stories.js';
 import { mountGallery } from './gallery.js';
 import { documentHeader } from './scene-document.js';
 const find = selector => document.querySelector(selector);
+const narration = openingReader(find('#narration'));
 const archive = find('dialog');
 const stage = find('.stage');
 const local = !document.documentElement.hasAttribute('data-static') && ['localhost','127.0.0.1','[::1]'].includes(location.hostname);
@@ -247,6 +249,7 @@ function opening(realm, focus) {
     updateGames();
     const record = recordForGame();
     const returning = Boolean(record.portable || record.scene);
+    narration.setOpening(returning ? '' : realm.scene);
     const title = visitTitle(realm, record);
     find('h1').textContent = title;
     document.title = title + ' | RealmCraft';
@@ -283,6 +286,7 @@ let redrawVisit = null;
 let stopCampaign;
 let navigation = 0;
 function draw(focus = false) {
+  narration.setOpening('');
   redrawVisit = null;
   const ticket = ++navigation;
   stopCampaign?.();
@@ -423,6 +427,7 @@ find('#query').oninput = search;
 // Pair the artwork only while crossing between a portal and its gallery tile.
 let crossing;
 window.addEventListener('hashchange', event => {
+  narration.setOpening('');
   const previous = new URL(event.oldURL).hash;
   const next = new URL(event.newURL).hash;
   const galleryHash = hash => !hash || hash === '#realms';

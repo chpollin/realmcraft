@@ -12,7 +12,7 @@ export function renderChronik(dlg, api) {
     el('div', { class: 'overlay-body' },
       entries.length ? null : el('p', { class: 'chronik-leer', text: t('board.chronicle.empty') }),
       el('ol', { class: 'chronik plain' }, ...entries.map((c, i) => el('li', { class: `chronik-eintrag${c.neu ? ' is-neu' : ''}` },
-        el('p', { class: 'ce-zeit', text: t.fmt('board.time', { season: c.saison, year: c.jahr }) }),
+        el('p', { class: 'ce-zeit', text: t.fmt('board.chronicle.written', { season: c.saison, year: c.jahr }) }),
         el('article', { 'aria-labelledby': `ce-${i}` },
           el('h3', { class: 'world', id: `ce-${i}`, text: c.titel }),
           el('p', { class: 'world ce-text', text: c.text })))))),

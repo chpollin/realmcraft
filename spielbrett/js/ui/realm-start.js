@@ -5,6 +5,7 @@ import { t, language } from '../i18n/index.js';
 import { server } from '../data/server.js';
 import { issueText } from '../data/adapter.js';
 import { normalizeCreation } from '../../../engine/creation/realm.js';
+import { openingReader } from '../../portale/opening-reader.js';
 import { realms } from '../../portale/stories.js';
 import { landscapeArt, workshopArt, svgNode } from './realm-art.js';
 
@@ -18,6 +19,8 @@ const draftFields = ['brief', 'draft', 'step', 'preview', 'error', 'issues', 'st
 
 export function createRealmStart({ generation, workshopId = null } = {}) {
   const root = el('div', { id: 'realm-flow', class: 'realm-flow' });
+  let narrator;
+  let voiceVolume = '0.8';
   const origin = new URLSearchParams(location.search).get('returnRealm');
   let returnUrl = null;
   if (workshopId && (origin === 'create' || realms.some(realm => realm.id === origin))) {
@@ -126,11 +129,13 @@ export function createRealmStart({ generation, workshopId = null } = {}) {
   function setActive(value) {
     if (active !== value) readEpoch++;
     active = value;
+    if (!active) narrator?.stop();
     if (isVisible()) { watch(); void refreshWorkshop(); }
   }
   function visibility() { readEpoch++; if (isVisible()) void refreshWorkshop(); }
   document.addEventListener('visibilitychange', visibility);
   function dispose() {
+    narrator?.dispose();
     disposed = true; active = false; readEpoch++;
     clearInterval(timer); timer = null;
     document.removeEventListener('visibilitychange', visibility);
@@ -183,6 +188,19 @@ export function createRealmStart({ generation, workshopId = null } = {}) {
       }
     });
   }
+  function readWorld(draft) {
+    const labels = { play: t('realm.chat.read-world'), stop: t('realm.chat.stop-reading'), failed: t('realm.chat.voice-failed') };
+    const host = el('div', { class: 'realm-voice', hidden: true },
+      el('button', { id: 'realm-read-world', class: 'btn', type: 'button', text: labels.play }),
+      el('label', {}, t('realm.chat.voice-volume'), ' ',
+        el('input', { type: 'range', min: 0, max: 1, step: 0.05, value: voiceVolume,
+          oninput: event => { voiceVolume = event.target.value; } })),
+      el('span', { role: 'status' }));
+    narrator = openingReader(host, labels);
+    narrator.setOpening(draft.world.description, draft.language);
+    return host;
+  }
+
   function workshopForm() {
     const w = st.workshop, d = w ? st.draft : null;
     const unresolved = Boolean(w?.questions.length || w?.ruleIdeas.length);
@@ -215,7 +233,7 @@ export function createRealmStart({ generation, workshopId = null } = {}) {
             el('p', { class: 'realm-note', id: 'realm-workshop-revision', text: t.fmt('realm.chat.revision', { rev: w.rev }) })),
           el('figure', { class: 'realm-studio-study' }, workshopArt(d.world.landscape),
             el('figcaption', { text: t('realm.studio.schematic') })),
-          el('p', { class: 'realm-prose', text: d.world.description })),
+          el('p', { class: 'realm-prose', lang: d.language, text: d.world.description }), readWorld(d)),
         el('aside', { class: 'realm-studio-record' },
           el('section', { class: 'realm-studio-community' }, sectionTitle('volk', d.people.name),
             el('p', { class: 'realm-prose', text: d.people.description })),
@@ -470,6 +488,8 @@ export function createRealmStart({ generation, workshopId = null } = {}) {
   }
   function render(focus) {
     if (disposed) return;
+    narrator?.dispose();
+    narrator = null;
     const detailsOpen = root.querySelector('details')?.open || st.issues.some((issue) => /\/(council|neighbour|seed)(?:\/|$)/.test(issue.path ?? ''));
     const focusId = focus ?? (root.contains(document.activeElement) ? document.activeElement.id : null);
     root.dataset.step = st.step;

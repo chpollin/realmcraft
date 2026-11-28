@@ -156,7 +156,7 @@ test('rolling the probe stores the roll with the preview fingerprint in the draf
 test('ending the turn rolls the world event, seals through the server and locks the board', async ({ page }) => {
   await openBoard(page);
   await expect(page.locator('#befehle .befehl:not(.ereignis-schritt)')).toHaveCount(1);
-  await expect(page.locator('#zug-beenden .zb-sub')).toHaveText('1 Wurf offen');
+  await expect(page.locator('#zug-beenden .zb-sub')).toHaveText('Du würfelst zuerst das Weltereignis.');
   await page.locator('#zug-beenden').click();
   await expect(page.locator('#dlg-probe')).toBeVisible();
   await expect(page.locator('#dlg-probe [data-probe]')).toHaveAttribute('data-probe', 'T0:bergnomaden:event');

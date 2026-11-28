@@ -522,3 +522,45 @@ test('a pastoral workshop previews the chosen mechanic and offers herding at the
     return (await reply.json()).draft?.assign?.hueten;
   }).toBe(1);
 });
+
+
+test('the workshop reads the published prose in the draft language and stops on revision or exit', async ({ page }) => {
+  await page.addInitScript(() => {
+    const state = window.narratorTest = { local: false, lines: [], stops: 0 };
+    const service = new EventTarget();
+    service.getVoices = () => [
+      { lang: 'de-DE', localService: false },
+      { lang: 'en-GB', localService: true },
+      ...(state.local ? [{ lang: 'de-AT', localService: true }] : [])
+    ];
+    service.speak = ({ text, lang, voice }) => state.lines.push({ text, lang, local: voice.localService });
+    service.cancel = () => { state.stops++; };
+    Object.defineProperty(window, 'speechSynthesis', { value: service });
+    Object.defineProperty(window, 'SpeechSynthesisUtterance', { value: class {
+      constructor(text) { this.text = text; }
+    } });
+  });
+  await enter(page);
+  let workshop = await session(page);
+  const reader = page.getByRole('button', { name: 'Weltbeschreibung vorlesen' });
+  await expect(reader).toBeHidden();
+  const draft = await creation(page);
+  workshop = publish(workshop, { draft, questions: [], ruleIdeas: [] });
+  await expect(page.locator('.realm-studio-world .realm-prose')).toHaveText(WORLD);
+  await expect(reader).toBeHidden();
+  await page.evaluate(() => {
+    window.narratorTest.local = true;
+    speechSynthesis.dispatchEvent(new Event('voiceschanged'));
+  });
+  await reader.click();
+  expect(await page.evaluate(() => window.narratorTest.lines)).toEqual([{ text: WORLD, lang: 'de-AT', local: true }]);
+  draft.world.description = 'The river has risen above both gauge marks in the north.';
+  draft.language = 'en';
+  publish(workshop, { draft, questions: [], ruleIdeas: [] });
+  await expect(page.locator('.realm-studio-world .realm-prose')).toHaveText(draft.world.description);
+  expect(await page.evaluate(() => window.narratorTest.stops)).toBe(1);
+  await reader.click();
+  expect(await page.evaluate(() => window.narratorTest.lines.at(-1))).toEqual({ text: draft.world.description, lang: 'en-GB', local: true });
+  await review(page);
+  expect(await page.evaluate(() => window.narratorTest.stops)).toBe(2);
+});

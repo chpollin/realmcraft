@@ -344,6 +344,19 @@ export function startBoard(model, game) {
   minimap = new Minimap(document.getElementById('minimap'), api.view, model);
 
   const ebenen = document.getElementById('ebenen');
+  function updateLayerHints() {
+    for (const button of ebenen.querySelectorAll('[data-ebene]')) {
+      const id = button.dataset.ebene;
+      const empty = id === 'handel' && !model.tradeRoutes.some(route => route.state !== 'closed')
+        || id === 'bedrohung' && ![...model.threat].some(([tile, level]) => model.known[tile] && level > 0);
+      const name = t(`board.layer.${id}`);
+      const hint = t(empty ? `board.layer.empty.${id}` : `board.layer.hint.${id}`);
+      button.querySelector('.ebene-label').textContent = empty && model.layer === id ? hint : name;
+      button.title = hint;
+      button.setAttribute('aria-label', name);
+      button.setAttribute('aria-description', hint);
+    }
+  }
   function renderLayers() {
     ebenen.replaceChildren(...LAYERS.map((id) => el('button', {
       class: 'ebene',
@@ -354,6 +367,7 @@ export function startBoard(model, game) {
       'data-ebene': id,
       onclick: () => setLayer(id),
     }, icon(id, { size: 17 }), el('span', { class: 'ebene-label', text: t(`board.layer.${id}`) }))));
+    updateLayerHints();
   }
   function setLayer(id) {
     model.layer = id;
@@ -371,15 +385,15 @@ export function startBoard(model, game) {
   const ortsliste = document.getElementById('ortsliste');
   // Labelled through data-t-aria-label, so a change of language relabels them in place.
   document.getElementById('zoom').replaceChildren(
-    el('button', { class: 'icon-btn', type: 'button', 'data-t-aria-label': 'board.zoom.in', onclick: () => api.view.zoomAt(1.25) }, icon('plus', { size: 18 })),
-    el('button', { class: 'icon-btn', type: 'button', 'data-t-aria-label': 'board.zoom.out', onclick: () => api.view.zoomAt(0.8) }, icon('minus', { size: 18 })),
+    el('button', { class: 'icon-btn', type: 'button', 'data-t-aria-label': 'board.zoom.in', 'data-t-title': 'board.zoom.in', onclick: () => api.view.zoomAt(1.25) }, icon('plus', { size: 18 })),
+    el('button', { class: 'icon-btn', type: 'button', 'data-t-aria-label': 'board.zoom.out', 'data-t-title': 'board.zoom.out', onclick: () => api.view.zoomAt(0.8) }, icon('minus', { size: 18 })),
     el('button', {
-      class: 'icon-btn', type: 'button', 'data-t-aria-label': 'board.zoom.home',
+      class: 'icon-btn', type: 'button', 'data-t-aria-label': 'board.zoom.home', 'data-t-title': 'board.zoom.home',
       onclick: () => api.openHome(),
     }, icon('ziel', { size: 18 })),
     el('button', { class: 'icon-btn', type: 'button', 'data-t-aria-label': 'board.zoom.fit', 'data-t-title': 'board.zoom.fit', onclick: () => api.view.fitKnown() }, icon('gelaende', { size: 18 })),
     el('button', {
-      class: 'icon-btn', type: 'button', 'data-t-aria-label': 'board.zoom.list', 'aria-pressed': 'false', 'aria-controls': 'ortsliste',
+      class: 'icon-btn', type: 'button', 'data-t-aria-label': 'board.zoom.list', 'data-t-title': 'board.zoom.list', 'aria-pressed': 'false', 'aria-controls': 'ortsliste',
       onclick: (e) => {
         const open = ortsliste.classList.toggle('is-open');
         e.currentTarget.setAttribute('aria-pressed', String(open));
@@ -425,6 +439,7 @@ export function startBoard(model, game) {
       const turned = detail.before.turn !== detail.after.turn;
       renderTopbar(api);
       renderMessages(api);
+      updateLayerHints();
       renderOrtsliste(api);
       renderRatsleiste(api);
       api.setPhase(model.phase);

@@ -164,7 +164,7 @@ describe('label completeness', () => {
     'board.layer': ['gelaende', 'besitz', 'bedrohung', 'handel'],
     'board.trend': ['rising', 'steady', 'falling', 'rising.cap', 'steady.cap', 'falling.cap'],
     'board.slot': ['haupt', 'neben', 'frei', 'forschung'],
-    'board.slots': ['haupt.group', 'neben.group', 'haupt.short', 'neben.short'],
+    'board.slots': ['haupt.group', 'neben.group'],
     'board.message': ['warnung', 'angebot', 'meilenstein', 'welt'],
     'board.agent': ['wartet', 'arbeitet', 'fertig', 'gescheitert'],
     'board.vote': ['ja', 'nein', 'enthaltung'],

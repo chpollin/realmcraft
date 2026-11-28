@@ -160,6 +160,18 @@
   .tip.tip-links { inset-inline-start: 0; translate: 0 -4px; }
   .has-tip:hover > .tip-links, .has-tip:focus-within > .tip-links { translate: 0 0; }
   .has-tip:hover > .tip-rechts, .has-tip:focus-visible > .tip-rechts, .has-tip:focus-within > .tip-rechts { translate: 0 0; }
+  .has-tip > .tip[popover]:not(:popover-open) { display: none; }
+  .has-tip > .tip[popover]:popover-open {
+    display: block;
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    border: 0;
+    translate: none;
+    transition: none;
+    max-inline-size: min(18rem, calc(100vw - 16px));
+    overflow-wrap: anywhere;
+  }
   .panel-kopf h2:focus, #kontext-titel:focus { outline: none; }
   /* Shortcut tips only where the shortcut labels are hidden. */
   @media (min-width: 1721px) {

@@ -27,6 +27,62 @@ test.beforeEach(async ({ page }) => {
   await expect(page.locator('html')).toHaveAttribute('data-ready', 'true');
 });
 
+test('the first plan names the action slots and the unassigned research goal', async ({ page }) => {
+  await expect(page.locator('[data-slots="haupt"] .slot-name')).toHaveText('Hauptaktion');
+  await expect(page.locator('[data-slots="neben"] .slot-name')).toHaveText('Nebenaktion');
+  const research = page.locator('[data-forschung]');
+  await expect(research.locator('.fb-punkte')).toHaveText(/^[0-9]+ Punkte je Saison$/);
+  const linesFit = await research.evaluate(button => {
+    const name = button.querySelector('.fb-name');
+    const rate = button.querySelector('.fb-punkte');
+    return name.scrollWidth <= name.clientWidth && rate.scrollWidth <= rate.clientWidth
+      && name.getBoundingClientRect().bottom <= rate.getBoundingClientRect().top;
+  });
+  expect(linesFit).toBe(true);
+  const goal = page.locator('#bestimmung-kurz');
+  await expect(goal.locator('.destiny-short')).toBeVisible();
+  await goal.click();
+  await expect(page.locator('#dlg-bestimmung')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(research.locator('.fb-name')).toHaveText('Forschungsziel wählen');
+  await expect(research).toHaveAccessibleName(/Forschungsziel wählen, .*Forschungspunkte je Saison/);
+  await research.click();
+  await expect(page.locator('#dlg-entwicklungen')).toBeVisible();
+});
+
+test('the place list opens a camp without military strength and the empty trade layer explains itself', async ({ page }) => {
+  const listButton = page.locator('#zoom [aria-controls="ortsliste"]');
+  await expect(listButton).toHaveAttribute('title', await listButton.getAttribute('aria-label'));
+  await listButton.click();
+  const entry = page.locator('#ortsliste h2').filter({ hasText: 'Orte' }).locator('+ ul button').first();
+  await entry.click();
+  await expect(listButton).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('#kontext-titel')).toBeFocused();
+  await expect(page.locator('#kontext .staerke')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  const trade = page.locator('[data-ebene="handel"]');
+  await trade.click();
+  await expect(trade).toHaveAccessibleName('Handel');
+  await expect(trade).toHaveText('Keine offene Handelsroute');
+});
+
+test('keyboard tooltips clear the council scroll area and remain inside a compact viewport', async ({ page }) => {
+  await page.setViewportSize({ width: 707, height: 450 });
+  for (const selector of ['#ratsleiste .rl-karte', '#budget .slot']) {
+    const button = page.locator(selector).first();
+    await button.focus();
+    const tip = page.locator('#' + await button.getAttribute('aria-describedby'));
+    await expect(tip).toBeVisible();
+    expect(await tip.evaluate(node => {
+      const box = node.getBoundingClientRect();
+      return node.matches(':popover-open') && box.left >= 0 && box.top >= 0
+        && box.right <= innerWidth && box.bottom <= innerHeight;
+    })).toBe(true);
+    await page.keyboard.press('Escape');
+    await expect(tip).toBeHidden();
+  }
+});
+
 async function brokenDraft(page) {
   const data = await page.evaluate(async () => {
     const { regionOf } = await import('/engine/world/index.js');
@@ -132,10 +188,11 @@ test('open rolls stay actionable without falsely marking a problem', async ({ pa
   const end = page.locator('#zug-beenden');
   await expect(end).not.toHaveClass(/has-problems/);
   await expect(end).toHaveClass(/has-rolls/);
-  await expect(end.locator('.zb-sub')).toHaveText('1 Wurf offen');
+  await expect(end.locator('.zb-sub')).toHaveText('Du würfelst zuerst das Weltereignis.');
   await end.click();
   await expect(page.locator('#dlg-probe')).toBeVisible();
   await expect(page.locator('#dlg-probe [data-wuerfeln]')).toBeVisible();
+  expect(await page.evaluate(() => Object.keys(window.spielbrett.game.draft.rolls ?? {}))).toEqual([]);
 });
 test('wide top bar names resources and canvas has a visible keyboard focus indicator', async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 1800, height: 1000 });

@@ -1525,11 +1525,9 @@ export function renderWebstuhl(host, game, model) {
 
   // 2. HORIZONTAL WEFT THREADS — Group A: 3 Sippen Labour Shuttles (y = 190..350)
   const { stations, totalClans, adjust } = getLabourState(game);
-  const fc = game.base?.forecast ?? {};
 
   stations.forEach((st, idx) => {
     const y = 195 + idx * 78;
-    const inc = fc.income?.[st.resKey] ?? st.count;
 
     svg.append(svgEl('line', {
       x1: 280, y1: y, x2: 1140, y2: y,
@@ -1566,7 +1564,8 @@ export function renderWebstuhl(host, game, model) {
     if (canInc) incG.addEventListener('click', () => adjust(st.key, 1));
     svg.append(incG);
 
-    const ix = warpX[st.resKey] ?? 410;
+    const ix = warpX[st.resKey];
+    if (st.key === 'research' || ix === undefined || !st.count) return;
     const rBead = 12 + st.count * 3.2;
     svg.append(svgEl('circle', {
       cx: ix, cy: y, r: rBead,
@@ -1575,7 +1574,7 @@ export function renderWebstuhl(host, game, model) {
     svg.append(svgEl('text', {
       x: ix, y: y + 4, 'text-anchor': 'middle',
       fill: '#141b1a', 'font-size': '12', 'font-weight': '700',
-      text: `+${inc}`,
+      text: String(st.count),
     }));
   });
 
@@ -1638,72 +1637,67 @@ export function renderWebstuhl(host, game, model) {
       }
     }
 
-    const targetRes = idx % 3 === 0 ? 'nahrung' : idx % 3 === 1 ? 'material' : 'zustimmung';
-    const ix = warpX[targetRes] ?? 410;
-    svg.append(svgEl('circle', {
-      cx: ix, cy: y, r: active ? 15 : 8.5,
-      fill: active ? '#e2a84b' : '#182220',
-      stroke: active ? '#ebe4d4' : tInfo.col,
-      'stroke-width': 1.8,
-    }));
-    if (active) {
-      svg.append(svgEl('text', {
-        x: ix, y: y + 4, 'text-anchor': 'middle',
-        fill: '#141b1a', 'font-size': '10.5', 'font-weight': '700',
-        text: '✦',
-      }));
+    // Only queued orders have confirmed preview costs for this site.
+    const costs = new Map();
+    for (const order of item.queuedHere) {
+      for (const { key, menge } of order.kosten) {
+        costs.set(key, (costs.get(key) ?? 0) + menge);
+      }
+    }
+    for (const [key, cost] of costs) {
+      const x = warpX[key];
+      if (x === undefined) continue;
+      svg.append(
+        svgEl('circle', { cx: x, cy: y, r: 15, fill: '#e2a84b', stroke: '#ebe4d4', 'stroke-width': 1.8 }),
+        svgEl('text', { x, y: y + 4, 'text-anchor': 'middle', fill: '#141b1a', 'font-size': '11', text: signed(-cost) }),
+      );
     }
   });
 
   // 4. HORIZONTAL WEFT THREADS — Group C: Practice & Research Shuttles (y = 815..1055)
-  const { praxis, krone, activeResearchRef, selectResearch } = getKnowledgeData(game, model);
-  praxis.slice(0, 4).forEach((p, idx) => {
+  const { krone, activeResearchRef, selectResearch } = getKnowledgeData(game, model);
+  // Keep the research controls available even when no practice is recorded.
+  krone.slice(0, 4).forEach((k, idx) => {
     const y = 825 + idx * 64;
-    svg.append(svgEl('line', {
-      x1: 280, y1: y, x2: 1140, y2: y,
-      stroke: '#78b0c4', 'stroke-width': 1.8, 'stroke-opacity': '0.48',
-    }));
-    svg.append(svgEl('rect', {
-      x: 64, y: y - 19, width: 216, height: 38, rx: 6,
-      fill: '#16201f', stroke: '#82b889', 'stroke-width': 1.5,
-    }));
-    svg.append(svgEl('text', {
-      x: 80, y: y + 4, fill: '#ebe4d4', 'font-size': '11.5', 'font-weight': '600',
-      text: `${p.name} · Rang ${p.gewicht}`,
-    }));
-
-    const k = krone[idx];
-    if (k) {
-      const ix = warpX.wissen ?? 740;
-      const isTarget = k.ref === activeResearchRef;
-      const done = k.fortschritt ?? 0;
-      const total = k.dauer ?? 6;
-      const col = isTarget ? '#78b0c4' : '#d79a49';
-
-      const bG = svgEl('g', {
-        class: 'svg-klickbar',
-        role: 'button',
-        tabindex: '0',
-        'aria-label': `${k.name} (${done}/${total})`,
-      });
-      bG.append(
-        svgEl('circle', {
-          cx: ix + (idx % 2 === 0 ? -70 : 70), cy: y, r: isTarget ? 18 : 15,
-          fill: isTarget ? '#182a30' : '#141d1c',
-          stroke: col, 'stroke-width': isTarget ? 2.6 : 1.7,
-        }),
-        svgEl('text', {
-          x: ix + (idx % 2 === 0 ? -70 : 70), y: y + 4, 'text-anchor': 'middle',
-          fill: '#ebe4d4', 'font-size': '10.5', 'font-weight': '700',
-          text: `${done}/${total}`,
-        }),
-        svgTwoLineText(ix + (idx % 2 === 0 ? -70 : 70), y + 29, k.name, {
-          fill: isTarget ? '#9ad0e4' : '#ebe4d4', 'font-size': '10', 'font-weight': '600', maxChars: 18,
-        }),
-      );
-      bG.addEventListener('click', () => selectResearch(k.ref));
-      svg.append(bG);
+    const roots = (model.entwicklungen?.praxis ?? []).filter(p => p.id === k.von || p.id === k.weilVon);
+    const x = (warpX.wissen ?? 740) + (idx % 2 === 0 ? -70 : 70);
+    if (roots.length) {
+      svg.append(svgEl('line', {
+        x1: 280, y1: y, x2: x, y2: y,
+        stroke: '#78b0c4', 'stroke-width': 1.8,
+      }));
+      svg.append(svgTwoLineText(170, y, roots.map(p => p.name).join(', '), {
+        fill: '#ebe4d4', 'font-size': '12', maxChars: 24,
+      }));
     }
+    const isTarget = k.ref === activeResearchRef;
+    const done = k.fortschritt ?? 0;
+    const progress = k.dauer == null ? String(done) : `${done}/${k.dauer}`;
+    const col = isTarget ? '#78b0c4' : '#d79a49';
+
+    const bG = svgEl('g', {
+      class: 'svg-klickbar',
+      role: 'button',
+      tabindex: '0',
+      'aria-label': `${k.name} (${progress})`,
+    });
+    bG.append(
+      svgEl('circle', {
+        cx: x, cy: y, r: isTarget ? 18 : 15,
+        fill: isTarget ? '#182a30' : '#141d1c',
+        stroke: col, 'stroke-width': isTarget ? 2.6 : 1.7,
+      }),
+      svgEl('text', {
+        x, y: y + 4, 'text-anchor': 'middle',
+        fill: '#ebe4d4', 'font-size': '10.5', 'font-weight': '700',
+        text: progress,
+      }),
+      svgTwoLineText(x, y + 29, k.name, {
+        fill: isTarget ? '#9ad0e4' : '#ebe4d4', 'font-size': '10', 'font-weight': '600', maxChars: 18,
+      }),
+    );
+    bG.addEventListener('click', () => selectResearch(k.ref));
+    svg.append(bG);
   });
 
   // 5. BOTTOM SELVEDGE (y = 1235): Turn Seal & d10 Loom Dice

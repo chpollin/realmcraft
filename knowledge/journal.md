@@ -26,6 +26,14 @@ The curated backward-looking provenance index of the project. Current specificat
 
 ## Entries
 
+### 28 November 2026, seasonal play and profile comparison
+
+In an isolated Hochland campaign with seed 48213, a single harness agent wrote a council contribution, three chronicles and a research proposal. The kernel accepted all five. The first spring's research commission led to a summer candidate, Die Heuleiter. The agent assigned the research and the technique became active in autumn. Edge recorded the herd decision. Loading the named summer save restored the candidate and kept autumn in the automatic backup. A revised labour assignment survived reloading the browser. Rivals and world events used standard resolution. The run exercised the effects of a live proposal and a restored plan. A human player's experience and a campaign with independently staffed rival and judge roles remain open.
+
+The Hochland balance simulation ran the same seeds 1 through 12, rotating player peoples, with a limit of 40 seasons per run for each of the raub, handel and weide player profiles. Talbund won once under raub, twice under handel and twice under weide. The other 31 runs were still in play at the limit. All 36 completed their simulation without an apply failure or invalid-state finding. These results describe the fallback simulation and do not measure the variety of work by live agents.
+
+An independent screenshot reader found the initial research figure ambiguous. A second reading identified the action, roll and goal but exposed a clipped research label. The revised control displays the project and points per season on separate lines. The desktop and 200 percent Edge checks measured both labels in the available width.
+
 ### 28 November 2026, portal and campaign entry review
 
 The gallery opens with Ways to play. The seasonal inspector chooses the community view for authored campaigns and the map for templates. The review corrected the corresponding instructions after checking the gallery selector and the community view. The [theatre regression](testing.md#portal-and-portable-save-coverage) now documents how spending the same afternoon differently changes the guest performance.

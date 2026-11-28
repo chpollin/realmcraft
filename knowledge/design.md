@@ -206,7 +206,7 @@ The hub holds the circular community diorama (`drawCommunity`) and the five stor
 
 ### Elevation section (Naturgemälde) and causal loom (Kräfte-Webstuhl)
 
-The elevation section, after Humboldt's Naturgemälde of the Andes, orders the known tiles by an elevation assigned to their terrain on a landscape profile, places the labour sluices and the knowledge veins below the ground line and stacks every played turn as a sediment layer with its rolls. The causal loom draws the five resources as vertical warp threads, from current stock at the top to projected stock at the bottom, and crosses them with horizontal weft threads for labour, tile orders and research, with a bead at each crossing whose size follows the effect.
+The elevation section, after Humboldt's Naturgemälde of the Andes, orders the known tiles by an elevation assigned to their terrain on a landscape profile, places the labour sluices and the knowledge veins below the ground line and stacks every played turn as a sediment layer with its rolls. The causal loom draws the five resources as vertical warp threads, from current stock at the top to projected stock at the bottom, and crosses them with horizontal weft threads for labour, tile orders and research, with a labour marker for assigned food or material workers and a cost marker wherever a queued spatial order reserves a displayed resource. Research controls link to the practice recorded as their origin. A candidate with no recorded practice remains selectable.
 
 ### Open questions of the prototypes
 

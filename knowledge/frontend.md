@@ -156,7 +156,7 @@ Within the inspector, the simulation setup pane defaults to the workshop describ
 
 The Rules dialog is a generated read-only reference. Viewer settings currently cover language, audio and reduced motion. Campaign-rule editing and a broader mechanics configuration remain product scope decisions.
 
-Audio supplies finite synthesized cues for control activation, refusal, warnings, dice, outcomes, events and season changes. Background music, ambient loops and passive hover sounds are removed by [D25](decisions.md#d25-audio-feedback-without-background-loops). Settings expose master, interface and event volumes plus mute. Legacy ambience values are discarded while the remaining viewer preferences are retained. Spoken narration is not integrated.
+Audio supplies finite synthesized cues for control activation, refusal, warnings, dice, outcomes, events and season changes. Background music, ambient loops and passive hover sounds are removed by [D25](decisions.md#d25-audio-feedback-without-background-loops). Settings expose master, interface and event volumes plus mute. Legacy ambience values are discarded while the remaining viewer preferences are retained. Optional spoken readings of portal openings and published workshop descriptions use a local voice matching the text language. See [Spoken narrator](new-game-design.md#spoken-narrator).
 
 The community prototype's visual limits are stated above. A source review of old handoff items must be reproduced against current code before treating them as unfinished work.
 

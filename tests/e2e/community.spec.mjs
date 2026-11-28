@@ -76,6 +76,7 @@ for (const width of [1440, 390]) {
     for (const kind of ['food', 'material', 'research', 'home']) await expect(spot(page, kind)).toBeInViewport();
     await expect(page.locator('#gemeinschaft-saison')).toBeHidden();
     await expect(page.locator('[data-plan-home]')).toHaveCount(0);
+    await expect(page.locator('.befehle-leer')).toHaveText('Mit + eine Aktion planen.');
     await expect(spot(page, 'food').locator('.gemeinschaft-einheit')).toHaveText('Sippen');
     await expectNoOverflow(page);
     await page.reload();

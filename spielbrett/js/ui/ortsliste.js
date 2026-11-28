@@ -18,12 +18,20 @@ export function renderOrtsliste(api) {
       onclick: () => {
         api.select({ kind, id: o.id, q: o.q, r: o.r }, { fly: true });
         nav.classList.remove('is-open');
+        document.querySelector('#zoom [aria-controls="ortsliste"]').setAttribute('aria-pressed', 'false');
+        document.getElementById('kontext-titel')?.focus();
       },
     }, icon(o.art, { size: 18 }), o.name, el('span', { class: 'meta', text: meta })));
+  const owner = o => o.volk === 'spieler' ? t('board.list.own') : peopleName(model, o.volk);
+  const camps = units.filter(u => u.objekt === 'settlement');
+  const troops = units.filter(u => u.objekt === 'unit');
   nav.replaceChildren(
-    el('h2', { text: t('board.list.units') }),
-    el('ul', { role: 'list' }, ...units.map((u) => item(u, 'unit', peopleName(model, u.volk) === model.volk.name ? t('board.list.own') : peopleName(model, u.volk)))),
     el('h2', { text: t('board.list.places') }),
-    el('ul', { role: 'list' }, ...places.map((p) => item(p, 'place', tileInfo(model, p.q, p.r).regionName))),
+    el('ul', { role: 'list' },
+      ...camps.map(camp => item(camp, 'unit', owner(camp))),
+      ...places.map(place => item(place, 'place', tileInfo(model, place.q, place.r).regionName))),
+    el('h2', { text: t('board.list.units') }),
+    troops.length ? el('ul', { role: 'list' }, ...troops.map(unit => item(unit, 'unit', owner(unit))))
+      : el('p', { class: 'meta', text: t('board.list.no-units') }),
   );
 }

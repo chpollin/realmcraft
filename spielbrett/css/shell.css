@@ -435,6 +435,8 @@
   .realm-prompt { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; font-size: var(--step--1); color: var(--ink-dim); padding: var(--space-4); background: var(--night-1); border: 1px solid var(--hairline); user-select: text; }
   .realm-studio { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(15rem, 1fr); background: var(--studio-surface); border: 1px solid var(--studio-edge); }
   .realm-studio-world { display: grid; align-content: start; min-inline-size: 0; padding: var(--space-5); gap: var(--space-4); background: linear-gradient(155deg, var(--studio-field), var(--studio-surface)); }
+  .realm-voice:not([hidden]) { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-3); }
+  .realm-voice input { width: 5rem; vertical-align: middle; }
   .realm-studio-world-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2) var(--space-4); }
   .realm-studio-world-heading h4 { font-size: clamp(1.4rem, 3.4cqi, 2rem); font-weight: 500; line-height: 1.18; }
   .realm-studio-world-heading .realm-note { margin-inline-start: auto; }

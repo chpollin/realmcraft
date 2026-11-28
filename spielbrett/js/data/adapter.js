@@ -110,7 +110,6 @@ function devName(env, ref) {
 
 export function mapObjects(view, env, t) {
   const pid = view.people;
-  const own = view.peoples[pid];
   const units = [];
   const places = [];
   for (const s of view.map.settlements) {
@@ -121,7 +120,6 @@ export function mapObjects(view, env, t) {
     if (s.kind === 'lager') {
       units.push({
         id: s.id, name: s.name, art: 'lager', volk, q: pos.q, r: pos.r, objekt: 'settlement',
-        staerke: s.people === pid ? Math.min(5, own.population.core) : 0,
         zustand: [kindName, ...buildings].join(', '),
       });
     } else {
@@ -447,7 +445,8 @@ export function messages(view, env, t, pv) {
   }
   for (const c of view.pendingChoices ?? []) {
     const card = env.ereignis(c.event);
-    out.push({ id: `entscheidung-${c.id}`, art: 'angebot', titel: card?.name ?? card?.title ?? c.event, text: `${t('ereignis.frist')} ${seasonOf(env, t, c.deadline).saison}`, dialog: 'rat' });
+    const deadline = seasonOf(env, t, c.deadline);
+    out.push({ id: `entscheidung-${c.id}`, art: 'angebot', titel: card?.name ?? card?.title ?? c.event, text: `${t('ereignis.frist')} ${t.fmt('board.time', { season: deadline.saison, year: deadline.jahr })}`, dialog: 'rat' });
   }
   const fresh = view.peoples[pid].developments.candidates.filter((c) => c.offeredAt === view.turn);
   if (fresh.length) out.push({ id: 'kandidaten', art: 'angebot', titel: t('ui.kandidaten'), text: fresh.map((c) => devName(env, c.ref)).join(', '), dialog: 'entwicklungen' });

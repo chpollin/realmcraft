@@ -220,3 +220,28 @@ test('Astrolabium exposes non-spatial main actions as withdrawable H seals', asy
   expect(await page.evaluate((id) => window.weltenstrom.game.draft.orders.some((o) => o.id === id), id)).toBe(false);
   await expect(page.locator('#strom-zug-siegel')).toBeFocused();
 });
+
+test('the loom shows only recorded practice links and preview costs', async ({ page }) => {
+  await page.goto(`${base}/spielbrett/strom.html?campaign=module&proto=webstuhl`);
+  await expect(page.locator('html')).toHaveAttribute('data-ready', 'true');
+  const rendered = await page.evaluate(async () => {
+    const { game, model } = window.weltenstrom;
+    const { renderWebstuhl } = await import('/spielbrett/js/prototypen.js');
+    const host = document.createElement('div');
+    const entry = { ref: 'test@1', name: 'Trial', dauer: 3, von: 'praxis:b' };
+    const developments = { praxis: [{ id: 'praxis:a', name: 'Other practice' }, { id: 'praxis:b', name: 'Linked practice' }],
+      bekannt: [], forschung: [], vorschlaege: [entry] };
+    const row = { id: 'test-order', params: { tile: `${model.home.q},${model.home.r}` },
+      art: 'haupt', kosten: [{ key: 'material', menge: 3 }] };
+    const draw = (orders, praxis) => {
+      renderWebstuhl(host, game, { ...model, orders, entwicklungen: { ...developments, praxis } });
+      return host.textContent;
+    };
+    return [draw([row], developments.praxis), draw([], [])];
+  });
+  expect(rendered[0]).toContain('Linked practice');
+  expect(rendered[0]).not.toContain('Other practice');
+  expect(rendered[0]).toMatch(/[−-]3/);
+  expect(rendered[1]).toContain('Trial');
+  expect(rendered[1]).not.toContain('Linked practice');
+});

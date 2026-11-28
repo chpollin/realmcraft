@@ -99,7 +99,7 @@ export function renderRatsleiste(api) {
     const btn = el('button', {
       class: `rl-karte${a.leader ? ' is-anfuehrer' : ''}`,
       type: 'button',
-      'data-rat': a.id,
+      'data-rat': a.id, 'aria-haspopup': 'dialog', 'aria-controls': 'dlg-rat',
       'data-role-slot': String(a.slotIdx ?? 0),
       'aria-label': [a.name, a.rolle, `${t('ui.loyalitaet')} ${signed(a.loyalitaet)}`, a.ort ? `${t('board.council.place')} ${a.ort}` : null, a.auftrag?.text, a.fuehrung != null ? `${t('board.council.lead-probe')} ${signed(a.fuehrung)}` : null].filter(Boolean).join(', '),
       onclick: () => {

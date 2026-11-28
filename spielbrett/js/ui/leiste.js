@@ -76,6 +76,7 @@ export function renderDestinyChip(api) {
   btn.replaceChildren(
     icon('bestimmung', { size: 18 }),
     el('span', { class: 'world', text: b.name }),
+    el('span', { class: 'destiny-short', text: t('board.destiny.short') }),
     el('span', { class: 'pips', 'aria-hidden': 'true' },
       ...b.meilensteine.map((m) => el('span', { class: `pip${m.erreicht ? ' on' : ''}` }))),
     el('span', { class: 'tip tip-rechts', role: 'tooltip', id: 'tip-bestimmung' },
@@ -150,28 +151,30 @@ function slotGroup(api, art, used, max) {
     return withTip(btn, [el('strong', { text: label })], null, { up: true });
   });
   return el('div', { class: `slot-gruppe${used > max ? ' is-ueber' : ''}`, role: 'group', 'aria-label': t.fmt(`board.slots.${art}.group`, { used, max }), 'data-slots': art },
-    el('span', { class: 'slot-name', 'aria-hidden': 'true' }, icon(SLOT_ICON[art], { size: 12 }), t(`board.slots.${art}.short`)),
+    el('span', { class: 'slot-name', 'aria-hidden': 'true' }, icon(SLOT_ICON[art], { size: 12 }), slotName(art)),
     el('span', { class: 'slot-boxen' }, ...boxes));
 }
 function researchBudget(api) {
   const { game, model } = api;
   const now = currentResearch({ view: game.view, env: game.env, draft: game.draft, pv: game.base });
-  const name = now.ref ? game.env.entwicklung(now.ref)?.name ?? now.ref : t('board.research.open');
+  const name = now.ref ? game.env.entwicklung(now.ref)?.name ?? now.ref : t('board.research.choose');
   const hint = model.slotHint?.art === 'forschung';
   const pts = now.points;
   const progress = now.ref ? t.fmt('board.paths.progress', { done: now.progress, total: now.cost }) : null;
   const bar = now.ref ? el('span', { class: 'fb-balken', 'aria-hidden': 'true' },
     el('span', { class: 'fb-stand', style: { inlineSize: `${(100 * now.progress) / now.cost}%` } }),
     now.gain ? el('span', { class: 'fb-zuwachs', style: { inlineSize: `${(100 * now.gain) / now.cost}%` } }) : null) : null;
-  const label = [t.fmt(now.chosen ? 'board.research.label-chosen' : 'board.research.label', { name }), t.fmt('board.paths.points', { n: pts.total }), progress].filter(Boolean).join(', ');
+  const projectLabel = now.ref ? t.fmt(now.chosen ? 'board.research.label-chosen' : 'board.research.label', { name }) : name;
+  const label = [projectLabel, t.fmt('board.paths.points', { n: pts.total }), progress].filter(Boolean).join(', ');
   return withTip(el('button', {
     class: `forschung-budget${now.chosen ? ' on' : ''}${hint ? ' is-ziel' : ''}`,
     type: 'button',
     'data-forschung': '',
     'aria-label': label,
     onclick: () => api.openDialog('entwicklungen'),
-  }, icon('wissen', { size: 20 }), el('span', { class: 'fb-punkte num', text: signed(pts.total) }),
-  el('span', { class: 'fb-projekt' }, el('span', { class: 'fb-name', text: name }), bar)),
+  }, icon('wissen', { size: 20 }), el('span', { class: 'fb-projekt' },
+    el('span', { class: 'fb-name', text: name }),
+    el('span', { class: 'fb-punkte num', text: t.fmt('board.research.rate', { n: pts.total }) }), bar)),
   [el('strong', { text: t('board.slot.forschung') }), ` ${name}`],
   [
     progress ? el('span', { class: 'tip-zeile' }, el('span', { text: t('board.paths.cost') }), el('span', { text: progress })) : null,
@@ -225,12 +228,13 @@ export function renderOrders(api, { freshId } = {}) {
   };
   const event = eventChip(api);
   if (!model.orders.length) {
-    const canPlan = model.surface !== 'gemeinschaft' && model.phase !== 'A' && model.home && api.game.view.status !== 'ended';
+    const planning = api.game.view.phase === 'planning' && api.game.view.status !== 'ended';
+    const canPlan = model.surface !== 'gemeinschaft' && planning && model.home;
     const empty = canPlan
       ? el('li', { class: 'befehle-einstieg', 'data-order-id': 'plan' },
         el('button', { class: 'befehl-planen', type: 'button', 'data-plan-home': '', 'aria-label': t('board.orders.plan'), onclick: () => api.openHome() },
           icon('lager', { size: 18 }), t('board.orders.plan')))
-      : el('li', { class: 'befehle-leer', text: t(model.phase === 'A' ? 'board.orders.running' : 'board.orders.none') });
+      : el('li', { class: 'befehle-leer', text: t(planning ? 'board.orders.empty-plan' : model.phase === 'A' ? 'board.orders.running' : 'board.orders.none') });
     ol.replaceChildren(...[empty, event].filter(Boolean));
     restoreFocus();
     return;
@@ -286,10 +290,12 @@ export function renderEndTurn(api) {
   const blockers = !busy && !waiting ? api.game.blockers() : { probleme: [], wuerfe: [] };
   const problems = blockers.probleme.length;
   const rolls = blockers.wuerfe.length;
-  const pending = [problems ? t.plural('board.problems', problems) : null, rolls ? t.plural('board.rolls-open', rolls) : null].filter(Boolean).join(', ');
+  const rollHint = rolls === 1 && blockers.wuerfe[0].event ? t('season.world-roll') : t.plural('board.rolls-open', rolls);
+  const pending = [problems ? t.plural('board.problems', problems) : null, rolls ? rollHint : null].filter(Boolean).join(', ');
   const nextTime = t.fmt('board.time', { season: next.saison, year: next.jahr });
   const title = t(busy ? 'board.endturn.busy' : waiting ? 'board.endturn.waiting' : 'ui.zug-beenden');
-  const sub = busy ? t('board.endturn.locked') : waiting ? t('board.endturn.after-agents') : pending || nextTime;
+  const nextStep = !problems && rolls === 1 && blockers.wuerfe[0].event ? t('board.endturn.manual-event') : pending;
+  const sub = busy ? t('board.endturn.locked') : waiting ? t('board.endturn.after-agents') : nextStep || nextTime;
   b.replaceChildren(
     el('span', { class: 'zb-titel', text: title }),
     el('span', { class: 'zb-sub', text: sub }),

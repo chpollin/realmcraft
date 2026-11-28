@@ -95,6 +95,7 @@
   }
   .bestimmung-kurz:hover { background: var(--night-3); }
   .bestimmung-kurz > .icon { color: var(--ember); }
+  .bestimmung-kurz .destiny-short { display: none; }
   .bestimmung-kurz .world { font-size: 0.9375rem; }
   .pips { display: inline-flex; gap: 3px; }
   .pip { inline-size: 7px; block-size: 7px; rotate: 45deg; border: 1.5px solid var(--ember); border-radius: 1px; }
@@ -425,6 +426,7 @@
 }
 @media (max-width: 1440px) {
   .bestimmung-kurz .world { display: none; }
+  .bestimmung-kurz .destiny-short { display: inline; font-size: var(--step--1); }
   .bestimmung-kurz { padding-inline: var(--space-2); }
 }
 @media (max-width: 1366px) {
