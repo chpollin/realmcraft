@@ -54,3 +54,29 @@ test('malformed input and history refuse activation or preview without side effe
   assert.throws(() => previewAction(old, { ...action, facts: ['site-checked'] }), /fields/);
   assert.deepEqual(scene, { revision: 3, facts: ['driver-offered'] });
 });
+
+const visit = { type: 'visit-site' };
+const allowance = { id: 'field-visits', version: 1, actionType: visit.type, maxUses: 1,
+  examples: { available: 0, exhausted: 1 } };
+
+test('budget activation executes both examples and rejects invalid limits, kinds and samples', () => {
+  for (const bad of [{ maxUses: -1 }, { maxUses: 0 }, { maxUses: 0.5 }, { maxUses: 1025 },
+    { examples: { available: -1, exhausted: 1 } }, { examples: { available: 0, exhausted: 0 } },
+    { examples: { available: 1, exhausted: 1 } }, { requiresFact: 'extra' }]) {
+    assert.throws(() => activateRule(scene, { ...allowance, ...bad }));
+  }
+  const activated = activateRule(scene, allowance).state;
+  assert.throws(() => activateRule(activated, { ...rule, id: allowance.id, version: 2 }), /kind/);
+});
+
+test('revisions retain earlier spending and cannot put a budget into debt', () => {
+  const first = activateRule(scene, { ...allowance, maxUses: 2, examples: {available: 0, exhausted: 2} }).state;
+  const spent = { ...first, revision: first.revision + 2, turns: [
+    { spentBudgets: [allowance.id] }, { spentBudgets: [allowance.id] },
+  ] };
+  assert.throws(() => activateRule(spent, { ...allowance, version: 2 }), /below recorded/);
+  const raised = activateRule(spent, { ...allowance, version: 2, maxUses: 3, examples: {available: 2, exhausted: 3} }).state;
+  assert.deepEqual(previewAction(raised, visit).budgets, [{id: allowance.id, limit: 3, spent: 2, remaining: 1}]);
+  assert.equal(previewAction(spent, visit).allowed, false);
+  assert.equal(previewAction(spent, {type:'ask-driver'}).allowed, true);
+});

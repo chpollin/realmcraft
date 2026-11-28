@@ -370,5 +370,98 @@ export const realms = [
       "style": "Print & paper",
       "memory": "Routes & signals"
     }
+  },
+  {
+    "id": "broadcast",
+    "name": "Last Broadcast Club",
+    "time": "Twenty seconds to air, 1998",
+    "teaser": "At a coastal high school in Japan, a cassette arrives at the radio club just before airtime. The first voice on it belongs to your missing brother.",
+    "scene": "Twenty seconds before you go live, you press PLAY and lift one headphone cup to your ear. Your missing brother says your childhood nickname. A chair scrapes, then another voice begins. The tape deck feeding your headphones is also the one wired to the school loudspeakers.",
+    "ground": "#6d3851",
+    "type": "monospace",
+    "image": "broadcast.webp",
+    "profile": {
+      "setting": "A school radio booth looking out over the Japanese coast in 1998.",
+      "role": "You run the student radio club’s lunchtime broadcast.",
+      "perception": "Only you have heard the opening seconds of the cassette.",
+      "conflict": "Your cue to go live arrives before you know what follows his voice.",
+      "mechanic": "Choose what goes out live and what stays on the tape.",
+      "time": "Twenty seconds to airtime. The tape runs at speaking speed.",
+      "style": "Cassette plastic, sun-bleached curtains and a red studio bulb.",
+      "memory": "Keep the words heard in private apart from those heard at school."
+    },
+    "opening": "Your missing brother is on the tape. The red ON AIR bulb is still dark.",
+    "affinities": {
+      "setting": "Cities & institutions",
+      "role": "Give direction",
+      "perception": "Read a signal",
+      "conflict": "A closing window",
+      "mechanic": "Send a signal",
+      "time": "Beat by beat",
+      "style": "Instruments & screens",
+      "memory": "Witness accounts"
+    }
+  },
+  {
+    "id": "orchard",
+    "name": "The Orchard Siege",
+    "time": "Before the bridge floods",
+    "teaser": "Three work crews wait above a flooded orchard. The valley’s only ox cart is on the other side of a narrow bridge.",
+    "scene": "From the cider loft you see water spilling through the upper orchard wall. The three work crews on the west bank look up for your flag. Across the bridge, the miller has hitched the valley’s only ox cart. Once it starts across, nobody can pass it.",
+    "ground": "#395437",
+    "type": "Space",
+    "image": "orchard.webp",
+    "profile": {
+      "setting": "A walled orchard valley cut in two by a rising river.",
+      "role": "You direct the orchard crews from the cider loft.",
+      "perception": "From above you can see the flood front and both ends of the bridge.",
+      "conflict": "The people and the cart need the same narrow crossing.",
+      "mechanic": "Give each crew a task and account for where the cart can pass.",
+      "time": "The flood advances while crews work and the cart travels.",
+      "style": "A bird’s-eye valley of green terraces, stone and brown floodwater.",
+      "memory": "Track which bank each crew and the cart have reached."
+    },
+    "opening": "Three crews, one ox cart and a bridge just wide enough for its wheels.",
+    "affinities": {
+      "setting": "Land & water",
+      "role": "Give direction",
+      "perception": "Read a signal",
+      "conflict": "A closing window",
+      "mechanic": "Allocate access",
+      "time": "Against a deadline",
+      "style": "Print & paper",
+      "memory": "Routes & signals"
+    }
+  },
+  {
+    "id": "ninthbell",
+    "name": "Below the Ninth Bell",
+    "time": "Waterworks survey, 1911",
+    "teaser": "Beneath the town, you can hear a pump that was struck from the waterworks survey years ago.",
+    "scene": "You stand at the foot of the inspection stairs with a brass lamp and a hand-drawn survey dated 1911. Through the soles of your boots comes the slow knock of a pump. On the sheet, beside the room ahead, someone has written ‘pump removed’. The knock stops when the ninth bell sounds overhead.",
+    "ground": "#453e34",
+    "type": "Georgia",
+    "image": "ninthbell.webp",
+    "profile": {
+      "setting": "The abandoned waterworks beneath a town in 1911.",
+      "role": "You are the surveyor sent to correct the underground plan.",
+      "perception": "Your lamp lights a few steps. Vibration travels through the floor.",
+      "conflict": "The marked removal and the sound underground disagree.",
+      "mechanic": "Compare what you can locate by ear with what you can reach by lamplight.",
+      "time": "A pump stroke or a bell gives you a moment you can mark.",
+      "style": "A brass lamp picks out brickwork at the edge of a pencil survey.",
+      "memory": "Mark where you stood for each sound, and which passages you actually saw."
+    },
+    "opening": "The plan says the pump is gone. Through your boots you can feel it running.",
+    "affinities": {
+      "setting": "Cities & institutions",
+      "role": "Keep watch",
+      "perception": "Compare accounts",
+      "conflict": "An uncertain signal",
+      "mechanic": "Verify a claim",
+      "time": "Beat by beat",
+      "style": "Material studies",
+      "memory": "Witness accounts"
+    }
   }
 ];

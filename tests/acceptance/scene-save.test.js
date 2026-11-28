@@ -78,3 +78,38 @@ test('a rejected observation cannot leave a scene that the next preview cannot r
   assert.deepEqual(sceneCommand(dir, 'read').scene, scene);
   assert.equal(sceneCommand(dir, 'preview', { type: 'read-log' }).preview.allowed, true);
 });
+
+test('a single research visit can be spent at either site and restored by a named save', t => {
+  const campaign = createCampaign({ label: 'visit-budget', id: 'single-visit' });
+  t.after(() => removeRoot(campaign.root));
+  campaign.toPlanning();
+  function command(operation, packet, revision, code = 0) {
+    const args = ['scene', operation, campaign.input(operation, packet)];
+    if (revision !== undefined) args.push('--expect-rev', String(revision));
+    return expectExit(campaign.run(...args), [code], operation);
+  }
+  const remaining = () => command('preview', { type: 'visit-site' }).json.preview.budgets[0].remaining;
+  const action = (type, intention) => ({ type, intention, outcome: 'The encounter took place.', observations: [] });
+  const visit = site => action('visit-site', 'Visit the ' + site);
+  const start = command('start', { title: 'City records', situation: 'Only one site visit is possible today.' }, 0).json.scene;
+  const rule = { id: 'field-visits', actionType: 'visit-site', maxUses: 1, version: 1,
+    examples: { available: 0, exhausted: 1 } };
+  const active = command('activate', rule, start.revision).json.scene;
+  const call = command('turn', action('call-office', 'Call the clerk'), active.revision).json.scene;
+  const slot = expectExit(campaign.run('save', '--name', 'One visit left'), [0], 'save').json.save.slot;
+  assert.equal(remaining(), 1);
+  command('turn', { ...visit('archive'), observations: null }, call.revision, 2);
+  assert.equal(remaining(), 1);
+  const archive = command('turn', visit('archive'), call.revision).json.scene;
+  assert.deepEqual(archive.turns.at(-1).spentBudgets, ['field-visits']);
+  assert.equal(remaining(), 0);
+  assert.match(command('turn', visit('depot'), archive.revision, 2).issues[0].message, /budget exhausted: field-visits/);
+  assert.equal(remaining(), 0);
+  const load = expectExit(campaign.run('load', '--slot', slot), [0], 'load').json;
+  assert.equal(remaining(), 1);
+  const depot = command('turn', visit('depot'), call.revision).json.scene;
+  assert.equal(depot.turns.at(-1).intention, 'Visit the depot');
+  assert.equal(remaining(), 0);
+  expectExit(campaign.run('load', '--slot', load.autosave), [0], 'load original visit');
+  assert.deepEqual(expectExit(campaign.run('scene','read'), [0], 'read').json.scene, archive);
+});

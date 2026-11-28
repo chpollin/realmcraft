@@ -1,3 +1,5 @@
+import { visit, bind, refreshVisit, consequence, portalDocument, readPortalDocument } from './visits.js';
+import { showInstrument, instrumentNotes } from './instruments.js';
 import { startPrompt } from './start-prompt.js';
 import { founding, importDocument } from './founding.js';
 import { realms } from './stories.js';
@@ -28,13 +30,13 @@ function picture(element, realm) {
 const creation = { id: 'create', name: 'Create a realm', scene: 'What is happening in your world, and who are you in it?', ground: '#2f3842', type: 'Georgia' };
 const drafts = new Map();
 
-async function prepareWorkshop(draft, persist) {
+async function prepareWorkshop(draft, persist, existing = false) {
   draft.workshop ??= crypto.randomUUID();
   persist();
   const { server } = await import('../js/data/server.js');
-  const reply = await server.createWorkshop(draft.workshop, 'en');
+  const reply = existing ? await server.workshop(draft.workshop) : await server.createWorkshop(draft.workshop, 'en');
   if (!reply?.ok || reply.workshop?.id !== draft.workshop || typeof reply.prompt !== 'string') throw new Error('Workshop unavailable');
-  return { prompt: reply.prompt, manuscriptPrompt: reply.manuscriptPrompt ?? ('Use local RealmCraft workshop ' + draft.workshop + '. Follow the workshop and free-scene protocols in knowledge/operations.md.'), companion: '../?workshop=' + encodeURIComponent(draft.workshop) };
+  return { campaign: reply.workshop.start?.campaign, prompt: reply.prompt, manuscriptPrompt: reply.manuscriptPrompt ?? ('Use local RealmCraft workshop ' + draft.workshop + '. Follow the workshop and free-scene protocols in knowledge/operations.md.'), companion: '../?workshop=' + encodeURIComponent(draft.workshop) };
 }
 
 function opening(realm, focus) {
@@ -54,10 +56,17 @@ function opening(realm, focus) {
     drafts.set(key, draft);
     try { sessionStorage.setItem(key, JSON.stringify(draft)); } catch {}
   }
+  const existing = visit(realm.id);
+  if (draft.workshop && !existing.workshop && !existing.portable) bind(realm.id, draft.workshop);
+  draft.workshop = visit(realm.id).workshop ?? null;
   find('h1').textContent = realm.name;
   find('#scene').textContent = realm.scene;
   const actions = find('#actions');
   actions.replaceChildren();
+  function recordedSubmission(scene) {
+    return draft.submitted === input.value && Number.isInteger(draft.afterTurn) &&
+      scene?.turns.slice(draft.afterTurn).some(turn => turn.intention === input.value);
+  }
   const composer = document.createElement('div');
   composer.className = 'composer';
   const input = document.createElement('textarea');
@@ -71,25 +80,58 @@ function opening(realm, focus) {
   status.className = 'handoff-status';
   status.setAttribute('role','status');
   const output = document.createElement('div');
+  const download = button('Download Realm Document', output, () => {
+    const content = portalDocument(realm, visit(realm.id));
+    const url = URL.createObjectURL(new Blob([content], { type: 'text/markdown' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = realm.id + '.md';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
   const copy = button('Copy prompt for AI harness', composer, async () => {
     copy.disabled = true;
     input.readOnly = true;
     output.replaceChildren();
     let instructions = '';
     let companion;
+    let campaign;
     try {
-      if (local) {
+      if (local && !visit(realm.id).portable) {
+        draft.workshop = visit(realm.id).workshop ?? draft.workshop;
         try {
-          const workshop = await prepareWorkshop(draft,persist);
-          instructions = workshop.manuscriptPrompt;
+          const workshop = await prepareWorkshop(draft,persist,Boolean(visit(realm.id).workshop));
+          bind(realm.id, draft.workshop);
+          campaign = workshop.campaign;
+          instructions = campaign
+            ? 'Continue the recorded campaign ' + workshop.campaign + ' bound to workshop ' + draft.workshop + '. Read the current scene before planning the next move.'
+            : workshop.manuscriptPrompt;
           companion = workshop.companion;
         } catch { /* The portable opening is available offline. */ }
       }
       const context = {
         realm: realm.name, premise: realm.teaser, situation: realm.scene, dimensions: realm.profile
       };
-      if (input.value.trim()) context.playerIntention = input.value;
-      const prompt = startPrompt({ entry: 'portal', context, workshop: instructions });
+      const inspected = instrumentNotes(realm.id);
+      if (inspected.length) context.inspectedDetails = inspected;
+      const reachable = !local || await refreshVisit(realm.id);
+      const record = visit(realm.id);
+      const resume = Boolean(campaign || record.scene || record.portable);
+      if (resume) {
+        if (record.scene) context.recordedScene = record.scene;
+        else if (record.portable) context.document = record.portable;
+        if (campaign) context.campaign = campaign;
+        if (!reachable) context.sync = 'Cached snapshot. Verify history against the bound workshop before recording a turn.';
+      }
+      context.documentFormat = 'Keep the first line <!-- RealmCraft portal: ' + realm.id +
+        ' --> in the portable Markdown. Maintain a section headed "## Latest consequence" with the newest resolved outcome. Leave it empty before the first resolution.';
+      if (input.value.trim() && !recordedSubmission(record.scene)) {
+        context.playerIntention = input.value;
+        draft.submitted = input.value;
+        draft.afterTurn = record.scene?.turns.length ?? 0;
+        persist();
+      }
+      const prompt = startPrompt({ entry: resume ? 'resume' : 'portal', context, workshop: instructions });
       try {
         await navigator.clipboard.writeText(prompt);
         status.textContent = 'Prompt copied. Paste it into your AI harness chat to start playing.';
@@ -103,6 +145,7 @@ function opening(realm, focus) {
         field.select();
         status.textContent = 'Copy the selected prompt, then paste it into your AI harness chat.';
       }
+      if (resume && status.textContent.startsWith('Prompt copied.')) status.textContent = 'Prompt copied. Paste it into your AI harness to continue.';
       if (companion) {
         const link = document.createElement('a');
         link.href = companion;
@@ -119,11 +162,64 @@ function opening(realm, focus) {
   copy.title = 'Copy the game prompt to paste into your AI harness chat';
   input.oninput = () => {
     draft.intention = input.value;
+    draft.submitted = '';
     persist();
     status.replaceChildren();
     output.replaceChildren();
   };
-  actions.append(status,output);
+  const notice = document.createElement('p');
+  notice.className = 'handoff-status';
+  notice.setAttribute('role','status');
+  const rules = document.createElement('details');
+  const summary = document.createElement('summary');
+  summary.textContent = 'Active rules';
+  const list = document.createElement('ul');
+  rules.append(summary, list);
+  rules.hidden = true;
+  actions.append(status,output,download,notice,rules);
+  let shownScene;
+  function renderVisit(reachable) {
+    if (!actions.contains(composer)) return;
+    const record = visit(realm.id);
+    const returning = Boolean(record.portable || record.scene);
+    const latest = consequence(record);
+    const passage = latest || record.scene?.situation || realm.scene;
+    if (find('#scene').textContent !== passage) find('#scene').textContent = passage;
+    const signature = JSON.stringify(record.scene ?? null);
+    if (shownScene !== signature) {
+      shownScene = signature;
+      showInstrument(realm.id, record.scene ?? null);
+      const active = new Map();
+      if (local && record.workshop && !record.portable) {
+        for (const receipt of record.scene?.rules ?? []) {
+          if (Number.isSafeInteger(receipt.effectiveRevision) && receipt.effectiveRevision > 0 &&
+              receipt.effectiveRevision <= record.scene.revision) active.set(receipt.id, receipt);
+        }
+      }
+      list.replaceChildren();
+      for (const rule of active.values()) {
+        const action = rule.actionType.replaceAll('-', ' ');
+        const condition = rule.requiresFact
+          ? 'Requires ' + rule.requiresFact.replaceAll('-', ' ') + '.'
+          : 'Limit of ' + rule.maxUses + (rule.maxUses === 1 ? ' use.' : ' uses.');
+        const item = document.createElement('li');
+        item.textContent = action[0].toUpperCase() + action.slice(1) + '. ' + condition;
+        list.append(item);
+      }
+      rules.hidden = !active.size;
+      if (rules.hidden) rules.open = false;
+    }
+    const hint = returning ? 'Your next move (optional)' : 'Your first move (optional)';
+    input.placeholder = hint;
+    input.setAttribute('aria-label',hint);
+    if (returning && recordedSubmission(record.scene)) {
+      input.value = ''; draft.intention = ''; draft.submitted = ''; persist();
+    }
+    download.hidden = !(returning || draft.workshop || draft.submitted || !local);
+    if (reachable !== undefined) notice.textContent = reachable ? '' : 'Live scene unavailable. Showing the last known position.';
+  }
+  renderVisit();
+  redrawVisit = renderVisit;
   if (focus) find('h1').focus();
 }
 
@@ -133,7 +229,9 @@ function enter(index) {
   location.hash = realms[index].id;
 }
 
+let redrawVisit = null;
 function draw(focus = false) {
+  redrawVisit = null;
   const index = realms.findIndex(r => '#' + r.id === location.hash);
   const realm = location.hash === '#create' ? creation : realms[index];
   const home = find('header a');
@@ -141,9 +239,11 @@ function draw(focus = false) {
   home.classList.toggle('back', Boolean(realm));
   find('.gallery').hidden = Boolean(realm);
   stage.hidden = !realm;
+  if (!realm || realm === creation) showInstrument(null,null);
   if (!realm) {
     document.title = 'RealmCraft';
     if (focus) (lastPortal < 0 ? find('#create') : document.getElementById('portal-' + realms[lastPortal].id)).focus();
+    followVisits();
     return;
   }
   lastPortal = index;
@@ -154,6 +254,7 @@ function draw(focus = false) {
   picture(find('#scenery'),realm);
   opening(realm,focus);
   document.title = realm.name + ' | RealmCraft';
+  followVisits();
 
 }
 
@@ -206,7 +307,7 @@ function compareRealms() {
   mark.classList.toggle('engaged', !overview);
   mark.style.setProperty('--bearing', (lens.selectedIndex - 1) * 45 + 'deg');
   for (const realm of realms) {
-    find('#detail-' + realm.id).textContent = overview ? realm.opening : realm.profile[dimension];
+    find('#detail-' + realm.id).textContent = overview ? consequence(visit(realm.id)) || realm.opening : realm.profile[dimension];
   }
   affinities.replaceChildren();
   if (!overview) {
@@ -226,6 +327,35 @@ find('.dimension-mark').onclick = () => {
 };
 lens.onchange = compareRealms;
 compareRealms();
+
+function updateCaption(realm) {
+  if (lens.value === 'opening') find('#detail-' + realm.id).textContent = consequence(visit(realm.id)) || realm.opening;
+}
+async function followVisits() {
+  if (document.hidden) return;
+  const selected = realms.find(realm => location.hash === '#' + realm.id);
+  const visible = selected ? [selected] : (location.hash === '#create' ? [] : realms);
+  await Promise.all(visible.map(async realm => {
+    const reachable = !local || await refreshVisit(realm.id);
+    updateCaption(realm);
+    if (location.hash === '#' + realm.id) redrawVisit?.(reachable);
+  }));
+}
+window.addEventListener('storage', event => {
+  if (event.key?.startsWith('realmcraft.portal.visit.')) {
+    const realm = realms.find(item => event.key === 'realmcraft.portal.visit.' + item.id);
+    if (realm) {
+      updateCaption(realm);
+      if (location.hash === '#' + realm.id) redrawVisit?.();
+    }
+  }
+});
+document.addEventListener('visibilitychange', followVisits);
+window.addEventListener('pageshow', followVisits);
+if (local) setInterval(() => {
+  if (redrawVisit) followVisits();
+}, 4000);
+window.addEventListener('focus', followVisits);
 
 function search() {
   const q = find('#query').value.toLowerCase().trim();
@@ -255,6 +385,15 @@ find('#document-file').onchange = async event => {
     if (file.size > 4 * 1024 * 1024) throw new Error('Choose a document smaller than 4 MB.');
     const contents = await file.text();
     if (!contents.trim()) throw new Error('This document is empty.');
+    const realm = readPortalDocument(contents, realms);
+    if (realm === false) return;
+    if (realm) {
+      archive.close();
+      updateCaption(realm);
+      if (location.hash === '#' + realm.id) draw(true);
+      else location.hash = realm.id;
+      return;
+    }
     if (!importDocument(contents)) return;
     archive.close();
     if (location.hash === '#create') draw(true);

@@ -224,6 +224,27 @@ For a new local condition, submit a rule to `scene activate rule.json` with the 
 
 Both examples run against the effective rules. Activation takes effect only after they pass. Preview and turn recording use those rules. For each operation above supply `--campaign <id> --json` and for writes add `--expect-rev <scene revision>`. If another turn intervened, reread the scene. Use the normal campaign save and load commands between turns, then read the restored scene before asking for the next move.
 
+A campaign can give a scene action a finite number of uses. For a researcher with one site visit left, submit this packet through the same activation command:
+
+```json
+{"id":"field-visits","version":1,"actionType":"visit-site","maxUses":1,"examples":{"available":0,"exhausted":1}}
+```
+
+Each example specifies uses already spent. The interpreter checks that the first case permits the action and that the second blocks it. Assign both alternative destinations the action type `visit-site` and retain the chosen destination in the player's intention. A telephone enquiry can use a different action type. Preview reports the limit, spending and remaining uses for every matching budget. A successful turn charges one use against each matching budget and records its id in `spentBudgets`. Failed actions and previews leave the allowance intact. A revised limit retains spending from earlier versions. Loading a named save restores the allowance at that point. The scene budget affects its matching action type independently of seasonal research points.
+
+### Growing a mechanic during play
+
+Start with a player's request or a recorded event. Identify the decision it would change next turn, the people affected and the observation that made it relevant. A request to negotiate can become a conversation immediately. Record a completed exchange only when the relevant executor accepts it.
+
+1. Read the current campaign and scene. Decide which clock owns the change. Inspect the actual seasonal options and view before proposing a seasonal order. For a scene, identify the fact or limited use the kernel can enforce.
+2. Reuse the seasonal module when it supplies the action. For trade, inspect the player's available partners, holdings and orders. Use the ordinary offer, acceptance and settlement sequence. A spoken request opens negotiations. It neither creates currency nor transfers goods. Keep a pending offer distinguishable from an accepted contract in the player's view.
+3. For a new scene condition or allowance, use the activation examples above. Preview the intended move against the combined active rules. Rejection leaves time and stock untouched. Ask for the player's free intention before committing a move. Read back the observation and consequence afterwards.
+4. Give the browser the smallest relevant instrument. An existing trade offer belongs with the partner. A field visit can be described through its last observation. Display only player-visible information. Preserve the text route when the client has no matching instrument. Inspecting a map, quote or instrument leaves the clock unchanged.
+5. When the effect requires new arithmetic or a new simulation, keep the observation in the Realm Document and mark the proposed behaviour as pending. For example, a dead fish is evidence a player can investigate. A population model would also need a stock, reproduction and loss rules, a clock, and tested bounds. Its numerical consequences require a supported kernel implementation.
+6. Verify the difference over two free moves with a save and reload between them. Check an allowed move, a refusal, repeated submission and the restored view. A rule revision applies to later decisions and preserves previously recorded costs. Record the active version and its consequence in the manuscript.
+
+A change of viewpoint can use a scene profile update. Changing to a mode with its own clock or resource accounting requires an executor for that clock and a defined return to the previous mode. Current portal instruments are authored. A future renderer could select an existing instrument from the player-visible action and state; that automatic selection is a design proposal.
+
 ### Portable Realm Document
 
 The first committed sentence becomes the first line of the Realm Document. Subsequent passages remain in the tab's manuscript. The game menu opens an existing Markdown document. Download becomes available once there is content. In a local workshop that has been explicitly started, the open manuscript reads its own campaign's free scene and includes the recorded intentions, outcomes, observations and rule versions in the download. On the static site the player can carry the updated Markdown from the harness back through the game menu. Exact kernel recovery uses the campaign's named save.

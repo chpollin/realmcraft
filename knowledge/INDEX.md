@@ -22,7 +22,7 @@ RealmCraft is a turn-based open-world strategy game played through an existing A
 
 ## Reading order
 
-A new session reads the action layer [CLAUDE.md](../CLAUDE.md), then this index, then [plan.md](plan.md) and the `## Open` section of the [journal](journal.md), then the document of the task. Game design work starts with [vision.md](vision.md) and [game-design.md](game-design.md). Campaign authoring and its chat simulation start with [new-game-design.md](new-game-design.md). Kernel or content work starts with [rules-kernel.md](rules-kernel.md) and [data-contracts.md](data-contracts.md). Harness work starts with [agents-harness.md](agents-harness.md). Board work starts with [frontend.md](frontend.md) and [design.md](design.md). Running a game starts with [operations.md](operations.md).
+A new session reads the action layer [CLAUDE.md](../CLAUDE.md), then this index, then [plan.md](plan.md) and the `## Open` section of the [journal](journal.md), then the document of the task. Game design work starts with [vision.md](vision.md) and [game-design.md](game-design.md). Campaign authoring and its chat simulation start with [new-game-design.md](new-game-design.md). Kernel or content work starts with [rules-kernel.md](rules-kernel.md) and [data-contracts.md](data-contracts.md). Harness work starts with [agents-harness.md](agents-harness.md). Board work starts with [frontend.md](frontend.md) and [design.md](design.md). Running a game starts with [operations.md](operations.md). For a new action or a change of mode during play, follow [Growing a mechanic during play](operations.md#growing-a-mechanic-during-play).
 
 ## Documents
 

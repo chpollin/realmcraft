@@ -130,3 +130,23 @@ body[data-world=create] #founding-answer { border: 0; border-bottom: 1px solid #
 
 body[data-world=create] #actions summary { width: fit-content; cursor: pointer; color: #c6c4b5; font-size: .84rem; }
 body[data-world=create] #actions details[open] summary { margin-bottom: .5rem; }
+
+#realm-instrument { margin: 0 0 1.25rem; }
+#realm-instrument summary { width: fit-content; cursor: pointer; padding: .4rem .25rem; font: 500 .92rem/1.3 Space,system-ui,sans-serif; }
+.instrument-layout { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); margin-block: .45rem; }
+.instrument-layout details { padding: .4rem; border-top: 2px solid currentColor; }
+.instrument-layout p,.instrument-report { margin: .4rem .2rem; font: .86rem/1.45 Space,system-ui,sans-serif; }
+body[data-world=broadcast] .instrument-layout { color: #ffd9bd; background: #3c2935; }
+body[data-world=orchard] .instrument-layout { color: #e5dfae; background: #36412c; }
+body[data-world=orchard] .instrument-layout details:nth-child(2) { background: #254e56; }
+body[data-world=ninthbell] .instrument-layout { color: #403c32; background: #d6c9ab; }
+@media(min-width:701px) {
+  body[data-world=broadcast] .stage { align-items: end; }
+  body[data-world=broadcast] #scenery { background-size: auto 100%; background-position: 10% center; }
+  body[data-world=broadcast] .manuscript { align-self: end; background: #32242deb; padding: 1.6rem 2rem; margin-bottom: 3vh; border-top: 3px solid #f5b09e; }
+  body[data-world=orchard] #scenery { background-position: left center; background-size: auto 100%; }
+  body[data-world=orchard] .manuscript { width: 37%; padding: 2rem; background: #20291ef2; margin: 4vh 2vw auto auto; border: 1px solid #9b9068; }
+  body[data-world=ninthbell] #scenery { background-size: cover; background-position: center 47%; }
+  body[data-world=ninthbell] .stage::after { background: linear-gradient(90deg,transparent 20%,#182025d9 85%); }
+  body[data-world=ninthbell] .manuscript { width: 41%; padding: 1.4rem; align-self: end; margin: auto 2vw 4vh auto; background: #172024ed; border-left: 2px solid #9b845d; }
+}

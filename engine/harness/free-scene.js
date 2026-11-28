@@ -51,13 +51,18 @@ export function sceneCommand(dir, operation, packet, expected) {
     } else if (operation === 'turn') {
       const action = {type:sceneIdentifier(packet.type)};
       const checked = previewAction(state,action);
-      if (!checked.allowed) throw new Error('Action blocked: '+checked.missingFacts.join(', '));
+      if (!checked.allowed) {
+        const exhausted = (checked.budgets ?? []).filter(budget => budget.remaining === 0)
+          .map(budget => 'budget exhausted: ' + budget.id);
+        throw new Error('Action blocked: ' + [...checked.missingFacts, ...exhausted].join(', '));
+      }
       if (!Array.isArray(packet.observations) || packet.observations.length > 24) throw new Error('Expected up to 24 observations');
       const observations = packet.observations.map(item=>({id:sceneIdentifier(item.id), witness:text(item.witness,160), description:text(item.description,2000)}));
       const facts = [...state.facts,...observations.map(o=>o.id)];
       checkSceneFacts(facts);
       const turn = {revision:state.revision+1, intention:text(packet.intention,4000), action,
         outcome:text(packet.outcome,4000), observations, ruleVersions:checked.ruleVersions};
+      if (checked.budgets) turn.spentBudgets = checked.budgets.map(budget => budget.id);
       next = {...state,revision:turn.revision,facts, turns:[...state.turns,turn]};
     } else throw new Error('Unknown scene operation');
   }

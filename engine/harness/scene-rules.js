@@ -1,6 +1,6 @@
 import { canonEqual, RESERVED_KEYS } from '../core/canon.js';
 
-const proposalFields = ['id', 'version', 'actionType', 'requiresFact', 'examples'];
+const commonFields = ['id', 'version', 'actionType', 'examples'];
 
 function requireCondition(condition, message) {
   if (!condition) throw new TypeError(message);
@@ -25,9 +25,21 @@ export function checkSceneFacts(facts) {
 }
 
 function checkRule(rule, receipt = false) {
-  fields(rule, receipt ? [...proposalFields, 'effectiveRevision'] : proposalFields);
-  for (const id of [rule.id, rule.actionType, rule.requiresFact]) sceneIdentifier(id);
+  const budget = rule != null && Object.hasOwn(rule, 'maxUses');
+  const keys = [...commonFields, budget ? 'maxUses' : 'requiresFact'];
+  fields(rule, receipt ? [...keys, 'effectiveRevision'] : keys);
+  for (const id of [rule.id, rule.actionType]) sceneIdentifier(id);
   requireCondition(Number.isSafeInteger(rule.version) && rule.version > 0, 'Invalid rule version');
+  if (budget) {
+    requireCondition(Number.isSafeInteger(rule.maxUses) && rule.maxUses >= 1 && rule.maxUses <= 1024,
+      'Budget limit must be an integer between 1 and 1024');
+    fields(rule.examples, ['available', 'exhausted']);
+    for (const used of Object.values(rule.examples)) {
+      requireCondition(Number.isSafeInteger(used) && used >= 0 && used <= rule.maxUses, 'Invalid budget example');
+    }
+    return;
+  }
+  sceneIdentifier(rule.requiresFact);
   fields(rule.examples, ['open', 'proven']);
   checkSceneFacts(rule.examples.open);
   checkSceneFacts(rule.examples.proven);
@@ -54,21 +66,38 @@ function activeRules(state) {
   return active;
 }
 
-function evaluate(active, facts, type) {
+function spendingOf(state) {
+  const spent = new Map();
+  // Only successful scene turns carry receipts. Rules introduced later cannot charge earlier turns.
+  for (const turn of state.turns ?? []) {
+    for (const id of turn.spentBudgets ?? []) spent.set(id, (spent.get(id) ?? 0) + 1);
+  }
+  return spent;
+}
+
+function evaluate(active, facts, type, spending) {
+  const budgets = [];
   const missing = new Set();
   const ruleVersions = [];
   for (const rule of active.values()) {
     if (rule.actionType !== type) continue;
     ruleVersions.push({ id: rule.id, version: rule.version });
-    if (!facts.includes(rule.requiresFact)) missing.add(rule.requiresFact);
+    if (Object.hasOwn(rule, 'maxUses')) {
+      const spent = spending.get(rule.id) ?? 0;
+      requireCondition(spent <= rule.maxUses, 'Budget limit is below recorded spending');
+      budgets.push({ id: rule.id, limit: rule.maxUses, spent, remaining: rule.maxUses - spent });
+    } else if (!facts.includes(rule.requiresFact)) missing.add(rule.requiresFact);
   }
-  return { allowed: missing.size === 0, missingFacts: [...missing], ruleVersions };
+  const allowed = missing.size === 0 && budgets.every(budget => budget.remaining > 0);
+  const result = { allowed, missingFacts: [...missing], ruleVersions };
+  if (budgets.length) result.budgets = budgets;
+  return result;
 }
 
 export function previewAction(state, action) {
   fields(action, ['type']);
   sceneIdentifier(action.type);
-  return evaluate(activeRules(state), state.facts, action.type);
+  return evaluate(activeRules(state), state.facts, action.type, spendingOf(state));
 }
 
 export function activateRule(state, proposal) {
@@ -83,12 +112,24 @@ export function activateRule(state, proposal) {
   }
   requireCondition(proposal.version === (active.get(proposal.id)?.version ?? 0) + 1, 'Expected next rule version');
   requireCondition(history.length < 256 && Number.isSafeInteger(state.revision + 1), 'Rule history exhausted');
-  // The open example must fail because of this fact, even when other rules cover the action.
+  const previous = active.get(proposal.id);
+  const isBudget = Object.hasOwn(proposal, 'maxUses');
+  requireCondition(!previous || Object.hasOwn(previous, 'maxUses') === isBudget, 'Cannot change rule kind');
   active.set(proposal.id, proposal);
-  const open = evaluate(active, proposal.examples.open, proposal.actionType);
-  const proven = evaluate(active, proposal.examples.proven, proposal.actionType);
-  requireCondition(open.missingFacts.length === 1 && open.missingFacts[0] === proposal.requiresFact
-    && proven.allowed, 'Rule examples do not demonstrate the proposed requirement');
+  if (isBudget) {
+    requireCondition((spendingOf(state).get(proposal.id) ?? 0) <= proposal.maxUses, 'Budget limit is below recorded spending');
+    const facts = [...active.values()].filter(rule => rule.actionType === proposal.actionType && rule.requiresFact)
+      .map(rule => rule.requiresFact);
+    const example = used => evaluate(active, facts, proposal.actionType, new Map([[proposal.id, used]]));
+    requireCondition(example(proposal.examples.available).allowed && !example(proposal.examples.exhausted).allowed,
+      'Budget examples must demonstrate an available and an exhausted action');
+  } else {
+    // Other gates still apply; the counterexample must fail on this fact alone.
+    const open = evaluate(active, proposal.examples.open, proposal.actionType, new Map());
+    const proven = evaluate(active, proposal.examples.proven, proposal.actionType, new Map());
+    requireCondition(open.missingFacts.length === 1 && open.missingFacts[0] === proposal.requiresFact
+      && proven.allowed, 'Rule examples do not demonstrate the proposed requirement');
+  }
   const receipt = { ...structuredClone(proposal), effectiveRevision: state.revision + 1 };
   return { state: { ...state, revision: receipt.effectiveRevision, rules: [...history, receipt] }, receipt };
 }
