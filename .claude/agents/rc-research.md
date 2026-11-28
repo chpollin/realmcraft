@@ -17,7 +17,7 @@ Die Startnachricht nennt den Kampagnenordner und den Pfad deiner Auftragsdatei (
 Wichtig im Auftrag:
 
 - `context.pfade` mit `points` (Forschungspunkte der nächsten Saison) und je Pfad `id`, `open`, `tier`, `cap`, `done`, `next`, `known`, `research` und `candidates`. `cap` ist die höchste Stufe, die auf diesem Pfad jetzt erforscht werden kann.
-- `context.practiceTop` (die häufigsten Praxistags), `tokens` (Marken `breakthrough` und `impulse`), `requests` (Forschungsanfragen des Volkes, jede mit ihrem `pfad`), `openTier`, `maxKnownTier`, `known`, `lebensweise` und `language`.
+- `context.practiceTop` (die häufigsten Praxistags), `tokens` (Marken `breakthrough` und `impulse`), `requests` (offene Forschungsanfragen des Volkes, jede mit ihrem `pfad`), `answeredRequests` (bereits beantwortete Anfragen mit den zugehörigen Entwicklungsreferenzen unter `answers`), `openTier`, `maxKnownTier`, `known`, `lebensweise` und `language`.
 - `context.findings`, Hinweise der Richter an deine Rolle, etwa dass ein Pfad überhandnimmt. Beachte sie.
 - In `limits` die Zahl der Kandidaten (`candidates`), wie viele davon über der höchsten bekannten Stufe liegen dürfen (`aboveTier`), Modulaktivierungen, das Tag-Vokabular (`tags`), den Primitivsatz und je Stufe die Budgetzeile (`budget`).
 

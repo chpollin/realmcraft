@@ -26,6 +26,14 @@ The curated backward-looking provenance index of the project. Current specificat
 
 ## Entries
 
+### 28 November 2026, late campaign play with separate roles
+
+Three subagents handled research, rivals, and world narration in an isolated Hochland endgame scenario. The initial fixture set three milestones as reached and the streak of seasons with at least four clans to five. Three resolved seasons brought that streak to eight and ended the campaign with a victory. World events used the standard draw. The research commission yielded Winterfutter im Tragtuch. Assigning it spent two knowledge and the first autumn charged one food in upkeep. The campaign ended before the winter benefit could be observed.
+
+The herd choice removed three herds and added one food. Two continuations of the same pre-eclipse save used the same roll sequence. Interpreting the eclipse changed two council members' loyalty in opposite directions. Dismissing it reduced one member's loyalty and raised standing by one. Both branches ended in victory.
+
+The answered commission appeared again among open requests. The research agent withheld a second idea. The rival guide repeated its first exploration coordinate despite changes in map knowledge, while the rival agent varied its orders. The [CLI regression](../tests/acceptance/harness-turn.test.js) checks that answered commissions remain visible as history. The [exploration regression](../tests/unit/rival-exploration.test.js) checks ranking by projected map gaps and removes centres with no standard-radius gain. A research agent's empty proposal was refused by the existing schema. Standard play may leave a proposal unwritten.
+
 ### 28 November 2026, seasonal play and profile comparison
 
 In an isolated Hochland campaign with seed 48213, a single harness agent wrote a council contribution, three chronicles and a research proposal. The kernel accepted all five. The first spring's research commission led to a summer candidate, Die Heuleiter. The agent assigned the research and the technique became active in autumn. Edge recorded the herd decision. Loading the named summer save restored the candidate and kept autumn in the automatic backup. A revised labour assignment survived reloading the browser. Rivals and world events used standard resolution. The run exercised the effects of a live proposal and a restored plan. A human player's experience and a campaign with independently staffed rival and judge roles remain open.

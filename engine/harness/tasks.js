@@ -27,7 +27,7 @@ import { libraryFrom, resolveRef } from '../content/library.js';
 import { catalogueFor, orderContext, registry, slotCapacity } from '../core/orders.js';
 import { homeSettlement, isAlive, kern, maxKnownTier, peopleIds, settingsOf, settlementsOf } from '../core/state.js';
 import { RULES } from '../core/rules.js';
-import { distance, parseKey } from '../world/index.js';
+import { distance, key, parseKey, spiral } from '../world/index.js';
 import { calendarOf } from '../core/calendar.js';
 import { pathOfTags, pathsOf, pathsView } from '../core/pfade.js';
 import { researchCost } from '../core/research.js';
@@ -140,6 +140,29 @@ function nearTiles(view, pid) {
     .map((x) => x.k);
 }
 
+function explorationTargets(view, pid) {
+  const known = view.map.known[pid] ?? {};
+  const home = homeSettlement(view, pid);
+  const origin = home ? parseKey(home.tile) : null;
+  const stations = [...settlementsOf(view, pid), ...view.peoples[pid].units];
+  const reachable = new Set();
+  for (const station of stations) {
+    for (const { q, r } of spiral(parseKey(station.tile), RULES.exploreRange)) {
+      const tile = key(q, r);
+      if (Object.hasOwn(known, tile)) reachable.add(tile);
+    }
+  }
+  // Estimate the frontier using the people's own map. Terrain can change the actual reveal.
+  return [...reachable].map((tile) => {
+    const centre = parseKey(tile);
+    const unseen = spiral(centre, RULES.exploreRadius)
+      .filter(({ q, r }) => !Object.hasOwn(known, key(q, r))).length;
+    return { tile, unseen, distance: origin ? distance(origin, centre) : 0 };
+  }).filter(({ unseen }) => unseen > 0)
+    .sort((a, b) => b.unseen - a.unseen || a.distance - b.distance || (a.tile < b.tile ? -1 : 1))
+    .map(({ tile }) => ({ tile }));
+}
+
 function candidateParams(view, env, pid, type) {
   const p = view.peoples[pid];
   const own = settlementsOf(view, pid).map((x) => x.id);
@@ -147,7 +170,8 @@ function candidateParams(view, env, pid, type) {
   const cross = (a, key, b, key2) => a.flatMap((x) => b.map((y) => ({ [key]: x, [key2]: y })));
   switch (type) {
     case 'build': return cross(refs('bauwerk'), 'development', own, 'settlement');
-    case 'found': case 'explore': case 'road': case 'road.pave': case 'migrate': return nearTiles(view, pid).map((tile) => ({ tile }));
+    case 'explore': return explorationTargets(view, pid);
+    case 'found': case 'road': case 'road.pave': case 'migrate': return nearTiles(view, pid).map((tile) => ({ tile }));
     case 'institute': return refs('institution').map((development) => ({ development }));
     case 'research.assign': return [...p.developments.candidates.map((c) => c.ref), ...p.developments.research.map((r) => r.ref)].map((development) => ({ development }));
     case 'research.direct': {
@@ -281,7 +305,25 @@ function researchTask(state, env, library, pid, notes) {
   const { maxTier } = env.regeln.tuning;
   const open = openTier(people, { state: view, regeln: env.regeln, library, turn: state.turn });
   const reach = Math.min(maxTier, open + lim.aboveTier);
-  const developments = developmentsFor(view, envWithLibrary(env, library), pid);
+  const contextEnv = envWithLibrary(env, library);
+  const developments = developmentsFor(view, contextEnv, pid);
+  const answers = new Map();
+  for (const { ref } of [...people.developments.known, ...developments.research, ...developments.candidates]) {
+    const origin = contextEnv.entwicklung(ref)?.origin;
+    if (origin?.source !== 'agent' || !Number.isInteger(origin.request)) continue;
+    const refs = answers.get(origin.request) ?? new Set();
+    refs.add(ref);
+    answers.set(origin.request, refs);
+  }
+  const hasPaths = pathsOf(env).length > 0;
+  const requests = [];
+  const answeredRequests = [];
+  for (const request of people.developments.requests) {
+    const entry = hasPaths ? { ...request, pfad: request.pfad ?? pathOfTags(env, request.tags) } : request;
+    const refs = answers.get(request.turn);
+    if (refs) answeredRequests.push({ ...entry, answers: [...refs] });
+    else requests.push(entry);
+  }
   return envelope(state, env, 'research', pid, {
     read: viewReads(state, pid),
     context: {
@@ -292,8 +334,8 @@ function researchTask(state, env, library, pid, notes) {
       openTier: open,
       maxKnownTier: maxKnownTier(view, env, pid),
       tokens: people.tokens,
-      // With paths, every request names its path, so the agent proposes on it.
-      requests: pathsOf(env).length ? people.developments.requests.map((r) => ({ ...r, pfad: r.pfad ?? pathOfTags(env, r.tags) })) : people.developments.requests,
+      requests,
+      answeredRequests,
       pfade: pathsView(view, env, pid),
       candidates: people.developments.candidates.length,
       research: developments.research,

@@ -106,7 +106,7 @@ Reproduce a specific current case before implementing an old audit recommendatio
 
 ## Verification and acceptance
 
-- A two-season agent playtest exercised a research commission, acquisition, a browser event choice and independent continuation after loading. Rivals and world events used standard resolution. A complete campaign with separate live role agents and a human playtest remain open.
+- A two-season agent playtest exercised a research commission, acquisition, a browser event choice and independent continuation after loading. Rivals and world events used standard resolution. A separate-role playtest completed a prepared three-season endgame and two branches from the same save. A full-length run from ordinary founding and a human playtest remain open. See the [endgame record](journal.md#28-november-2026-late-campaign-play-with-separate-roles).
 - The Hochland comparison used the same seeds and season limit for the three player profiles. See the [journal](journal.md#28-november-2026-seasonal-play-and-profile-comparison). Diversity of live agent proposals needs separate evidence.
 - Keep the recovery layers exercised by the seasonal playtest. Revisit batching only if timed agent runs identify a bottleneck that can be removed within the existing player visibility boundaries.
 - Reproduce remaining M1/playtest criteria with fixture evidence and separate technical verification from human artistic and gameplay acceptance. [testing.md](testing.md) owns the quality gates and their current gaps.

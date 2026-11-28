@@ -162,6 +162,10 @@ describe('harness, a turn through the CLI with scripted agents', { timeout: T_LO
     const research = second.ingest.find((p) => p.proposalId.startsWith(`research.${c.player}.`));
     assert.equal(research.verdict, 'accepted', JSON.stringify(research));
     ref = 'kammweiden-wechsel@1';
+    const next = expectExit(c.run('tasks', '--agent', 'research'), [0]).json.tasks.find(t => t.people === c.player);
+    assert.deepEqual(next.context.requests, []);
+    assert.deepEqual(next.context.answeredRequests.map(r => [r.turn, r.pfad, r.answers]), [[0, PATH, [ref]]]);
+    assert.equal(c.state().peoples[c.player].developments.requests.length, 1);
     const row = c.view().derived[c.player].pfade.paths.find((p) => p.id === PATH);
     assert.ok(row.candidates.includes(ref), 'the achievement waits on its path');
     const rival = second.list.find((t) => t.agent === 'rival');
