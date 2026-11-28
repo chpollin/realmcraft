@@ -1,0 +1,7 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>RealmCraft | Realms</title><link rel="stylesheet" href="portal.css"></head>
+<body><header><a href="#auswahl">RealmCraft</a><button class="action" id="open">Portalverzeichnis</button></header>
+<main><section class="worlds" aria-label="Welten auswählen"><h2 class="gallery-title">Deine Realms</h2><div class="portals"></div><nav class="pager" aria-label="Portalgruppen"><button id="prev">← Zurück</button><span class="folio"></span><button id="next">Weitere →</button></nav></section>
+<section class="detail" aria-live="polite"><small id="location"></small><h1 tabindex="-1"></h1><p id="scene"></p><div id="actions"></div></section></main>
+<dialog aria-labelledby="archive-title"><form method="dialog"><h2 id="archive-title">Portalverzeichnis</h2><button aria-label="Schließen">×</button></form><label>Portale suchen<input id="query" type="search" placeholder="Name, Ort oder Rolle"></label><div class="matches"></div><p id="archive-status"></p></dialog>
+<script type="module" src="portal.js"></script></body></html>

@@ -257,3 +257,12 @@ Polish:
 ## Chat-workshop review, October 16, 2026
 
 The owner rejected the flat text-led start screen, then asked whether the subsequent relief-based studio still had redundant and generic AI-interface elements. Source review identified repeated instructions and an oversized unformed study. The owner then explicitly approved a compact pre-draft entry. It is implemented with replacement status feedback and the large studio gated on a loaded shared draft. The copy fallback, early questions and independent form route remain available. [frontend.md](frontend.md#chat-workshop-composition) describes the current composition; conversation quality and broader artistic acceptance remain in [plan.md](plan.md#current-ui-review).
+
+## Realm selection, 28 November 2026
+
+The following feedback concerns concept images and the first selection prototype. Artistic acceptance of the implemented screens is open.
+
+- The selected reference splits a view into multiple worlds and the chosen world's entry. The owner asked for real selectable portals, with a planet, district or social position as possible entry metaphors.
+- The owner found the software alternatives too text-heavy and the first titles vague: “unter den titel kann man sich nichts vorstellen.” The proposed entries name the playable role and open on a specific event.
+- The owner preferred the image of Treebeard, Neo and a people faced with giant locusts, then objected to extending the same woodcut treatment: “jedes protal muss ja einen komplett eigene stil haben.” The additional generated prints were withheld from the prototype. Independent art direction and interaction for every realm remain open.
+- The software developer cooperating with AI agents is one possible protagonist. A science-fiction society without AI must remain playable on its own terms. See the [portal prototype](design.md#realm-portal-prototype-28-november-2026).

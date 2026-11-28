@@ -217,3 +217,11 @@ The elevation section, after Humboldt's Naturgemälde of the Andes, orders the k
 ### Studio data and control correction
 
 The shared `studioModel` adapter derives display probes without changing the canonical order rows. It reads `target`, `modTotal`, current fingerprints and stale-roll issues from the kernel preview. Every studio view consumes that display copy. Order categories use `art`, target markers resolve `params.tile`, `params.settlement` and `params.unit` across all objects at a tile, and milestones use `erreicht`. Astrolabium also shows an H/N withdrawal seal for orders without a spatial target. SVG controls respond to Enter and Space, retain focus after rolls and withdrawal, and expose interactive roots as groups. These corrections preserve the existing composition and mechanics. They do not establish artistic acceptance.
+
+## Realm portal prototype, 28 November 2026
+
+The entrance at `spielbrett/portale/` explores the player's request for parallel realms. The owner accepted the illustrated selection beside a compact detail area and wanted the portals themselves to be selectable. Their feedback on role clarity, individual art direction and repeated styles is recorded in [playtests.md](playtests.md#realm-selection-28-november-2026).
+
+Each entry combines a role, a world and an unresolved situation. A planet, a district, a social position or a moment may provide the entrance. Several roles may belong to one world. The chronology belongs to an individual campaign. The visual and interaction language inside a realm is an open design task, with the shared entrance kept recognizable. The selected print of Fangorn, Neo and the swarm is a reference for those motifs. Repeating its treatment across the library was rejected.
+
+The prototype has authored branches and browser-local choice memory. The directory also links to the server's existing campaign list. A proposed harness integration would derive a portal's returning scene from what the player knows and the campaign records. Generating new rules and controls during play is a direction under discussion, beyond the current kernel contract. Test it on an unforeseen intention followed by a later decision in both chat and browser. Fictional franchise studies are local prototype material pending any publication decision.

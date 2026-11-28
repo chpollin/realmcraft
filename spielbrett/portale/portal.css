@@ -1,0 +1,505 @@
+@font-face {
+  font-family:Space;
+  src:url(/fonts/space-grotesk-latin.woff2)
+}
+* {
+  box-sizing:border-box
+}
+html {
+  color-scheme:dark;
+  background:#171421;
+  color:#faf2e9;
+  font:17px Space,system-ui,sans-serif
+}
+body {
+  margin:0
+}
+header {
+  height:72px;
+  padding:0 4vw;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  border-bottom:1px solid #474050
+}
+header a {
+  font: bold 30px Georgia;
+  color:inherit;
+  text-decoration:none
+}
+header span,small {
+  color:#d5c6c9
+}
+main {
+  display:grid;
+  grid-template-columns:minmax(0,1.85fr) minmax(280px,1fr);
+  min-height:calc(100svh - 72px)
+}
+.worlds {
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  display:grid;
+  align-items:center;
+  background:radial-gradient(ellipse at 48% 65%,#55405a 0%,#30273b 40%,#171421 77%)
+}
+.orbits {
+  position:absolute;
+  z-index:-1;
+  width:125%;
+  height:53%;
+  left:-10%;
+  top:31%;
+  border:1px solid #78657c;
+  border-radius:50%;
+  transform:rotate(-13deg)
+}
+.orbits:after {
+  content:"";
+  inset:7%;
+  position:absolute;
+  border:1px dashed #625366;
+  border-radius:50%
+}
+.portals {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:2.4%;
+  padding:5% 3% 10%
+}
+.portal {
+  width:29%;
+  background:none;
+  border:0;
+  color:#ddd0da;
+  text-align:center;
+  padding:0;
+  cursor:pointer;
+  font:inherit
+}
+.window {
+  width:100%;
+  aspect-ratio:.48;
+  display:block;
+  overflow:hidden;
+  border:2px solid #9a889a;
+  border-radius:52% 52% 38% 38% / 42% 42% 29% 29%;
+  background-image:url(worlds.webp);
+  background-size:300% 100%;
+  background-position:var(--position);
+  transition:transform .24s,border-color .24s;
+  box-shadow:0 16px 30px #12101988
+}
+.portal:nth-child(2) .window {
+  border-radius:50%
+}
+.portal:nth-child(3) .window {
+  border-radius:48% 48% 5% 5%
+}
+.portal strong {
+  display:block;
+  margin-top:18px;
+  font-weight:500
+}
+.portal[aria-pressed=true] .window {
+  transform:translateY(-8px);
+  border-color:#affbd1;
+  outline:2px solid #affbd1;
+  outline-offset:4px
+}
+.portal[aria-pressed=true] strong {
+  color:#affbd1;
+  text-decoration:underline;
+  text-underline-offset:6px
+}
+.detail {
+  padding:clamp(24px,4vw,75px);
+  align-self:center
+}
+h1 {
+  font:normal clamp(38px,4.8vw,80px)/1 Georgia;
+  margin:20px 0
+}
+p {
+  line-height:1.5;
+  color:#e1d5dc;
+  max-width:32ch
+}
+#actions {
+  display:grid;
+  gap:10px;
+  margin-top:32px
+}
+.action {
+  padding:12px 16px;
+  font:inherit;
+  text-align:left;
+  color:inherit;
+  background:none;
+  border:1px solid #766c7c;
+  border-radius:4px;
+  cursor:pointer;
+  text-decoration:none
+}
+.action:first-child {
+  background:#b6f6d3;
+  color:#171b1b;
+  border-color:transparent
+}
+.action:hover {
+  border-color:white
+}
+.portal:focus-visible,.action:focus-visible,header a:focus-visible {
+  outline:3px solid #ffd571;
+  outline-offset:4px
+}
+.entered .portals {
+  padding:6%;
+  height:100%
+}
+.entered .portal {
+  display:none
+}
+.entered .portal[aria-pressed=true] {
+  width:min(80%,380px);
+  display:block
+}
+.entered .window {
+  max-height:60svh;
+  aspect-ratio:.65;
+  transform:none!important
+}
+.entered .orbits {
+  opacity:.35
+}
+@media(max-width:720px) {
+  header {
+  height:54px
+}
+main {
+  display:block;
+  min-height:auto
+}
+.portals {
+  padding:36px 3% 22px
+}
+.window {
+  aspect-ratio:.57
+}
+.portal strong {
+  font-size:14px
+}
+.detail {
+  padding:22px 6vw 35px
+}
+h1 {
+  margin:10px 0
+}
+#actions {
+  margin-top:18px
+}
+.entered .window {
+  max-height:28svh;
+  aspect-ratio:.9
+}
+.entered .portals {
+  padding:20px
+}
+.entered .portal[aria-pressed=true] {
+  width:auto
+}
+
+}
+@media(prefers-reduced-motion:reduce) {
+  * {
+  transition:none!important
+}
+
+}
+
+.orbits {
+  display:none
+}
+.worlds {
+  background:radial-gradient(ellipse at 50% 55%,#37333f,#201e28 76%)
+}
+.window {
+  filter:saturate(.72);
+  box-shadow:none
+}
+.portal[aria-pressed=true] .window {
+  border-color:#f1eada;
+  outline:1px solid #b5b2a6;
+  outline-offset:4px;
+  filter:saturate(.94)
+}
+header .action {
+  padding:6px 12px;
+  background:transparent;
+  color:#eee;
+  border:1px solid #756c79
+}
+dialog {
+  width:min(470px,88vw);
+  max-height:80svh;
+  background:#201d28;
+  color:#fff;
+  border:1px solid #78717a;
+  padding:24px
+}
+dialog::backdrop {
+  background:#111018bd
+}
+dialog form {
+  display:flex;
+  justify-content:space-between;
+  align-items:center
+}
+dialog h2 {
+  margin:0;
+  font:normal 32px Georgia
+}
+dialog form button {
+  background:transparent;
+  color:white;
+  border:none;
+  font-size:28px;
+  cursor:pointer
+}
+dialog label {
+  display:grid;
+  gap:6px;
+  margin:22px 0
+}
+dialog input {
+  width:100%;
+  padding:10px;
+  font:inherit
+}
+dialog .matches {
+  display:grid;
+  gap:6px
+}
+.matches .action:first-child {
+  color:inherit;
+  background:transparent;
+  border:1px solid #766c7c
+}
+
+@media(max-width:420px) {
+  header {
+  gap:12px
+}
+header a {
+  font-size:24px
+}
+header .action {
+  font-size:14px
+}
+
+}
+
+.gallery-title {
+  position:absolute;
+  top:16px;
+  left:6%;
+  margin:0;
+  font:normal 22px Space,system-ui,sans-serif
+}
+.entered .gallery-title {
+  display:none
+}
+@media(max-width:720px) {
+  .portals {
+  padding-top:52px
+}
+.gallery-title {
+  top:10px;
+  font-size:18px
+}
+
+}
+
+
+.portal[hidden],.pager[hidden] {
+  display:none
+}
+
+.pager {
+  position:absolute;
+  bottom:5%;
+  left:5%;
+  right:5%;
+  display:flex;
+  justify-content:space-between;
+  align-items:center
+}
+
+.pager button {
+  background:#211e27;
+  color:inherit;
+  border:1px solid #79717b;
+  padding:8px 12px;
+  font:inherit;
+  cursor:pointer
+}
+
+.portal strong {
+  font-size:clamp(13px,1.3vw,20px)
+}
+
+.window {
+  position:relative;
+  display:grid;
+  place-items:center
+}
+
+.window::after {
+  content:attr(data-symbol);
+  font:normal clamp(24px,5vw,78px) Georgia;
+  letter-spacing:-.1em
+}
+
+body[data-world=fangorn].entered {
+  background:#242d22;
+  color:#f2ecd0
+}
+
+body[data-world=matrix].entered {
+  background:#07130f;
+  color:#c1f5ce;
+  font-family:Consolas,monospace
+}
+
+body[data-world=schwarm].entered {
+  background:#3c271a;
+  color:#ffdfa2
+}
+
+body.entered .worlds {
+  background:var(--ground,#20212a)
+}
+
+body.entered h1 {
+  font-family:var(--type,Georgia)
+}
+
+body.entered header {
+  background:#17151b;
+  color:#eee
+}
+
+body.entered .window {
+  border-radius:var(--cut,2px)
+}
+
+body.entered .detail {
+  border-top:3px solid var(--ink,#d3cfba)
+}
+
+.portal[data-id=matrix] .window {
+  border-radius:1px
+}
+
+.portal[data-id=schwarm] .window {
+  border-radius:45% 45% 0 0
+}
+
+.folio {
+  font-size:14px;
+  color:#dcd2ca
+}
+.entered #location,.entered #scene {
+  color:inherit
+}
+
+@media(max-width:720px) {
+  .pager {
+  position:static;
+  padding:0 6% 14px
+}
+.pager button {
+  font-size:14px
+}
+.gallery-title {
+  font-size:16px
+}
+.portal strong {
+  min-height:34px
+}
+
+}
+
+
+.entered[data-world=fangorn] .detail {
+  border:0;
+  padding-left:6%;
+  font-family:Georgia,serif
+}
+.entered[data-world=fangorn] #actions button {
+  background:transparent;
+  border:0;
+  border-bottom:1px solid #78846c;
+  color:#efe7cb;
+  border-radius:0
+}
+
+.entered[data-world=matrix] .detail {
+  background:#08130c;
+  border:1px solid #508264;
+  margin:4%;
+  padding:6%;
+  font-family:monospace
+}
+.entered[data-world=matrix] .action {
+  border-radius:0;
+  font-family:inherit
+}
+
+.entered[data-world=schwarm] .detail {
+  background:#f0c177;
+  color:#241d15;
+  padding:6%;
+  border-top:12px double #3b2b19
+}
+.entered[data-world=schwarm] h1 {
+  font-weight:bold
+}
+.entered[data-world=schwarm] #actions button {
+  color:#201b15;
+  background:transparent;
+  border:1px solid #4e341d
+}
+
+.entered[data-world=zug] .detail {
+  border-block:7px double #deccab
+}
+.entered[data-world=archiv] .detail {
+  transform:rotate(-1deg);
+  background:#573b31
+}
+.entered[data-world=flut] .detail {
+  border-left:8px double #9ccdc3
+}
+.entered[data-world=studio] .detail {
+  background:#282638;
+  border-left:3px solid #acd0af
+}
+.entered[data-world=nebel] h1 {
+  letter-spacing:.035em
+}
+.entered[data-world=buehne] h1 {
+  font-style:italic
+}
+.entered[data-world=mond] .detail {
+  border-block:1px dashed #8daac1
+}
+
+
+@media (max-width: 720px) {
+  .gallery-title, .pager button, .folio, #location, header .action {
+    font: 400 14px Space, system-ui, sans-serif;
+    color: #e0d8df;
+  }
+}
