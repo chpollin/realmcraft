@@ -1,46 +1,27 @@
 # RealmCraft
 
-RealmCraft is a turn-based open-world strategy game played through an AI harness chat and a companion browser board. You lead a people through the seasons of a generated hex world that grows as you explore it. There is no fixed technology tree. Research runs along paths per domain (food, community, military, craft, knowledge, magic), and the achievements on these paths grow out of what your people actually does: language-model agents propose achievements, events, council voices, rival moves and a chronicle, and a deterministic rules kernel checks every proposal against a power budget before it counts. Planning uses kernel previews, and victory comes from fulfilling your people's destiny.
+RealmCraft is a turn-based narrative simulation played in your AI harness. A *realm* is the world of one game. A *portal* gives you a situation in which to begin. You decide what to do in your own words. In the travelling theatre, for example, you have one afternoon before the guest show. Rehearse a cue and the dragon can improvise with the lead. Spend the afternoon repairing the lift and the troupe can stage an entrance through the floor.
 
-The specification and architecture live in [knowledge/](knowledge/INDEX.md). Current implementation limits and remaining work are in the [development plan](knowledge/plan.md).
+## Start a game
 
-## How it works
+Open the [portal gallery](https://chpollin.github.io/realmcraft/spielbrett/portale/#realms) and choose a situation, or select **Create a realm** to start with a sentence of your own. Copy the opening prompt into your AI harness. The browser shows the scene and the chat runs the game.
 
-- A deterministic rules kernel under `engine/` computes every value. `engine/cli.mjs` is the only writer of campaign state, and a journal hash chain makes edits outside the kernel detectable.
-- World packages under `welten/` hold generator, rules, paths, labels in German and English, and content. Hochland is the first world.
-- The game board under `spielbrett/` has a world map, an optional code-drawn community view for highlands, riverlands and drylands, a start screen, game menu, settings, rules reference, paths wheel, module views, event cards, synthesized audio and an English or German interface. Empty main/minor action slots open matching actions and targets; occupied slots open their planned order. Costs, availability and consequences come from the kernel preview.
-- The development server `serve.mjs` with the modules under `server/` serves the board, pushes live updates and offers campaign creation, saving and loading.
-- Claude Code is the game master. The command `/zug` runs a turn with subagents for world, research, council, rivals and chronicle, and judges check coherence, balance and narrative in the background.
+Your Realm Document records your decisions, their consequences and what remains open. To continue a portable game, choose **Game menu**, then **Open a Realm Document**, and copy the continuation prompt into your chat. GitHub Pages supports this handoff. A locally connected campaign can also show confirmed moves and mechanics in the browser.
 
-## Current scope
+## Run the local companion
 
-The interface follows a shared Weltenwerkstatt direction: warm charcoal, mineral text, restrained brass and code-drawn landscape marks. The chat workshop starts with a copy button, one changing status and a short process line. After a shared draft is published, it shows a layered landscape study, the community and supported choices. The independent form editor retains its schematic folio. Both routes lead to a separate actual-map preview. The board, council, research, rules, settings and saved-games surfaces share controls and typography. On phones, readable path buttons replace the scaled-down research wheel. [The frontend design contract](knowledge/frontend.md#art-direction-and-interaction-hierarchy) records the hierarchy and research basis.
-
-New game opens a shared chat workshop. Copy its starting prompt into the existing harness chat to develop the world, people and supported rules. Confirmed publications appear on the board, with open questions and unsupported rule ideas kept visible. Review the actual kernel map before explicitly starting. A separate manual draft and reversible map preview remain available. Landscape, way of life, strengths, council, neighbour and goal are explicit choices. Start creates an independent package and campaign and opens planning immediately. Existing campaigns and their saved plans remain available. The package/template start remains a separate option. The optional community view uses actual labour assignments and the campaign season; its visual season override is development-only. Open a campaign with `?campaign=<id>&ansicht=gemeinschaft` to try it. Authored realms open on their community. Template campaigns open on the map. In an authored riverland, a spring sowing decision and optional summer irrigation affect the autumn harvest. The private chronicle connects a free chat order with its outcome.
-
-The existing harness chat authors the shared draft, while the compiler validates its supported structured choices. No additional LLM service runs in the browser, and prose cannot invent executable mechanics. Authored worlds use the world map. A separate in-browser chat, rendering grammars beyond the canonical landscapes and spoken narration remain planned in [new-game-design.md](knowledge/new-game-design.md). Named saves are available in the game menu. The start screen opens each campaign’s saved games, including automatic backups. Agent rounds still use Claude Code, as described below. The board has no background agent service.
-
-The optional visualization studio at `/spielbrett/strom.html?campaign=<id>` offers Weltenstrom and three experimental alternatives through its tabs. Astrolabium groups planning into four spatial sectors, Naturgemälde uses a landscape cross-section, and Kräfte-Webstuhl arranges labour, resources and research as crossing threads. These render the same campaign through shared game controls. Their interaction coverage and open review findings are recorded in [the frontend contract](knowledge/frontend.md#visualization-prototypes). They do not define new kernel phases or additional mechanics.
-
-The local 0.2.0 candidate adds Season plan (P) with clan work, action budgets, reserved costs, economic forecasts, research and the previous season's own resource changes. An explicitly enabled temporary-root server can continue sealed seasons with kernel fallbacks for offline testing. The [offline playtest runbook](knowledge/operations.md#isolated-offline-playtest) describes its limits. Normal agent play still uses the existing harness.
-
-## Requirements
-
-Node 21 or later, and Claude Code for play with agents. There is no build step.
+Use Node 21 or later. From the repository root, run
 
 ```sh
 npm install
-```
-
-## Run
-
-```sh
 npm run serve
 ```
 
-Open `http://localhost:4173/`. The start screen offers a new game, the campaigns to continue, settings and the rules.
+Open [the local gallery](http://localhost:4173/). For the seasonal strategy campaign, open **Game menu** and choose **Simulation inspector**.
 
-## Play with Claude Code
+## Play a seasonal campaign with Claude Code
+
+In a seasonal campaign you lead a people through a generated hex world. You assign labour, explore, research and negotiate. The rules kernel calculates costs and consequences. Agents propose achievements, events and rival actions, and the kernel validates them before they enter the campaign.
 
 1. Start Claude Code in the repository.
 2. Open New game, copy its starting prompt into the existing harness chat, develop and review the shared draft, then explicitly start it on the board. Alternatively use the separate manual/template start, `/partie neu hochland 48213 bergnomaden hochland-1`, or in the terminal with `node engine/cli.mjs new hochland --seed 48213 --as bergnomaden --id hochland-1`.

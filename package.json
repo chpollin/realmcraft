@@ -2,7 +2,7 @@
   "name": "realmcraft",
   "version": "0.2.0",
   "private": true,
-  "description": "RealmCraft, a turn-based open-world strategy game with a deterministic rules kernel, world packages, an AI harness in Claude Code and a map-first browser board.",
+  "description": "A turn-based narrative simulation played in an AI harness with a browser companion and a local campaign rules kernel.",
   "type": "module",
   "scripts": {
     "serve": "node serve.mjs",

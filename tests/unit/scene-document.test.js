@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { activateRule, previewAction } from '../../engine/harness/scene-rules.js';
-import { sceneSections } from '../../spielbrett/portale/scene-document.js';
+import { composeDocument, sceneSections } from '../../spielbrett/portale/scene-document.js';
 
 test('the portable record keeps the chosen perspective, witness and remaining rule budget', () => {
   const receipt = {id:'field-visits', actionType:'visit-site', maxUses:1, version:1, examples:{available:0,exhausted:1}};
@@ -16,4 +16,20 @@ test('the portable record keeps the chosen perspective, witness and remaining ru
   const remaining = previewAction(state, {type:'visit-site'}).budgets[0].remaining;
   assert.ok(text.includes(remaining + ' of 1 uses remaining'));
   assert.ok(text.includes('date-confirmed'));
+});
+
+test('a portable theatre game records the preparation, remaining choices and completed plain finale', () => {
+  function documentAt(phase, preparation, performance = null) {
+    return composeDocument({ title: 'The Dragon Has Your Voice', scene: {
+      turns: [], theatre: { phase, preparation, performance }
+    } });
+  }
+  assert.match(documentAt('afternoon', null), /One afternoon remains/);
+  assert.match(documentAt('guest', 'rehearsal'), /lift still sticks.*improvise together or play a plain finale/);
+  assert.match(documentAt('guest', 'repair'), /had no rehearsal.*entrance through the floor or play a plain finale/);
+  for (const [preparation, record] of [['repair', 'crew repaired the lift'], ['rehearsal', 'rehearsed their cue']]) {
+    const completed = documentAt('complete', preparation, 'plain');
+    assert.ok(completed.includes(record));
+    assert.match(completed, /guest show has ended.*played the finale on the boards/);
+  }
 });

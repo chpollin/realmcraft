@@ -1,4 +1,24 @@
 // Render only the player's recorded scene. The portable document travels independently of its workshop.
+export function companyCallEntry({ phase, preparation, performance }) {
+  if (phase === 'opening') return 'Opening night. The last page is missing. The company has one afternoon together before Salt Hall.';
+  if (phase === 'afternoon') return 'One afternoon remains. Use it to rehearse the dragon’s cue with the lead or to repair the stage lift.';
+  const work = {
+    rehearsal: 'The dragon and the lead rehearsed their cue. The lift still sticks.',
+    repair: 'The crew repaired the lift. The dragon and the lead had no rehearsal.'
+  }[preparation];
+  if (!work) return '';
+  if (phase === 'guest') {
+    const prepared = preparation === 'rehearsal' ? 'improvise together' : 'stage an entrance through the floor';
+    return 'Salt Hall. ' + work + ' The company can ' + prepared + ' or play a plain finale on the boards.';
+  }
+  const finish = {
+    improvisation: 'The dragon and the lead improvised the finale.',
+    lift: 'The company used the lift for the entrance.',
+    plain: 'The company played the finale on the boards.'
+  }[performance];
+  return phase === 'complete' && finish ? 'The guest show has ended. ' + work + ' ' + finish : '';
+}
+
 export function sceneSections(scene) {
   if (!scene) return [];
   const parts = [];
@@ -23,8 +43,8 @@ export function sceneSections(scene) {
   if (scene.rules?.length) parts.push('## Source rule history', JSON.stringify(scene.rules, null, 2));
   if (scene.facts?.length) parts.push('## Established facts', scene.facts.join(', '));
   if (scene.theatre) {
-    const { phase, preparation, performance } = scene.theatre;
-    parts.push('## Company call book', 'Current phase: ' + phase + '. Preparation: ' + (preparation || 'none') + '. Finale: ' + (performance || 'still open') + '.');
+    parts.push('## Company call book', companyCallEntry(scene.theatre),
+      'Tour rules. Opening night is followed by one afternoon call and one guest show. Rehearsal gives the actors their shared cue for improvisation. Repair makes an entrance through the floor possible. Either takes the whole call. A plain finale is always available at the guest show.');
   }
   if (scene.ferry) {
     const ferry = scene.ferry;

@@ -42,6 +42,32 @@ test('a free portal intention reaches the matching workshop without resolving a 
   }
 });
 
+test('a cached gallery title and passage agree while the workshop is loading', async ({ page }) => {
+  const realm = realms.find(item => item.id === 'mond');
+  const title = 'Second shift on Ferry Nine';
+  const outcome = 'The operator heard the reply.';
+  await page.addInitScript(({ title, outcome }) => {
+    localStorage.setItem('realmcraft.portal.visit.mond', JSON.stringify({
+      workshop: 'test-workshop', scene: { title, turns: [{ outcome }] }
+    }));
+  }, { title, outcome });
+  await page.route('http://localhost:9876/**', async route => {
+    const path = new URL(route.request().url()).pathname;
+    if (path.startsWith('/api/')) return;
+    const asset = path.endsWith('/') ? path + 'index.html' : path;
+    return route.fulfill({ path: fileURLToPath(new URL('../..' + asset, import.meta.url)) });
+  });
+  await page.goto('http://localhost:9876/spielbrett/portale/#realms');
+  const card = page.locator('#portal-mond');
+  await expect(card).toHaveAccessibleDescription(outcome);
+  await expect(card).toHaveAccessibleName(title);
+  await page.getByRole('button', { name: /^Signal \(/ }).click();
+  await expect(card).toHaveAccessibleDescription(realm.playstyles.Signal);
+  await expect(card).toHaveAccessibleName(title);
+  await page.getByRole('button', { name: 'All realms', exact: true }).click();
+  await expect(card).toHaveAccessibleDescription(outcome);
+});
+
 test('the static portal copies an opening before or after the player writes a first move', async ({ page }) => {
   const apiRequests = [];
   await page.route('https://realmcraft.test/**', async route => {
@@ -150,5 +176,14 @@ test('the static portal copies an opening before or after the player writes a fi
   await copy.click();
   expect(await packet.inputValue()).toContain(JSON.stringify(intention));
   await expect(page.getByRole('link', { name: 'Open the companion board' })).toHaveCount(0);
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.evaluate(() => {
+    location.hash = 'realms';
+    location.hash = 'dragon';
+  });
+  await expect(page.getByRole('heading', { name: 'The Dragon Has Your Voice' })).toBeVisible();
+  expect(errors).toEqual([]);
   expect(apiRequests).toEqual([]);
 });

@@ -432,6 +432,8 @@ window.addEventListener('hashchange', event => {
     if (!galleryHash(next)) window.scrollTo(0, 0);
   };
   if (crossing) {
+    // Skipping deliberately rejects ready even though the next navigation succeeds.
+    crossing.transition.ready.catch(() => {});
     crossing.transition.skipTransition();
     crossing.clear();
     crossing = null;

@@ -227,4 +227,4 @@ The owner settled the open questions for M1 as follows. Each can be revised by t
 
 - Date 2026-11-28, qualifies D10 for campaign-local rules.
 - The harness may activate a declarative rule during play once the kernel checks a blocked case and a permitted case. The first supported condition requires a witnessed fact before a named action can succeed. Rule history lives in the campaign and travels with its named saves.
-- GitHub Pages provides the portal and opening handoff. The existing game chat and the local campaign kernel run the ensuing turns.
+- GitHub Pages provides the portal and opening handoff. The player continues in the existing game chat. For a bound local campaign the kernel checks and records the turns. Portable play continues from the Realm Document in chat.

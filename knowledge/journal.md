@@ -26,6 +26,10 @@ The curated backward-looking provenance index of the project. Current specificat
 
 ## Entries
 
+### 28 November 2026, portal and campaign entry review
+
+The gallery opens with Ways to play. The seasonal inspector chooses the community view for authored campaigns and the map for templates. The review corrected the corresponding instructions after checking the gallery selector and the community view. The [theatre regression](testing.md#portal-and-portable-save-coverage) now documents how spending the same afternoon differently changes the guest performance.
+
 ### 28 November 2026, independent games in one research portal
 
 In two isolated games of Three Copies of Tuesday, the director registered two competing predictions while the instrument technician investigated the clock setting after a battery change. Each resumed from a named save. A fresh agent received only the [director's browser export](../research-artefacts/handoffs/lab-blind-predictions.md) and asked to open Site B under blinding and check its power record. The portable copy continued to that decision. Both local records still exported the same bytes as before.

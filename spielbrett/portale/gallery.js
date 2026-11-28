@@ -3,8 +3,9 @@ import { matchesAffinity, affinityGroups, affinityPassage } from './playstyles.j
 
 export function mountGallery({ realms, enter, button, picture }) {
   const find = selector => document.querySelector(selector);
+  const gallery = find('.portals');
   realms.forEach((realm,i) => {
-    const portal = button('',find('.portals'),()=>enter(i));
+    const portal = button('',gallery,()=>enter(i));
     portal.className = 'portal';
     portal.id = 'portal-' + realm.id;
     const art = document.createElement('span');
@@ -12,12 +13,9 @@ export function mountGallery({ realms, enter, button, picture }) {
     art.setAttribute('aria-hidden','true');
     picture(art,realm);
     const title = document.createElement('strong');
-    title.textContent = realm.name;
     const detail = document.createElement('span');
     detail.className = 'portal-detail';
-    detail.textContent = realm.opening;
     detail.id = 'detail-' + realm.id;
-    portal.setAttribute('aria-label',realm.name);
     portal.setAttribute('aria-describedby',detail.id);
     const caption = document.createElement('span');
     caption.className = 'caption';
@@ -27,13 +25,7 @@ export function mountGallery({ realms, enter, button, picture }) {
 
   const lens = find('#lens');
   const affinities = find('#affinities');
-  const gallery = find('.portals');
-
   let currentAffinity = '';
-
-  function galleryPassage(realm) {
-    return affinityPassage(realm, lens.value, currentAffinity) ?? overviewPassage(realm);
-  }
 
   function bringForward(dimension, affinity) {
     currentAffinity = affinity;
@@ -44,17 +36,12 @@ export function mountGallery({ realms, enter, button, picture }) {
     for (const realm of ordered) {
       const portal = document.getElementById('portal-' + realm.id);
       portal.classList.toggle('related', Boolean(affinity && matchesAffinity(realm, dimension, affinity)));
-      find('#detail-' + realm.id).textContent = galleryPassage(realm);
+      updateCaption(realm, portal);
       gallery.append(portal);
     }
     for (const choice of affinities.querySelectorAll('button')) {
       choice.setAttribute('aria-pressed', String(choice.dataset.affinity === affinity));
     }
-  }
-
-  function overviewPassage(realm) {
-    const record = visit(realm.id);
-    return record.scene || record.portable ? visitPassage(realm, record) : realm.opening;
   }
 
   function compareRealms() {
@@ -83,12 +70,14 @@ export function mountGallery({ realms, enter, button, picture }) {
   lens.onchange = compareRealms;
   compareRealms();
 
-  function updateCaption(realm) {
-    const label = visitTitle(realm, visit(realm.id));
-    const portal = find('#portal-' + realm.id);
+  function updateCaption(realm, portal = document.getElementById('portal-' + realm.id)) {
+    const record = visit(realm.id);
+    const label = visitTitle(realm, record);
+    const passage = affinityPassage(realm, lens.value, currentAffinity)
+      ?? (record.scene || record.portable ? visitPassage(realm, record) : realm.opening);
     portal.querySelector('strong').textContent = label;
-    portal.setAttribute('aria-label',label);
-    find('#detail-' + realm.id).textContent = galleryPassage(realm);
+    portal.setAttribute('aria-label', label);
+    portal.querySelector('.portal-detail').textContent = passage;
   }
   return { updateCaption };
 }
