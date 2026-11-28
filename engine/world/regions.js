@@ -5,7 +5,7 @@
 // chunk window around a tile therefore finds the globally nearest seed, which
 // makes region ids exact and independent of generation order.
 
-import { key, distance } from './hex.js';
+import { key, distance, MAX_TILE_COORDINATE, REGION_KEY_PATTERN } from './hex.js';
 import { hashSeed, makeRng } from './rng.js';
 import { terrainAt, seedContext } from './terrain.js';
 
@@ -19,10 +19,13 @@ export function regionId(cq, cr, i) {
   return `${cq}:${cr}:${i}`;
 }
 
-function parseRegionId(id) {
-  const parts = String(id).split(':').map(Number);
-  if (parts.length !== 3 || parts.some((n) => !Number.isInteger(n))) return null;
-  return { cq: parts[0], cr: parts[1], i: parts[2] };
+const regionKey = new RegExp(REGION_KEY_PATTERN);
+function parseRegionId(id, size) {
+  if (typeof id !== 'string' || !regionKey.test(id)) return null;
+  const [cq, cr, i] = id.split(':').map(Number);
+  const limit = Math.ceil(MAX_TILE_COORDINATE / size) + WINDOW;
+  if (Math.abs(cq) > limit || Math.abs(cr) > limit || !Number.isSafeInteger(i)) return null;
+  return { cq, cr, i };
 }
 
 /** Seed points of one chunk: [{ id, q, r }], cached per seed context. */
@@ -97,9 +100,9 @@ export function regionName(seed, pack, id) {
 
 /** Light summary stored in world.regions when a region is first touched. */
 export function regionSummary(seed, pack, id) {
-  const p = parseRegionId(id);
-  if (!p) return null;
   const size = chunkSizeOf(pack);
+  const p = parseRegionId(id, size);
+  if (!p) return null;
   const s = chunkSeeds(seedContext(seed, pack), p.cq, p.cr, size)[p.i];
   if (!s) return null;
   return { id, name: regionName(seed, pack, id), centre: { q: s.q, r: s.r } };
@@ -107,11 +110,10 @@ export function regionSummary(seed, pack, id) {
 
 // Full membership of a region: only the 5x5 chunk window around its seed can
 // hold member tiles (see the header), so the scan is bounded and pure.
-function regionDetails(seed, pack, id) {
+function regionDetails(seed, pack, id, p) {
   const ctx = seedContext(seed, pack);
   let d = ctx.regionDetails.get(id);
   if (d) return d;
-  const p = parseRegionId(id);
   const size = chunkSizeOf(pack);
   const members = [];
   for (let a = p.cq - WINDOW; a <= p.cq + WINDOW; a++) {
@@ -158,9 +160,11 @@ export function regionOf(world, q, r) {
  * as the map is explored.
  */
 export function regionInfo(world, id) {
+  const p = parseRegionId(id, world.chunkSize);
+  if (!p) return null;
   const summary = (Object.hasOwn(world.regions, id) && world.regions[id]) || regionSummary(world.seed, world.pack, id);
   if (!summary) return null;
-  const { members, dominantTerrain } = regionDetails(world.seed, world.pack, id);
+  const { members, dominantTerrain } = regionDetails(world.seed, world.pack, id, p);
   const size = world.chunkSize;
   const tiles = members
     .filter((m) => world.chunks[key(Math.floor(m.q / size), Math.floor(m.r / size))])

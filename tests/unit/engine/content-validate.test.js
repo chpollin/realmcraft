@@ -33,7 +33,7 @@ function minimalPack() {
   const regeln = structuredClone(corpus.regeln);
   for (const t of regeln.peopleTemplates) t.lebensweise = 'wanderhirten@1';
   return {
-    welt: { id: 'korpus', name: 'Korpus', version: '0.1.0', generation: {}, terrains: corpus.welt.terrains, resources: corpus.welt.resources, start: {}, names: {} },
+    welt: { id: 'korpus', name: 'Korpus', version: '0.1.0', generation: { chunkSize: 16 }, terrains: corpus.welt.terrains, resources: corpus.welt.resources, start: {}, names: {} },
     regeln,
     labels: { ...head('realmcraft-labels'), locale: 'de', labels: { 'view.lage': 'Lage', 'view.rat': 'Rat' } },
     style: { ...head('realmcraft-style'), image: { base: 'Aquarell', negative: '' }, imageTypes: {}, accents: {} },
@@ -48,6 +48,14 @@ test('a minimal world package validates without issues', () => {
   // World content is judged against an empty people: Überdauern then needs
   // 41 points (four clans from zero), outside the corpus band.
   assert.deepEqual(at(validateWorldPackage(minimalPack(), { destinyBand: corpus.destinyBand })), [['content.destiny_band', '/bestimmungen/items/0']]);
+});
+
+test('world package: invalid chunk sizes fail at import', () => {
+  const pack = minimalPack();
+  for (const generation of [null, {}, { chunkSize: 0 }, { chunkSize: 65 }]) {
+    pack.welt.generation = generation;
+    assert.ok(validateWorldPackage(pack).some(i => i.path === '/welt/generation/chunkSize'));
+  }
 });
 
 test('world package: missing welt key, missing label, foreign file, broken template', () => {

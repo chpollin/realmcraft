@@ -70,7 +70,7 @@ const involves = (x, pid) => x.a === pid || x.b === pid;
 
 // A slice change is logged as a list insertion or removal on the campaign. It
 // is visible only to the peoples party to it; bookkeeping without a party
-// (ledger creation, sequence counter) reaches no projection, because record()
+// (ledger creation) reaches no projection, because record()
 // would otherwise show every entry without a people to all and so tell any
 // people that and how often others trade.
 function logGlobal(tc, kind, field, before, after, reason, people = []) {
@@ -84,13 +84,6 @@ function liveSlice(tc) {
     logGlobal(tc, 'trade.slice', 'created', null, true, 'the trade ledger is opened');
   }
   return tc.state.modules.handel;
-}
-
-function nextSeq(tc, slice) {
-  const before = slice.seq;
-  slice.seq += 1;
-  logGlobal(tc, 'trade.seq', 'seq', before, slice.seq, 'sequence number for trade ids');
-  return slice.seq;
 }
 
 function openOffer(ox, id) {
@@ -121,7 +114,8 @@ const ORDERS = {
     resolve(tc, ox, o) {
       const slice = liveSlice(tc);
       const { partner, give, get, seasons } = o.params;
-      const offer = { id: `of-${tc.turn}-${nextSeq(tc, slice)}`, from: ox.pid, to: partner, give: { ...give }, get: { ...get }, seasons, expiresAt: tc.turn + 1 };
+      // Order position is unique within this people's sealed turn, including during preview.
+      const offer = { id: `of-${tc.turn}-${ox.pid}-${ox.path.split('/').at(-1)}`, from: ox.pid, to: partner, give: { ...give }, get: { ...get }, seasons, expiresAt: tc.turn + 1 };
       slice.offers.push(offer);
       logGlobal(tc, 'trade.offer', 'offers', null, offer, `order ${o.id}: ${ox.pid} offers ${partner} a trade for ${seasons} season(s)`, [ox.pid, partner]);
       setPeople(tc, ox.pid, 'modules.handel.offersMade', (tc.state.peoples[ox.pid].modules.handel?.offersMade ?? 0) + 1, `order ${o.id}: offer made`, { kind: 'trade.offer' });
@@ -149,7 +143,7 @@ const ORDERS = {
       const [offer] = slice.offers.splice(at, 1);
       logGlobal(tc, 'trade.offer-closed', 'offers', offer, null, `order ${o.id}: the offer is accepted`, [offer.from, offer.to]);
       const contract = {
-        id: `ct-${tc.turn}-${nextSeq(tc, slice)}`, a: offer.from, b: offer.to, aGives: offer.give, bGives: offer.get,
+        id: `ct-for-${offer.id}`, a: offer.from, b: offer.to, aGives: offer.give, bGives: offer.get,
         from: tc.turn + 1, until: tc.turn + offer.seasons,
       };
       slice.contracts.push(contract);

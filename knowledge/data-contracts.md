@@ -50,7 +50,7 @@ Files without a schema of their own are `world.lock.json`, `log/journal.json` (h
 
 ## Campaign state
 
-The state holds references to world content and the mutable part of the map. Generated tiles are a function of `map.seed` and the pinned package and are never stored. Tile keys use the canonical q,r integer syntax and the shared inclusive technical range in engine/world/hex.js, floor(MAX_SAFE_INTEGER / 4) minus a neighbourhood reserve. Schema and runtime checks use the same bounded pattern before proposal-derived geometry. Numeric region-id bounds and pathological world-package chunk sizes require separate validation.
+The state holds references to world content and the mutable part of the map. Generated tiles are a function of `map.seed` and the pinned package and are never stored. Tile keys use the canonical q,r integer syntax and the shared inclusive technical range in engine/world/hex.js, floor(MAX_SAFE_INTEGER / 4) minus a neighbourhood reserve. Schema and runtime checks use the same bounded pattern before proposal-derived geometry. A region lookup checks canonical chunk coordinates against the world scale before scanning membership. World packages accept integer chunk sizes from 1 to 64 tiles per side. Hochland uses 16.
 
 - Envelope. `format`, `version`, `rulesVersion`, `campaign { id, world { id, version, hash }, player }`, `rev`, `turn`, `phase` (`planning`, `resolving`, `agents`), `rng { algo: sfc32, s }`, `status` (`playing` or `ended`) and `result`. Optional `settings { difficulty, language }` carries the campaign difficulty and narrative language, with defaults from `settingsOf()` for older campaigns.
 - `map`. `seed`, `packId`, `control` by region id (`cq:cr:i`), `settlements` with tile, region, kind and buildings, `known` per people and tile (`seen` or `visible`) and `features` per tile, at most one each.
@@ -166,9 +166,11 @@ The campaign index keeps format realmcraft-campaigns and version 1. Offline rese
 
 Issues carry machine-readable `params`, with `params.reason` for a concrete refusal under a generic code. `engine/core/issues.js` normalizes flat parameter values, and the board resolves `issue.<code>.<reason>` before `issue.<code>`. English `message` remains available to logs and agents.
 
-## Gaps known on main
+## Trade references
 
-- Newly issued trade offers and contracts encode the shared ledger counter in `of-<turn>-<seq>` and `ct-<turn>-<seq>`. Filtering foreign offers from the projection does not remove the inference available from gaps in a player-visible identifier. Identifier privacy remains open.
+A new trade offer identifies the season, the offering people and the order position in their sealed draft. Acceptance derives its contract reference from that offer. Activity between other peoples leaves the reference unchanged. Existing offers and contracts retain their recorded identifiers, including in restored saves.
+
+## Gaps known on main
 - The journal chain is tamper-evident only, `replay` is the full proof.
 
 Further work is routed through [plan.md](plan.md).

@@ -2,7 +2,7 @@
 // $defs it needs (bundle below), because $ref resolves only against the root
 // and the interpreter knows no cross-document references.
 
-import { TILE_KEY_PATTERN } from '../world/hex.js';
+import { REGION_KEY_PATTERN, TILE_KEY_PATTERN } from '../world/hex.js';
 
 export const PATTERNS = Object.freeze({
   id: '^[a-z][a-z0-9-]{1,40}$',
@@ -14,7 +14,7 @@ export const PATTERNS = Object.freeze({
   // engine/world/hex.js key(): "q,r", negative ints, never "-0".
   tile: TILE_KEY_PATTERN,
   // engine/world/regions.js regionId(): "cq:cr:i".
-  region: '^(0|-?[1-9][0-9]*):(0|-?[1-9][0-9]*):(0|[1-9][0-9]*)$',
+  region: REGION_KEY_PATTERN,
   order: '^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)?$',
   // Probe ids name turn, people and subject: "T6:schar:o2" for the probe of
   // order o2, "T6:schar:event" for the world-event roll of that people. The

@@ -17,7 +17,6 @@ import { knownRegions, regionAt } from '../core/map.js';
 import { isTileKey as isTile, regionInfo } from '../world/index.js';
 
 const MAX_WITHDRAWAL = 3;
-const isRegion = (v) => typeof v === 'string' && /^(0|-?[1-9][0-9]*):(0|-?[1-9][0-9]*):(0|[1-9][0-9]*)$/.test(v);
 const sliceOf = (people) => people.modules?.magie ?? { withdrawal: {}, uses: {} };
 const targetIssue = (ox, reason, msg, params = {}) => [issue('target', `${ox.path}/params`, msg, { params: { reason, ...params } })];
 
@@ -41,7 +40,7 @@ function resolveTarget(ox, kind, raw) {
       return { value: { tile: raw, region: regionAt(world, raw) } };
     case 'region':
       if (isTile(raw) && Object.hasOwn(known, raw)) return { value: { region: regionAt(world, raw) } };
-      if (isRegion(raw) && regionInfo(world, raw) && knownRegions(state, world, pid).includes(raw)) return { value: { region: raw } };
+      if (typeof raw === 'string' && knownRegions(state, world, pid).includes(raw) && regionInfo(world, raw)) return { value: { region: raw } };
       return { problem: 'target must be a region id or a tile of a region the people knows', reason: 'unknown-region' };
     case 'people':
       if (typeof raw !== 'string' || raw === pid || !state.peoples[raw]) return { problem: 'target must be another people', reason: 'not-other-people' };

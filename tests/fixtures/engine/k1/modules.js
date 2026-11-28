@@ -75,8 +75,8 @@ export function runGlobal(tc) {
  * with a made-up outcome of `band`. Costs are not paid here (the kernel does
  * that in turn.js); they are returned in plan.costs.
  */
-export function resolveOrder(state, env, pid, def, params, band = 'success', { id = 'o1', tc = contextOf(state, env) } = {}) {
-  const ox = { ...orderContext(state, env, pid), path: '/orders/0' };
+export function resolveOrder(state, env, pid, def, params, band = 'success', { id = 'o1', index = 0, tc = contextOf(state, env) } = {}) {
+  const ox = { ...orderContext(state, env, pid), path: `/orders/${index}` };
   const order = { id, type: 'test', params };
   const errors = def.check(ox, order);
   if (errors.length) return { tc, ox, order, errors, plan: null };

@@ -3,8 +3,8 @@
 // generated in any order and a stored world can be regenerated or extended
 // after a JSON round trip.
 
-import { key } from './hex.js';
-import { compilePack } from './pack.js';
+import { key, MAX_TILE_COORDINATE } from './hex.js';
+import { compilePack, validChunkSize } from './pack.js';
 import { terrainAt, seedContext } from './terrain.js';
 import { candidateSeeds, nearestSeed, regionSummary } from './regions.js';
 
@@ -44,6 +44,9 @@ function chunkKeys(cq, cr, size) {
 /** Generates all tiles of a chunk once (idempotent); returns its tile keys. */
 export function ensureChunk(world, cq, cr) {
   const size = world.chunkSize;
+  if (!validChunkSize(size) || size !== world.pack.generation.chunkSize) throw new RangeError('invalid stored chunk size');
+  const limit = Math.ceil(MAX_TILE_COORDINATE / size);
+  if (![cq, cr].every(n => Number.isSafeInteger(n) && Math.abs(n) <= limit)) throw new RangeError('chunk outside map bounds');
   const ck = key(cq, cr);
   if (world.chunks[ck]) return chunkKeys(cq, cr, size);
   const { seed, pack } = world;

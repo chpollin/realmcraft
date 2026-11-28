@@ -2,6 +2,12 @@
 // once per pack object, and keeps per-seed caches beside it. The caches hold
 // only values derived purely from (seed, pack), so they never influence results.
 
+// Region membership scans a five-by-five chunk window. Cap the work per chunk.
+export const MAX_CHUNK_SIZE = 64;
+export function validChunkSize(size) {
+  return Number.isInteger(size) && size >= 1 && size <= MAX_CHUNK_SIZE;
+}
+
 const compiled = new WeakMap();
 
 // Classification bounds may name a generation parameter ("seaLevel") instead of
@@ -26,6 +32,7 @@ export function compilePack(pack) {
     throw new Error('world pack: generation and terrains are required');
   }
   const gen = pack.generation;
+  if (!validChunkSize(gen.chunkSize)) throw new RangeError(`world pack: chunkSize must be 1 to ${MAX_CHUNK_SIZE}`);
   const terrains = new Map(pack.terrains.map((t) => [t.id, t]));
   const rules = gen.classification.map((rule) => {
     if (!terrains.has(rule.terrain)) throw new Error(`world pack: rule names unknown terrain "${rule.terrain}"`);

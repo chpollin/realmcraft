@@ -147,19 +147,21 @@ test('trade.offer check rejects every bad parameter', () => {
   assert.ok(errors(checkOrders(far, env, PLAYER, offerOrder()).issues).some((i) => i.code === 'handel.no_route'));
 });
 
-test('trade.offer resolves into the global ledger with a numbered id, visible to both peoples', () => {
+test('trade.offer resolves into the global ledger with an order-bound id, visible to both peoples', () => {
   const { tc, errors: e } = resolveOrder(traders, env, PLAYER, handel.orders['trade.offer'], offerOrder()[0].params);
   assert.deepEqual(e, []);
-  assert.deepEqual(slice(tc.state).offers, [{ id: 'of-0-1', from: PLAYER, to: PARTNER, give: { herden: 2 }, get: { nahrung: 2 }, seasons: 3, expiresAt: 1 }]);
-  assert.equal(slice(tc.state).seq, 1);
+  assert.deepEqual(slice(tc.state).offers, [{ id: `of-0-${PLAYER}-0`, from: PLAYER, to: PARTNER, give: { herden: 2 }, get: { nahrung: 2 }, seasons: 3, expiresAt: 1 }]);
+  const hiddenTrade = withSlice(traders, { seq: 14, offers: [offer({ from: PARTNER, to: RIVAL })] });
+  const alternate = resolveOrder(hiddenTrade, env, PLAYER, handel.orders['trade.offer'], offerOrder()[0].params);
+  assert.deepEqual(handel.hooks.project(alternate.tc.state, env, PLAYER, {}), handel.hooks.project(tc.state, env, PLAYER, {}));
   assert.equal(tc.state.peoples[PLAYER].modules.handel.offersMade, 1);
   const entry = tc.log.find((x) => x.kind === 'trade.offer');
   assert.deepEqual(entry.target, { kind: 'campaign', id: 'm-1' });
   assert.deepEqual(entry.visibleTo, [PARTNER, PLAYER].sort());
   assert.deepEqual(uncoveredPaths(tc, PLAYER), []);
-  const second = resolveOrder(traders, env, PLAYER, handel.orders['trade.offer'], offerOrder()[0].params, 'success', { id: 'o2', tc });
+  const second = resolveOrder(traders, env, PLAYER, handel.orders['trade.offer'], offerOrder()[0].params, 'success', { id: 'o2', index: 1, tc });
   assert.deepEqual(second.errors, []);
-  assert.deepEqual(slice(tc.state).offers.map((x) => x.id), ['of-0-1', 'of-0-2']);
+  assert.deepEqual(slice(tc.state).offers.map((x) => x.id), [`of-0-${PLAYER}-0`, `of-0-${PLAYER}-1`]);
 });
 
 const offered = withSlice(atTurn(traders, 1), { offers: [offer()], seq: 1 });
@@ -179,7 +181,7 @@ test('trade.accept makes a contract from the next season for the offered term an
   const { tc, errors: e } = resolveOrder(offered, env, PARTNER, handel.orders['trade.accept'], { offer: 'of-0-1' });
   assert.deepEqual(e, []);
   assert.deepEqual(slice(tc.state).offers, []);
-  assert.deepEqual(slice(tc.state).contracts, [{ id: 'ct-1-2', a: PLAYER, b: PARTNER, aGives: { herden: 2 }, bGives: { nahrung: 2 }, from: 2, until: 4 }]);
+  assert.deepEqual(slice(tc.state).contracts, [{ id: 'ct-for-of-0-1', a: PLAYER, b: PARTNER, aGives: { herden: 2 }, bGives: { nahrung: 2 }, from: 2, until: 4 }]);
   assert.equal(res(tc.state, PARTNER, 'nahrung'), 8, 'nothing is delivered in the season of acceptance');
   assert.ok(tc.log.every((x) => x.kind !== 'trade.delivery'));
 });
@@ -201,7 +203,7 @@ test('offer, accept and execution through full seasons: the contract delivers fr
   const mine = (list) => list.filter((x) => x.from === PLAYER || x.a === PLAYER);
   assert.equal(mine(slice(s).offers).length, 1);
   const id = mine(slice(s).offers)[0].id;
-  assert.match(id, /^of-0-\d+$/);
+  assert.equal(id, `of-0-${PLAYER}-0`);
   const acceptDraft = { ...emptyDraft(s, PARTNER), orders: [{ id: 'a1', type: 'trade.accept', params: { offer: id } }] };
   r = season(s, env, { [PLAYER]: rolledDraft(s, env, PLAYER, []), [PARTNER]: acceptDraft });
   s = r.state;
@@ -427,8 +429,7 @@ test('on a projection the offer check reads partner activity and home from the p
 test('fog: trade bookkeeping reaches no projection and a trade only the peoples party to it', () => {
   const { tc } = resolveOrder(traders, env, PLAYER, handel.orders['trade.offer'], offerOrder()[0].params);
   const seq = tc.log.filter((e) => e.kind === 'trade.seq');
-  assert.ok(seq.length > 0);
-  assert.ok(seq.every((e) => e.visibleTo.length === 0), 'the sequence counter is visible to nobody');
+  assert.equal(seq.length, 0, 'new IDs need no global counter');
   assert.deepEqual(tc.log.find((e) => e.kind === 'trade.slice')?.visibleTo ?? [], [], 'ledger creation is visible to nobody');
   for (const pid of [RIVAL, PARTNER, PLAYER]) {
     const kinds = projectEvents(tc.log, pid).map((e) => e.kind);

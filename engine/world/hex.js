@@ -5,7 +5,7 @@
 // The largest hex distance between signed coordinates is 4 * bound. Leave 64
 // tiles of headroom: the default 16-tile chunks scan two neighbouring chunks
 // twice in regionDetails/candidateSeeds; path searches also stop at radius 64.
-// Pathological world-pack chunk sizes need their own package validation.
+// Chunk generation separately bounds the size of each scan.
 export const MAX_TILE_COORDINATE = Math.floor(Number.MAX_SAFE_INTEGER / 4) - 64;
 
 // JSON Schema and runtime checks share the same inclusive integer range.
@@ -24,6 +24,7 @@ function coordinatePattern(max) {
 const COORDINATE_PATTERN = coordinatePattern(MAX_TILE_COORDINATE);
 // Unlike $ alone, this end check also rejects a trailing line break.
 export const TILE_KEY_PATTERN = `^${COORDINATE_PATTERN},${COORDINATE_PATTERN}(?![\\s\\S])$`;
+export const REGION_KEY_PATTERN = `^${COORDINATE_PATTERN}:${COORDINATE_PATTERN}:(?:0|[1-9][0-9]{0,15})(?![\\s\\S])$`;
 const TILE_KEY = new RegExp(TILE_KEY_PATTERN);
 
 export function isTileKey(value) {

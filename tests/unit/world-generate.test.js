@@ -38,6 +38,16 @@ test('world: createWorld returns a plain JSON-serialisable world', () => {
   assert.throws(() => createWorld({ seed: {}, pack }), TypeError);
 });
 
+test('world: pack and region bounds are checked before geometry', () => {
+  for (const chunkSize of [0, -1, 1.5, 65]) {
+    assert.throws(() => createWorld({ seed: 42, pack: { ...pack, generation: { ...pack.generation, chunkSize } } }), /chunkSize/);
+  }
+  const world = createWorld({ seed: 42, pack });
+  for (const id of ['1000000000000000:0:0', '0:1e3:0', '0:0:-1', '0:0:0\n']) assert.equal(regionInfo(world, id), null);
+  assert.throws(() => ensureChunk(world, Number.MAX_SAFE_INTEGER, 0), /outside map bounds/);
+  assert.deepEqual(world.chunks, {});
+});
+
 test('world: chunkOf floors negative coordinates', () => {
   assert.deepEqual(chunkOf(0, 0, 16), { cq: 0, cr: 0 });
   assert.deepEqual(chunkOf(15, 16, 16), { cq: 0, cr: 1 });
