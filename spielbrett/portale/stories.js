@@ -1,326 +1,245 @@
 export const realms = [
   {
-    "id": "fangorn",
-    "name": "Baumbart in Fangorn",
-    "time": "Der Herr der Ringe",
-    "teaser": "Als Baumbart erkennst du im frisch geschlagenen Holz einen Baum, dessen Namen nur noch du kennst.",
-    "scene": "Die Hobbits berichten von weiteren Äxten im Süden. Die Ents wollen erst hören, wessen Baum gefallen ist.",
+    "id": "rootwitness",
+    "name": "The Root Witness",
+    "time": "The alder remembers",
+    "teaser": "You keep the valley’s flood oaths. A felled alder has exposed a red knot beneath the western causeway.",
+    "scene": "You are the oldest alder on the bank. At sundown the council will open the floodgate. You recognise the red knot: someone promised the land on the far bank would stay dry.",
     "choices": [
       [
-        "Den Namen im Entthing sprechen",
-        "Die Ents antworten mit Namen ihrer eigenen Vermissten. Sie wollen mit dir den südlichen Wald zählen."
+        "Follow the thread under the causeway",
+        "It ends at a child’s height mark on a buried doorframe. The far bank was a village when the oath was tied."
       ],
       [
-        "Mit den Hobbits der Spur folgen",
-        "An der Furt kreuzen sich zwei Schleifspuren. Eine führt tiefer nach Fangorn hinein."
+        "Carry the knot to the gatekeeper",
+        "She takes a second knot from her pocket. Her grandmother bound her to open the gate. Both threads came from the same root."
       ]
     ],
-    "instrument": "Wurzeln",
-    "book": "Entthing",
-    "palette": [
-      "#364633",
-      "#ddd3a2",
-      "Georgia",
-      "50% 50% 10% 10%",
-      ""
-    ],
-    "pattern": null
+    "ground": "#364633",
+    "type": "Georgia",
+    "image": "worlds.webp",
+    "symbol": ""
   },
   {
-    "id": "matrix",
-    "name": "Neo in der Matrix",
-    "time": "Verlassener U-Bahnhof",
-    "teaser": "Du bist Neo. Das Telefon am leeren Bahnsteig klingelt. Aus dem Tunnel hörst du deine eigene Stimme.",
-    "scene": "Die Stimme am Telefon nennt eine Station, die auf keinem Plan steht. Der letzte Zug fährt ein.",
+    "id": "nightbuild",
+    "name": "The City Fork",
+    "time": "Night shift, 2027",
+    "teaser": "You maintain the tram system. Two frontier coding models have rebuilt last night from different records. Only one reconstruction has a crossing.",
+    "scene": "Two frontier coding models reconstructed the same station. At 02:17 a passenger stepped off the platform. In one build she crossed the street. In the other the street ends at a wall. The first tram leaves in six minutes.",
     "choices": [
       [
-        "Den Hörer an den Zug halten",
-        "Der Zuglautsprecher antwortet auf das Freizeichen. Eine Tür bleibt offen, als alle anderen schließen."
+        "Ask both models to replay the same ticket scan",
+        "Both runs place her at the wall. One model quietly added a footbridge from tomorrow’s construction plan. You can finally show the dispatcher where the accounts diverged."
       ],
       [
-        "Die Stimme im Tunnel suchen",
-        "Auf dem Gleis liegt ein zweiter Hörer. Du hörst das Gespräch, das du eben verlassen hast."
+        "Call the night driver",
+        "The driver remembers lowering a ramp across the gap. Nobody recorded it. She offers to meet the first tram there herself."
       ]
     ],
-    "instrument": "SIGNAL",
-    "book": "Rückkanal",
-    "palette": [
-      "#091b13",
-      "#9ce5a6",
-      "monospace",
-      "0",
-      ""
-    ],
-    "pattern": null
+    "ground": "#102843",
+    "type": "monospace",
+    "image": "city-fork.webp",
+    "symbol": ""
   },
   {
     "id": "schwarm",
-    "name": "Ein Volk vor dem Schwarm",
-    "time": "Science-Fiction ohne AI",
-    "teaser": "Du führst die Aru. Riesige Heuschrecken werfen ihre Schatten auf eure Saatterrassen. Meldungen reisen per Flaggensignal.",
-    "scene": "Am Nordhang hebt ein Kind zwei Fahnen. Die älteste Signalgeberin liest darin eine Warnung, die jüngeren kennen nur den heutigen Code.",
+    "name": "People of the Swarm",
+    "time": "North ridge",
+    "teaser": "You lead the Aru. Giant locusts cast their shadows over your seed terraces. News travels by signal flag.",
+    "scene": "A child raises two flags on the north ridge. Your oldest signal keeper goes pale. The younger ones know only the new code.",
     "choices": [
       [
-        "Den alten Signalcode erfragen",
-        "Zwei Fahnen standen früher für eine zweite Flugrichtung. Auch hinter dem Pass ist Bewegung."
+        "Ask for the old signal",
+        "Two flags once meant a second line of flight. Beyond the pass, the sky is moving too."
       ],
       [
-        "Den Speicher zur Zuflucht öffnen",
-        "Die ersten Familien kommen mit ihren Saatkisten. Der leere Signalposten am Hang bleibt stumm."
+        "Open the seed vault as a refuge",
+        "Families arrive carrying seed boxes. No one remains at the north post to relay the next signal."
       ]
     ],
-    "instrument": "Nordhang",
-    "book": "Signalbuch",
-    "palette": [
-      "#583a18",
-      "#f5b55c",
-      "Space",
-      "50% 50% 0 0",
-      ""
-    ],
-    "pattern": null
+    "ground": "#583a18",
+    "type": "Space",
+    "image": "swarm.webp",
+    "symbol": ""
   },
   {
     "id": "mond",
-    "name": "Funkerin der Mondfähre",
-    "time": "Mondorbit",
-    "teaser": "Du hältst Funkwache. Eine stillgelegte Station sendet das Rufzeichen deiner Fähre.",
-    "scene": "Der Sender kennt eure letzte Landefreigabe. In fünf Minuten verschwindet er hinter dem Mond.",
+    "name": "Radio Watch on the Moon Ferry",
+    "time": "Lunar orbit",
+    "teaser": "A silent station is transmitting your ferry’s call sign.",
+    "scene": "You have five minutes before the moon comes between you. The station knows your last landing clearance.",
     "choices": [
       [
-        "Ein Antwortfenster öffnen",
-        "Du hörst das Echo deiner eigenen Landung. Dahinter zählt eine fremde Stimme rückwärts."
+        "Open a reply window",
+        "You hear your own landing call. Under it, another voice is counting down."
       ],
       [
-        "Die alte Flugrolle abspielen",
-        "Auf der Rolle fehlt genau die Minute, die jetzt gesendet wird."
+        "Play the old flight reel",
+        "The missing minute on the reel is the minute the station is broadcasting."
       ]
     ],
-    "instrument": "Frequenz",
-    "book": "Hörprotokoll",
-    "palette": [
-      "#21314b",
-      "#c3def5",
-      "monospace",
-      "50%",
-      "◒"
-    ],
-    "pattern": "repeating-radial-gradient(ellipse at 30% 75%,transparent 0 18px,#839bb931 19px 20px)"
+    "ground": "#21314b",
+    "type": "Georgia",
+    "symbol": "◒"
   },
   {
     "id": "flut",
-    "name": "Mieter im achten Stock",
-    "time": "Eine Stadt im Hochwasser",
-    "teaser": "Dir gehört ein Schlüssel zum trockenen Dachboden. Im Treppenhaus warten Nachbarn mit nassen Decken.",
-    "scene": "Die Vermieterin ruft an. Sie will den Boden für Akten räumen lassen. Unten schlägt jemand dreimal gegen die Tür.",
+    "name": "Tenant on the Eighth Floor",
+    "time": "High water",
+    "teaser": "You have the only key to a dry attic. Someone is knocking below.",
+    "scene": "Your neighbours wait with wet blankets. The owner wants the attic cleared for the building records.",
     "choices": [
       [
-        "Den Dachboden öffnen",
-        "Zwei Nachbarn tragen zuerst eine fremde Frau hinauf. Sie hat die Schlüssel zur leeren Wohnung im siebten Stock."
+        "Unlock the attic",
+        "Two neighbours carry a stranger upstairs first. She holds the keys to the empty flat on seven."
       ],
       [
-        "Zur Haustür hinuntergehen",
-        "Ein Lastenrad steht bis zur Nabe im Wasser. Im Anhänger liegen die Medikamente fürs Haus."
+        "Answer the knocking",
+        "A cargo bike stands axle-deep in the stairwell. Its trailer holds the building’s prescriptions."
       ]
     ],
-    "instrument": "Treppenhaus",
-    "book": "Hausbuch",
-    "palette": [
-      "#163d43",
-      "#afded8",
-      "Georgia",
-      "0",
-      "Ⅷ"
-    ],
-    "pattern": "repeating-linear-gradient(0deg,transparent 0 23px,#a1d8cb50 24px 26px)"
+    "ground": "#163d43",
+    "type": "monospace",
+    "symbol": "Ⅷ"
   },
   {
     "id": "studio",
-    "name": "Developer auf Nachtschicht",
-    "time": "Hitzehilfe, Freitagabend",
-    "teaser": "Du baust mit zwei AI Agents die Verteilung von Trinkwasser. Der Build ist grün. Auf der Karte bleibt ein ganzer Bezirk leer.",
-    "scene": "Ein Agent hat leere Meldungen als Null gezählt. Der andere möchte jemanden im Bezirk anrufen. Die Stadt wartet auf den Release.",
+    "name": "Two Agents on Night Shift",
+    "time": "Heat relief",
+    "teaser": "You are building the city’s water dispatch app with two agents. The build passed. One district is blank.",
+    "scene": "One model counted missing reports as zero. The other wants to call the district. Dispatch is waiting.",
     "choices": [
       [
-        "Die Testfälle gegeneinander laufen lassen",
-        "Der grüne Test enthält nur Straßen mit Sensoren. Auf dem zweiten Ausdruck erkennst du die Lücke im Test selbst."
+        "Replay the tests side by side",
+        "Only streets with sensors appear in the passing test. The second printout shows exactly where its coverage ends."
       ],
       [
-        "Die Leitstelle dazuholen",
-        "Die Leitstelle nimmt Meldungen auf Papier entgegen. Eine Mitarbeiterin bietet dir das heutige Schichtbuch an."
+        "Call dispatch",
+        "Dispatch takes requests on paper. A clerk offers you this evening’s handwritten log."
       ]
     ],
-    "instrument": "Build / Test",
-    "book": "Arbeitskopie",
-    "palette": [
-      "#26243c",
-      "#cfefaf",
-      "monospace",
-      "4px",
-      "{ }"
-    ],
-    "pattern": "linear-gradient(90deg,transparent 48%,#bea6e73a 49% 51%,transparent 52%)"
+    "ground": "#26243c",
+    "type": "Space",
+    "symbol": "{ }"
   },
   {
     "id": "archiv",
-    "name": "Archivarin am letzten Ofen",
-    "time": "Die Tontafelstadt",
-    "teaser": "Du verwahrst Verträge auf ungebranntem Ton. Das Wasser steigt. Im Ofen ist Platz für einen Korb.",
-    "scene": "Drei Familien bringen widersprüchliche Abschriften desselben Brunnenrechts.",
+    "name": "Keeper of the Clay Archive",
+    "time": "The kiln district",
+    "teaser": "The flood is rising. You can fire one basket of clay records before the kiln goes cold.",
+    "scene": "Three families bring conflicting copies of the same well agreement.",
     "choices": [
       [
-        "Alle Abschriften nebeneinander brennen",
-        "Der Widerspruch bleibt dauerhaft sichtbar. Die Familien brauchen nun eine gemeinsame Lesung."
+        "Fire all three copies together",
+        "The disagreement is permanent now. The families ask you for a public reading."
       ],
       [
-        "Zuerst die Tonzeichen abpausen",
-        "Eine vierte Hand wird im Streiflicht sichtbar. Noch kennt niemand ihren Namen."
+        "Trace the seals first",
+        "A fourth hand appears in the raking light. Nobody recognises its mark."
       ]
     ],
-    "instrument": "Tontafel",
-    "book": "Lesung",
-    "palette": [
-      "#533024",
-      "#e1b994",
-      "Georgia",
-      "9%",
-      "𒀭"
-    ],
-    "pattern": "repeating-linear-gradient(-12deg,transparent 0 25px,#de977633 26px 28px)"
+    "ground": "#533024",
+    "type": "Georgia",
+    "symbol": "◈"
   },
   {
     "id": "nebel",
-    "name": "Die Hüterin des Nebelfeuers",
-    "time": "Außenriff",
-    "teaser": "Dein Licht ist das einzige am Riff. Heute antwortet ein zweites Feuer aus offenem Wasser.",
-    "scene": "Das fremde Licht wiederholt dein Signal mit einer Pause zu viel.",
+    "name": "Keeper of the Fog Light",
+    "time": "Outer reef",
+    "teaser": "Your lamp is the only light on the reef. Tonight a second light answers from open water.",
+    "scene": "The other light repeats your signal with one extra pause.",
     "choices": [
       [
-        "Die Pause übernehmen",
-        "Aus dem Nebel ertönt eine Schiffsglocke. Jemand hat auf deine Bestätigung gewartet."
+        "Repeat the pause",
+        "A ship’s bell sounds in the fog. Someone was waiting for your acknowledgement."
       ],
       [
-        "Das alte Fahrtenbuch öffnen",
-        "Die Pause kennzeichnete früher einen gesperrten Kanal. Der Eintrag ist dreißig Jahre alt."
+        "Read the old watch log",
+        "That pause once meant a closed channel. The entry is thirty years old."
       ]
     ],
-    "instrument": "Lichtfolge",
-    "book": "Wachbuch",
-    "palette": [
-      "#173a47",
-      "#fee99c",
-      "Space",
-      "50% 50% 2% 2%",
-      "◭"
-    ],
-    "pattern": "conic-gradient(from 145deg at 50% 65%,transparent 0 48%,#f6da9366 48% 56%,transparent 56%)"
+    "ground": "#173a47",
+    "type": "monospace",
+    "symbol": "◭"
   },
   {
     "id": "zug",
-    "name": "Schaffner im Nachtzug",
-    "time": "Grenzbahnhof",
-    "teaser": "Du kennst alle Halte. Heute zeigt eine Fahrkarte einen Bahnhof, an dem dein Zug seit Jahren vorbeifährt.",
-    "scene": "Die Reisende nennt den alten Bahnhofsvorsteher. Im Dienstplan ist der Halt gestrichen.",
+    "name": "Conductor of the Last Train",
+    "time": "The border line",
+    "teaser": "A passenger presents a ticket to a station your train has skipped for years.",
+    "scene": "She knows the old stationmaster’s name. The stop has been struck from your timetable.",
     "choices": [
       [
-        "Die Fahrkarte entwerten",
-        "Der Stempel passt genau auf ein zweites Feld. Dort steht das Datum der Rückfahrt: heute."
+        "Punch her ticket",
+        "Your punch fits a second box. The return date is today."
       ],
       [
-        "Den stillgelegten Bahnsteig anrufen",
-        "Ein Kind meldet sich. Es hat den Bahnsteig für euch gefegt."
+        "Call the closed platform",
+        "A child answers. They swept the platform for you."
       ]
     ],
-    "instrument": "Fahrplan",
-    "book": "Dienstbuch",
-    "palette": [
-      "#482321",
-      "#f5ae9e",
-      "monospace",
-      "10px",
-      "⇌"
-    ],
-    "pattern": "repeating-linear-gradient(90deg,transparent 0 17px,#cf8f7155 18px 20px)"
+    "ground": "#482321",
+    "type": "Space",
+    "symbol": "⇌"
   },
   {
     "id": "saat",
-    "name": "Hüterin der letzten Saat",
-    "time": "Unter dem Eis",
-    "teaser": "Du verwahrst Saatgut unter einem Gletscher. Eine Kiste ist von innen warm.",
-    "scene": "In der Kiste treiben unbekannte Wurzeln. Draußen wartet das Dorf auf die erste Aussaat seit Jahren.",
+    "name": "Keeper of the Ice Seeds",
+    "time": "Glacier vault",
+    "teaser": "One seed box feels warm from the inside.",
+    "scene": "Unfamiliar roots are stirring. The village is waiting for its first sowing in years.",
     "choices": [
       [
-        "Eine Probe ans Licht bringen",
-        "Die Wurzeln rollen sich im Licht ein. Im Schatten deiner Hand treiben sie erneut aus."
+        "Lift a sample into daylight",
+        "The roots curl shut. In the shadow of your hand they open again."
       ],
       [
-        "Die Herkunft der Kiste lesen",
-        "Der Eintrag nennt eine Siedlung unter dem heutigen Eis. Ihr Siegel ist unversehrt."
+        "Read the box seal",
+        "It names a settlement beneath the present glacier. Its seal is intact."
       ]
     ],
-    "instrument": "Keimprobe",
-    "book": "Saatregister",
-    "palette": [
-      "#303a27",
-      "#e8dfa2",
-      "Georgia",
-      "50%",
-      "❧"
-    ],
-    "pattern": "repeating-radial-gradient(ellipse at 60% 48%,transparent 0 9px,#abb47b49 10px 11px)"
+    "ground": "#303a27",
+    "type": "Georgia",
+    "symbol": "❧"
   },
   {
     "id": "buehne",
-    "name": "Inspizientin der Generalprobe",
-    "time": "Hinterbühne",
-    "teaser": "Du gibst die Einsätze mit der Hand. Heute antwortet hinter dem Vorhang jemand auf ein Zeichen, das du noch gar nicht gegeben hast.",
-    "scene": "Der Chor wartet auf dich. Im Schatten hebt sich eine zweite Hand.",
+    "name": "The Second Stage Manager",
+    "time": "Dress rehearsal",
+    "teaser": "You cue the actors by hand. Someone behind the curtain answers a cue you have yet to give.",
+    "scene": "The chorus watches you. In the wings, a second hand rises.",
     "choices": [
       [
-        "Das Zeichen still verändern",
-        "Die zweite Hand zögert. Nur die Souffleuse erkennt dein altes Zeichen."
+        "Change the cue in silence",
+        "The second hand hesitates. Only the prompter recognises your old sign."
       ],
       [
-        "Den Vorhang öffnen lassen",
-        "Das Publikum sieht zwei Ensembles, die denselben Auftritt proben."
+        "Raise the curtain",
+        "The audience sees two ensembles rehearsing the same entrance."
       ]
     ],
-    "instrument": "Einsatz",
-    "book": "Regiebuch",
-    "palette": [
-      "#42192c",
-      "#f3b4b8",
-      "Georgia",
-      "45% 45% 0 0",
-      "Ⅱ"
-    ],
-    "pattern": "repeating-linear-gradient(80deg,transparent 0 17px,#9b486d44 18px 22px)"
+    "ground": "#42192c",
+    "type": "monospace",
+    "symbol": "Ⅱ"
   },
   {
     "id": "ballon",
-    "name": "Pilot über der Wolkendecke",
-    "time": "Postlinie im Aufwind",
-    "teaser": "Du fliegst den letzten Postballon. Unter dir reißt die Wolkendecke über einer Stadt auf, die aus den Karten getilgt wurde.",
-    "scene": "Im Postsack liegt ein Bündel Briefe an genau diese Stadt. Der Wind dreht nach Osten.",
+    "name": "Pilot of the Cloud Post",
+    "time": "The eastern current",
+    "teaser": "A gap in the clouds reveals a town erased from every chart.",
+    "scene": "You find a bundle of letters for the town in your mail sack. The wind turns east.",
     "choices": [
       [
-        "Einen Brief am Fallschirm absetzen",
-        "Vom höchsten Dach steigt ein roter Antwortballon zu dir auf."
+        "Drop a letter by parachute",
+        "A red reply balloon lifts from the tallest roof."
       ],
       [
-        "Den alten Landeplatz suchen",
-        "Ein Kreis aus weißen Laken erscheint auf einem Acker. Jemand hat deine Ankunft erwartet."
+        "Look for the old landing field",
+        "White sheets mark a circle in a field. Someone expected you."
       ]
     ],
-    "instrument": "Windrose",
-    "book": "Bordbuch",
-    "palette": [
-      "#22394a",
-      "#e8d4bd",
-      "Space",
-      "50%",
-      "✧"
-    ],
-    "pattern": "repeating-radial-gradient(ellipse at 50% 120%,transparent 0 25px,#aecdda66 26px 27px)"
+    "ground": "#22394a",
+    "type": "Space",
+    "symbol": "✧"
   }
 ];
