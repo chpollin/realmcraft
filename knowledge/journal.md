@@ -26,11 +26,15 @@ The curated backward-looking provenance index of the project. Current specificat
 
 ## Entries
 
+### 28 November 2026, GitHub Pages publication
+
+GitHub Pages now uses GitHub Actions. The [deployment](https://github.com/chpollin/realmcraft/actions/runs/46173048736) published commit `34a021f`. Edge opened all 18 portals on the public site and generated the matching AI harness prompt for each. All 31 checked knowledge and agent instruction paths, including the knowledge index and CLAUDE.md, returned HTTP 404 on Pages.
+
 ### 28 November 2026, company call book
 
 The travelling theatre shows the stage, preparation and finale in the browser. The same afternoon save was restored to check the rehearsal and lift branches. The browser test verified the current stage, the preparations and the completed lift finale. The project suite and the full Edge suite passed on commit `106fb38`.
 
-The public Pages check reported a successful build from the root of the main branch. The public root, knowledge index and agent instructions returned HTTP 200. The portal route returned HTTP 404. The repository's Actions workflow defines a curated publication tree. Its public deployment remains pending.
+The public Pages check reported a successful build from the root of the main branch. The public root, knowledge index and agent instructions returned HTTP 200. The portal route returned HTTP 404. The repository's Actions workflow defines a curated publication tree. This was the state before the publication recorded above.
 
 ### 28 November 2026, late campaign play with separate roles
 
