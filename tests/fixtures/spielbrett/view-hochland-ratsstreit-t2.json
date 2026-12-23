@@ -588,7 +588,7 @@
       "step": "seal"
     },
     {
-      "id": "T0-e23",
+      "id": "T0-e24",
       "turn": 0,
       "source": "kernel",
       "kind": "resource.change",
@@ -608,7 +608,7 @@
       "step": "modules"
     },
     {
-      "id": "T0-e24",
+      "id": "T0-e25",
       "turn": 0,
       "source": "kernel",
       "kind": "resource.change",
@@ -628,7 +628,7 @@
       "step": "modules"
     },
     {
-      "id": "T0-e28",
+      "id": "T0-e29",
       "turn": 0,
       "source": "kernel",
       "kind": "economy.harvest",
@@ -650,7 +650,7 @@
       "step": "economy"
     },
     {
-      "id": "T0-e29",
+      "id": "T0-e30",
       "turn": 0,
       "source": "kernel",
       "kind": "economy.harvest",
@@ -672,7 +672,7 @@
       "step": "economy"
     },
     {
-      "id": "T0-e30",
+      "id": "T0-e31",
       "turn": 0,
       "source": "kernel",
       "kind": "economy.harvest",
@@ -692,7 +692,7 @@
       "step": "economy"
     },
     {
-      "id": "T0-e31",
+      "id": "T0-e32",
       "turn": 0,
       "source": "kernel",
       "kind": "economy.harvest",
@@ -712,7 +712,7 @@
       "step": "economy"
     },
     {
-      "id": "T0-e32",
+      "id": "T0-e33",
       "turn": 0,
       "source": "kernel",
       "kind": "economy.consumption",
@@ -734,7 +734,7 @@
       "step": "economy"
     },
     {
-      "id": "T0-e33",
+      "id": "T0-e34",
       "turn": 0,
       "source": "kernel",
       "kind": "population.growth",
@@ -755,7 +755,7 @@
       "step": "economy"
     },
     {
-      "id": "T0-e54",
+      "id": "T0-e55",
       "turn": 0,
       "source": "kernel",
       "kind": "event.history",
@@ -780,7 +780,7 @@
       "step": "events"
     },
     {
-      "id": "T0-e56",
+      "id": "T0-e57",
       "turn": 0,
       "source": "kernel",
       "kind": "event.drawn",
@@ -799,7 +799,7 @@
       "step": "events"
     },
     {
-      "id": "T0-e57",
+      "id": "T0-e58",
       "turn": 0,
       "source": "kernel",
       "kind": "event.choice",
@@ -832,7 +832,7 @@
       "step": "events"
     },
     {
-      "id": "T0-e70",
+      "id": "T0-e71",
       "turn": 0,
       "source": "kernel",
       "kind": "campaign.turn",

@@ -89,7 +89,7 @@ node engine/cli.mjs saves --campaign <cid> --json                          # man
 node engine/cli.mjs load --slot save-37 --campaign <cid> --json            # -> autosave names the replaced files
 ```
 
-A load restores the save in place and keeps the files it replaces as `autosave-<rev>`, so loading that slot undoes the load. A save made under another world package restores into the drift state and needs `repin` before the next transition. The dev server exposes the same commands through `GET` and `POST /api/campaigns/<cid>/saves` and `POST /api/campaigns/<cid>/load` ([data-contracts.md](data-contracts.md)), which the board does not call yet. Saves stay under `campaigns/<cid>/saves/` and are deleted with the campaign folder. Agents never read them.
+A load restores the save in place and keeps the files it replaces as `autosave-<rev>`, so loading that slot undoes the load. A save made under another world package restores into the drift state and needs `repin` before the next transition. The dev server exposes the same commands through `GET` and `POST /api/campaigns/<cid>/saves` and `POST /api/campaigns/<cid>/load` ([data-contracts.md](data-contracts.md)), which the game menu of the board uses for Save and Load. Saves stay under `campaigns/<cid>/saves/` and are deleted with the campaign folder. Agents never read them.
 
 ## Recovery
 

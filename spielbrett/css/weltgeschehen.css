@@ -188,22 +188,4 @@
   }
   .erg-grund { grid-column: 2 / -1; font-size: var(--step--1); color: var(--rejected); }
   .ergebnis.abgelehnt .erg-titel { text-decoration: line-through; text-decoration-color: oklch(from var(--rejected) l c h / 0.6); }
-
-  /* Findings of the judges: a severe one carries a bar, a filled tag and the warning triangle, so colour is never alone. */
-  .erg-schwere {
-    font-size: 0.75rem;
-    font-weight: 700;
-    padding: 0 0.35rem;
-    border-radius: 999px;
-    background: var(--night-3);
-    color: var(--ink-dim);
-  }
-  .ergebnis.sev-warn > .icon, .ergebnis.sev-warn .erg-schwere { color: var(--ember); }
-  .ergebnis.sev-severe {
-    box-shadow: inset 3px 0 0 var(--rejected);
-    background: oklch(from var(--rejected) l c h / 0.12);
-  }
-  .ergebnis.sev-severe > .icon { color: var(--rejected); }
-  .ergebnis.sev-severe .erg-titel { font-weight: 700; }
-  .ergebnis.sev-severe .erg-schwere { background: var(--rejected); color: var(--night-0); }
 }

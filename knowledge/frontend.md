@@ -29,7 +29,7 @@ For looking at the board without a live game, `node tests/fixtures/spielbrett/bu
 
 | Module | Role |
 |---|---|
-| `js/data/server.js` | client of the dev server that reads the campaign index, the player's view and events, `status.json`, chronicle and report summaries, and writes through draft, seal, campaign creation and activation |
+| `js/data/server.js` | client of the dev server that reads the campaign index, the player's view and events, `status.json`, chronicle and report summaries, and writes through draft, seal, campaign creation, activation, save and load |
 | `js/data/kernel.js` | the kernel as the browser uses it, with the environment from the pinned world package plus the released content, and `preview`, probes, bands, loyalty bands, map layers and research cost |
 | `js/data/game.js` | a real campaign on the board, which loads view, package and content, keeps the draft, previews every change, stores the draft through the server and follows server-sent events |
 | `js/data/adapter.js` | maps the projection and the preview to the board model, pure and DOM-free so unit tests run it in Node, and holds the lookups the views make on that model (tile, region, objects on a tile, people and resource names) |
@@ -46,7 +46,7 @@ The server releases only fog-safe campaign files ([architecture.md](architecture
 The map is the main surface. Everything else is a panel or overlay over it.
 
 - Top bar (`ui/leiste.js`). People, season, stores with changes from the preview, destiny summary and overlay shortcuts.
-- Map (`map/renderer.js`, `map/terrain.js`, `map/minimap.js`). Canvas 2D with the layers Gelände, Besitz, Bedrohung and Handel (terrain, ownership, threat, trade, with control, threat, roads and trade routes from the kernel's `mapLayers`), painted terrain marks, region borders and names at the region centre, hover and a minimap. It draws on demand and runs a frame loop only while something moves.
+- Map (`map/renderer.js`, `map/terrain.js`, `map/minimap.js`). Canvas 2D with the layers Gelände, Besitz, Bedrohung and Handel (terrain, ownership, threat, trade, with control, threat, roads and trade routes from the kernel's `mapLayers`), painted terrain marks, region borders and names at the region centre, hover and a minimap. On load and on Home the camera fits the known tiles into the area the side panel and council strip leave free. The move cost of a road tile comes from the kernel's `stepCost` (`model.roadCosts`). It draws on demand and runs a frame loop only while something moves, the trade layer only while a contract route is drawn.
 - Council strip (`ui/ratsleiste.js`). Every member with portrait or initials, role symbol, current activity, lead effect on probes and loyalty, always visible.
 - Context panel (`ui/kontext.js`). What the selected tile, unit, place, region or people is and which orders it allows, each previewed on hover.
 - Place list (`ui/ortsliste.js`). Keyboard and screen-reader equivalent of the canvas.
@@ -63,13 +63,14 @@ The playtest of 3 October 2026 shaped this surface ([playtests.md](playtests.md)
 - Icons and two-stage tooltips over text (`ui/tip.js`). Hover or focus shows name and value, a click, Enter or Space pins the detail with calculation and origin, Escape closes it.
 - No standing explanatory prose, no eyebrow labels above headings and no decorative counters.
 - Text always goes through `textContent` (`js/dom.js`), so agent strings can never inject markup.
+- Motion. One rule in `css/shell.css` shortens every animation under the system setting for reduced motion unless the player chose full motion in the settings.
 - Accessibility. Native dialogs with focus trapping and focus return, keyboard panning of the map, the place list as alternative to the canvas, and visible focus. The letter shortcuts E, R, C and B act only while no dialog is open.
 - Labels come from the board's label files and the world's label files. Kernel issues are shown through the label `issue.<code>`, with a generic fallback.
 - Acknowledged event cards are remembered per campaign and turn in `localStorage`, a convenience the board works without.
 
 ## Shell, language and audio
 
-The board opens on a start screen with new game, continue, settings and rules, has an Escape menu in game and ends in victory and defeat screens built from `derived.outcome` ([decisions.md](decisions.md), D18 and D21).
+The board opens on a start screen with new game, continue, settings and rules, has an Escape menu in game with resume, save, load, settings, rules and back to menu, and ends in victory and defeat screens built from `derived.outcome` ([decisions.md](decisions.md), D18, D21 and D24). Save takes an optional label, Load lists the saves of the campaign and asks before it restores, and a refusal outside planning is shown as the kernel's reason.
 
 - Labels. One UI label file per language under `spielbrett/labels/<lang>.json` (shape `realmcraft-labels`), world labels as `labels.json` for the package's own locale and `labels.<lang>.json` for others. Lookup goes UI labels of the chosen language, world labels of that language, English, then the key. English is the default UI language, German is selectable (D17).
 - Settings. The UI language is a per-viewer setting in `localStorage` under `realmcraft.settings`, audio volumes and mute under `realmcraft.audio`, both read inside try and catch with defaults as fallback. The narrative language is a campaign setting.

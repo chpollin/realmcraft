@@ -69,7 +69,6 @@ Board:
 
 - Event cards read a council member's death and successor from the English reason text. Take them from `change.before` and `change.after` of `council.death` and from the `council.succession` entry, and delete the three regexes in `data/ereignisse.js`. Only the closing option of a decision needs a kernel field.
 - Rival colours, the hostile diamond and the panel seals are keyed to the Hochland people ids (renderer, minimap, kontext and three CSS files). Choose the shape from `atWar` and colour rivals by order.
-- `spielbrett/js/data/game.js` still filters rival steps although the server now projects `status.json`. Delete the special case.
 - The seal refusal message, the activation failure on the start screen, the `hello` reload and the connection-lost message have no tests.
 
 UI backlog from the audits of 3 and 4 October, deferred until a playtest asks for it. The items stand as checked on `main` on 13 October:
