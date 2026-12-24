@@ -212,9 +212,32 @@ export async function startScreen() {
         el('button', {
           class: 'btn btn-primary btn-gross', type: 'submit', id: 'ng-start', 'aria-disabled': String(!body || st.busy), 'aria-busy': String(st.busy),
         }, icon(st.busy ? 'dauer' : 'weiter', { size: 20 }), t(st.busy ? 'shell.new.creating' : 'shell.new.start')),
-        st.issues.length ? el('ul', { class: 'start-fehler plain', role: 'alert' }, ...st.issues.map((i) => el('li', {}, icon('warnung', { size: 16 }), issueText(i, t)))) : null),
+        issueList()),
     ];
   }
+
+  /**
+   * Opens a campaign once it is recorded for /zug. A failure returns to the
+   * campaign list with an issue, where the same campaign can be opened again
+   * instead of being created twice.
+   */
+  async function openCampaign(id) {
+    const res = await server.activate(id);
+    if (res?.active) {
+      location.search = `?campaign=${encodeURIComponent(id)}`;
+      return;
+    }
+    st.campaigns = await server.campaigns().catch(() => st.campaigns);
+    st.busy = false;
+    st.pane = 'continue';
+    st.issues = [{ code: 'server.activate', severity: 'error', path: '', message: '' }];
+    // After a load the save dialog is still open and locked.
+    document.getElementById('dlg-spielstaende')?.close();
+    getAudio()?.play('warning');
+    render(`k-${id}`);
+  }
+
+  const issueList = () => st.issues.length ? el('ul', { class: 'start-fehler plain', role: 'alert' }, ...st.issues.map((i) => el('li', {}, icon('warnung', { size: 16 }), issueText(i, t)))) : null;
 
   async function create(e) {
     e.preventDefault();
@@ -225,8 +248,7 @@ export async function startScreen() {
     render('ng-start');
     const res = await server.create(body);
     if (res?.id) {
-      await server.activate(res.id).catch(() => null);
-      location.search = `?campaign=${encodeURIComponent(res.id)}`;
+      await openCampaign(res.id);
       return;
     }
     st.busy = false;
@@ -238,16 +260,13 @@ export async function startScreen() {
   function continuePane() {
     const date = new Intl.DateTimeFormat(locale(), { dateStyle: 'medium', timeStyle: 'short' });
     const worldName = (id) => st.worlds.find((x) => x.id === id)?.name ?? id;
-    return [el('ul', { class: 'kampagnen plain' }, ...st.campaigns.map((c) => {
+    return [issueList(), el('ul', { class: 'kampagnen plain' }, ...st.campaigns.map((c) => {
       const ended = c.status === 'ended';
       const won = ended && c.outcome?.won === true;
       const when = c.updatedAt ? new Date(c.updatedAt) : null;
       return el('li', { class: 'kampagnen-zeile' }, el('button', {
         class: 'kampagne', type: 'button', id: `k-${c.id}`, 'data-campaign': c.id,
-        onclick: async () => {
-          await server.activate(c.id).catch(() => null);
-          location.search = `?campaign=${encodeURIComponent(c.id)}`;
-        },
+        onclick: () => openCampaign(c.id),
       },
       el('span', { class: 'k-stand', 'data-stand': ended ? (won ? 'sieg' : 'niederlage') : 'laeuft' },
         icon(ended ? (won ? 'bestimmung' : 'nein') : 'weiter', { size: 20, label: ended ? t(won ? 'shell.end.victory' : 'shell.end.defeat') : t('shell.start.playing') })),
@@ -261,10 +280,7 @@ export async function startScreen() {
       when && !Number.isNaN(when.getTime()) ? el('time', { class: 'k-datum', datetime: c.updatedAt, text: date.format(when) }) : null),
       el('button', { class: 'btn kampagne-saves', type: 'button', id: `saves-${c.id}`, 'data-campaign-saves': c.id,
         'aria-label': t.fmt('shell.saves.campaign', { name: c.people?.name ?? c.player }),
-        onclick: () => openSaves({ cid: c.id, name: c.people?.name ?? c.player, campaign: c, onLoaded: async () => {
-          await server.activate(c.id).catch(() => null);
-          location.search = `?campaign=${encodeURIComponent(c.id)}`;
-        } }),
+        onclick: () => openSaves({ cid: c.id, name: c.people?.name ?? c.player, campaign: c, onLoaded: () => openCampaign(c.id) }),
       }, icon('laden', { size: 18 }), t('shell.saves.title')));
     }))];
   }
@@ -274,7 +290,7 @@ export async function startScreen() {
       ? el(st.creationMode === 'realm' ? 'section' : 'form', { class: 'start-pane', id: 'start-pane', 'data-creation-mode': st.creationMode, 'aria-labelledby': st.creationMode === 'realm' ? 'realm-step-title' : 'start-pane-titel', ...(st.creationMode === 'template' ? { novalidate: true, onsubmit: create } : {}) },
         st.creationMode === 'template' ? el('h2', { id: 'start-pane-titel', text: t('realm.mode.template') }) : null, creationMode(), ...(st.creationMode === 'realm' ? [realm.element] : newPane()))
       : el('section', { class: 'start-pane', id: 'start-pane', 'aria-labelledby': 'start-pane-titel' },
-        el('h2', { id: 'start-pane-titel', text: t('shell.start.continue') }), ...continuePane());
+        el('h2', { id: 'start-pane-titel', text: t('shell.start.continue') }), ...continuePane().filter(Boolean));
     root.replaceChildren(el('div', { class: 'start-buehne' },
       el('header', { class: 'start-kopf' }, el('h1', { class: 'world' }, brandMark(), el('span', { text: 'RealmCraft' }))),
       nav(),

@@ -10,7 +10,9 @@ import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, writeFileSyn
 import { join } from 'node:path';
 import { stateHash } from '../../../engine/core/turn.js';
 import { hashValue } from '../../../engine/core/hash.js';
-import { CAMPAIGN, REPO, cli, makeRoot, proposalFor, removeRoot } from '../../fixtures/engine/k1/harness.js';
+import { ingestProposal } from '../../../engine/harness/ingest.js';
+import { buildTasks } from '../../../engine/harness/tasks.js';
+import { CAMPAIGN, REPO, cli, hochland, makeRoot, proposalFor, removeRoot } from '../../fixtures/engine/k1/harness.js';
 
 const dirOf = (root) => join(root, 'campaigns', CAMPAIGN);
 const read = (root, rel) => JSON.parse(readFileSync(join(dirOf(root), rel), 'utf8'));
@@ -144,7 +146,7 @@ describe('cli journal chain and interrupted commits', () => {
     for (const e of j) {
       const { hash, ...body } = e;
       assert.equal(hash, hashValue(body));
-      assert.equal(e.kernel, 2);
+      assert.equal(e.kernel, 3);
       assert.ok(e.libraryHash && e.worldHash && e.draftsHash);
     }
   });
@@ -215,6 +217,39 @@ describe('cli journal chain and interrupted commits', () => {
     assert.ok(r.codes.includes('cli.recovered'), r.stdout);
     assert.equal(stateHash(read(root, 'state.json')), journal.at(-1).hashAfter);
     assert.equal(run(root, 'replay').code, 0);
+  });
+});
+
+describe('cli journal entries of an earlier kernel', () => {
+  let root;
+  before(() => {
+    root = makeRoot();
+    create(root);
+  });
+  after(() => removeRoot(root));
+
+  it('a feature that format 2 let onto a known tile replays, and the same entry as format 3 does not', () => {
+    const { env, library, holder } = hochland();
+    const state = read(root, 'state.json');
+    const task = buildTasks(state, env, { library, phase: 'resolving' }).map((t) => t.task).find((t) => t.agent === 'world');
+    const items = JSON.parse(readFileSync(join(REPO, 'tests/fixtures/engine/proposal-world-feature.json'), 'utf8')).items;
+    items[0].tile = Object.keys(state.map.known.bergnomaden).find((k) => !state.map.features[k] && !state.map.settlements.some((s) => s.tile === k));
+    const proposal = proposalFor(task, items);
+    const res = ingestProposal(state, env, proposal, { task, library, holder, consent: [], placement: false });
+    assert.equal(res.verdict, 'accepted', JSON.stringify(res.issues));
+
+    const journal = read(root, 'log/journal.json');
+    const entryOf = (kernel) => {
+      const body = { ...journal[0], op: 'ingest', turn: state.turn, revAfter: res.state.rev, hashAfter: stateHash(res.state), input: { proposal, task, consent: [] }, kernel, prev: journal[0].hash };
+      delete body.hash;
+      return { ...body, hash: hashValue(body) };
+    };
+    write(root, 'state.json', res.state);
+    write(root, 'log/journal.json', [journal[0], entryOf(2)]);
+    const old = run(root, 'replay');
+    assert.equal(old.code, 0, old.stdout);
+    write(root, 'log/journal.json', [journal[0], entryOf(3)]);
+    assert.notEqual(run(root, 'replay').code, 0);
   });
 });
 

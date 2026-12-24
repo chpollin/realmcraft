@@ -13,8 +13,6 @@ import { hashValue } from '../engine/core/hash.js';
 
 const REF_RE = /^[a-z][a-z0-9-]{1,40}@[1-9][0-9]*$/;
 const TURN_FILE_RE = /^T\d{4}\.json$/;
-const NARRATIVE_DIR_RE = /^[A-Za-z0-9_-]+$/;
-const NARRATIVE_FILE_RE = /^[A-Za-z0-9_-]+\.(?:md|png|jpg|jpeg|webp|json)$/;
 
 /** The player people of a campaign, or null for an unknown or invalid campaign. */
 export async function playerOf(cid) {
@@ -96,11 +94,6 @@ export async function handleCampaignFile(req, res, pathname) {
     }
   } else if (t.length === 1 && t[0] === 'status.json') {
     return sendStatus(res, cid, player);
-  } else if (t[0] === 'narrative' && t.length >= 2) {
-    const last = t.at(-1);
-    if (t.slice(1, -1).every((s) => NARRATIVE_DIR_RE.test(s)) && NARRATIVE_FILE_RE.test(last)) {
-      return sendFile(res, join(dir, ...t));
-    }
   } else if (t[0] === 'log' && t.length === 2 && TURN_FILE_RE.test(t[1])) {
     return sendReportSummary(res, cid, player, t[1]);
   }

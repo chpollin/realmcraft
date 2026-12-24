@@ -78,3 +78,23 @@ test('stopping suppresses late publication and removes pending retries', async (
   assert.equal(published, false);
   assert.equal(calls, 1);
 });
+
+test('one failed round stays silent, a second reports the outage and the next complete round its end', async () => {
+  const signals = [];
+  let left = 1, calls = 0;
+  const queue = createRefreshQueue({ delay: 1, retryDelay: 1, onFailing: (failing) => signals.push(failing), refresh: async () => {
+    calls += 1;
+    if (left > 0) { left -= 1; throw new Error('no connection'); }
+  } });
+  try {
+    queue.request('view');
+    await until(() => calls === 2);
+    await wait(10);
+    assert.deepEqual(signals, []);
+    left = 4;
+    queue.request('view');
+    await until(() => calls === 7);
+    await wait(10);
+    assert.deepEqual(signals, [true, false]);
+  } finally { queue.stop(); }
+});

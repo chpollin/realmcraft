@@ -8,6 +8,7 @@ import { readFileSync } from 'node:fs';
 import { validSeed, newGameBody, defaultForm } from '../../spielbrett/js/ui/start.js';
 import { rulesData } from '../../spielbrett/js/ui/regeln.js';
 import { outcomeOf, endData } from '../../spielbrett/js/ui/ende.js';
+import { t } from '../../spielbrett/js/i18n/index.js';
 import { motionAttr } from '../../spielbrett/js/ui/einstellungen.js';
 import { registry } from '../../engine/core/orders.js';
 
@@ -127,6 +128,10 @@ describe('end screen', () => {
     assert.equal(d.time, 'turn 3');
     assert.deepEqual(d.stats.map((s) => s.id), ['turns', 'population', 'regions', 'settlements', 'destiny']);
     assert.equal(d.stats.find((s) => s.id === 'destiny').value, '4/4');
+    const label = (id) => d.stats.find((s) => s.id === id).label;
+    assert.equal(label('settlements'), t.plural('shell.end.settlements', 1));
+    assert.notEqual(label('settlements'), t.plural('shell.end.settlements', 2));
+    assert.equal(label('regions'), t.plural('shell.end.regions', 2));
     assert.deepEqual(d.paths.map((p) => [p.id, p.value]), [['nahrung', 2], ['magie', 0]]);
     assert.deepEqual(d.highlights.map((h) => h.id), ['e2', 'e1']);
     assert.match(d.highlights[0].text, /region r7/);

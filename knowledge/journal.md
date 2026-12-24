@@ -9,7 +9,7 @@ method:
 status: active
 language: en
 created: 2026-10-03
-updated: 2026-11-28
+updated: 2026-12-24
 authors: [Christopher Pollin]
 generated-with: Claude Code (Claude Opus 5.5)
 related: [decisions, playtests, plan-m1]
@@ -23,8 +23,24 @@ The curated backward-looking provenance index of the project. Current specificat
 
 - Resume the player's spring plan in the local Orin playtest from the live draft. The opening save predates sowing. The player can still consult the council or change the plan before rolling the world event and ending spring. In summer, let the player decide whether to irrigate. After the autumn harvest, ask how they understood the shared yield and whether the board conveyed their agreement.
 - Continue the broader [product goal](plan.md#active-product-goal). The desktop harness playtest should check whether a new player understands the initial role, takes a free action and recognises the consequence after resuming. The seasonal kernel checks remain in the plan.
+- Decide the points on which the former laptop line and main differ. Main's behaviour is in force until then.
+  - Failed exploration. A failed roll reveals nothing, because `engine/core/orders.js` tests for the band `fail` while the kernel names it `failure`. The laptop line reveals the neighbouring tiles. Recommended is the laptop behaviour, bound to a new journal format so that recorded seasons replay.
+  - Consent for judge corrections. Main asks the player only when the judge sets `needsConsent`, the laptop line asks for every correction. Recommended is asking every time, because a correction changes the player's campaign.
+  - Explicit region and tile ids in agent content. Main accepts them, the laptop line refuses them. Recommended is a decision together with the consent rule.
+  - Integrity checks. The laptop line drops the journal hash chain, the lock on sealed drafts and the rules version check as unnecessary in a single-player game. Recommended is main, whose recovery and save checks use the chain.
+  - Labour that yields nothing. The laptop line refuses or migrates inherited assignments, main keeps them. Recommended is main ([rules-kernel.md](rules-kernel.md)).
+  - The fields `adepten` and `ageHinfaellig`. The laptop line removes them, main documents them. Recommended is main.
+  - Shell guard. The laptop line limits it to commands that name campaign paths. Recommended is main, because the narrower guard protects less.
+  - Board presentation. The laptop line hides judge findings, draft-level error messages and the order options during resolution, and uses a gift icon. Recommended is main.
+  - `.claude/settings.json`. The laptop line removes entries it considers duplicates. The file is the owner's configuration and stays as it is on main.
 
 ## Entries
+
+### 24 December 2026, laptop line reconciled
+
+A second line of development had grown on another machine since October. The merge keeps main's files and takes over the corrections that main lacked, each checked against main's code first. A build order no longer reaches a settlement another people took earlier in the season. World features keep to unknown tiles and are never roads. Judge corrections are ingested in the phase that admits them. Research tasks say whether a new destiny can be offered. The server hides narrative files and answers its own faults with status 500. The board shows the kernel's road cost, a refused seal, a lost connection and a failed activation.
+
+Journal entries now carry format 3. The build and placement checks apply from that format on, and a regression test replays an entry of format 2 that the new check would refuse. The points on which the two lines contradict each other are listed under Open.
 
 ### 28 November 2026, GitHub Pages publication
 

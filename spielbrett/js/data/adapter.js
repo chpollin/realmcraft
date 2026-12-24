@@ -8,7 +8,7 @@
 // a unit of art "lager", other settlements are places of art "siedlung".
 
 import { key, parseKey, neighbors, regionOf, regionInfo, tileAt } from '../../../engine/world/index.js';
-import { bandOf, calendarOf, loyaltyBand, mapLayers, researchCost, SUCCESS_BANDS } from './kernel.js';
+import { bandOf, calendarOf, loyaltyBand, mapLayers, researchCost, stepCost, SUCCESS_BANDS } from './kernel.js';
 import { bandKey, fill, makeLabels, signed } from './labels.js';
 import { tradeRoute } from '../../../engine/modules/handel.js';
 
@@ -179,7 +179,12 @@ export function layers(view, env, world) {
       roads.push({ art: Math.max(lv, level.get(nk) ?? 1) >= 2 ? 'strasse' : 'pfad', level: Math.max(lv, level.get(nk) ?? 1), path: [a, n] });
     }
   }
-  return { owners, threat, roads, roadTiles: new Set(level.keys()), roadLevels: level, threatSources: L.threat?.sources ?? [] };
+  // The kernel counts half steps, the board shows whole ones like the terrain's moveCost.
+  const roadCosts = new Map([...level.keys()].map((k) => {
+    const { q, r } = parseKey(k);
+    return [k, stepCost(view, world, tileAt(world, q, r)) / 2];
+  }));
+  return { owners, threat, roads, roadTiles: new Set(level.keys()), roadLevels: level, roadCosts, threatSources: L.threat?.sources ?? [] };
 }
 
 /**
@@ -641,6 +646,7 @@ export function adaptView({ view, env, t, world, preview: pv, chronik }) {
     roads: L.roads,
     roadTiles: L.roadTiles,
     roadLevels: L.roadLevels,
+    roadCosts: L.roadCosts,
     tradeRoutes: tradeRoutes(view, env, world, t),
     rat: council(view, t),
     rivalen: rivals(view, env),

@@ -27,9 +27,9 @@ import { handleWorkshopCreate, handleWorkshopGet, handleWorkshopScene } from './
  *
  *   GET  /campaigns/...                     fog-safe campaign files: index.json,
  *                                           view/<player>.json, view/<player>/events/T<n>.json,
- *                                           status.json, narrative/..., log/T<n>.json as a
- *                                           player summary. Every other spelling of
- *                                           /campaigns is a 404 (isCampaignPath).
+ *                                           status.json, log/T<n>.json as a player summary.
+ *                                           Every other spelling of /campaigns is a 404
+ *                                           (isCampaignPath).
  *   GET  /api/campaigns                     campaign list, newest first: [{ id, world, player,
  *                                           people: { id, name }, turn, season, year, phase,
  *                                           status, outcome, language, difficulty, updatedAt }],
@@ -128,9 +128,13 @@ const server = createServer(async (req, res) => {
     if (LOOPBACK_BIND && !ALLOWED_HOSTS.has(String(req.headers.host || '').toLowerCase())) return forbidden(res);
     const url = new URL(req.url, `http://localhost:${PORT}`);
     await route(req, res, decodeURIComponent(url.pathname));
-  } catch {
-    if (!res.headersSent) notFound(res);
-    else res.end();
+  } catch (err) {
+    // A malformed URL or percent-encoding is the client's mistake, any other exception is ours.
+    const client = err instanceof URIError || err?.code === 'ERR_INVALID_URL';
+    if (!client) console.error(err);
+    if (res.headersSent) res.end();
+    else if (client) notFound(res);
+    else sendIssues(res, 500, [serverIssue('server.internal', 'internal error')]);
   }
 });
 

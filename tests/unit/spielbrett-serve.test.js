@@ -5,7 +5,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { request } from 'node:http';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { REPO as ROOT, http, startServer } from '../lib/server.mjs';
@@ -72,11 +72,21 @@ test('only the player view is served, foreign views are fog', async () => {
   assert.equal((await get(`/campaigns/${CID}/status.json`)).status, 200);
 });
 
+test('a malformed percent-encoding is a 404 and leaves the server running', async () => {
+  assert.equal((await get('/spielbrett/%E0%A4%A')).status, 404);
+  assert.equal((await get('/index.html')).status, 200);
+});
+
 test('kernel internals are not reachable', async () => {
+  // The internal prose files exist, so the 404 comes from the route and not from a missing file.
+  const narrative = join(tempRoot, 'campaigns', CID, 'narrative');
+  mkdirSync(join(narrative, 'haltungen'), { recursive: true });
+  writeFileSync(join(narrative, 'haltungen', 'T0000.md'), 'Haltung');
+  writeFileSync(join(narrative, 'gedaechtnis.md'), 'Notiz');
   const paths = [
     'state.json', 'library.json', 'world.lock.json', 'log/journal.json', `drafts/${PLAYER}.json`,
     'agents/tasks/T0000/council-bergnomaden.json', 'agents/tasks/T0000', 'agents', 'drafts', 'view', 'log', 'log/T0000.json',
-    'narrative/../state.json', 'narrative/.hidden.md', 'narrative/chronik/T0001.txt',
+    'narrative/haltungen/T0000.md', 'narrative/gedaechtnis.md', 'narrative/../state.json', 'narrative/.hidden.md', 'narrative/chronik/T0001.txt',
   ];
   for (const p of paths) assert.equal((await get(`/campaigns/${CID}/${p}`)).status, 404, p);
   assert.equal((await post(`/campaigns/${CID}/status.json`, {})).status, 404);

@@ -7,6 +7,7 @@ import { apply, createCampaign, emptyDraft, open, preview } from '../../../engin
 import { validateCampaign, validateProposal } from '../../../engine/content/validate.js';
 import { ingestProposal } from '../../../engine/harness/ingest.js';
 import { addPeople, createContext } from '../../../engine/core/log.js';
+import { registry } from '../../../engine/core/orders.js';
 import { hochland } from '../../fixtures/engine/k1/harness.js';
 
 const { env, library, holder } = hochland();
@@ -89,5 +90,29 @@ describe('fuzz findings', () => {
     assert.ok(res.ok);
     assert.deepEqual(res.state.peoples[pid].population.assigned, { nahrung: p.population.core });
     assert.ok(!validateCampaign(res.state).issues.some((i) => i.code === 'labour'));
+  });
+
+  it('a build order skips with a notice when another people took the settlement earlier in the season', () => {
+    const state = planning();
+    const pid = state.campaign.player;
+    const rival = Object.keys(state.peoples).find((p) => p !== pid);
+    const home = state.map.settlements.find((s) => s.people === pid).id;
+    const order = { id: 'o1', params: { development: 'x@1', settlement: home } };
+    const run = (edit, buildGuard = true) => {
+      const tc = createContext(structuredClone(state), env);
+      tc.scratch.buildGuard = buildGuard;
+      edit(tc.state);
+      registry().build.def.resolve(tc, { pid }, order, null, { success: true, band: 'success' });
+      return { log: tc.log, settlement: tc.state.map.settlements.find((x) => x.id === home) };
+    };
+    const taken = (st) => { st.map.settlements.find((x) => x.id === home).people = rival; };
+    const gone = (st) => { st.map.settlements = st.map.settlements.filter((x) => x.id !== home); };
+    for (const edit of [taken, gone]) {
+      const { log, settlement } = run(edit);
+      assert.ok(log.some((e) => e.kind === 'build.skipped'));
+      assert.deepEqual(settlement?.buildings ?? [], []);
+    }
+    assert.equal(run(() => {}).settlement.buildings.length, 1, 'a settlement still held is built on');
+    assert.equal(run(taken, false).settlement.buildings.length, 1, 'an entry of an earlier kernel replays as it was written');
   });
 });

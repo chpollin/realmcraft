@@ -17,7 +17,7 @@ Die Startnachricht nennt den Kampagnenordner und den Pfad deiner Auftragsdatei (
 Wichtig im Auftrag:
 
 - `context.pfade` mit `points` (Forschungspunkte der nächsten Saison) und je Pfad `id`, `open`, `tier`, `cap`, `done`, `next`, `known`, `research` und `candidates`. `cap` ist die höchste Stufe, die auf diesem Pfad jetzt erforscht werden kann.
-- `context.practiceTop` (die häufigsten Praxistags), `tokens` (Marken `breakthrough` und `impulse`), `requests` (offene Forschungsanfragen des Volkes, jede mit ihrem `pfad`), `answeredRequests` (bereits beantwortete Anfragen mit den zugehörigen Entwicklungsreferenzen unter `answers`), `openTier`, `maxKnownTier`, `known`, `lebensweise` und `language`.
+- `context.practiceTop` (die häufigsten Praxistags), `tokens` (Marken `breakthrough` und `impulse`), `requests` (offene Forschungsanfragen des Volkes, jede mit ihrem `pfad`), `answeredRequests` (bereits beantwortete Anfragen mit den zugehörigen Entwicklungsreferenzen unter `answers`), `openTier`, `maxKnownTier`, `known`, `lebensweise`, `destinySwitch` (ob dem Volk jetzt eine neue Bestimmung angeboten werden kann) und `language`.
 - `context.findings`, Hinweise der Richter an deine Rolle, etwa dass ein Pfad überhandnimmt. Beachte sie.
 - In `limits` die Zahl der Kandidaten (`candidates`), wie viele davon über der höchsten bekannten Stufe liegen dürfen (`aboveTier`), Modulaktivierungen, das Tag-Vokabular (`tags`), den Primitivsatz und je Stufe die Budgetzeile (`budget`).
 
@@ -53,7 +53,7 @@ Schreibe genau eine Datei, `<Kampagnenordner>/<respondAs.path>`, mit dem Write-W
 Erlaubte Items sind `entwicklung` und `bestimmung`.
 
 - `entwicklung` mit `data` nach Schema `entwicklung` (lesbar in `engine/schemas/entwicklung.js`, Primitive in `engine/schemas/effects.js`). Höchstens `limits.candidates` Stück. `origin` ist `{ "source": "agent", "practiceTags": [...], "token": null oder Marken-id, "request": null oder Runde der Anfrage, "proposal": "<proposalId>" }`.
-- `bestimmung` nur, wenn der Auftrag einen Richtungswechsel des Volkes nennt, höchstens zwei, nach Schema `bestimmung` (`engine/schemas/bestimmung.js`).
+- `bestimmung` nur, wenn `context.destinySwitch` wahr ist (die Praxis der letzten Runden hat die Bestimmung des Volkes verlassen), höchstens zwei, nach Schema `bestimmung` (`engine/schemas/bestimmung.js`).
 
 ## Regeln für eine gültige Errungenschaft
 

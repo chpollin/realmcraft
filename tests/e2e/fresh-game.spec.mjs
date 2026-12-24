@@ -126,3 +126,53 @@ test('SSE hello catches up a campaign changed before the live connection', async
   await expect.poll(() => page.evaluate(() => window.spielbrett.model.kernPhase)).toBe('planning');
   expect(connected).toBe(true);
 });
+
+test('a failed activation keeps the created campaign in the list, where it can be opened', async ({ page }) => {
+  await newGame(page);
+  await page.route('**/api/campaigns/*/activate', (route) => route.fulfill({ status: 500, json: { ok: false, issues: [] } }));
+  const response = page.waitForResponse((r) => r.url().endsWith('/api/campaigns') && r.request().method() === 'POST');
+  await page.locator('#ng-start').click();
+  const { id } = await (await response).json();
+  const alert = page.locator('.start-fehler[role="alert"]');
+  await expect(alert).toHaveText('The campaign could not be set as the active one');
+  await expect(page.locator(`#k-${id}`)).toBeFocused();
+  await page.locator(`#k-${id}`).click();
+  await expect(alert).toBeVisible();
+  await page.unroute('**/api/campaigns/*/activate');
+  await page.locator(`#k-${id}`).click();
+  await page.waitForURL(`**/spielbrett/?campaign=${id}`);
+});
+
+test('the motion preference of the system stills the board unless the settings ask for full motion', async ({ page }) => {
+  const id = 'motion';
+  createHochland(root, id);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  // The caret of the chronicle blinks without end by its own rule.
+  const caret = async () => {
+    await page.goto(`${base}/spielbrett/?campaign=${id}`);
+    await expect(page.locator('html')).toHaveAttribute('data-ready', 'true');
+    return page.evaluate(() => {
+      const band = document.createElement('div');
+      band.className = 'chronikband';
+      const caret = band.appendChild(document.createElement('span'));
+      caret.className = 'caret';
+      document.body.append(band);
+      return getComputedStyle(caret).animationIterationCount;
+    });
+  };
+  expect(await caret()).toBe('1');
+  await page.evaluate(() => window.spielbrett.openMenu());
+  await page.locator('#dlg-menu [data-menu="settings"]').click();
+  await page.locator('#einst-bewegung').click();
+  await expect(page.locator('html')).toHaveAttribute('data-motion', 'full');
+  expect(await caret()).toBe('infinite');
+});
+
+test('a board opened while the agents work offers the world events', async ({ page }) => {
+  const id = 'world-message';
+  cli('new', 'hochland', '--seed', '7', '--as', 'bergnomaden', '--id', id);
+  await page.goto(`${base}/spielbrett/?campaign=${id}`);
+  await expect(page.locator('html')).toHaveAttribute('data-ready', 'true');
+  expect(await page.evaluate(() => window.spielbrett.model.kernPhase)).toBe('agents');
+  await expect(page.locator('#meldungen .meldung.welt')).toHaveCount(1);
+});

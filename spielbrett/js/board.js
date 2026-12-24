@@ -457,6 +457,8 @@ export function startBoard(model, game) {
       }
       renderMessages(api, { freshId: 'weltgeschehen' });
       renderWeltgeschehen(api);
+    } else if (kind === 'messages') {
+      renderMessages(api);
     } else if (kind === 'chronik' && detail) {
       api.streamChronicle(detail);
     } else if (kind === 'sealed') {

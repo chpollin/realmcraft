@@ -74,9 +74,10 @@ function pruneIngested(ingested, turn) {
  * holder: the { library } object the env resolves through; it follows the
  * library while items are stored. fog (default true) checks drafted AI orders on the people's projection, as
  * seal and apply do; replay passes false for journal entries written before
- * that rule, so their recorded hashes still reproduce.
+ * that rule, so their recorded hashes still reproduce. placement (default true)
+ * keeps features off known tiles and roads; replay passes false likewise.
  */
-export function ingestProposal(state, env, proposal, { task = null, library = createLibrary(), consent = [], fog = true, holder = null } = {}) {
+export function ingestProposal(state, env, proposal, { task = null, library = createLibrary(), consent = [], fog = true, placement = true, holder = null } = {}) {
   const reserved = reservedKeyPaths(proposal);
   if (reserved.length) {
     return failed(state, library, 'rejected', null, reserved.map((path) => issue('format', path, 'a reserved name cannot serve as an id or key', { params: { reason: 'reserved-name' } })));
@@ -168,6 +169,10 @@ export function ingestProposal(state, env, proposal, { task = null, library = cr
       case 'feature': {
         const tile = item.tile;
         if (tc.state.map.features[tile]) return bad('duplicate', '/tile', `tile ${tile} already holds a feature`, { reason: 'tile-has-feature', tile: String(tile) });
+        if (placement) {
+          if (peopleIds(tc.state).some((id) => Object.hasOwn(tc.state.map.known[id] ?? {}, tile))) return bad('target', '/tile', `tile ${tile} is known to a people`, { reason: 'tile-known', tile: String(tile) });
+          if (item.data.kind === RULES.roadKind) return bad('target', '/data/kind', `a feature of kind "${RULES.roadKind}" is a road, which only a people builds`, { reason: 'feature-is-road' });
+        }
         const feature = { ...item.data, since: tc.turn, source };
         tc.state.map.features[tile] = feature;
         const seers = peopleIds(tc.state).filter((id) => Object.hasOwn(tc.state.map.known[id] ?? {}, tile));

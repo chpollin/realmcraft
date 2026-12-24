@@ -9,7 +9,7 @@ method:
 status: complete
 language: en
 created: 2026-10-03
-updated: 2026-11-28
+updated: 2026-12-24
 authors: [Christopher Pollin]
 generated-with: Claude Code (Claude Opus 5.5)
 related: [rules-kernel, data-contracts, agents-harness, frontend, testing, operations]
@@ -68,7 +68,7 @@ The running browser has finite synthesized Web Audio cues for interactions and e
 - Agents to kernel. Agents write only one proposal file. The validator checks every item against schema, primitive set, budget, grounding and limits, and `ingest` applies only accepted items. Text items carry no values.
 - Agents to files. Hooks deny rc subagents any shell, any write except their own proposal and any read beyond their task, the files it lists, their proposal, `welten/` and `engine/schemas/` ([agents-harness.md](agents-harness.md)). `saves/` and the staging folder `.restore/` stay closed even when a task lists a file in them. The hooks are a guard, the kernel is the proof.
 - Kernel to files on disk. Every transition appends to `log/journal.json`, a hash chain over state, library prefix, drafts and world package. The player's rolls live in the player's draft, and the state pins the hash of every sealed draft, so a draft edited after `seal` is refused as well. A transition on files that do not match the last entry is refused (`tamper`). An interrupted commit is rolled forward by the next transition. `replay` re-runs the campaign from `new` or the latest anchor and compares hashes, which is the full proof.
-- Browser to server. Campaign files are served from a strict whitelist, namely the campaign index, the player's view and events, `status.json`, narrative files and a player-filtered summary of round reports. Static files come only from the root `index.html` and the folders `spielbrett/`, `engine/`, `welten/` and `fonts/`, decided on the real path, and never from a dotfile or the campaign folder. POST endpoints accept only loopback clients, same-origin requests, `application/json` up to 64 KB (1 KB for save and load) and drafts of the campaign's player people. Save labels and slot ids are checked against the kernel's limits before the CLI runs, and a label is the player's text, which the board shows as text only. The server binds to 127.0.0.1 by default and checks the `Host` header.
+- Browser to server. Campaign files are served from a strict whitelist, namely the campaign index, the player's view and events, `status.json` and a player-filtered summary of round reports. Narrative files stay closed, because they include the rivals' stances. Static files come only from the root `index.html` and the folders `spielbrett/`, `engine/`, `welten/` and `fonts/`, decided on the real path, and never from a dotfile or the campaign folder. POST endpoints accept only loopback clients, same-origin requests, `application/json` up to 64 KB (1 KB for save and load) and drafts of the campaign's player people. Save labels and slot ids are checked against the kernel's limits before the CLI runs, and a label is the player's text, which the board shows as text only. The server binds to 127.0.0.1 by default and checks the `Host` header.
 - Secrets. The `.env` key `GEMINI_API_KEY` is read only by the portrait generator `tools/portraits/generate.mjs`, and the server never serves it. It never enters campaign files, knowledge or commits.
 
 ## Saves

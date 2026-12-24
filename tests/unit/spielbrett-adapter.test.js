@@ -13,7 +13,8 @@ import { adaptView, destiny, issueKey, orderRows, previewDeltas, rivals, studioM
 import { draftFor, nextOrderId, openRolls, withAssign, withOrder, withoutOrder, withRoll, withMandate } from '../../spielbrett/js/data/draft.js';
 import { candidates, optionsFor } from '../../spielbrett/js/data/options.js';
 import { originOf, pickCampaign } from '../../spielbrett/js/data/game.js';
-import { regionOf } from '../../engine/world/index.js';
+import { regionOf, tileAt } from '../../engine/world/index.js';
+import { stepCost } from '../../engine/core/map.js';
 import { evalPredicate } from '../../engine/core/bestimmung.js';
 
 const root = (p) => fileURLToPath(new URL(`../../${p}`, import.meta.url));
@@ -148,6 +149,15 @@ describe('adaptView on the Hochland turn-0 view', () => {
       const c = control[regionOf(world, q, r)];
       assert.equal(model.owners.get(k), c ? (c === pid ? 'spieler' : c) : undefined, k);
     }
+  });
+
+  test('road tiles carry the kernel step cost in whole steps', () => {
+    const k = camp.tile;
+    const roaded = structuredClone(view);
+    roaded.map.features[k] = { id: 'weg-test', kind: 'weg', name: 'Weg', tags: ['weg'], resources: [], since: 0, source: 'kernel' };
+    const m = adaptView({ view: roaded, env, t, world, preview: pv0, chronik: [] });
+    assert.equal(m.roadCosts.get(k), stepCost(roaded, world, tileAt(world, tile(k).q, tile(k).r)) / 2);
+    assert.notEqual(m.roadCosts.get(k), 0.25);
   });
 
   test('meldungen contains the new-candidates message naming the offered developments', () => {

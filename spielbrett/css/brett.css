@@ -414,8 +414,10 @@
 }
 
 @media (max-width: 1800px) {
-  .meldung-titel { display: none; }
+  .meldung:not(.is-dringend) .meldung-titel { display: none; }
   .meldung { padding-inline: 0.7rem; }
+  /* Room for one title, so the order actions beside it stay readable. */
+  .meldungen-bereich:has(.is-dringend) { max-inline-size: 13rem; }
 }
 @media (max-width: 1720px) {
   .kurz-label { display: none; }
@@ -462,7 +464,7 @@
   .budget { display: none; }
   .meldungen-bereich { order: 2; margin: 0; flex: 1; }
   .meldungen { overflow-x: auto; scrollbar-width: none; }
-  .meldung-titel { display: none; }
+  .meldung:not(.is-dringend) .meldung-titel { display: none; }
   .meldung { padding-inline: 0.7rem; }
   .zug-beenden { order: 3; min-block-size: 2.75rem; padding-inline: var(--space-4) var(--space-3); }
   .chronikband { inline-size: calc(100% - 1rem); inset-block-end: var(--space-2); padding: var(--space-3) var(--space-4); }
@@ -494,8 +496,4 @@
   .zugleiste .blocker-liste { inset-inline: var(--space-2); inset-block-end: calc(100% + var(--space-2)); inline-size: auto; max-block-size: min(60vh, 28rem); }
   .zugleiste .blocker-knoepfe { flex-direction: row; flex-wrap: wrap; }
   .zug-beenden { max-inline-size: 100%; white-space: normal; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .zug-beenden[aria-disabled="true"] .icon { animation: none; }
 }

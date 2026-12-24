@@ -251,7 +251,3 @@
   .forschung-budget { margin: 0; }
   .brett.has-panel .ratsleiste { display: none; }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .slot.is-ziel { animation: none; }
-}

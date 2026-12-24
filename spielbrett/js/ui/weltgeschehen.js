@@ -129,7 +129,8 @@ function statusMark(a) {
   if (a.status === 'wartet') return el('span', { class: 'agent-status wartet', text: t('board.agent.wartet') });
   if (a.status === 'arbeitet') return el('span', { class: 'agent-status laeuft', text: t('board.agent.arbeitet') });
   if (a.status === 'fertig') {
-    const dauer = formatDuration(a.dauer);
+    // A step that ended within the same second has no duration worth showing.
+    const dauer = a.dauer > 0 ? formatDuration(a.dauer) : '';
     return el('span', { class: 'agent-status fertig', 'aria-label': [t('board.agent.fertig'), dauer].filter(Boolean).join(', ') }, icon('ja', { size: 16 }), dauer ? el('span', { class: 'dauer', text: dauer }) : null);
   }
   return el('span', { class: 'agent-status gescheitert' }, icon('nein', { size: 16 }), t('board.agent.gescheitert'));

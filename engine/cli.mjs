@@ -92,7 +92,7 @@ const CONTENT = ['entwicklungen', 'ereignisse', 'bestimmungen'];
 // Same pattern the dev server accepts; it keeps a campaign id from naming a
 // path outside campaigns/ or a Windows alias of another folder.
 const CID = /^[a-z][a-z0-9-]{1,40}$/;
-const JOURNAL_FORMAT = 2;
+const JOURNAL_FORMAT = 3;
 const NEW_USAGE = 'new <worldId> --seed <n> --as <template> --id <cid> [--rivals a,b] [--difficulty easy|normal|hard] [--lang de]';
 
 // --- small helpers -----------------------------------------------------------
@@ -248,7 +248,7 @@ const readJournal = (dir) => readJson(journalPath(dir), { fallback: null });
 const entryHash = (e) => e.hash ?? hashValue(e);
 const libraryAnchor = (library, count = library.entries.length) => hashValue(library.entries.slice(0, count));
 
-/** A format-2 journal entry chained to the last entry of `journal`. */
+/** A journal entry of the current format chained to the last entry of `journal`. */
 function chainEntry(journal, c, fields, { library, drafts }) {
   const prev = journal.at(-1);
   const body = {
@@ -502,6 +502,7 @@ function commit(cc, { op, next, input, res, events, library = cc.library }) {
 
 /** One journal step from a state: { state, library, res }. Shared by replay and roll-forward. */
 function runStep(state, env, e, library, holder) {
+  const kernel = e.kernel ?? 1;
   if (e.op === 'open') {
     const res = open(state, env);
     return { state: res.state, library, res };
@@ -511,7 +512,7 @@ function runStep(state, env, e, library, holder) {
     return { state: res.state, library, res };
   }
   if (e.op === 'apply') {
-    const res = apply(state, env, e.input.drafts);
+    const res = apply(state, env, e.input.drafts, { buildGuard: kernel >= 3 });
     return { state: res.state, library, res };
   }
   if (e.op === 'repin') {
@@ -520,7 +521,7 @@ function runStep(state, env, e, library, holder) {
   }
   if (e.op === 'ingest') {
     holder.library = library;
-    const res = ingestProposal(state, env, e.input.proposal, { task: e.input.task, library, consent: e.input.consent, fog: (e.kernel ?? 1) >= 2, holder: (e.kernel ?? 1) >= 2 ? holder : null });
+    const res = ingestProposal(state, env, e.input.proposal, { task: e.input.task, library, consent: e.input.consent, fog: kernel >= 2, placement: kernel >= 3, holder: kernel >= 2 ? holder : null });
     holder.library = res.library;
     return { state: res.state, library: res.library, res };
   }

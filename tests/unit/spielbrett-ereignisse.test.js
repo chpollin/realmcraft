@@ -12,7 +12,7 @@ import { makeLabels } from '../../spielbrett/js/data/labels.js';
 import { draftFor } from '../../spielbrett/js/data/draft.js';
 import { optionsFor } from '../../spielbrett/js/data/options.js';
 import { parseKey } from '../../engine/world/index.js';
-import { ackKey, buildCards, choiceDeltaChips, effectChip, iconForTags, pickReactions, slotIcon, unacknowledged } from '../../spielbrett/js/data/ereignisse.js';
+import { ackKey, buildCards, choiceDeltaChips, choiceOf, effectChip, iconForTags, pickReactions, slotIcon, unacknowledged } from '../../spielbrett/js/data/ereignisse.js';
 
 const root = (p) => fileURLToPath(new URL(`../../${p}`, import.meta.url));
 const json = (p) => JSON.parse(readFileSync(root(p), 'utf8'));
@@ -221,6 +221,13 @@ describe('chips and acknowledgement', () => {
     }
     assert.ok(shown > 0, 'the answers of the raid change something the board shows');
     assert.deepEqual(choiceDeltaChips(null, { view: viewUeberfall, t }), []);
+  });
+
+  test('council option chips name what changes, never a bare arrow or a raw op key', () => {
+    const pc = viewUeberfall.pendingChoices[0];
+    const chips = choiceOf(pc, env.ereignis(pc.event), { env, t, view: viewUeberfall }, null).optionen.flatMap((o) => o.folgen);
+    assert.ok(chips.length);
+    assert.ok(chips.every((c) => c.icon !== 'pfeil' && !String(c.text).includes('.delta')));
   });
 
   test('effects without a number to show give no chip', () => {

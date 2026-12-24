@@ -9,7 +9,7 @@ method:
 status: complete
 language: en
 created: 2026-10-03
-updated: 2026-11-28
+updated: 2026-12-24
 authors: [Christopher Pollin]
 generated-with: Claude Code (Claude Opus 5.5)
 related: [architecture, data-contracts, rules-kernel, operations, decisions]
@@ -47,7 +47,7 @@ The kernel writes the phase A task at `seal`, the phase B tasks at `apply` and t
 | Role | Context beyond phase and language |
 |---|---|
 | World | season, event draws and the situation of every people |
-| Research | practice, open tier, tokens, requests with their path, known developments and `pfade`, the derived path view with research points, tier and cap per path |
+| Research | practice, open tier, tokens, requests with their path, known developments, `destinySwitch` (whether the people may be offered a new destiny now) and `pfade`, the derived path view with research points, tier and cap per path |
 | Rival | the order catalogue with parameters, up to six valid target settings and an example per order, `pfade`, stock, units, the canonical `names` and the people's own earlier `stances` |
 | Council | council, seats, loyalty of new members and the canonical `names` |
 | Chronicler | season, chapter, `resolved` (id, turn, kind and reason of every entry the kernel resolved for the player since the previous season began, without phase and turn bookkeeping) and the canonical `names` |
@@ -63,7 +63,7 @@ An agent writes exactly one file, the path `respondAs.path` of its task, `agents
 | `entwicklung` | research | an achievement with its `pfad` on an open path of its people, at most at the path's cap, within all validator stages and the limits per turn and people |
 | `bestimmung` | research | a destiny after a change of direction, at most two, within the difficulty band |
 | `event` | world | in phase A one card per people in the band of its roll whose condition fits that people, plus pool cards |
-| `feature` | world | at most one new place per turn on a tile no people knows, far enough from settlements and within the budget |
+| `feature` | world | at most one new place per turn on a tile no people knows, far enough from settlements and within the budget. `ingest` refuses a known tile (`tile-known`) and the kind `weg` (`feature-is-road`), since only a people builds roads |
 | `orders` | rival | the complete draft of the AI people for the next turn, which must pass the preview without errors |
 | `stance` | rival | text about the people's stance with refs |
 | `voice` | council | text of a member about a vote, talk or betrayal |
@@ -93,10 +93,10 @@ A proposal without any accepted item is rejected and leaves state and library un
 The player plans and confirms the season in the harness chat (or clicks "end turn" in the board) and runs `/zug` in Claude Code. `.claude/commands/zug.md` carries the procedure in German.
 
 1. Campaign. `node tools/harness/active-campaign.mjs [--campaign <cid>]` names the campaign. `node tools/harness/run-marker.mjs start` sets the run marker that lets the hooks record agent steps.
-2. Leftover judge proposals. Judge proposals of the previous turn are read first. Severe findings are put to the player, and corrections with `needsConsent` are ingested with `--consent` only after the player agrees.
+2. Leftover judge proposals. Judge proposals of the previous turn are read first. Severe findings are put to the player, who also decides on corrections with `needsConsent`. Files with findings alone are ingested at once. A file with a correction waits for phase B, because the kernel admits a correction only in the phase `agents` and defers the whole file in `planning` (`item-barred`).
 3. Planning. In `planning` the game master curates two or three concrete Season Action Packages (1 main action, up to 2 minor actions, clan labour allocation and research) using kernel `preview` / catalogue reads and fast subagents, presents them in the unified `### REALMCRAFT v0.2.0 · <World Name>` pure Markdown layout with the four `Steuerungs-Modi` (`Direktwahl`, `Verbinden`, `Eigenes Konzept / freie Intention`, `Synthese-Modus`), writes the player's chosen or translated draft with `node engine/cli.mjs preview --as <player> --draft <file> --campaign <cid> --json`, asks for missing 1d10 rolls with target, modifiers and probability, enters them with `roll` (immediately reflected on the open board via `draft` SSE events) and seals with `seal`.
 4. Phase A. `tasks` gives the world task, `rc-world` runs in the foreground, its proposal is ingested, and `apply --expect-rev <rev>` resolves the season. The player can already plan.
-5. Phase B. `tasks` gives research per people, rival per AI people, council for the player and chronicler. `tools/harness/status-note.mjs plan` records them as waiting steps, all agents start at once in the background, and each proposal is ingested when its agent ends. Conflicts between proposals are resolved before ingest, by asking the agent for a correction or by ingesting the proposal that fits the events and leaving the other. When every task is ingested or failed, `open` returns the campaign to `planning`, and `status-note.mjs sync` updates the board.
+5. Phase B. `tasks` gives research per people, rival per AI people, council for the player and chronicler. `tools/harness/status-note.mjs plan` records them as waiting steps, all agents start at once in the background, and each proposal is ingested when its agent ends. Conflicts between proposals are resolved before ingest, by asking the agent for a correction or by ingesting the proposal that fits the events and leaving the other. The judge files kept back in step 2 are ingested next, with `--consent` where the player agreed. When every task is ingested or failed, `open` returns the campaign to `planning`, and `status-note.mjs sync` updates the board.
 6. Judges. Coherence and balance judges run every turn, the narrative judge when the turn is divisible by four or the player announces a chapter change. `/zug` does not wait for them, the next `/zug` handles their proposals. `run-marker.mjs end` closes the run.
 7. Report and next season curation. The game master presents the resolved season report in the unified `### REALMCRAFT v0.2.0 · <World Name>` pure Markdown layout with numbers exclusively from the kernel's answers and, once the campaign is in `planning`, immediately follows with the curated Season Action Packages and `Steuerungs-Modi` for the new season.
 

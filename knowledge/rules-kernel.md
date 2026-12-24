@@ -9,7 +9,7 @@ method:
 status: complete
 language: en
 created: 2026-10-03
-updated: 2026-11-28
+updated: 2026-12-24
 authors: [Christopher Pollin]
 generated-with: Claude Code (Claude Opus 5.5)
 related: [game-design, data-contracts, world-packages, architecture, agents-harness, glossary]
@@ -186,7 +186,9 @@ A new campaign starts in turn 0 in phase `agents`. `seal` records a hash of ever
 10. `bestimmung`. Collapse, milestones, victory (section 13).
 11. `finalize`. Derived values, report, views and tasks, `turn + 1`, `rev + 1`, phase `agents`.
 
-Found, migrate and destiny adoption are re-checked at resolution on the full state, because the draft check ran on the projection. A founding blocked by a hidden owner returns its costs (`order.blocked`).
+Found, migrate and destiny adoption are re-checked at resolution on the full state, because the draft check ran on the projection. A founding blocked by a hidden owner returns its costs (`order.blocked`). A build order is skipped with the notice `build.skipped` when an attack resolved earlier in the season has taken or broken up the settlement.
+
+A rule that changes the result of a recorded transition is bound to the format number `kernel` of the journal entry. `replay` applies the build check and the placement check of world features from format 3 on, so earlier seasons reproduce their hashes.
 
 ## 15 Event log and origin
 

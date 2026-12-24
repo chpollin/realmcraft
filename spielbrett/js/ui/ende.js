@@ -64,10 +64,10 @@ export function endData(view, names) {
     time: names.time(o.turn),
     people: own,
     stats: s ? [
-      { id: 'turns', icon: 'dauer', value: String(s.turns), label: t('shell.end.turns') },
+      { id: 'turns', icon: 'dauer', value: String(s.turns), label: t.plural('shell.end.turns', s.turns) },
       { id: 'population', icon: 'volk', value: String(s.population), label: t('population.core') },
-      { id: 'regions', icon: 'besitz', value: String(s.regions), label: t('shell.end.regions') },
-      { id: 'settlements', icon: 'siedlung', value: String(s.settlements), label: t('shell.end.settlements') },
+      { id: 'regions', icon: 'besitz', value: String(s.regions), label: t.plural('shell.end.regions', s.regions) },
+      { id: 'settlements', icon: 'siedlung', value: String(s.settlements), label: t.plural('shell.end.settlements', s.settlements) },
       s.destiny ? { id: 'destiny', icon: 'meilenstein', value: `${s.destiny.reached}/${s.destiny.of}`, label: s.destiny.name } : null,
     ].filter(Boolean) : [],
     paths: s ? Object.entries(s.achievements ?? {}).map(([id, n]) => ({ id, icon: pfadIcon(id), value: n, label: t(`pfad.${id}`, id) })) : [],

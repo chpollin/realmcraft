@@ -139,7 +139,14 @@ const CORE_ORDERS = {
     plan: (ox, o) => ({ costs: { ...ox.env.entwicklung(o.params.development).spec.buildCost }, probe: { kind: 'build', target: 5, tags: ['bau'] } }),
     resolve(tc, ox, o, plan, out) {
       if (!out.success) return;
-      const s = tc.state.map.settlements.find((x) => x.id === o.params.settlement);
+      // The check saw the opening state. An attack resolved earlier in the season may
+      // have taken or broken up the settlement. Replay of older entries keeps the
+      // building with the new holder (apply, buildGuard).
+      const s = tc.state.map.settlements.find((x) => x.id === o.params.settlement && (x.people === ox.pid || tc.scratch.buildGuard === false));
+      if (!s) {
+        notice(tc, 'build.skipped', { kind: 'settlement', id: o.params.settlement }, `order ${o.id}: the settlement is no longer ours, nothing is built`, { people: ox.pid });
+        return;
+      }
       const b = { ref: o.params.development, since: tc.turn, state: 'active' };
       s.buildings.push(b);
       noteChange(tc, 'settlement.build', { kind: 'settlement', id: s.id }, 'buildings', null, b, `order ${o.id}: ${out.band}`, { people: ox.pid });

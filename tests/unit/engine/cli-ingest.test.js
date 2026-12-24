@@ -199,6 +199,21 @@ describe('ingestProposal, world and rival', () => {
     assert.equal(second.verdict, 'rejected', 'a tile holds one feature');
   });
 
+  it('refuses a feature on a tile a people knows and a feature of kind road, except in the replay of older entries', () => {
+    const world = taskOf(buildTasks(state, env, { library, phase: 'resolving' }), 'world');
+    const reasons = (r) => r.items.flatMap((i) => i.issues).map((i) => i.params?.reason);
+    const onKnown = structuredClone(fixture('proposal-world-feature.json').items);
+    onKnown[0].tile = Object.keys(state.map.known[player]).find((k) => !state.map.features[k] && !state.map.settlements.some((s) => s.tile === k));
+    const road = structuredClone(fixture('proposal-world-feature.json').items);
+    road[0].data.kind = 'weg';
+    for (const [items, reason] of [[onKnown, 'tile-known'], [road, 'feature-is-road']]) {
+      const now = ingest(state, proposalFor(world, items), world);
+      assert.equal(now.verdict, 'rejected');
+      assert.ok(reasons(now).includes(reason), JSON.stringify(now.items));
+      assert.equal(ingest(state, proposalFor(world, items), world, { placement: false }).verdict, 'accepted', reason);
+    }
+  });
+
   it('adds an event card to the pool and assigns it to a matching open draw while resolving', () => {
     const card = structuredClone(env.content.ereignisse[0]);
     card.id = 'wetterumschwung';
@@ -246,6 +261,18 @@ describe('ingestProposal, council and judges', () => {
     assert.deepEqual(validate(SCHEMAS.campaign, r.state), []);
     const noSeat = ingest(state, p, council);
     assert.deepEqual(noSeat.items.map((i) => i.verdict), ['rejected', 'accepted']);
+  });
+
+  it('defers a judge file with a correction in planning, consent included, and takes it in agents', () => {
+    const judge = buildJudgeTask(state, env, 'judge-balance').task;
+    const p = proposalFor(judge, [
+      { type: 'finding', id: 'nahrung-zu-hoch', severity: 'warn', for: ['research'], refs: ['T0-e1'], text: 'Die Nahrung steigt zu schnell.' },
+      { type: 'correction', finding: 'nahrung-zu-hoch', needsConsent: true, people: player, item: { type: 'effects', effects: [{ op: 'resource.delta', res: 'nahrung', amount: -1 }] } },
+    ]);
+    const early = ingest({ ...state, phase: 'planning' }, p, judge, { consent: [p.proposalId] });
+    assert.equal(early.verdict, 'deferred');
+    assert.equal(early.issues[0].params.reason, 'item-barred');
+    assert.equal(ingest(state, p, judge, { consent: [p.proposalId] }).verdict, 'accepted');
   });
 
   it('logs a finding and applies a correction only with consent', () => {

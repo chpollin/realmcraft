@@ -9,7 +9,7 @@ method:
 status: complete
 language: en
 created: 2026-10-03
-updated: 2026-11-28
+updated: 2026-12-24
 authors: [Christopher Pollin]
 generated-with: Claude Code (Claude Opus 5.5)
 related: [rules-kernel, architecture, agents-harness, world-packages, testing]
@@ -46,7 +46,7 @@ The local free scene uses `free-scene.json`. `engine/harness/free-scene.js` chec
 
 `welt.json` is validated by `engine/world` (required keys in `WELT_REQUIRED_KEYS`). `node engine/cli.mjs schema <name>` prints any schema as JSON.
 
-Files without a schema of their own are `world.lock.json`, `log/journal.json` (hash chain, entries of format 2 carry `kernel`, `prev`, `hash`, `libraryCount`, `libraryHash`, `draftsHash` and `worldHash`, the first chained entry after an older journal carries `base` with an anchor, and entries of an earlier kernel also carry `rolls` with count and hash of a roll ledger `rolls.json` that the CLI no longer reads), `anchors/` (anchor states of `repin` and of the chain start), `run.json` and the save manifests (section Saves).
+Files without a schema of their own are `world.lock.json`, `log/journal.json` (hash chain, entries since format 2 carry `kernel`, `prev`, `hash`, `libraryCount`, `libraryHash`, `draftsHash` and `worldHash`, the first chained entry after an older journal carries `base` with an anchor, and entries of an earlier kernel also carry `rolls` with count and hash of a roll ledger `rolls.json` that the CLI no longer reads), `anchors/` (anchor states of `repin` and of the chain start), `run.json` and the save manifests (section Saves).
 
 ## Campaign state
 

@@ -36,6 +36,15 @@ describe('harness tasks', () => {
     assert.deepEqual(buildTasks(state, env, { library }).map((t) => t.task).find((t) => t.agent === 'research').context.findings, [], 'no notes, no findings');
   });
 
+  it('tell research whether the people may be offered a new destiny now', () => {
+    const switchOf = (s) => buildTasks(s, env, { library }).map((t) => t.task).find((t) => t.agent === 'research' && t.people === player).context.destinySwitch;
+    assert.equal(switchOf(state), false, 'no practice of the last turns to diverge with');
+    const turned = structuredClone(state);
+    turned.turn = 4;
+    turned.peoples[player].practice.ledger = [0, 1, 2, 3].map((turn) => ({ turn, tags: { 'fremdes-feld': 1 } }));
+    assert.equal(switchOf(turned), true);
+  });
+
   it('give a rival its own latest stances, oldest first, and no other people\'s', () => {
     assert.deepEqual(of('rival', ai[0]).context.stances.map((s) => s.turn), [2, 3, 4]);
     assert.deepEqual(of('rival', ai[1]).context.stances, []);

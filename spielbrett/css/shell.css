@@ -265,12 +265,21 @@
   .einst-zeile { grid-template-columns: minmax(6rem, 1fr) minmax(0, 1.5fr) 3ch; }
 }
 
-/* The motion choice of the settings outranks every animation of the board. */
+/* The motion choice of the settings outranks every animation of the board; the
+   preference of the operating system counts unless the settings ask for full motion. */
 :root[data-motion="reduced"] *, :root[data-motion="reduced"] *::before, :root[data-motion="reduced"] *::after {
   animation-duration: 1ms !important;
   animation-iteration-count: 1 !important;
   transition-duration: 0ms !important;
   scroll-behavior: auto !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) *, :root:not([data-motion="full"]) *::before, :root:not([data-motion="full"]) *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 @layer components {

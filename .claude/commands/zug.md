@@ -19,11 +19,12 @@ Dann `node tools/harness/run-marker.mjs start --campaign <cid>`. Die Laufmarke l
 
 ## 1 Liegengebliebene Richtervorschläge
 
-Liegen unter `<dir>/agents/proposals/` Dateien `judge-*.json` aus der Vorrunde, liest du sie, bevor irgendetwas anderes eingelesen wird.
+Liegen unter `<dir>/agents/proposals/` Dateien `judge-*.json` aus der Vorrunde, liest du sie, bevor irgendetwas anderes eingelesen wird. Der Kern nimmt eine Korrektur nur in der Phase `agents` an. In `planning` stellt er die ganze Datei zurück (`item-barred`).
 
 - Befunde `severe` legst du dem Spieler in zwei bis drei Sätzen vor, mit Richter, Text und Verweisen.
-- Für jede Korrektur mit `needsConsent: true` fragst du den Spieler, ob er zustimmt, und wartest auf seine Antwort. Bei Ja: `node engine/cli.mjs ingest <datei> --consent <proposalId> --campaign <cid> --json`. Bei Nein liest du ohne `--consent` ein, die Korrektur wird dann abgewiesen und die Befunde bleiben.
-- Ohne Zustimmungsfrage liest du die Datei einfach ein.
+- Für jede Korrektur mit `needsConsent: true` fragst du den Spieler, ob er zustimmt, und wartest auf seine Antwort. Du merkst dir die `proposalId` jeder Datei, der er zustimmt.
+- Eine Datei mit mindestens einer Korrektur bleibt liegen und wird in Schritt 4 Punkt 5 eingelesen, auch wenn keine Zustimmung nötig ist.
+- Eine Datei ohne Korrektur liest du sofort ein.
 
 Eingelesene Befunde stehen mit ihrer Schwere in `status.json` und erscheinen im Weltgeschehen. Befunde `info` und `warn` erreichen die Rollen unter `for` von selbst über `context.findings` ihrer nächsten Aufträge.
 
@@ -48,7 +49,8 @@ Eingelesene Befunde stehen mit ihrer Schwere in `status.json` und erscheinen im 
 2. Starte alle zugleich im Hintergrund, in einer einzigen Nachricht mit einem Agent-Aufruf je Auftrag. Subagent `rc-<agent>`, Beschreibung `rc-<agent> <proposalId>` (die Hooks ordnen den Schritt über die proposalId zu), Auftrag wie in Phase A mit dem jeweiligen Auftragspfad `agents/tasks/T<runde4>/<agent>-<volk|all>.json`. Die Forschung schlägt Errungenschaften auf den Pfaden ihres Volkes vor, die Rivalen planen Befehle einschließlich ihrer Forschung, der Rat spricht, der Chronist erzählt.
 3. Sobald ein Agent fertig ist, liest du seine Zusammenfassung und dann `node engine/cli.mjs ingest <dir>/<respondAs.path> --campaign <cid> --json`. Schreibt ein Agent keinen Vorschlag, bleibt sein Schritt gescheitert, und der Kern nutzt seinen Ersatz (Pool-Kandidaten, Ersatzpolitik, Chronik ohne Erzählung).
 4. Konflikte entscheidest du vor dem Einlesen. Schlagen Rat und Chronik Unvereinbares vor, etwa zwei Personen für denselben Sitz oder eine Chronik, die einer Ratsstimme widerspricht, oder erzählt die Chronik etwas, das der Rundenbericht nicht kennt, bittest du den betroffenen Agenten über SendMessage um eine Korrektur seines Vorschlags und liest danach ein. Gelingt das nicht, liest du den Vorschlag ein, der zu den Ereignissen passt, und lässt den anderen liegen. Der Kohärenzrichter prüft den Rest nach der Runde.
-5. Wenn alle Aufträge eingelesen oder gescheitert sind: `node engine/cli.mjs open --campaign <cid> --json`. Die Kampagne steht wieder in `planning`. Danach `node tools/harness/status-note.mjs sync --campaign <cid>`, damit das Weltgeschehen sofort die neue Phase zeigt.
+5. Die in Schritt 1 zurückgelegten Richterdateien liest du jetzt ein, jede mit `node engine/cli.mjs ingest <datei> --campaign <cid> --json`, bei Zustimmung des Spielers mit `--consent <proposalId>`. Hat er abgelehnt, liest du ohne `--consent` ein. Die Korrektur mit `needsConsent: true` wird dann abgewiesen, und die Befunde bleiben.
+6. Wenn alle Aufträge eingelesen oder gescheitert sind: `node engine/cli.mjs open --campaign <cid> --json`. Die Kampagne steht wieder in `planning`. Danach `node tools/harness/status-note.mjs sync --campaign <cid>`, damit das Weltgeschehen sofort die neue Phase zeigt.
 
 ## 5 Richter im Hintergrund
 

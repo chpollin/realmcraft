@@ -256,3 +256,28 @@ test('hiding during a view read defers publication until a fresh visible pair is
   expect(await page.evaluate(() => window.spielbrett.game.view)).toEqual(state.current);
   expect(state.draftPosts).toBe(0);
 });
+
+test('a lasting outage is named in the turn bar and clears when the server answers again', async ({ page }) => {
+  const state = await open(page, 'live-outage');
+  const lost = page.locator('#meldungen .meldung', { hasText: 'Connection lost' });
+  await expect(lost).toHaveCount(0);
+  state.onView = (route) => route.fulfill({ status: 503, json: { error: 'test outage' } });
+  await state.notify();
+  await expect(lost.locator('.meldung-titel')).toBeVisible({ timeout: 6000 });
+  state.onView = null;
+  await expect(lost).toHaveCount(0, { timeout: 6000 });
+});
+
+test('a refused seal stays named in the turn bar until the draft changes', async ({ page }) => {
+  const id = 'live-seal-refused';
+  await open(page, id);
+  await page.route('**/api/seal', (route) => route.fulfill({ status: 409, json: { ok: false, issues: [{ code: 'phase', severity: 'error', path: '', message: 'test refusal' }] } }));
+  expect((await page.evaluate(() => window.spielbrett.game.seal())).ok).toBe(false);
+  const refused = page.locator('#meldungen .meldung', { hasText: 'Turn not sealed' });
+  await expect(refused.locator('.meldung-titel')).toBeVisible();
+  await page.evaluate(() => {
+    const { game } = window.spielbrett;
+    game.setAssign({ ...(game.draft.assign ?? game.view.peoples[game.pid].population.assigned) });
+  });
+  await expect(refused).toHaveCount(0);
+});

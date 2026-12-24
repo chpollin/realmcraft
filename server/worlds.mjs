@@ -3,8 +3,8 @@ import { readdir, realpath, stat } from 'node:fs/promises';
 import { join, relative, isAbsolute, sep } from 'node:path';
 import { CAMPAIGN_ROOT, ID_RE, ROOT } from './config.mjs';
 import { notFound, readJson, sendFile, sendJson } from './http.mjs';
+import { DIFFICULTIES } from '../engine/schemas/common.js';
 
-export const DIFFICULTIES = ['easy', 'normal', 'hard'];
 export const DEFAULT_DIFFICULTY = 'normal';
 export const SEED_MAX = 0xffffffff;
 const LANG_RE = /^[a-z]{2}$/;

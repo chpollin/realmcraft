@@ -2,7 +2,7 @@
   "@context": "https://w3id.org/codemeta/3.0",
   "@type": "SoftwareSourceCode",
   "name": "RealmCraft",
-  "description": "Dashboard and game mechanics for a game-master-led city-building and narrative game, with save-state upload and AI-generated imagery.",
+  "description": "A turn-based narrative simulation played in an AI harness with a browser companion and a local campaign rules kernel.",
   "codeRepository": "https://github.com/chpollin/realmcraft",
   "author": [
     {
@@ -18,5 +18,5 @@
     }
   ],
   "license": "https://spdx.org/licenses/MIT",
-  "dateModified": "2026-07-23"
+  "dateModified": "2026-12-24"
 }

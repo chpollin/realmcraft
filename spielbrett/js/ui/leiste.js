@@ -268,7 +268,7 @@ export function renderMessages(api, { freshId } = {}) {
       const tipId = `tip-${m.id}`;
       return el('li', {},
         el('button', {
-          class: `meldung has-tip ${m.art}${m.id === freshId ? ' is-new' : ''}`,
+          class: `meldung has-tip ${m.art}${m.dringend ? ' is-dringend' : ''}${m.id === freshId ? ' is-new' : ''}`,
           type: 'button',
           'aria-describedby': tipId,
           onclick: () => api.meldungAktion(m),

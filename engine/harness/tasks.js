@@ -28,6 +28,7 @@ import { catalogueFor, orderContext, registry, slotCapacity } from '../core/orde
 import { homeSettlement, isAlive, kern, maxKnownTier, peopleIds, settingsOf, settlementsOf } from '../core/state.js';
 import { RULES } from '../core/rules.js';
 import { distance, key, parseKey, spiral } from '../world/index.js';
+import { canSwitchDestiny } from '../core/bestimmung.js';
 import { calendarOf } from '../core/calendar.js';
 import { pathOfTags, pathsOf, pathsView } from '../core/pfade.js';
 import { researchCost } from '../core/research.js';
@@ -343,6 +344,8 @@ function researchTask(state, env, library, pid, notes) {
       known: people.developments.known.map((k) => k.ref),
       lebensweise: people.lebensweise,
       bestimmung: people.bestimmung ?? null,
+      // Whether a new destiny can be offered now: the practice of the last turns has left the current one.
+      destinySwitch: canSwitchDestiny(view, env, pid),
       findings: findingsFor(notes, 'research'),
     },
     limits: limitsFor(env, ITEMS_BY_AGENT.research, {

@@ -1,12 +1,15 @@
 // Coalesces remote invalidations and serializes their reads. Pausing invalidates
 // in-flight publication while preserving work for a later canonical refresh.
-export function createRefreshQueue({ refresh, delay = 80, retryDelay = 1000 }) {
+// onFailing(true) reports the second failed round in a row, so one retried read
+// stays silent; onFailing(false) follows the next round that reads everything.
+export function createRefreshQueue({ refresh, onFailing = () => {}, delay = 80, retryDelay = 1000 }) {
   const pending = new Set();
   let timer = null;
   let running = false;
   let paused = false;
   let stopped = false;
   let generation = 0;
+  let failedRounds = 0;
 
   const clear = () => { clearTimeout(timer); timer = null; };
   function schedule(ms) {
@@ -34,6 +37,13 @@ export function createRefreshQueue({ refresh, delay = 80, retryDelay = 1000 }) {
       }
     } finally {
       running = false;
+      if (failed && !stopped) {
+        failedRounds += 1;
+        if (failedRounds === 2) onFailing(true);
+      } else if (current()) {
+        if (failedRounds >= 2) onFailing(false);
+        failedRounds = 0;
+      }
       schedule(failed ? retryDelay : delay);
     }
   }

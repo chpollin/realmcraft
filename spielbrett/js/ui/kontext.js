@@ -106,7 +106,7 @@ export function terrainFacts(api, q, r, { region = true } = {}) {
   return facts(
     fact('gelaende', def?.name ?? tile.terrain, t('board.layer.gelaende'), [el('span', { text: t(`board.terrain.elevation.${tile.elevation > 0.45 ? 'mountains' : tile.elevation > 0.22 ? 'uplands' : 'valley'}`) })]),
     region ? fact('ort', rn, t('board.terrain.region'), null, { onclick: () => api.select({ kind: 'region', id: regionId, q, r }), cls: 'is-link' }) : null,
-    fact('bewegung', typeof def?.moveCost === 'number' ? (road ? '¼' : String(def.moveCost)) : '✕', t('board.terrain.movement'), [
+    fact('bewegung', stepText(road ? model.roadCosts?.get(`${q},${r}`) : def?.moveCost), t('board.terrain.movement'), [
       el('span', { text: t(road ? 'board.terrain.road' : 'board.terrain.move-cost') }),
       ...costs.map((c) => el('span', { class: 'tip-zeile', text: c })),
     ]),
@@ -114,6 +114,13 @@ export function terrainFacts(api, q, r, { region = true } = {}) {
     def?.sightModifier ? fact('sicht', signed(def.sightModifier), t('board.terrain.sight'), [el('span', { text: t('board.terrain.sight-tip') })]) : null,
     tile.river ? fact('quelle', t('board.terrain.stream'), t('board.terrain.water'), null, { cls: 'is-wasser' }) : null,
   );
+}
+
+// Steps with a half sign ('½', '1½'); not a number means impassable.
+function stepText(steps) {
+  if (!Number.isFinite(steps)) return '✕';
+  const whole = Math.floor(steps);
+  return steps === whole ? String(whole) : `${whole || ''}½`;
 }
 
 // Road level of a tile as the kernel's road layer gives it (adapter keeps the levels per tile).

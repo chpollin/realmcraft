@@ -194,13 +194,14 @@ export class MapView {
       else busy = true;
       this.clamp();
     }
+    this.tradeFlows = false;
     this.draw(now);
     this.hooks.onCamera?.();
     const reduced = prefersReducedMotion();
     if (!reduced) {
       if (now - this.selectT0 < 400) busy = true;
       if (this.model.highlights.some((h) => now - h.t0 < 1600)) busy = true;
-      if (this.model.layer === 'handel') busy = true;
+      if (this.tradeFlows) busy = true;
       if (this.model.preview?.tiles?.length) busy = true;
     }
     if (busy) requestAnimationFrame((t) => this.frame(t));
@@ -897,6 +898,7 @@ export class MapView {
       if (run.length) runs.push(run);
       const drawn = runs.filter((r) => r.length >= 2);
       if (!drawn.length) continue;
+      if (flowing) this.tradeFlows = true;
       ctx.save();
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';

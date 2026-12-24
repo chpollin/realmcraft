@@ -10,6 +10,7 @@ import { bandOf, resolveProbe, calculation, chance, eventBand } from '../../../e
 import { tune } from '../../../engine/core/rules.js';
 import { loyaltyBand } from '../../../engine/core/council.js';
 import { mapLayers } from '../../../engine/core/derive.js';
+import { stepCost } from '../../../engine/core/map.js';
 import { researchCost } from '../../../engine/core/research.js';
 import { calendarOf } from '../../../engine/core/calendar.js';
 import { SUCCESS_BANDS, BANDS } from '../../../engine/schemas/common.js';
@@ -20,7 +21,7 @@ import { ofOp, standingOf } from '../../../engine/core/effects.js';
 /** True for order types the kernel allows once per season (research.assign, research.direct). */
 export const isUnique = (type, world) => registry(world)[type]?.def?.unique === true;
 
-export { tune, preview, emptyDraft, eventBand, bandOf, resolveProbe, calculation, chance, loyaltyBand, mapLayers, researchCost, calendarOf, SUCCESS_BANDS, BANDS, pathsView, pathsOf, pfadOf };
+export { tune, preview, emptyDraft, eventBand, bandOf, resolveProbe, calculation, chance, loyaltyBand, mapLayers, stepCost, researchCost, calendarOf, SUCCESS_BANDS, BANDS, pathsView, pathsOf, pfadOf };
 
 /**
  * Research points the people's project `ref` gathers next season, by the rule
