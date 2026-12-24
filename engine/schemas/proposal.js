@@ -89,8 +89,9 @@ export const PROPOSAL_DEFS = Object.freeze({
           text: text(1000, 1),
         }),
         // A judge's correction of a finding (an id of a finding in this or an
-        // earlier proposal of the same judge). needsConsent true: the game
-        // master puts it to the player, and ingest waits for "consent yes".
+        // earlier proposal of the same judge). The game master puts
+        // every correction to the player, and ingest waits for "consent yes".
+        // needsConsent decides only in journal entries before format 4.
         item('correction', {
           finding: ref('id'),
           needsConsent: { type: 'boolean' },

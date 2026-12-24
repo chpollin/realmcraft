@@ -76,8 +76,10 @@ function pruneIngested(ingested, turn) {
  * seal and apply do; replay passes false for journal entries written before
  * that rule, so their recorded hashes still reproduce. placement (default true)
  * keeps features off known tiles and roads; replay passes false likewise.
+ * askAlways (default true) holds back every correction until the player consents,
+ * whatever the judge set in needsConsent; replay passes false likewise.
  */
-export function ingestProposal(state, env, proposal, { task = null, library = createLibrary(), consent = [], fog = true, placement = true, holder = null } = {}) {
+export function ingestProposal(state, env, proposal, { task = null, library = createLibrary(), consent = [], fog = true, placement = true, askAlways = true, holder = null } = {}) {
   const reserved = reservedKeyPaths(proposal);
   if (reserved.length) {
     return failed(state, library, 'rejected', null, reserved.map((path) => issue('format', path, 'a reserved name cannot serve as an id or key', { params: { reason: 'reserved-name' } })));
@@ -233,7 +235,8 @@ export function ingestProposal(state, env, proposal, { task = null, library = cr
         return [];
       }
       case 'correction': {
-        if (item.needsConsent && !consent.includes(proposal.proposalId)) return bad('consent.required', '', `the correction of finding ${item.finding} waits for the player's consent`, { finding: String(item.finding) });
+        const asks = askAlways || item.needsConsent;
+        if (asks && !consent.includes(proposal.proposalId)) return bad('consent.required', '', `the correction of finding ${item.finding} waits for the player's consent`, { finding: String(item.finding) });
         // The validator checked the corrected item against item.people alone.
         const target = item.people ?? null;
         const reason = `correction of finding ${item.finding}`;
@@ -248,7 +251,7 @@ export function ingestProposal(state, env, proposal, { task = null, library = cr
         if (found.length) return found;
         // Shown to the corrected people (and the consenting player), never to all.
         const player = tc.state.campaign.player;
-        if (item.needsConsent) notice(tc, 'ingest.consent', { kind: 'campaign', id: tc.state.campaign.id }, `player consented to ${proposal.proposalId}`, { source: 'player', refs: [proposal.proposalId, item.finding], people: player });
+        if (asks) notice(tc, 'ingest.consent', { kind: 'campaign', id: tc.state.campaign.id }, `player consented to ${proposal.proposalId}`, { source: 'player', refs: [proposal.proposalId, item.finding], people: player });
         const e = notice(tc, 'ingest.correction', { kind: 'campaign', id: tc.state.campaign.id }, reason, { refs: [proposal.proposalId, item.finding], people: target ?? undefined });
         if (!target) hide(e);
         return [];

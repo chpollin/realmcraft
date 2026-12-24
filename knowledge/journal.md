@@ -24,9 +24,7 @@ The curated backward-looking provenance index of the project. Current specificat
 - Resume the player's spring plan in the local Orin playtest from the live draft. The opening save predates sowing. The player can still consult the council or change the plan before rolling the world event and ending spring. In summer, let the player decide whether to irrigate. After the autumn harvest, ask how they understood the shared yield and whether the board conveyed their agreement.
 - Continue the broader [product goal](plan.md#active-product-goal). The desktop harness playtest should check whether a new player understands the initial role, takes a free action and recognises the consequence after resuming. The seasonal kernel checks remain in the plan.
 - Decide the points on which the former laptop line and main differ. Main's behaviour is in force until then.
-  - Failed exploration. A failed roll reveals nothing, because `engine/core/orders.js` tests for the band `fail` while the kernel names it `failure`. The laptop line reveals the neighbouring tiles. Recommended is the laptop behaviour, bound to a new journal format so that recorded seasons replay.
-  - Consent for judge corrections. Main asks the player only when the judge sets `needsConsent`, the laptop line asks for every correction. Recommended is asking every time, because a correction changes the player's campaign.
-  - Explicit region and tile ids in agent content. Main accepts them, the laptop line refuses them. Recommended is a decision together with the consent rule.
+  - Explicit region and tile ids in agent content. Main accepts them, the laptop line refuses them. Every correction now needs the player's consent, but world, council and chronicle content does not pass through that question.
   - Integrity checks. The laptop line drops the journal hash chain, the lock on sealed drafts and the rules version check as unnecessary in a single-player game. Recommended is main, whose recovery and save checks use the chain.
   - Labour that yields nothing. The laptop line refuses or migrates inherited assignments, main keeps them. Recommended is main ([rules-kernel.md](rules-kernel.md)).
   - The fields `adepten` and `ageHinfaellig`. The laptop line removes them, main documents them. Recommended is main.
@@ -35,6 +33,12 @@ The curated backward-looking provenance index of the project. Current specificat
   - `.claude/settings.json`. The laptop line removes entries it considers duplicates. The file is the owner's configuration and stays as it is on main.
 
 ## Entries
+
+### 24 December 2026, failed exploration and consent decided
+
+The owner decided two of the points left open by the laptop line. A plain failure of an exploration now reveals the target and its neighbours, while a setback or a critical failure still reveals nothing. The earlier behaviour came from a wrong band name in `engine/core/orders.js`. Every judge correction now waits for the player's consent, whatever the judge sets in `needsConsent`. One consent covers all corrections of a proposal.
+
+Both rules apply from journal format 4 on. Entries of earlier formats replay as they were recorded.
 
 ### 24 December 2026, laptop line reconciled
 

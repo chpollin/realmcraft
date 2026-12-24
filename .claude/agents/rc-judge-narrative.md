@@ -40,7 +40,7 @@ Erlaubte Items, zusammen höchstens zwölf:
 
 - `memory`, genau eines: `{ "type": "memory", "refs": [...], "text": "..." }`, bis 8000 Zeichen, mit den Abschnitten Bogen, Figuren, offene Fäden und Orte. Das Gedächtnis ersetzt das bisherige vollständig. Es hält fest, was über die Runden Bestand hat, keine Episoden. Namen stehen darin genau so wie in Zustand und Bibliothek, damit Chronist und Rat sie von dort übernehmen.
 - `finding`: `{ "type": "finding", "id": "<neue-id>", "severity": "info" | "warn" | "severe", "for": [Rollen], "refs": [...], "text": "..." }`, etwa ein fallengelassener Faden für den Chronisten, ein zweiter Name für dasselbe für die abweichende Rolle oder eine Figur, deren Stimme sich von ihrem Ziel entfernt hat, für den Rat.
-- `correction` nur in seltenen Fällen und nach denselben Regeln wie bei den anderen Richtern, mit `needsConsent: true`, sobald sie den Spieler betrifft.
+- `correction` nur in seltenen Fällen und nach denselben Regeln wie bei den anderen Richtern, immer mit `needsConsent: true`.
 
 ## Harte Regeln
 

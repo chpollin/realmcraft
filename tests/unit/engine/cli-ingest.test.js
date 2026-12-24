@@ -275,6 +275,21 @@ describe('ingestProposal, council and judges', () => {
     assert.equal(ingest(state, p, judge, { consent: [p.proposalId] }).verdict, 'accepted');
   });
 
+  it('asks for consent even when the judge does not, except in the replay of older entries', () => {
+    const judge = buildJudgeTask(state, env, 'judge-balance').task;
+    const p = proposalFor(judge, [
+      { type: 'finding', id: 'nahrung-zu-hoch', severity: 'warn', for: ['research'], refs: ['T0-e1'], text: 'Die Nahrung steigt zu schnell.' },
+      { type: 'correction', finding: 'nahrung-zu-hoch', needsConsent: false, people: player, item: { type: 'effects', effects: [{ op: 'resource.delta', res: 'nahrung', amount: -1 }] } },
+    ]);
+    const now = ingest(state, p, judge);
+    assert.equal(now.verdict, 'partial');
+    assert.ok(now.items[1].issues.some((i) => i.code === 'consent.required'));
+    assert.equal(ingest(state, p, judge, { consent: [p.proposalId] }).verdict, 'accepted');
+    const old = ingest(state, p, judge, { askAlways: false });
+    assert.equal(old.verdict, 'accepted');
+    assert.ok(!old.events.some((e) => e.kind === 'ingest.consent'));
+  });
+
   it('logs a finding and applies a correction only with consent', () => {
     const judge = buildJudgeTask(state, env, 'judge-balance').task;
     const items = [

@@ -229,8 +229,11 @@ const CORE_ORDERS = {
     },
     plan: () => ({ costs: {}, probe: { kind: 'explore', target: 5, tags: ['erkundung'] } }),
     resolve(tc, ox, o, plan, out) {
-      const radius = out.band === 'crit_success' ? RULES.exploreRadius + 1 : out.success ? RULES.exploreRadius : out.band === 'fail' ? 1 : 0;
-      if (radius === 0 && out.band !== 'fail') return;
+      // A plain failure still shows the target and its neighbours, a setback or worse
+      // nothing. Replay of older entries reveals nothing on any failure (apply, nearMiss).
+      const nearMiss = out.band === 'failure' && tc.scratch.nearMiss !== false;
+      const radius = out.band === 'crit_success' ? RULES.exploreRadius + 1 : out.success ? RULES.exploreRadius : nearMiss ? 1 : 0;
+      if (radius === 0) return;
       const before = tc.state.map.known[ox.pid] ?? {};
       const known = reveal(before, parseKey(o.params.tile), radius, tc.world);
       const added = Object.keys(known).filter((k) => !Object.hasOwn(before, k)).length;

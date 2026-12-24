@@ -511,9 +511,10 @@ const SLOT_ORDER = { free: 0, main: 1, minor: 2 };
  * Resolves one season. drafts: { peopleId: draft } as sealed. From planning,
  * apply seals first (the draws of that seal belong to the same transition).
  * Replay passes buildGuard false for journal entries written before a build
- * order checked that its settlement is still held.
+ * order checked that its settlement is still held, and nearMiss false for entries
+ * written before a failed exploration revealed the neighbouring tiles.
  */
-export function apply(state, env, drafts = {}, { buildGuard = true } = {}) {
+export function apply(state, env, drafts = {}, { buildGuard = true, nearMiss = true } = {}) {
   let s0 = state;
   let sealEvents = [];
   if (state.phase === 'planning') {
@@ -545,6 +546,7 @@ export function apply(state, env, drafts = {}, { buildGuard = true } = {}) {
   const tc = createContext(s0, env);
   tc.step = 'orders';
   tc.scratch.buildGuard = buildGuard;
+  tc.scratch.nearMiss = nearMiss;
   migrate(tc);
   for (const s of g.substitutions) notice(tc, 'draft.fallback', { kind: 'people', id: s.people }, `fallback policy orders (${s.reason})`, { people: s.people });
 

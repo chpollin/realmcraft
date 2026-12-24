@@ -146,7 +146,7 @@ describe('cli journal chain and interrupted commits', () => {
     for (const e of j) {
       const { hash, ...body } = e;
       assert.equal(hash, hashValue(body));
-      assert.equal(e.kernel, 3);
+      assert.equal(e.kernel, 4);
       assert.ok(e.libraryHash && e.worldHash && e.draftsHash);
     }
   });

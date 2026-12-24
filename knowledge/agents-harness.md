@@ -71,14 +71,14 @@ An agent writes exactly one file, the path `respondAs.path` of its task, `agents
 | `goal` | council | a goal revision of a member, once per member and year, tags from the vocabulary |
 | `narrative` | chronicler | prose with refs to log entries |
 | `finding` | judges | finding with severity `info`, `warn` or `severe`, text, refs and the roles whose next tasks receive it |
-| `correction` | judges | correction of a finding as a state-changing item or one to three one-off primitives, with `needsConsent` |
+| `correction` | judges | correction of a finding as a state-changing item or one to three one-off primitives. The kernel admits it only with the player's consent |
 | `memory` | narrative judge | condensed campaign memory |
 
 Text items carry no value fields. A number in prose is allowed but never read, and every claim about values must rest on a log entry in `refs`, which the coherence judge checks. A finding is severe only on a real rule contradiction, when the state breaks an invariant or two rules demand incompatible things for the same case.
 
 ## Ingest
 
-`node engine/cli.mjs ingest <proposal file>` reads one proposal, `--consent <proposalId>` admits a correction that needs the player's consent. The game master ingests proposals one by one. An ingest without a file would also read judge proposals whose corrections the player has not yet decided.
+`node engine/cli.mjs ingest <proposal file>` reads one proposal, `--consent <proposalId>` admits the corrections of a proposal once the player has agreed. Every correction needs that consent. The game master ingests proposals one by one. An ingest without a file would also read judge proposals whose corrections the player has not yet decided.
 
 1. Envelope. Campaign, turn, base revision, agent and phase must match the task, otherwise `stale`. Text items stay admissible after a revision change within the same turn. A proposal for a phase that has not come yet is `deferred` and stays in place.
 2. Idempotence. The proposal hash is compared with `state.ingested`. The same hash is a duplicate, a different one a `conflict`. The first verdict stays.
@@ -93,7 +93,7 @@ A proposal without any accepted item is rejected and leaves state and library un
 The player plans and confirms the season in the harness chat (or clicks "end turn" in the board) and runs `/zug` in Claude Code. `.claude/commands/zug.md` carries the procedure in German.
 
 1. Campaign. `node tools/harness/active-campaign.mjs [--campaign <cid>]` names the campaign. `node tools/harness/run-marker.mjs start` sets the run marker that lets the hooks record agent steps.
-2. Leftover judge proposals. Judge proposals of the previous turn are read first. Severe findings are put to the player, who also decides on corrections with `needsConsent`. Files with findings alone are ingested at once. A file with a correction waits for phase B, because the kernel admits a correction only in the phase `agents` and defers the whole file in `planning` (`item-barred`).
+2. Leftover judge proposals. Judge proposals of the previous turn are read first. Severe findings are put to the player, who also decides on every correction. The game master names a correction of another people without revealing what the player cannot know. Files with findings alone are ingested at once. A file with a correction waits for phase B, because the kernel admits a correction only in the phase `agents` and defers the whole file in `planning` (`item-barred`).
 3. Planning. In `planning` the game master curates two or three concrete Season Action Packages (1 main action, up to 2 minor actions, clan labour allocation and research) using kernel `preview` / catalogue reads and fast subagents, presents them in the unified `### REALMCRAFT v0.2.0 · <World Name>` pure Markdown layout with the four `Steuerungs-Modi` (`Direktwahl`, `Verbinden`, `Eigenes Konzept / freie Intention`, `Synthese-Modus`), writes the player's chosen or translated draft with `node engine/cli.mjs preview --as <player> --draft <file> --campaign <cid> --json`, asks for missing 1d10 rolls with target, modifiers and probability, enters them with `roll` (immediately reflected on the open board via `draft` SSE events) and seals with `seal`.
 4. Phase A. `tasks` gives the world task, `rc-world` runs in the foreground, its proposal is ingested, and `apply --expect-rev <rev>` resolves the season. The player can already plan.
 5. Phase B. `tasks` gives research per people, rival per AI people, council for the player and chronicler. `tools/harness/status-note.mjs plan` records them as waiting steps, all agents start at once in the background, and each proposal is ingested when its agent ends. Conflicts between proposals are resolved before ingest, by asking the agent for a correction or by ingesting the proposal that fits the events and leaving the other. The judge files kept back in step 2 are ingested next, with `--consent` where the player agreed. When every task is ingested or failed, `open` returns the campaign to `planning`, and `status-note.mjs sync` updates the board.

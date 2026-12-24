@@ -8,6 +8,7 @@ import { validateCampaign, validateProposal } from '../../../engine/content/vali
 import { ingestProposal } from '../../../engine/harness/ingest.js';
 import { addPeople, createContext } from '../../../engine/core/log.js';
 import { registry } from '../../../engine/core/orders.js';
+import { key, parseKey, spiral } from '../../../engine/world/index.js';
 import { hochland } from '../../fixtures/engine/k1/harness.js';
 
 const { env, library, holder } = hochland();
@@ -90,6 +91,29 @@ describe('fuzz findings', () => {
     assert.ok(res.ok);
     assert.deepEqual(res.state.peoples[pid].population.assigned, { nahrung: p.population.core });
     assert.ok(!validateCampaign(res.state).issues.some((i) => i.code === 'labour'));
+  });
+
+  it('a failed exploration reveals the target and its neighbours, a setback nothing', () => {
+    const state = planning();
+    const pid = state.campaign.player;
+    const known = state.map.known[pid];
+    const home = parseKey(state.map.settlements.find((s) => s.people === pid).tile);
+    const tile = spiral(home, 4).map((h) => key(h.q, h.r)).find((k) => !Object.hasOwn(known, k));
+    assert.ok(tile, 'an unknown tile lies in range');
+    const run = (band, nearMiss = true) => {
+      const tc = createContext(structuredClone(state), env);
+      tc.scratch.nearMiss = nearMiss;
+      registry().explore.def.resolve(tc, { pid }, { id: 'o1', params: { tile } }, null, { success: false, band });
+      return { log: tc.log.filter((e) => e.kind === 'map.explore'), known: tc.state.map.known[pid] };
+    };
+    const failure = run('failure');
+    assert.equal(failure.log.length, 1);
+    assert.ok(Object.hasOwn(failure.known, tile));
+    for (const [band, nearMiss] of [['setback', true], ['crit_fail', true], ['failure', false]]) {
+      const r = run(band, nearMiss);
+      assert.equal(r.log.length, 0, band);
+      assert.deepEqual(r.known, known, band);
+    }
   });
 
   it('a build order skips with a notice when another people took the settlement earlier in the season', () => {

@@ -47,14 +47,14 @@ Schreibe genau eine Datei, `<Kampagnenordner>/<respondAs.path>`, mit dem Write-W
 Erlaubte Items, zusammen höchstens zwölf:
 
 - `finding`: `{ "type": "finding", "id": "<neue-id>", "severity": "info" | "warn" | "severe", "for": [Rollen], "refs": [...], "text": "..." }`. Mindestens ein Verweis. `for` nennt die Rollen, deren nächster Auftrag den Befund unter `context.findings` erhält.
-- `correction`: `{ "type": "correction", "finding": "<finding-id>", "needsConsent": true | false, "people": "<volk>" | null, "item": { ... } }`. `item` ist ein zustandsänderndes Item (`person`, `goal`, `feature`, `event`, `entwicklung`, `bestimmung`) oder `{ "type": "effects", "effects": [ein bis drei einmalige Primitive] }` mit Nettogewicht von −2 bis 2 und nur Primitiven aus `limits.allowedPrimitives`.
+- `correction`: `{ "type": "correction", "finding": "<finding-id>", "needsConsent": true, "people": "<volk>" | null, "item": { ... } }`. `item` ist ein zustandsänderndes Item (`person`, `goal`, `feature`, `event`, `entwicklung`, `bestimmung`) oder `{ "type": "effects", "effects": [ein bis drei einmalige Primitive] }` mit Nettogewicht von −2 bis 2 und nur Primitiven aus `limits.allowedPrimitives`.
 
 Gibt es nichts zu beanstanden, schreibst du einen einzigen Befund `info`, der das sagt und auf den Rundenbericht verweist.
 
 ## Schwere
 
 - `info` und `warn` sind Hinweise an die Rollen. Sie fließen in deren nächste Aufträge.
-- `severe` nur bei einem echten Regelwiderspruch, also wenn der Zustand eine Invariante des Regelkerns verletzt oder zwei Regeln für denselben Fall Unvereinbares verlangen. Ein schwerer Befund geht an den Spieler. Eine Korrektur dazu trägt `needsConsent: true`.
+- `severe` nur bei einem echten Regelwiderspruch, also wenn der Zustand eine Invariante des Regelkerns verletzt oder zwei Regeln für denselben Fall Unvereinbares verlangen. Ein schwerer Befund geht an den Spieler. Jede Korrektur trägt `needsConsent: true`, denn der Spieler entscheidet über jede.
 - Ein Erzählfehler ist nie schwer. Ihn behebt der Chronist in der nächsten Runde.
 
 ## Harte Regeln
