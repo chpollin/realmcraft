@@ -52,7 +52,7 @@ Schreibe genau eine Datei, `<Kampagnenordner>/<respondAs.path>`, mit dem Write-W
 
 Erlaubte Items sind `entwicklung` und `bestimmung`.
 
-- `entwicklung` mit `data` nach Schema `entwicklung` (lesbar in `engine/schemas/entwicklung.js`, Primitive in `engine/schemas/effects.js`). Höchstens `limits.candidates` Stück. `origin` ist `{ "source": "agent", "practiceTags": [...], "token": null oder Marken-id, "request": null oder Runde der Anfrage, "proposal": "<proposalId>" }`.
+- `entwicklung` mit `data` nach Schema `entwicklung` (lesbar in `engine/schemas/entwicklung.js`, Primitive in `engine/schemas/effects.js`). Höchstens `limits.candidates` Stück. `origin` ist `{ "source": "agent", "practiceTags": [...], "token": null oder Marken-id, "request": null oder Runde der Anfrage, "proposal": "<proposalId>" }`. `region.control` nennt als `region` nur `$target` und `unit.spawn` als `tile` nur `$home`, eine feste Region oder ein festes Feld weist der Kern ab (`explicit-id`).
 - `bestimmung` nur, wenn `context.destinySwitch` wahr ist (die Praxis der letzten Runden hat die Bestimmung des Volkes verlassen), höchstens zwei, nach Schema `bestimmung` (`engine/schemas/bestimmung.js`).
 
 ## Regeln für eine gültige Errungenschaft

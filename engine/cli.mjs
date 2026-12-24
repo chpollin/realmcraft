@@ -92,7 +92,7 @@ const CONTENT = ['entwicklungen', 'ereignisse', 'bestimmungen'];
 // Same pattern the dev server accepts; it keeps a campaign id from naming a
 // path outside campaigns/ or a Windows alias of another folder.
 const CID = /^[a-z][a-z0-9-]{1,40}$/;
-const JOURNAL_FORMAT = 4;
+const JOURNAL_FORMAT = 5;
 const NEW_USAGE = 'new <worldId> --seed <n> --as <template> --id <cid> [--rivals a,b] [--difficulty easy|normal|hard] [--lang de]';
 
 // --- small helpers -----------------------------------------------------------
@@ -521,7 +521,7 @@ function runStep(state, env, e, library, holder) {
   }
   if (e.op === 'ingest') {
     holder.library = library;
-    const res = ingestProposal(state, env, e.input.proposal, { task: e.input.task, library, consent: e.input.consent, fog: kernel >= 2, placement: kernel >= 3, askAlways: kernel >= 4, holder: kernel >= 2 ? holder : null });
+    const res = ingestProposal(state, env, e.input.proposal, { task: e.input.task, library, consent: e.input.consent, fog: kernel >= 2, placement: kernel >= 3, askAlways: kernel >= 4, relativeIds: kernel >= 5, holder: kernel >= 2 ? holder : null });
     holder.library = res.library;
     return { state: res.state, library: res.library, res };
   }

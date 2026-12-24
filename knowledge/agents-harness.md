@@ -74,6 +74,8 @@ An agent writes exactly one file, the path `respondAs.path` of its task, `agents
 | `correction` | judges | correction of a finding as a state-changing item or one to three one-off primitives. The kernel admits it only with the player's consent |
 | `memory` | narrative judge | condensed campaign memory |
 
+State-changing items name regions and tiles only relative to the people concerned. `region.control` takes `$target` and `unit.spawn` takes `$home`, and the validator refuses an explicit id (`explicit-id`) in cards, achievements and corrections alike. Otherwise a card could move another people's region without the consent a correction needs. A `reveal` may name a place, because it changes only what the people knows. World packages are not bound by this rule.
+
 Text items carry no value fields. A number in prose is allowed but never read, and every claim about values must rest on a log entry in `refs`, which the coherence judge checks. A finding is severe only on a real rule contradiction, when the state breaks an invariant or two rules demand incompatible things for the same case.
 
 ## Ingest

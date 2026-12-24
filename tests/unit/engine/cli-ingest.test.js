@@ -275,6 +275,33 @@ describe('ingestProposal, council and judges', () => {
     assert.equal(ingest(state, p, judge, { consent: [p.proposalId] }).verdict, 'accepted');
   });
 
+  it('refuses explicit region and tile ids in cards, developments and corrections, except in the replay of older entries', () => {
+    const judge = buildJudgeTask(state, env, 'judge-balance').task;
+    const world = taskOf(buildTasks(state, env, { library, phase: 'resolving' }), 'world');
+    const refused = (r) => r.items.flatMap((i) => i.issues).filter((i) => i.params?.reason === 'explicit-id').map((i) => i.path);
+    const spawn = (tile) => ({ op: 'unit.spawn', type: 'pulverwall@1', tile });
+    const seize = (region) => ({ op: 'region.control', region, people: '$self' });
+    const tile = state.map.settlements.find((s) => s.people === ai).tile;
+
+    const card = { ...structuredClone(library.entries.find((e) => e.type === 'ereignis').data), id: 'fremde-weide', effects: [seize('0:0:0'), spawn(tile)] };
+    assert.deepEqual(refused(ingest(state, proposalFor(world, [{ type: 'event', data: card }]), world)), ['/items/0/data/effects/0/region', '/items/0/data/effects/1/tile']);
+
+    const dev = agentEntwicklung(env, research.respondAs.proposalId, 'karawanenpfad');
+    const devWith = (once) => proposalFor(research, [{ type: 'entwicklung', data: { ...dev, onAcquire: [once] } }]);
+    assert.deepEqual(refused(ingest(state, devWith(seize('0:0:0')), research)), ['/items/0/data/onAcquire/0/region']);
+    assert.deepEqual(refused(ingest(state, devWith(seize('$target')), research)), []);
+    assert.deepEqual(refused(ingest(state, devWith(seize('0:0:0')), research, { relativeIds: false })), []);
+
+    const fix = (t) => proposalFor(judge, [
+      { type: 'finding', id: 'ohne-wehr', severity: 'warn', for: ['research'], refs: ['T0-e1'], text: 'Das Volk steht ohne Wehr da.' },
+      { type: 'correction', finding: 'ohne-wehr', needsConsent: true, people: player, item: { type: 'effects', effects: [spawn(t)] } },
+    ]);
+    const agree = { consent: [judge.respondAs.proposalId] };
+    assert.deepEqual(refused(ingest(state, fix(tile), judge, agree)), ['/items/1/item/effects/0/tile']);
+    assert.equal(ingest(state, fix('$home'), judge, agree).verdict, 'accepted');
+    assert.equal(ingest(state, fix(tile), judge, { ...agree, relativeIds: false }).verdict, 'accepted');
+  });
+
   it('asks for consent even when the judge does not, except in the replay of older entries', () => {
     const judge = buildJudgeTask(state, env, 'judge-balance').task;
     const p = proposalFor(judge, [

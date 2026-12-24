@@ -23,16 +23,21 @@ The curated backward-looking provenance index of the project. Current specificat
 
 - Resume the player's spring plan in the local Orin playtest from the live draft. The opening save predates sowing. The player can still consult the council or change the plan before rolling the world event and ending spring. In summer, let the player decide whether to irrigate. After the autumn harvest, ask how they understood the shared yield and whether the board conveyed their agreement.
 - Continue the broader [product goal](plan.md#active-product-goal). The desktop harness playtest should check whether a new player understands the initial role, takes a free action and recognises the consequence after resuming. The seasonal kernel checks remain in the plan.
-- Decide the points on which the former laptop line and main differ. Main's behaviour is in force until then.
-  - Explicit region and tile ids in agent content. Main accepts them, the laptop line refuses them. Every correction now needs the player's consent, but world, council and chronicle content does not pass through that question.
-  - Integrity checks. The laptop line drops the journal hash chain, the lock on sealed drafts and the rules version check as unnecessary in a single-player game. Recommended is main, whose recovery and save checks use the chain.
-  - Labour that yields nothing. The laptop line refuses or migrates inherited assignments, main keeps them. Recommended is main ([rules-kernel.md](rules-kernel.md)).
-  - The fields `adepten` and `ageHinfaellig`. The laptop line removes them, main documents them. Recommended is main.
-  - Shell guard. The laptop line limits it to commands that name campaign paths. Recommended is main, because the narrower guard protects less.
-  - Board presentation. The laptop line hides judge findings, draft-level error messages and the order options during resolution, and uses a gift icon. Recommended is main.
-  - `.claude/settings.json`. The laptop line removes entries it considers duplicates. The file is the owner's configuration and stays as it is on main.
 
 ## Entries
+
+### 24 December 2026, remaining laptop differences settled
+
+The owner had the remaining differences settled along the recommendations. For explicit region and tile ids the recommendation was only to decide them together with the consent rule, and that rule settles them. Agent content now names a region or a spawn tile only as `$target` or `$home`, because a card with an explicit id could take a region or place a unit without the consent a correction needs. The rule covers achievements as well, which the laptop line had left out. It applies from journal format 5 on, and earlier entries replay as recorded.
+
+On the other points main stays as it is.
+
+- The journal hash chain, the lock on sealed drafts and the rules version check remain, because recovery and save checks use the chain.
+- Inherited labour that yields nothing stays assigned until the player changes it ([rules-kernel.md](rules-kernel.md)).
+- The activity `adepten` and the frailty threshold `ageHinfaellig` remain.
+- The shell guard keeps its wider scope.
+- The board keeps showing judge findings, draft-level errors and the order options during resolution, and keeps its icon.
+- `.claude/settings.json` is the owner's configuration and stays unchanged.
 
 ### 24 December 2026, failed exploration and consent decided
 

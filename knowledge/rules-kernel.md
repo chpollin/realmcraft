@@ -188,7 +188,7 @@ A new campaign starts in turn 0 in phase `agents`. `seal` records a hash of ever
 
 Found, migrate and destiny adoption are re-checked at resolution on the full state, because the draft check ran on the projection. A founding blocked by a hidden owner returns its costs (`order.blocked`). A build order is skipped with the notice `build.skipped` when an attack resolved earlier in the season has taken or broken up the settlement.
 
-A rule that changes the result of a recorded transition is bound to the format number `kernel` of the journal entry. `replay` applies the build check and the placement check of world features from format 3 on, the reveal of a failed exploration and the consent to every judge correction from format 4 on, so earlier seasons reproduce their hashes.
+A rule that changes the result of a recorded transition is bound to the format number `kernel` of the journal entry. `replay` applies the build check and the placement check of world features from format 3 on, the reveal of a failed exploration and the consent to every judge correction from format 4 on, the refusal of explicit region and tile ids in agent content from format 5 on, so earlier seasons reproduce their hashes.
 
 ## 15 Event log and origin
 

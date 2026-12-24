@@ -868,6 +868,20 @@ function budgetLine(b, tierField = 'tier') {
   return { effect: b.effect, price: b.price, net: b.net, tier: b[tierField] };
 }
 
+// Agent content aims region.control and unit.spawn only through $target and
+// $home. An explicit id would let a card or a development move any people's
+// region or place a unit on any tile without the consent a correction needs.
+// Walks the whole item, so every nesting of primitives is covered.
+function explicitIdIssues(value, path) {
+  if (!value || typeof value !== 'object') return [];
+  const out = [];
+  const refuse = (field, only) => out.push(issue('target', `${path}/${field}`, `agent content names no explicit ${field}, only ${only}`, { severity: 'error', params: { reason: 'explicit-id' } }));
+  if (value.op === 'region.control' && value.region !== '$target') refuse('region', '$target');
+  if (value.op === 'unit.spawn' && value.tile !== '$home') refuse('tile', '$home');
+  for (const [k, v] of Object.entries(value)) out.push(...explicitIdIssues(v, `${path}/${k}`));
+  return out;
+}
+
 const tagRefs = (list, path) => list.map((t, j) => ({ kind: 'tag', value: t, path: `${path}/${j}` }));
 
 /**
@@ -968,7 +982,8 @@ export function findingsOf(state) {
  * otherwise they come from the state's chronicle. With ctx.requireTask a
  * proposal without ctx.task has every state-changing item rejected
  * (content.no_task); ingest passes it, so only a proposal that answers a
- * task changes the campaign.
+ * task changes the campaign. ctx.relativeIds false admits explicit region and
+ * tile ids, for the replay of entries written before that rule.
  */
 export function validateProposal(proposal, ctx = {}) {
   ctx = withCatalogue(ctx);
@@ -1033,7 +1048,7 @@ export function validateProposal(proposal, ctx = {}) {
     if (ctx.requireTask && !task && changesState(item.type)) {
       return done([issue('content.no_task', `${base}/type`, `no task of agent "${p.agent}" for ${p.people ? `"${p.people}"` : 'the world'} admits a "${item.type}" item`, { severity: 'error' })]);
     }
-    const stalled = revStale && !TEXT_ITEMS.has(item.type) ? [issue('stale', '/basedOnRev', `based on revision ${p.basedOnRev}, the task is at ${expectRev}`)] : [];
+    const shared = revStale && !TEXT_ITEMS.has(item.type) ? [issue('stale', '/basedOnRev', `based on revision ${p.basedOnRev}, the task is at ${expectRev}`)] : [];
     const own = itemIssues[index];
 
     if (TEXT_ITEMS.has(item.type)) {
@@ -1042,10 +1057,11 @@ export function validateProposal(proposal, ctx = {}) {
     // Entwicklungen and Bestimmungen repeat their schema in their own
     // validator, which also maps a wrong op to the agent-facing code.
     const selfChecked = (item.type === 'entwicklung' || item.type === 'bestimmung') && item.data && typeof item.data === 'object';
-    if (!selfChecked && hasErrors(own)) return done([...stalled, ...own]);
+    if (!selfChecked && hasErrors(own)) return done([...shared, ...own]);
+    if (ctx.relativeIds !== false) shared.push(...explicitIdIssues(item, base));
 
     if (item.type === 'correction') {
-      const issues = [...stalled];
+      const issues = [...shared];
       if (known && !findings.has(item.finding)) issues.push(issue('dangling_ref', `${base}/finding`, `finding "${item.finding}" is unknown`));
       // Ingest applies a correction to item.people, else to the proposal's
       // people, so the candidate checks must judge it against the same one.
@@ -1056,7 +1072,7 @@ export function validateProposal(proposal, ctx = {}) {
       return done([...issues, ...r.issues], r.budget);
     }
     const r = checkStateItem(item, base, ctx, { people: owner, owner: p.people, run });
-    return done([...stalled, ...r.issues], r.budget);
+    return done([...shared, ...r.issues], r.budget);
   });
   return { ok: items.every((i) => i.verdict === 'accepted'), hash, duplicate: false, issues: envelope, items };
 }

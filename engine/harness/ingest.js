@@ -78,15 +78,17 @@ function pruneIngested(ingested, turn) {
  * keeps features off known tiles and roads; replay passes false likewise.
  * askAlways (default true) holds back every correction until the player consents,
  * whatever the judge set in needsConsent; replay passes false likewise.
+ * relativeIds (default true) refuses explicit region and tile ids in agent
+ * content; replay passes false likewise.
  */
-export function ingestProposal(state, env, proposal, { task = null, library = createLibrary(), consent = [], fog = true, placement = true, askAlways = true, holder = null } = {}) {
+export function ingestProposal(state, env, proposal, { task = null, library = createLibrary(), consent = [], fog = true, placement = true, askAlways = true, relativeIds = true, holder = null } = {}) {
   const reserved = reservedKeyPaths(proposal);
   if (reserved.length) {
     return failed(state, library, 'rejected', null, reserved.map((path) => issue('format', path, 'a reserved name cannot serve as an id or key', { params: { reason: 'reserved-name' } })));
   }
   // requireTask: the validator refuses state-changing items without the task
   // whose limits they answer to; journal entries before that rule replay without it.
-  const v = validateProposal(proposal, { state, task: task ?? undefined, regeln: env.regeln, welt: env.welt, library, requireTask: fog });
+  const v = validateProposal(proposal, { state, task: task ?? undefined, regeln: env.regeln, welt: env.welt, library, requireTask: fog, relativeIds });
   if (v.duplicate) return { ok: true, verdict: 'duplicate', hash: v.hash, issues: [], items: [], state, library, drafts: {}, texts: [], events: [] };
   if (hasErrors(v.issues)) return failed(state, library, 'rejected', v.hash, v.issues, v.items.map((it) => ({ ...it, type: proposal?.items?.[it.index]?.type ?? null, title: '' })));
 

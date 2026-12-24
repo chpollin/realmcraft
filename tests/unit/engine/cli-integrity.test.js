@@ -11,7 +11,7 @@ import { join } from 'node:path';
 import { stateHash } from '../../../engine/core/turn.js';
 import { hashValue } from '../../../engine/core/hash.js';
 import { ingestProposal } from '../../../engine/harness/ingest.js';
-import { buildTasks } from '../../../engine/harness/tasks.js';
+import { buildJudgeTask, buildTasks } from '../../../engine/harness/tasks.js';
 import { CAMPAIGN, REPO, cli, hochland, makeRoot, proposalFor, removeRoot } from '../../fixtures/engine/k1/harness.js';
 
 const dirOf = (root) => join(root, 'campaigns', CAMPAIGN);
@@ -146,7 +146,7 @@ describe('cli journal chain and interrupted commits', () => {
     for (const e of j) {
       const { hash, ...body } = e;
       assert.equal(hash, hashValue(body));
-      assert.equal(e.kernel, 4);
+      assert.equal(e.kernel, 5);
       assert.ok(e.libraryHash && e.worldHash && e.draftsHash);
     }
   });
@@ -222,15 +222,33 @@ describe('cli journal chain and interrupted commits', () => {
 
 describe('cli journal entries of an earlier kernel', () => {
   let root;
+  let created;
+  let first;
   before(() => {
     root = makeRoot();
     create(root);
+    created = read(root, 'state.json');
+    [first] = read(root, 'log/journal.json');
   });
   after(() => removeRoot(root));
 
+  // The recorded result reproduces as an entry of the format before the rule, and not from the rule's format on.
+  function replaysOnlyBefore(format, state, res, input) {
+    const replay = (kernel) => {
+      const body = { ...first, op: 'ingest', turn: state.turn, revAfter: res.state.rev, hashAfter: stateHash(res.state), input, kernel, prev: first.hash };
+      delete body.hash;
+      write(root, 'log/journal.json', [first, { ...body, hash: hashValue(body) }]);
+      return run(root, 'replay');
+    };
+    write(root, 'state.json', res.state);
+    const old = replay(format - 1);
+    assert.equal(old.code, 0, old.stdout);
+    assert.notEqual(replay(format).code, 0);
+  }
+
   it('a feature that format 2 let onto a known tile replays, and the same entry as format 3 does not', () => {
     const { env, library, holder } = hochland();
-    const state = read(root, 'state.json');
+    const state = created;
     const task = buildTasks(state, env, { library, phase: 'resolving' }).map((t) => t.task).find((t) => t.agent === 'world');
     const items = JSON.parse(readFileSync(join(REPO, 'tests/fixtures/engine/proposal-world-feature.json'), 'utf8')).items;
     items[0].tile = Object.keys(state.map.known.bergnomaden).find((k) => !state.map.features[k] && !state.map.settlements.some((s) => s.tile === k));
@@ -238,18 +256,27 @@ describe('cli journal entries of an earlier kernel', () => {
     const res = ingestProposal(state, env, proposal, { task, library, holder, consent: [], placement: false });
     assert.equal(res.verdict, 'accepted', JSON.stringify(res.issues));
 
-    const journal = read(root, 'log/journal.json');
-    const entryOf = (kernel) => {
-      const body = { ...journal[0], op: 'ingest', turn: state.turn, revAfter: res.state.rev, hashAfter: stateHash(res.state), input: { proposal, task, consent: [] }, kernel, prev: journal[0].hash };
-      delete body.hash;
-      return { ...body, hash: hashValue(body) };
-    };
-    write(root, 'state.json', res.state);
-    write(root, 'log/journal.json', [journal[0], entryOf(2)]);
-    const old = run(root, 'replay');
-    assert.equal(old.code, 0, old.stdout);
-    write(root, 'log/journal.json', [journal[0], entryOf(3)]);
-    assert.notEqual(run(root, 'replay').code, 0);
+    replaysOnlyBefore(3, state, res, { proposal, task, consent: [] });
+  });
+
+  it('a correction without consent replays up to format 3, one with an explicit tile up to format 4', () => {
+    const { env, library, holder } = hochland();
+    const state = created;
+    const { task } = buildJudgeTask(state, env, 'judge-balance');
+    const people = state.campaign.player;
+    const tile = state.map.settlements.find((s) => s.people !== people).tile;
+    const proposalOf = (needsConsent, effect) => proposalFor(task, [
+      { type: 'finding', id: 'befund', severity: 'warn', for: ['research'], refs: ['T0-e1'], text: 'Ein Befund.' },
+      { type: 'correction', finding: 'befund', needsConsent, people, item: { type: 'effects', effects: [effect] } },
+    ]);
+    for (const [format, proposal, consent, options] of [
+      [4, proposalOf(false, { op: 'resource.delta', res: 'nahrung', amount: -1 }), [], { askAlways: false }],
+      [5, proposalOf(true, { op: 'unit.spawn', type: 'pulverwall@1', tile }), [task.respondAs.proposalId], { relativeIds: false }],
+    ]) {
+      const res = ingestProposal(state, env, proposal, { task, library, holder, consent, ...options });
+      assert.equal(res.verdict, 'accepted', JSON.stringify(res.items));
+      replaysOnlyBefore(format, state, res, { proposal, task, consent });
+    }
   });
 });
 
