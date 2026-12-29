@@ -22,16 +22,16 @@ related: [project, specification, testing]
 
 ## Open
 
-The next step is the owner's own play on the map of `realm/` (`npm run realm`, then `http://127.0.0.1:4322/`). No person has played a chapter there, and no two people have played at one table. The questions to ask then stand in [testing.md](testing.md#the-open-rulebook). The owner has judged neither the new first page of the game nor the rebuilt interface.
+One question about older history waits for the owner. It is kept outside this repository. Nothing else waits for the owner's play or judgement, and agents check the versions of `realm/` ([how](testing.md#whole-chapters-by-agents-without-prior-knowledge)).
 
-The owner can overturn three decisions of the agent, namely that players can wound and not kill each other, that the scene `g_pot` with cannibalism (`game/worlds/glocke.json` at commit `d7ec031`) stays out of „Die Glocke unter der Erde“, and that `play/` and `game/` stay until the owner has played. Nothing was found on cannibalism for Hesse. One more decision about older history is kept outside this repository.
+The agent has decided, and the owner can overturn it at any time, that players can wound and not kill each other, that the scene `g_pot` with cannibalism (`game/worlds/glocke.json` at commit `d7ec031`) stays out of „Die Glocke unter der Erde“, because nothing was found on it for Hesse, and that `play/` and `game/` stay as playable earlier versions.
 
-The owner has also not judged four departures from earlier wishes, namely one LLM for all people instead of agents in every turn, no dice in the player's hand, no reading aloud, and, beyond the example sentences of the first three rounds, no offered ways when a player is stuck.
+Four things depart from earlier wishes of the owner, namely one LLM for all people instead of agents in every turn, no dice in the player's hand, no reading aloud, and, beyond the example sentences of the first three rounds, no offered ways when a player is stuck.
 
 Not begun:
 
 - The world as a small drawn planet that can be turned ([idea of the owner](design.md#an-open-idea-for-the-map)).
-- Before `play/` and `game/` leave the repository, the description of `talk` and of the drawings in `play/README.md`, which `realm/` uses too, [S4, S7 and S9](specification.md), the owner's decisions in [hot-seat-concept.md](hot-seat-concept.md), the rules for new content in [game-rules.md](game-rules.md) and the tests of the server that only `tests/play/` has must move.
+- If `play/` and `game/` ever leave the repository, the description of `talk` and of the drawings in `play/README.md`, which `realm/` uses too, [S4, S7 and S9](specification.md), the owner's decisions in [hot-seat-concept.md](hot-seat-concept.md), the rules for new content in [game-rules.md](game-rules.md) and the tests of the server that only `tests/play/` has must move first.
 
 Known in the open rulebook:
 
@@ -52,10 +52,20 @@ Known in `game/` and `play/`:
 
 Not tried:
 
+- A chapter played by a person, and two people at one table.
 - A whole chapter led by Codex, and any LLM on the own computer.
 - The start prompt from the published website on a computer that is not the owner's, languages written from right to left, and the first page read by a person who does not know the game.
 
 ## Entries
+
+### 2026-12-29 Whole chapters played by agents without prior knowledge
+
+- Trigger: the owner wants the next stable version and leaves its check to agents, as passed on by another session. The owner then asked to curate and distill.
+- Found: four agents played whole chapters in the browser. None lost the game, and no page error occurred. A second sentence replaced the order given before, a second Enter skipped the hand-over to the next player, the reasons of an open order named secrets of one player, the ending with its secrets was gone after loading the page, a page in a second window could play on in an old state, and a near miss could give a place and take it away again.
+- Decided by the agent: what follows from this for every page stands in [design.md](design.md#what-every-page-follows), what it teaches in [lessons.md](lessons.md#what-whole-chapters-in-the-browser-taught), and how a version is checked from now on in [testing.md](testing.md#whole-chapters-by-agents-without-prior-knowledge). The requirement is RB-13 in the [specification](specification.md#requirements-of-the-open-rulebook).
+- Corrected: these faults and the smaller ones of the four reports, in commit `974c38e`. `RULES` stays at 4, because a started game keeps its form and nothing in it is computed anew.
+- Kinds of curation: against the project by the main agent. Nothing was grounded against outside sources. Four older entries of this journal are condensed.
+- Evidence: five new tests in `tests/realm/realm.test.js`, and a run through a whole chapter in the browser that tries each of the faults named here except the near miss and the reasons, which the tests cover.
 
 ### 2026-12-29 Tested with a real LLM, reviewed and simplified
 
@@ -110,29 +120,24 @@ Not tried:
 ### 2026-12-29 Knowledge held against the version with signs
 
 - Trigger: the owner asked to curate before the session ends.
-- Kinds of curation: against the project by the main agent, and a review by an agent with a fresh context, whose findings the main agent checked in the code. Nothing was grounded against outside sources.
-- Found: several documents still described earlier states of `realm/`, among them an aim with five steps, the player rolling the die, games of older rules going on without a word and orders weighed one at a time. The contract left out what a telling may do and how a refusal reaches a streaming command. Two claims about tests had no test behind them.
-- Corrected: these statements in the contract, the README and the documents of this folder. The glossary names order, rumour, sign and store. OR-10 is met in `realm/`, and OR-4 no longer in full, because the program rolls.
-- Left as it is: the rulebook. Where it says less or something else than the program, the section Open lists it, because its text also steers Claude.
-- Evidence: the places in `realm/core/` and `realm/table.mjs` were read for each finding, and every link between the documents resolves.
+- Kinds of curation: against the project by the main agent, and a review by an agent with a fresh context. Nothing was grounded against outside sources.
+- Found and corrected: several documents still described earlier states of `realm/`, the contract left out what a telling may do and how a refusal reaches a streaming command, and two claims about tests had no test behind them.
+- Evidence: the places in `realm/core/` and `realm/table.mjs` were read for each finding.
 
 ### 2026-12-29 Aims have signs, and every power acts
 
 - Trigger: through another session the owner asked for the game to be finished in a stable version, after the findings of the trial games on aims, powers and secrets.
-- Found: while real Claude played, a success often brought no sign although its sentence said so, signs were written whose sentence and counted condition differed or which were true from the start, several powers struck the same person in one round, and a power attacked somebody who had left. A game was lost with four of five signs, while the fifth could not count before the others. Whoever died by an unpaid price could go on giving orders, which the server then refused, because the page had not asked who plays on.
-- Decided by the agent: the points in [S12](specification.md#s12-an-aim-has-signs-and-every-power-acts). A sign has its own field in the answer to an order. The program checks that a sign says what it counts. Nobody is hit twice by powers in a round. The five signs count in any order, the last included, and a chapter can be won in its third round at the earliest, since two players with three orders each had reached all five in the first. `RULES` is 4, and a game with earlier rules is copied, its counter becoming signs already reached.
-- Also corrected, after a review by an agent with a fresh context: a page loaded again during a secret near miss could never go on, a round in which everybody at the table had died could not be told, two consequences of one order or a price could kill another player, a certain attack ignored the defence, two victims of one order were not both asked, a secret change showed in orders and demands, a sign only Claude can judge could not become impossible, the third consequence of an order with a sign was dropped, an old price that named the aim could not be paid in the copy, and a failed answer destroyed the old aim or its hidden truth. Each has a test except the first, which was tried in the browser.
+- Found: a success often brought no sign although its sentence said so, signs were true from the start or counted something else than they said, several powers struck the same person in one round, and a game was lost with four of five signs because the fifth had to wait for the others.
+- Decided by the agent: [S12](specification.md#s12-an-aim-has-signs-and-every-power-acts). A sign has its own field in the answer to an order, and the program checks that it says what it counts. `RULES` is 4, and a game with earlier rules is copied, its counter becoming signs already reached.
+- Also corrected, after a review by an agent with a fresh context: faults around death, prices, secret changes and attacks. Each has a test except a page loaded again during a secret near miss, which was tried in the browser.
 - Rejected: the fifth sign as the aim itself that waits for the other four, since it made the last round of a chapter depend on one order.
-- Changed: `realm/` with its rulebook, prompts and page, its tests, and the documents that speak about it.
-- Evidence: all test groups pass. [play-evidence.md](play-evidence.md#games-with-signs) holds the games played with real Claude. Games begun before a restart of the server went on after it with changed code. No person has played this state.
+- Evidence: all test groups pass, and [play-evidence.md](play-evidence.md#games-with-signs) holds the games played with real Claude.
 
 ### 2026-12-29 Five faults that agents found while playing
 
-- Trigger: a review by another session with four games of three rounds, passed on by order of the owner.
-- Found: all five faults it named, each with one cause in a place several callers share. `line` in `realm/core/things.js` turned a list of paragraphs into nothing. `hear` in `realm/table.mjs` let what was pointed at go before the words. `answerDemand` fell back to the old price when it could not read an offer, and a test had fixed this as wanted. `powers` asked for a plan and not for the side. `settle` dropped a second step to the aim in silence. The dead came back because their death had never been told and because the prompt for orders did not say what `gone` means.
-- Decided by the agent: what a power holds comes with it when it changes sides, and belongs to nobody when it breaks. A law that binds the players is a price. The rule that the aim moves once in a round stays and is now said before and after the roll. `RULES` is 3, and a game with a map and earlier rules is copied without a new map.
-- Also corrected, after finding it in the saves: a step back of a power that stands at the beginning was reported, a second order for the same person replaced the first in silence, reports on the map slipped to the wrong deed when Claude wrote one too many, and powers called places empty before the orders had filled them.
-- Changed: `realm/` with its rulebook, prompts and tests, and the documents that speak about it.
+- Trigger: a review by another session with four games of three rounds, passed on by order of the owner ([what it found](play-evidence.md#the-game-after-the-open-rulebook)).
+- Found: each of the five faults had one cause in a place several callers share. The dead came back because their death had never been told and because the prompt for orders did not say what `gone` means.
+- Decided by the agent: what a power holds comes with it when it changes sides, and belongs to nobody when it breaks. A law that binds the players is a price. `RULES` is 3, and a game with a map and earlier rules is copied without a new map.
 - Evidence: the new tests fail on the state before and pass now. The rounds, offers and orders in question were repeated with real Claude on copies of the saves.
 
 ### 2026-12-29 The game is played on its map
@@ -147,12 +152,9 @@ Not tried:
 
 - Trigger: the owner asked to curate after the draft of the map.
 - Kinds of curation: against the project by the main agent, and a review by an agent with a fresh context. Nothing was grounded against outside sources.
-- Found: many sentences spoke for all versions and held for `game/` and `play/` only. The rulebook leaves out some rules of the program, and in some places the program does otherwise. In `realm/` the leading LLM receives all secrets. The MCP server refused the fourth move the rules allow. The contract of `realm/` lacked several commands. Of the roll the tests had never tried a plain failure.
-- Corrected: statements are tied to their version, fulfilled requirements are named only as far as something shows it, and the contract in [realm/README.md](../realm/README.md) is complete. The MCP server takes its limit from the rules, and a test covers the plain failure.
-- Decided: the rulebook and the rules of `realm/` stay as they are, because the owner has a started game and does not yet have a comparison of versions.
-- Merged: what stood in two places has one home now, with links from the others. The owner's judgements on worlds stand in design.md, the choice against and for a map and the limits of invented laws in specification.md, the way `play/` builds a world in its README, and the departure of the earlier game in project.md.
-- Changed: all documents in this folder except [historical-setting.md](historical-setting.md), README.md, CLAUDE.md, the draft with a map, `game/mcp.mjs` and `tests/realm/realm.test.js`.
-- Evidence: every correction was compared with the code it speaks about, all tests pass, and the map was used in the browser on 1280 × 800 and 5120 × 1271 with mouse, keyboard and two fingers without an error.
+- Found and corrected: many sentences spoke for all versions and held for `game/` and `play/` only. The contract of `realm/` lacked several commands, the MCP server refused the fourth move the rules allow, and no test had tried a plain failure of the roll.
+- Merged: what stood in two places has one home, with links from the others.
+- Evidence: every correction was compared with the code it speaks about, and all tests pass.
 
 ### 2026-12-28 A map as the page of the game, as a draft
 

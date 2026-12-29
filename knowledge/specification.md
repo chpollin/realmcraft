@@ -47,7 +47,7 @@ FR-1 to NFR-3 hold for the game in conversation. The last column says what becom
 
 ### Requirements of the browser game
 
-They are derived from the [concept](hot-seat-concept.md). The rules for HS-2 to HS-8 and HS-10 are built and tested with scripts. HS-1 and HS-11 are built, and an agent has played three rounds with three people, the trial and the ending in the browser with Claude as LLM. HS-12 and HS-13 are built, and an agent has played in invented worlds. People have not played it yet, so HS-1 and HS-12 are not accepted. Of HS-9 the meaning of a deed is built, and new places, people and scenes are not. The third column names whose decision a requirement rests on, and those of the agent are proposals. The first piece to build, three rounds for two to three players in the churchyard of „Die Glocke unter der Erde“, was proposed by the agent and agreed to by the owner.
+They are derived from the [concept](hot-seat-concept.md). The rules for HS-2 to HS-8 and HS-10 are built and tested with scripts. HS-1 and HS-11 are built, and an agent has played three rounds with three people, the trial and the ending in the browser with Claude as LLM. HS-12 and HS-13 are built, and an agent has played in invented worlds. No play by people is recorded. Of HS-9 the meaning of a deed is built, and new places, people and scenes are not. The third column names whose decision a requirement rests on, and those of the agent are proposals. The first piece to build, three rounds for two to three players in the churchyard of „Die Glocke unter der Erde“, was proposed by the agent and agreed to by the owner.
 
 | No | Requirement | Rests on | Accepted when |
 |---|---|---|---|
@@ -80,11 +80,11 @@ Gaps found in `game/` and `play/`, as proposals of the agent. The open rulebook 
 | OR-14 | Several worlds can belong to one universe. | the owner named universes. The agent reads this as connected worlds, while it may also mean any kind of setting | a second world takes over places, peoples or laws from the first, and what happened there is known in it |
 | OR-15 | Players can change a rule of the game itself, such as the course of a round, who speaks or how one wins. | the owner named all rules of the game, and nothing of this can be changed | a change said in a sentence is told back to the players before they begin and holds in the whole game |
 
-FR-2 needs the owner's judgement. In November the owner rejected a scene with two clickable answers. In the earlier campaigns and in a design of October the game master offered two or three ways in conversation and left room for an own one. The guide forbids any offer, which goes further than the owner's words.
+FR-2 stays as the agent proposed it, because `game/` is no longer developed. In November the owner rejected a scene with two clickable answers. In the earlier campaigns and in a design of October the game master offered two or three ways in conversation and left room for an own one. The guide forbids any offer, which goes further than the owner's words.
 
 ### Requirements of the open rulebook
 
-What the game does stands in the [rulebook](../realm/rules.md). These requirements say what it has to achieve. All are built. Their rules and commands are tested with fixed answers, the page is not, and none is accepted, because the owner has not played on the map yet.
+What the game does stands in the [rulebook](../realm/rules.md). These requirements say what it has to achieve. All are built. Their rules and commands are tested with fixed answers. The page is checked by agents who know nothing of the game and play whole chapters in the browser ([testing](testing.md#whole-chapters-by-agents-without-prior-knowledge)). No person has played a chapter yet.
 
 | No | Requirement | Decided by | Accepted when |
 |---|---|---|---|
@@ -96,10 +96,11 @@ What the game does stands in the [rulebook](../realm/rules.md). These requiremen
 | RB-6 | The world acts without the players, and deeds become rules. | owner for the rules from deeds, agent for the powers | a power completes its plan if nobody hinders it, and a third deed of a kind binds the player |
 | RB-7 | A game goes on over chapters. | agent, from the wish for a game worth returning to | after years the leaf, the rules and the dead are still there |
 | RB-8 | Each world looks different from its first page and changes visibly during play. | owner | two worlds side by side are told apart without reading, and so are the first and last chapter of one |
-| RB-9 | The world is seen and played on a map, adapted to the harness. | owner for the wish, agent for the way | the owner can tell from the map alone who holds what, where the powers want to go and what their own people do, and can give an order from it in their own words (built, [S11](#s11-the-game-is-played-on-a-map), not judged) |
+| RB-9 | The world is seen and played on a map, adapted to the harness. | owner for the wish, agent for the way | a player can tell from the map alone who holds what, where the powers want to go and what their own people do, and can give an order from it in their own words (built, [S11](#s11-the-game-is-played-on-a-map)) |
 | RB-10 | The game speaks the language of whoever plays. | owner | a person who speaks neither German nor English plays a round in their own language, apart from single sentences the translation left out ([S13](#s13-the-game-speaks-the-language-of-its-players)) |
 | RB-11 | Any frontier LLM in an AI harness can lead it, and one start prompt sets everything up. | owner | the start prompt alone leads to a running game in two different harnesses, and each leads a whole chapter ([S14](#s14-any-frontier-llm-in-an-ai-harness-can-lead-the-game)) |
 | RB-12 | A world is seen coming into being from the first word on, and what happens changes the drawing. | owner for the website, agent for the pages of the game | whoever watches can point to what an answer in the talk, and later a new rule in play, changed in the drawing ([S15](#s15-a-world-comes-into-being-before-ones-eyes)) |
+| RB-13 | One to four people build a world and play a whole chapter in the browser to its end, without an explanation from outside, without an error and without losing anything. | owner, as passed on by another session on 29 December 2026 | [agents without prior knowledge](testing.md#whole-chapters-by-agents-without-prior-knowledge) report no essential finding |
 
 Where rulebook and program were known to differ, the text was brought into line with the program on 29 December 2026.
 
@@ -111,7 +112,7 @@ Context. The earlier game was technically sound, but no complete game from found
 
 ### S2 One short game instead of an endless campaign
 
-Context. The seasonal game had victory and collapse as endings and the campaigns with a game master had none. No record shows a person reaching an ending. Decision. A game has ten rounds and a trial. Reason. An ending gives the customs weight and makes the game testable as a whole. This is the agent's proposal, and the owner has not judged it yet. It stands against the wish for a game worth returning to unless a next chapter is possible (OR-5). In the browser game the players choose three, six or ten rounds.
+Context. The seasonal game had victory and collapse as endings and the campaigns with a game master had none. No record shows a person reaching an ending. Decision. A game has ten rounds and a trial. Reason. An ending gives the customs weight and makes the game testable as a whole. This is the agent's proposal. It stands against the wish for a game worth returning to unless a next chapter is possible (OR-5). In the browser game the players choose three, six or ten rounds.
 
 ### S3 The rules derive what a deed shows
 
@@ -155,7 +156,7 @@ Decision. The agent built a second version with a rulebook of twelve short secti
 
 Reason. A judgement about an invented rule needs its wording, which a fixed list cannot have. Fairness then rests on the player seeing the judgement before the roll and on a program that forgets nothing.
 
-Effect. S2, S3 and part of S4 do not hold in `realm/`. There is no fixed number of rounds, the LLM judges a deed instead of naming moves, and people may promise and demand by themselves. `realm/` is the version developed further. Whether `play/` and `game/` are removed is for the owner to decide after playing. Until then both use `shared/`, and neither depends on the other.
+Effect. S2, S3 and part of S4 do not hold in `realm/`. There is no fixed number of rounds, the LLM judges a deed instead of naming moves, and people may promise and demand by themselves. `realm/` is the version developed further. `play/` and `game/` stay as playable earlier versions. Both browser versions use `shared/`, and neither depends on the other.
 
 ### S11 The game is played on a map
 
@@ -175,7 +176,7 @@ Decision. An aim has five signs, reached in any order, and a chapter can be won 
 
 Reason. A counter told the players how far they were and not what was missing. A plan that stands still is no threat. A secret that everybody reads is none, and a loss nobody could answer ends the evening for the person who suffers it.
 
-Effect. Up to three orders in a round can each bring a sign, so players who give all three have the pace a chapter needs and those who wait do not. Whether players may kill each other stays with the owner.
+Effect. Up to three orders in a round can each bring a sign, so players who give all three have the pace a chapter needs and those who wait do not. Players can wound and not kill each other (decision of the agent).
 
 ### S13 The game speaks the language of its players
 

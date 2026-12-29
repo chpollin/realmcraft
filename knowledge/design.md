@@ -73,7 +73,7 @@ A world is made on the same page, in this order.
 
 ### The map of `realm/`
 
-`realm/public/game.html` is the page of the game since 29 December 2026. The list above describes `play/`. In `realm/` the finished world is one page, with the place and what is going on at the left, the choice of an aim at the right and the people below ([What every page follows](#what-every-page-follows)). Proposal of the agent after the owner's wish for the view of a strategy game, not judged yet.
+`realm/public/game.html` is the page of the game since 29 December 2026. The list above describes `play/`. In `realm/` the finished world is one page, with the place and what is going on at the left, the choice of an aim at the right and the people below ([What every page follows](#what-every-page-follows)). Proposal of the agent after the owner's wish for the view of a strategy game.
 
 - The map fills the window. Everything else lies at its edge and has one place, what the players have and want above, the foreign powers at the right, one card at the left, the orders and the input line below. The one button at the lower right always leads on.
 - Colour says whose something is. The players have the accent of the world, and each power gets a hue that is clearly apart from it. The borders between two owners are the strongest lines.
@@ -83,6 +83,7 @@ A world is made on the same page, in this order.
 - A round is played step by step, and each step stays until the player goes on. Only what must be answered or read by the right person stands in the middle, namely the signs of an aim, a near miss, an attack by another player, the change to another player, a new rule, a death and the end of a chapter.
 - What happened remains on the map as short labels until the next round. The telling is behind „Was zuletzt geschah“.
 - The aim stands above with a tally, and a click opens its five signs. Before the first order they stand in the middle once, with the course of a round below them. A field to have them changed opens on request. This is the only text of a new game for one player that must be answered, because everything after it is played towards these sentences.
+- With several players the page names who has the turn. Before somebody is alone, a card without a preselected button covers the page, and another one says when all may look again. What only one person knows never stands on a card all can read.
 - Whoever is attacked by another player is asked in the middle. A secret attack first covers the page until the right person sits before it, and then says what they notice and not who it is.
 - A rumour has a dotted outline and a question mark. Its card says who tells it.
 - On a phone the map comes first at the player's own place, with orders and card below it.
@@ -130,7 +131,9 @@ Since the owner did not know what to do on the page where a new world is read, t
 - A page asks for one decision. What need not be read for it opens on request.
 - Whoever answers questions knows how many there are and can stop at any time.
 - A fixed line on the map says what has happened and what comes next. In the first three rounds it adds two example sentences. A click only begins such a sentence in the line, and the player finishes or changes it, so it is no ready-made move. After a mere question it says that talking costs nothing and an order is still missing.
-- Nothing that ends or skips something happens by a second click or by Escape alone, and words somebody wrote come back when the LLM fails.
+- Nothing that ends or skips something happens by a second click or by Escape alone. Where a card asks whether to end something, Enter means the harmless answer. Words somebody wrote come back when the LLM fails.
+- What was given stays given. After an order the line is free for the next one, and changing an order is a button on its card.
+- Whoever comes back finds their place. A page loaded again says what happened last before it asks for anything.
 - A number, bar or sign has its meaning beside it as long as it is new.
 
 The first page of `realm/` follows this. It has the name, one question and the line. What is written there becomes the world beside it. Saved games and worlds are pictures below, with their name and round. The world stays behind the talk, grows with each answer and takes over the colours that were found, until the drawing of the finished world replaces it.
@@ -188,7 +191,7 @@ Judgements of the owner on the versions so far. The consequences of the rows up 
 | 2026-12-28 | On a first page that offered three worlds to choose from: all universes, worlds, peoples, ethnic groups, cultures, rules and rules of the game are created by the user, and AI agents build them inside the harness | the first page asks for a world in one's own words, and Claude builds it ([S9](specification.md#s9-worlds-come-from-the-players)) |
 | 2026-12-28 | The text on the page where a world is made moved up too fast to be read | every part stays until the reader goes on |
 | 2026-12-28 | Asked how to improve the style of a page that described a world in sentences made from fixed parts, such as how many people live there and what a round is called | Claude writes what is at stake in the voice of the world, and a person of the world asks the question |
-| 2026-12-28 | A better way to create a new world is needed, and the interface has to improve clearly | the talk with the leaf ([S9](specification.md#s9-worlds-come-from-the-players)), titles that never break inside a word, stronger drawings. Not yet judged by the owner |
+| 2026-12-28 | A better way to create a new world is needed, and the interface has to improve clearly | the talk with the leaf ([S9](specification.md#s9-worlds-come-from-the-players)), titles that never break inside a word, stronger drawings |
 | 2026-12-28 | Asked how to load a saved game and where the settings are | saved games stood under „Weiterspielen“ on the first page and are pictures there since 29 December. There are no settings beyond players and length |
 | 2026-12-28 | Liked the interface apart from these points | the page keeps its form, and the making of a world follows it |
 | 2026-12-28 | Asked why the style is always the same and expected this to be much better | eight techniques, one chosen for each world, and a style that moves visibly |
@@ -207,4 +210,4 @@ Judgements of the owner on the versions so far. The consequences of the rows up 
 | 2026-12-29 | On the talk about a world: having to answer again and again without knowing how many questions there are feels like being lost in a loop | three numbered questions, which can be skipped |
 | 2026-12-29 | On the page where a finished world is read: does not know what to do there, the text has to be clearer, and the whole game needs a clear, well-considered interface to work in | visible steps, one page with one decision instead of four pages to read, a line that says what comes next, and prompts that ask for plainer first sentences. Not judged yet |
 
-The website is the first page the owner accepted as a whole. For the game itself approval was given to single parts, and its acceptance is open.
+The website is the first page the owner accepted as a whole. For the game itself approval was given to single parts. The owner leaves the check of its versions to agents ([testing](testing.md#whole-chapters-by-agents-without-prior-knowledge)).

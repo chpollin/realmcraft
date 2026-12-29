@@ -28,7 +28,7 @@ What is checked, how, and what remains unproven. The next two sections were writ
 | Open rulebook | `npm run test:realm` | each number of the die leads where the rulebook says, prices, notches, cracks, rules that arise, death and a next chapter, a whole game over HTTP with fixed answers, what stays secret among several players, a style of its own for each world, and that page and prompts receive the rulebook |
 | First browser version | `npm run test:play` | whole games for one and three players over HTTP with fixed answers in place of the LLM, what each call of the LLM receives, restarts, tokens, limits of the server and the wording of the rows. `worlds.test.js` makes and changes a world with fixed answers and founds a game in it |
 | Syntax | `npm run check` | Node can read every module that Git knows, so a new file counts once it is added |
-| Hooks | `npm run test:unit` | agents cannot write into the owner's older campaigns |
+| Hooks and version | `npm run test:unit` | agents cannot write into the owner's older campaigns, and every place that names the version names the same one |
 | Drawings, signs, sounds, harness and website | `npm run test:shared` | no text of the LLM reaches a shader, something can be drawn of almost everything, a loss is red in every style, every kind of thing has a sign, and the words of a scene decide what is heard |
 | Balance | `node tools/game-balance.mjs` | how simulated ways of playing fare, which customs arise, how often a custom stands in the way of a wish |
 | Play | a game led by an LLM with the guide alone | whether guide and tools suffice and how it reads |
@@ -49,7 +49,7 @@ What is checked, how, and what remains unproven. The next two sections were writ
 
 ## What they do not show
 
-- Whether the game is exciting for a person. Only the owner's play can show this.
+- Whether the game is exciting for a person. Only play by people can show this.
 - Whether several people can play together. Games with several players were played by scripts, and two by an agent that spoke for all players.
 - How the page looks and whether the LLM translates well. The trial games of 28 December 2026 were read and looked at by an agent, and no test repeats this.
 - Whether deeds with a named uncertainty have the consequences announced. The comparison of `weigh` and `act` leaves them out.
@@ -63,7 +63,7 @@ What is checked, how, and what remains unproven. The next two sections were writ
 
 ## The open rulebook
 
-`tests/realm/realm.test.js` plays with fixed answers in place of the LLM. It shows that what was announced happens and nothing else but what the rulebook states, that each number of the die leads where the rulebook says, that something unknown never helps and is never named, that what a power has decided is held against what it can reach and lapses when whoever was to do it is gone, that a rumour is settled by going there, that a power which changes sides stops and takes with it what it held, that an offer the rules know no cost for leaves the price open, that the words of an order go before what was pointed at, that an order says before the roll which sign of the aim it brings, that signs are counted, lost, changed before the first order and replaced when they become impossible, that what is hidden about an aim is fixed before the first round and not shown, that every power acts in every round and nobody is hit twice by them, that players can wound and not kill each other and whoever is attacked answers first, in secret without hearing who it is, that a chapter is won in its third round at the earliest, that a telling in paragraphs is kept, that a game with earlier rules is copied and its file left as it was, and that no player reads what another did in secret. What was changed in secret on something everybody knows looks as before until somebody needs it. A wound is visible at once. Trial games with an LLM stand in [play-evidence.md](play-evidence.md#the-game-after-the-open-rulebook).
+`tests/realm/realm.test.js` plays with fixed answers in place of the LLM. It shows that what was announced happens and nothing else but what the rulebook states, that each number of the die leads where the rulebook says, that something unknown never helps and is never named, that what a power has decided is held against what it can reach and lapses when whoever was to do it is gone, that a rumour is settled by going there, that a power which changes sides stops and takes with it what it held, that an offer the rules know no cost for leaves the price open, that the words of an order go before what was pointed at, that an order says before the roll which sign of the aim it brings, that signs are counted, lost, changed before the first order and replaced when they become impossible, that what is hidden about an aim is fixed before the first round and not shown, that every power acts in every round and nobody is hit twice by them, that players can wound and not kill each other and whoever is attacked answers first, in secret without hearing who it is, that a chapter is won in its third round at the earliest, that a telling in paragraphs is kept, that a game with earlier rules is copied and its file left as it was, that no player reads what another did in secret or, in the reasons of an open order, what only one of them knows, that a loss does not undo the gain it comes with, that a price kills no wounded player in passing, and that a page which has fallen behind decides nothing. What was changed in secret on something everybody knows looks as before until somebody needs it. A wound is visible at once. Trial games with an LLM stand in [play-evidence.md](play-evidence.md#the-game-after-the-open-rulebook).
 
 `tests/realm/languages.test.js` shows that the English book has every sentence of the program and no other, that both rulebooks have the same chapters and numbers, that a world keeps its language, and that a book the LLM leaves incomplete is filled in English. On 29 December 2026 a world was invented and a round played with real Claude in English and in French, and the game was translated into French and Turkish. Before the language stood in the prompts themselves, Claude told an English world in German, which no test with fixed answers could show.
 
@@ -77,15 +77,14 @@ It does not show
 - whether hidden knowledge slips into an answer or a telling, since only the prompts forbid it,
 - whether two peoples take the same deed differently and whether an invented rule that favours one player is refused (OR-12, OR-13),
 - how a table of several people plays, since agents have spoken for all players,
-- double clicks, Escape and the keyboard, which are tried in a browser by hand,
 - whether distances, the store and the pace of the powers are balanced on the map,
 - whether what is told agrees with the map, since only the prompts ask for it.
 
 Whether Claude weighs alike and whether hidden knowledge slips out can be measured with a fixed set of deeds and worlds that is weighed several times by real Claude. This check does not exist yet (proposal of the agent).
 
-For the first real game of the owner in `realm/` these questions come before the general ones below.
+When a person plays in `realm/`, these questions come before the general ones below.
 
-1. Did the owner find a judgement unfair, object, and was the answer right?
+1. Did they find a judgement unfair, object, and was the answer right?
 2. Was a price ever hard to pay?
 3. Did they want to break a rule that had come of their own deeds?
 4. Did they know at each moment what they wanted to do next, and could they see where the foreign powers stood?
@@ -94,18 +93,26 @@ For the first real game of the owner in `realm/` these questions come before the
 7. Did they go and look at a rumour, and was it worth it?
 8. Did the powers feel like opponents, too weak or too strong?
 
-## Play by the owner
+## Whole chapters by agents without prior knowledge
 
-The first game of the owner is the test that counts. Nothing is explained beforehand and the game master follows the guide alone. The following questions are answered from the game file and from what the owner says, in the owner's words, and the result becomes an entry in the [journal](journal.md).
+A version of `realm/` is called reviewed when agents who know nothing of the game have played it in the browser and report no essential finding any more. The owner decided on 29 December 2026 that agents check the versions, because the game is made for no client. A finding is essential if it blocks the game, loses something, says something false, shows a secret to another player or leaves a newcomer not knowing what to do.
+
+Each agent gets the address of a server with an empty folder of games, a browser it moves with mouse and keyboard, and pictures of what it sees. It may not read the repository, the saved games or the reports of others. It invents its own world, plays a chapter to its end and goes on into the next one. Between them the agents cover one player and several, German and English, real Claude and fixed answers, a reloaded page and a server started anew in the middle of a round, a narrow window, a second window, and careless hands, meaning double clicks, Escape and Enter pressed twice. Whoever corrects a finding does not check it. New agents repeat the way.
+
+Such a check shows whether the game can be understood and played to an end. It does not show whether it is exciting, whether people wait gladly for an answer, and how they treat each other at one table.
+
+## Play by a person
+
+A game by somebody who does not know RealmCraft is the test that counts for whether it is exciting. Nothing is explained beforehand. The following questions are answered from the game file and from what the player says, in their words, and the result becomes an entry in the [journal](journal.md).
 
 The questions were written for the game in conversation. They hold for the browser game too, where the page takes the place of the game master.
 
-1. At which moment did the owner do something nobody had planned for, and did the world answer it fittingly?
-2. Can the owner name the deeds behind a custom before `trace` is called?
+1. At which moment did they do something nobody had planned for, and did the world answer it fittingly?
+2. Can they name the deeds behind a custom before `trace` is called?
 3. Was there a decision in which two things built up earlier opposed each other?
-4. Where did the owner wait, ask what to do or lose interest?
-5. Does the owner want another round or another game?
-6. Which of the things the owner said about the world did they meet again in play, and which did they miss?
+4. Where did they wait, ask what to do or lose interest?
+5. Do they want another round or another game?
+6. Which of the things they said about the world did they meet again in play, and which did they miss?
 7. Was there a rule they wanted that became only a belief, and did it matter to them?
 8. What did they take for the LLM's invention, and did it disturb them?
 

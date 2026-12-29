@@ -31,7 +31,7 @@ What is known from actual play, who played, and what the new game can take from 
 | First games of the new game, 28 December 2026 | LLMs only | that a game works from founding to ending | [snapshot](../snapshots/new-game-playtests-2026-12-28.md) |
 | Three games of „Die Glocke unter der Erde“, 28 December 2026 | an agent in both roles, once as a decent, once as a ruthless and once as a pragmatic player | which scenes and rules hold together over a whole game with violence | [decent](../snapshots/playtest-glocke-decent-2026-12-28.md), [ruthless](../snapshots/playtest-glocke-ruthless-2026-12-28.md), [pragmatic](../snapshots/playtest-glocke-pragmatist-2026-12-28.md) |
 | Two games in invented worlds, 28 December 2026 | an agent in the browser game, once for two players and once alone | what becomes of a player's sentences about a world | [village of the dead](../snapshots/playtest-own-world-2026-12-28.md), [circus](../snapshots/playtest-own-world-circus-2026-12-28.md) |
-| Games in `realm/`, 28 and 29 December 2026 | agents, led by real Claude | what the open rulebook and the map do over whole chapters | only the [section below](#games-with-signs) and the [journal](journal.md#entries), no record is kept |
+| Games in `realm/`, 28 and 29 December 2026 | agents, led by real Claude | what the open rulebook and the map do over whole chapters | only the sections below, from [this one](#games-with-signs) on, and the [journal](journal.md#entries), no record is kept |
 
 The repository and its commits belong to the owner, which makes it likely that the owner played at least some of the campaigns. No document says so. „Die Mehrung“ had two leaders. This document therefore speaks of the player.
 
@@ -182,11 +182,21 @@ After the change to [five signs and powers that all act](specification.md#s12-an
 - People who are played die often, mostly by a power that hits somebody already wounded or by a price left unpaid. The game goes on as somebody else each time. Whether that is exciting or tiresome is for a person to say.
 - Claude asks for a price in almost every scene.
 
+### Whole chapters played in the browser
+
+On 29 December 2026 agents who knew nothing of the game each played it in a browser with mouse and keyboard, from the first page into the second chapter ([how](testing.md#whole-chapters-by-agents-without-prior-knowledge)). In the first round of this check two were led by real Claude, one alone in German and one for two players in English, and two by fixed answers, one alone in English and one for two and then four players in German.
+
+- All reached the end of a chapter and the first round of the next. The chapter alone was won in three rounds and the one for two in six. A reloaded page and a server started anew kept the game.
+- By their reports they knew what to do at most steps. Two things failed them. Nobody saw that a second sentence replaced the order given before, and with several players nothing said when all may look again.
+- The two players worked against each other in secret in most rounds, and secrets stayed hidden until the chapter ended, except where an open order gave them away in its reasons.
+- An offer in one's own words in place of a price was accepted twice, two lamps for what was asked. An objection to the odds with a reason was accepted.
+- Claude refused an order one player gave to the other, and an attack on somebody already wounded, each with its reason.
+- The telling left out the greatest deed of the chapter for two, the freeing of a brother, because it had been done in secret. The sign was ticked, and the other player got no explanation.
+
 The owner has played this version before the map as a trial only.
 
 ## What nobody knows yet
 
 For the open rulebook nobody knows whether two judgements of the same deed come out alike, whether players object to a judgement and are right, how often a price really hurts, whether the rules a story makes are ones people want to break, and whether a leaf stays readable after several chapters.
 
-
-Whether several people at one computer enjoy keeping secrets from each other is untested, since no two people have played it. The games with several players were played by agents and scripts. For the game in conversation nobody knows whether a person enjoys the new game, whether they recognise their own deeds in a custom without help, whether they want another round, and whether it is better than the free form without a program. [testing.md](testing.md#play-by-the-owner) says how the first game of the owner is to be observed.
+Whether several people at one computer enjoy keeping secrets from each other is untested, since no two people have played it. The games with several players were played by agents and scripts. For the game in conversation nobody knows whether a person enjoys the new game, whether they recognise their own deeds in a custom without help, whether they want another round, and whether it is better than the free form without a program. [testing.md](testing.md#play-by-a-person) says how a first game by a person is to be observed.

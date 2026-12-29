@@ -105,6 +105,19 @@ These come from work on `realm/` and the website on 29 December 2026.
 | A set-up text is tried by somebody who knows nothing else | an agent with the start prompt alone met a page in the wrong language and did not learn how to stop the game | `START.md` hands over the language and says how to stop and start again |
 | What a page begins, the next page has to go on with | after a coloured world the talk fell back to beige paper | the colours go along. The world itself does not yet |
 
+## What whole chapters in the browser taught
+
+These come from the games agents without prior knowledge played in `realm/` on 29 December 2026 ([play-evidence.md](play-evidence.md#whole-chapters-played-in-the-browser)).
+
+| Lesson | Where it showed | What was done |
+|---|---|---|
+| Playing to the end finds what trying single pages does not | every page had been looked at before, and still orders vanished, an ending could be lost and a second Enter opened somebody else's secret | whole chapters belong to the check of a version ([testing.md](testing.md#whole-chapters-by-agents-without-prior-knowledge)) |
+| A line that stays in the state of the last act sends the next act there | after an order the line still meant this order, so the next sentence replaced it, for another person and without a word | the line is free after each order |
+| Reasons give away as much as results | an open order was explained with what its player had arranged in secret | what not all know has no name in what all can read |
+| What was computed and not yet read has to outlive the page | the ending and the revealed secrets were shown once and gone after loading the page | the page asks the server what was still to be read |
+| Two consequences that can come together are checked together | a near miss gave a place and took it away again | the program drops the loss that undoes the gain |
+| A price has to say when it is the last | paying completed the plan of a power, or killed somebody already wounded, and the page did not say so | the last step is named, and a price does not kill in passing |
+
 ## For a view beside the conversation
 
 - Hidden knowledge once reached the player through a status panel while the main view was clean. Every part of a view is checked for it.

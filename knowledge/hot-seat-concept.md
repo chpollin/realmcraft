@@ -28,7 +28,7 @@ This document keeps what the owner decided, which holds for both browser version
 - The first piece to build is three rounds for two to three players in the churchyard of the ready world „Die Glocke unter der Erde“. This piece is built.
 - The players create every universe, world, people, ethnic group, culture and rule, the rules of the game included, and AI agents build them inside the harness ([S9](specification.md#s9-worlds-come-from-the-players)).
 
-Asked whether a role-playing game is enough in which one decides about war and peace, the owner answered later that day that it has to be much more open, inside a rulebook given explicitly, for building stories and realms. The first word of the answer was mistyped, and the agent reads it as a no. The agent proposed a [rulebook](../realm/rules.md) as a second playable version beside the first. The owner agreed on the condition that it is excellent. It is built in `realm/`, and the owner has played it only as a trial ([S10](specification.md#s10-an-open-rulebook-as-a-second-version)).
+Asked whether a role-playing game is enough in which one decides about war and peace, the owner answered later that day that it has to be much more open, inside a rulebook given explicitly, for building stories and realms. The first word of the answer was mistyped, and the agent reads it as a no. The agent proposed a [rulebook](../realm/rules.md) as a second playable version beside the first. The owner agreed on the condition that it is excellent. It is built in `realm/`, and it is the version developed further ([S10](specification.md#s10-an-open-rulebook-as-a-second-version)).
 
 The tone confirmed earlier the same day still holds. The game is not tame, it has a certain brutality and it is historically realistic.
 

@@ -69,10 +69,10 @@ GET  /api/view    ?game=&who=      who: what this player alone may see
 POST /api/hear  * { game, words, who?, unit?, to?, about? }   a question, a talk, an invention, an order for unit at to, an objection to the order of about, or an answer to a demand. The words go before unit and to, which can be left over from a talk
 POST /api/stake   { game, unit, n }       adds 0 to 2 of the store to an order
 POST /api/drop    { game, unit, who? }    takes an order back
-POST /api/run     { game, who? }          carries out the orders, none at all in a private moment ends it -> { steps, view }
+POST /api/run     { game, who?, round? }          carries out the orders, none at all in a private moment ends it -> { steps, view }
 POST /api/parry   { game, words }         how the attacked player defends themselves, empty for not at all. Goes on -> { steps, view }
 POST /api/choose  { game, take, who? }    after a near miss: gain and loss together, or neither. Goes on -> { steps, view }
-POST /api/demand  { game, pays }
+POST /api/demand  { game, pays, round? }
 POST /api/tell  * { game }
 POST /api/secret  { game, who, aim }      the aim only this player knows
 POST /api/aim     { game, aim }           sets another common aim, with new signs
@@ -84,6 +84,8 @@ GET  /api/rules                    the rulebook
 GET  /api/words   ?language=&game=   the sentences of the page, for a game in the language of its world
 POST /api/speak   { language }     chooses a language. One nobody has used is translated first, which takes minutes
 ```
+
+`round` is the round the page shows. A page that has fallen behind, such as one in a second window, is refused and then loads the present state.
 
 The header `x-language` names the language of the page.
 
@@ -99,6 +101,8 @@ The header `x-language` names the language of the page.
 - A sentence a player changed in secret, or a first crack, on a thing, a rule, a force, a stock or a piece of knowledge looks to the others as before, until they need it or the chapter ends. The deed that needs it meets an unnamed hindrance and brings it to light. Every other change of something known is seen at once, a wound included.
 - Players can wound each other and not kill. An end meant for another player becomes a crack in the program, and whoever is wounded cannot be attacked again.
 - What is unknown to the players is named to them only as „Etwas, das du noch nicht weißt“, and it never helps them.
+- An order is read by the whole table. What not everybody knows is named in it only as „Etwas, das nicht alle wissen“, also when it belongs to the player who gave the order. A price names only what everybody knows.
+- On a near miss gain and loss both come true, so `judge` drops a loss that would give away again the place or the person just won.
 - What can follow from a roll can be read before it, on the page or in the rulebook, an unpaid price included. The notches of those who help and the step a power takes on a 1 stand only in the rulebook.
 - The LLM receives hidden things when it weighs a deed, and only its prompt keeps it from naming them.
 - The telling may add two things and two rumours, change two sentences, word a rule that is due, bring two people to the scene and call one sign impossible. When the LLM fails, the page offers to try again.

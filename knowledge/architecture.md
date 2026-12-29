@@ -113,6 +113,8 @@ tell is close when a plan or the aim is complete  ->  years  ->  scene of the ne
 
 With one player `alone` is skipped. Several orders can be weighed at once. Everything else happens one at a time in each game, which `table.mjs` keeps in memory, so two servers on one folder would not notice each other. The file is read again before each change, because drawings arrive while people play.
 
+The page keeps nothing the server does not have. Loaded again, it shows what was still to be read, namely how a chapter ended with its secrets, or what happened last. What it asks for goes to the server one after the other, so that a round waits for a stake that was just added.
+
 A map is a list of places with a point each. `public/js/land.js` keeps the points apart and makes provinces and neighbours of them. Both the server, through `core/map.js`, and the page use this one file, so what is a neighbour in the rules has a common border on the screen. The LLM names places, owners, ways and rumours (`prompts/chart.md`), and the program repairs what cannot be, such as a way that jumps or an owner who does not exist.
 
 Besides the drawings, five kinds of calls run in the background while people read or think, namely the depths of a world, its map, the signs of an aim, the next moves of the powers and the change of the drawing style. A round waits for the moves for a short time and goes on without them if they fail.
