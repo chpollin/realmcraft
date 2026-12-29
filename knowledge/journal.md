@@ -39,6 +39,8 @@ Known in the open rulebook:
 - The rulebook says that a power knows only what the power can know. Its call also receives the whole last telling, which everybody heard. Whether that is too much is for play to show.
 - Whoever plays on as somebody else after a death inherits the aim of the dead in its old words, „meinen Vater“ included. The aim can be set anew by hand, and nothing suggests it.
 - The LLM tells the same demand in several scenes in a row, although its prompt forbids it, and sometimes tells of the players' own people at another place than the map shows. Both were seen with Claude.
+- After the last move of a power the next round begins at once. What was told stands behind a link on the first card, because the owner found the page too full of telling. An agent playing alone found that a newcomer misses it.
+- A question asked in passing can bring a sign, because knowing something can be a sign and asking costs nothing.
 - The sounds of a place follow single words of the scene, so a mere comparison can mislead them. They were measured and not judged by ear.
 - A game or a world cannot be deleted on the page, only its file in `games/realm/`.
 - How many calls of the LLM a chapter needs, and how long the prompts get over several chapters, was not measured.
@@ -61,12 +63,22 @@ Not tried:
 
 ## Entries
 
+### 2026-12-29 A second round of players, and the documents held against the code
+
+- Trigger: whoever corrects a finding does not check it, so new agents repeated the way after commit `974c38e`. An agent with a fresh context compared the documents and both rulebooks with the code.
+- Found by the players: three chapters were won with real Claude, one alone and two by pairs, and two with fixed answers were lost by the rules. No game was lost. A sign that was true from the start was never counted, the counters in the header showed the next player what somebody had just done in secret, traces and wounds named the secret deed, a player decided about the price of the other, a page loaded among the results skipped the rest of them, and a sentence said after a look at an order replaced that order.
+- Found in the comparison: a rule announced as the second one of a round was lost, letting go of a near miss was said to change nothing although notches and the stake were gone, and an aim set anew in the middle of a chapter could be won without its three rounds.
+- Decided by the agent: at most one rule arises in a round. What the table counts together shows itself when everybody was alone. A new aim starts its three rounds again. Nobody pays for somebody else at the table. The colour of the players in a world stays, because the colours of the powers follow from it.
+- Corrected: these points and the smaller ones, in commit `2fd15da`. `RULES` is 5, so a started game goes on as a copy.
+- Kinds of curation: against the project, by one agent with a fresh context, whose findings the main agent checked in the code. Nothing was grounded against outside sources.
+- Evidence: new tests in `tests/realm/realm.test.js` and one in `tests/shared/page.test.js`, which finds a sign that is named and not drawn, and two runs in the browser.
+
 ### 2026-12-29 Whole chapters played by agents without prior knowledge
 
 - Trigger: the owner wants the next stable version and leaves its check to agents, as passed on by another session. The owner then asked to curate and distill.
 - Found: four agents played whole chapters in the browser. None lost the game, and no page error occurred. A second sentence replaced the order given before, a second Enter skipped the hand-over to the next player, the reasons of an open order named secrets of one player, the ending with its secrets was gone after loading the page, a page in a second window could play on in an old state, and a near miss could give a place and take it away again.
 - Decided by the agent: what follows from this for every page stands in [design.md](design.md#what-every-page-follows), what it teaches in [lessons.md](lessons.md#what-whole-chapters-in-the-browser-taught), and how a version is checked from now on in [testing.md](testing.md#whole-chapters-by-agents-without-prior-knowledge). The requirement is RB-13 in the [specification](specification.md#requirements-of-the-open-rulebook).
-- Corrected: these faults and the smaller ones of the four reports, in commit `974c38e`. `RULES` stays at 4, because a started game keeps its form and nothing in it is computed anew.
+- Corrected: these faults and the smaller ones of the four reports, in commit `974c38e`. `RULES` stayed at 4 with it, because a started game keeps its form and nothing in it is computed anew.
 - Kinds of curation: against the project by the main agent. Nothing was grounded against outside sources. Four older entries of this journal are condensed.
 - Evidence: five new tests in `tests/realm/realm.test.js`, and a run through a whole chapter in the browser that tries each of the faults named here except the near miss and the reasons, which the tests cover.
 

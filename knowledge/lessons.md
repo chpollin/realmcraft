@@ -116,6 +116,10 @@ These come from the games agents without prior knowledge played in `realm/` on 2
 | Reasons give away as much as results | an open order was explained with what its player had arranged in secret | what not all know has no name in what all can read |
 | What was computed and not yet read has to outlive the page | the ending and the revealed secrets were shown once and gone after loading the page | the page asks the server what was still to be read |
 | Two consequences that can come together are checked together | a near miss gave a place and took it away again | the program drops the loss that undoes the gain |
+| A counter tells a secret as well as a sentence | the text of a secret deed was hidden, and the header counted its sign for the next player | what the table counts together changes for all at once, when everybody was alone |
+| What the LLM is told to keep quiet is also checked by the program | the trace others find named the thing that was changed | a trace that names it is replaced, and a wound dealt in secret has no description |
+| Whatever waits to become true has to be looked at when it is written | a sign that was true already waited for a deed that nobody could do | the LLM is asked once more, and then the sign counts |
+| A look is not a change | whoever opened an order to read it and then said something new had changed it | looking and changing are two acts |
 | A price has to say when it is the last | paying completed the plan of a power, or killed somebody already wounded, and the page did not say so | the last step is named, and a price does not kill in passing |
 
 ## For a view beside the conversation

@@ -193,6 +193,15 @@ On 29 December 2026 agents who knew nothing of the game each played it in a brow
 - Claude refused an order one player gave to the other, and an attack on somebody already wounded, each with its reason.
 - The telling left out the greatest deed of the chapter for two, the freeing of a brother, because it had been done in secret. The sign was ticked, and the other player got no explanation.
 
+In the second round three chapters were led by real Claude, one alone in English and two for pairs in German and in English. Fixed answers led one player and then four in German, played with careless hands.
+
+- The three chapters with Claude were won, alone in the fourth round and by the pairs in the fifth and sixth. The two with fixed answers were lost when a power completed its plan, once through a failed secret deed.
+- One of a pair died of a second wound, and that player went on as the brother of the dead. The chapter was won with this person.
+- All steps were clear to them from the page alone, including being attacked. What a defence had achieved was not said afterwards.
+- An objection to the odds was granted with a reason in some cases. In others the answer and the numbers beside it contradicted each other.
+- The telling placed people elsewhere than the map in every game with Claude, mostly somebody who had gone along with an order. Who was dead was never contradicted. What was in store was contradicted by the ending of one game.
+- For one aim, to bring back a sea, the sea itself was written as a power against the player.
+
 The owner has played this version before the map as a trial only.
 
 ## What nobody knows yet
