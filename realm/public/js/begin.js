@@ -3,14 +3,17 @@
 import { el } from './dom.js';
 import * as stage from './stage.js';
 import * as api from './api.js';
-import { list, start as begins } from './text.js';
+import { list } from './text.js';
 import { show } from './picture.js';
 import { converse, forget, kept } from './invent.js';
 import { asks } from './lines.js';
 import { SORTS, entry, legend } from './leaf.js';
 import { language, tr } from './say.js';
+import { wear } from './look.js';
 
-const backdrop = (id, world, pale) => show({ world: id ?? '', drawn: world?.drawn, blank: !world?.drawn?.includes('world'), step: 'world', pale, style: world?.style, words: `${world?.about || tr`Was für eine Welt soll es sein?`} ` });
+// The colours of the first page go along until the new world has a style of its own.
+let worn;
+const backdrop = (id, world, pale) => show({ world: id ?? '', drawn: world?.drawn, blank: !world?.drawn?.includes('world'), step: 'world', pale, style: world?.style ?? worn, words: `${world?.about || tr`Was für eine Welt soll es sein?`} ` });
 
 /** Returns the id of a game to go on with or the view of a new one. */
 export async function choose() {
@@ -26,7 +29,7 @@ export async function choose() {
     }
     let from = a.id ? { id: a.id } : a.old ? { ask: { old: a.old }, title: a.title } : null;
     while (!from || from.failed) {
-      const said = await converse({ turns: a.turns, notice: from?.failed });
+      const said = await converse({ turns: a.turns, notice: from?.failed, style: worn });
       if (!said.talk) { notice = said.failed ?? ''; draft = said.said ?? ''; break; }
       a = { turns: said.turns };
       from = await build({ ask: { words: said.turns[0].said, talk: said.talk }, title: said.talk.notes.name });
@@ -40,25 +43,72 @@ export async function choose() {
   }
 }
 
-/** The first page. */
+// A world that is still being talked about has no style yet.
+const PLAIN = { medium: 'pencil', paper: [.957, .943, .91], graphite: [.17, .17, .185], accent: [.7, .17, .1], tint: [.7, .68, .62], tokens: .6 };
+
+/**
+ * The first page: a world that keeps beginning, the line for a new one, and the own worlds as pictures below it. What is
+ * written in the line becomes the world on the stage. Without a graphics card the page is paper.
+ */
 async function first({ games, worlds, earlier, llm, languages }, notice, draft) {
-  const begun = kept();
+  const begun = kept(), stands = [document.createElement('canvas'), document.createElement('canvas')], sketched = [];
   stage.clear(); stage.mode('start'); stage.where('');
-  const row = (title, note, value) => el('li', el('button.world', { type: 'button', onclick: () => stage.reply(value) }, el('b', title), el('span.soft', begins(note, 110))));
-  const block = (title, rows) => (rows.length ? [el('p.soft', title), el('ul.worlds.games.wide', { role: 'list' }, rows)] : null);
-  stage.lines(
-    block(tr`Weiterspielen`, games.map((g) => row(g.title, tr`${g.flat ? tr`Geht als Kopie auf der Karte weiter. ` : g.older ? tr`Geht als Kopie mit den heutigen Regeln weiter. ` : ''}Runde ${g.round}. ${g.players.length > 1 ? `${list(g.players)}. ` : ''}${g.aim}`, { game: g.id, flat: g.flat, older: g.older, title: g.title }))),
-    block(tr`Weiter erfinden`, begun ? [row(begun.turns.map((t) => t.notes?.name).filter(Boolean).at(-1) ?? tr`eine Welt ohne Namen`, begun.turns[0].said, { turns: begun.turns })] : []),
-    block(tr`Ein neues Spiel in einer deiner Welten`, [...worlds.filter((w) => !w.playing || !games.some((g) => g.id === w.id)).map((w) => row(w.title, w.about, { id: w.id })), ...earlier.map((w) => row(w.title, tr`aus der ersten Fassung. ${w.about}`, { old: w.id, title: w.title }))]),
-    asks(games.length || worlds.length || earlier.length ? tr`Oder eine neue Welt. Was für eine soll es sein?` : tr`Was für eine Welt soll es sein?`, [], stage.reply, '', tr`Ein Ort, ein Volk, eine Regel, was dir einfällt. Die Spielleitung fragt nach, und du sagst, wann es losgeht.`),
-  );
-  backdrop('', null, .4);
+  /** what: the words the sketch is made from, where the world has no drawing of its own yet. */
+  const card = ({ title, about = '', drawn, style, id }, does, value, note = '') => {
+    const canvas = document.createElement('canvas');
+    canvas.setAttribute('aria-hidden', 'true');
+    sketched.push({ canvas, words: `${title}. ${about}`, style, own: drawn?.includes('world') ? { id, drawn } : null });
+    return el('li', el('button.card', { type: 'button', title: note || null, onclick: () => stage.reply(value) }, canvas, el('b', title), el('span.soft', does)));
+  };
+  const cards = [
+    ...games.map((g) => card(g, tr`Runde ${g.round}`, { game: g.id, flat: g.flat, older: g.older, title: g.title }, g.flat ? tr`Geht als Kopie auf der Karte weiter. ` : g.older ? tr`Geht als Kopie mit den heutigen Regeln weiter. ` : '')),
+    ...(begun ? [card({ title: begun.turns.map((t) => t.notes?.name).filter(Boolean).at(-1) ?? tr`eine Welt ohne Namen`, about: begun.turns[0].said }, tr`Weiter erfinden`, { turns: begun.turns })] : []),
+    ...worlds.filter((w) => !w.playing || !games.some((g) => g.id === w.id)).map((w) => card(w, tr`Neues Spiel`, { id: w.id })),
+    ...earlier.map((w) => card(w, tr`Neues Spiel`, { old: w.id, title: w.title })),
+  ];
+  stage.lines(el('p.name', 'RealmCraft'), el('h1.ask', tr`Was für eine Welt soll es sein?`));
+  if (cards.length) stage.strip(el('ul.cards', { role: 'list', 'aria-label': tr`Deine Welten` }, cards));
   stage.foot(stage.quiet(tr`Regelwerk`, async () => (await import('./leaf.js')).open(null, 'rules'), { sign: 'law' }), stage.quiet(language().name, async () => (await import('./tongue.js')).open(languages), { sign: 'world', title: tr`Sprache wählen` }));
   stage.notice(notice || (llm.ready ? '' : llm.note));
-  for (;;) {
-    const a = await stage.ask({ draft, hint: tr`Eine Stadt auf dem Rücken einer Schildkröte. Wer lügt, verliert seinen Namen.`, label: tr`Was für eine Welt soll es sein?`, most: 4000 });
-    if (!('text' in a)) return a;
-    if (a.text.trim()) return { turns: [{ said: a.text.trim() }] };
+
+  const hint = tr`Eine Stadt auf dem Rücken einer Schildkröte. Wer lügt, verliert seinen Namen.`, answer = () => stage.ask({ draft, hint, label: tr`Was für eine Welt soll es sein?`, most: 4000 });
+  let waiting = answer(), alive = null, later = 0;
+  const field = document.querySelector('#line textarea');
+  try {
+    const { LANGUAGES, inventor, living } = await import('../drawing/living.js');
+    document.getElementById('drawing').append(...stands);
+    for (const c of stands) c.className = 'living';
+    const tag = language().tag, own = LANGUAGES.includes(tag);
+    alive = living({
+      stage: stands[0], before: stands[1], wear: (look) => { worn = look; wear(look); },
+      // In a language without sentences of its own the example in the line is told in ever new pictures.
+      invent: own ? inventor([tag]) : () => ({ sentence: hint, lang: tag }),
+      size: () => ({ wide: innerWidth > 800, clear: document.getElementById('line').getBoundingClientRect().right / innerWidth - .06, lift: cards.length ? .13 : .03 }),
+      write: (text) => { field.placeholder = text; },
+    });
+    const sketch = () => { if (field.value.trim()) alive.own(field.value.trim()).catch(console.warn); else alive.begin().catch(console.warn); };
+    field.addEventListener('input', () => { clearTimeout(later); alive.listen(); later = setTimeout(sketch, 900); });
+    (async () => {
+      const drawing = await import('../drawing/index.js');
+      for (const { canvas, words, style = PLAIN, own: made } of sketched) {
+        await new Promise((r) => { setTimeout(r, 30); });
+        if (!alive) return;
+        if (made) { drawing.adopt(made.id, { names: made.drawn, base: `/drawings/${encodeURIComponent(made.id)}/` }); canvas.width = 480; canvas.height = 300; if (await drawing.paint(canvas, drawing.picture({ world: made.id, step: 'world' }), { style, words: `${words} ` })) continue; }
+        alive?.picture(canvas, words, style);
+      }
+      if (alive) sketch();
+    })().catch((e) => console.warn('Die Bilder der Welten fehlen.', e));
+  } catch (e) { console.warn('Die Welt der ersten Seite fehlt.', e); alive?.end(); alive = null; for (const c of stands) c.remove(); backdrop('', null, .4); }
+  try {
+    for (;;) {
+      const a = await waiting;
+      if (!('text' in a)) return a;
+      if (a.text.trim()) return { turns: [{ said: a.text.trim() }] };
+      waiting = stage.expect();
+    }
+  } finally {
+    clearTimeout(later); alive?.end(); alive = null;
+    for (const c of stands) if (c.isConnected) c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 900, fill: 'forwards' }).finished.then(() => c.remove());
   }
 }
 

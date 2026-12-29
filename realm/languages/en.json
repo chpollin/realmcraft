@@ -98,16 +98,10 @@
   "Was für eine Welt soll es sein?": "What kind of world shall it be?",
   "Die Spielleitung zeichnet die Karte zu deinem Spiel. Das dauert etwa eine Minute": "The game master is drawing the map for your game. This takes about a minute",
   "Einen Augenblick": "One moment",
-  "Weiterspielen": "Continue",
   "Geht als Kopie auf der Karte weiter. ": "Continues as a copy on the map. ",
   "Geht als Kopie mit den heutigen Regeln weiter. ": "Continues as a copy with today's rules. ",
-  "{0}Runde {1}. {2}{3}": "{0}Round {1}. {2}{3}",
   "Weiter erfinden": "Keep inventing",
   "eine Welt ohne Namen": "a world without a name",
-  "Ein neues Spiel in einer deiner Welten": "A new game in one of your worlds",
-  "aus der ersten Fassung. {0}": "from the first version. {0}",
-  "Oder eine neue Welt. Was für eine soll es sein?": "Or a new world. What kind shall it be?",
-  "Ein Ort, ein Volk, eine Regel, was dir einfällt. Die Spielleitung fragt nach, und du sagst, wann es losgeht.": "A place, a people, a rule, whatever comes to mind. The game master asks questions, and you say when to begin.",
   "Regelwerk": "Rulebook",
   "Sprache wählen": "Choose a language",
   "Eine Stadt auf dem Rücken einer Schildkröte. Wer lügt, verliert seinen Namen.": "A city on the back of a turtle. Whoever lies loses their name.",
@@ -476,6 +470,8 @@
   "{0}. Klick ändert es.": "{0}. A click changes it.",
   "Was sagst du oder tust du?": "What do you say or do?",
   "und": "and",
-  "„{0}“": "“{0}”"
+  "„{0}“": "“{0}”",
+  "Neues Spiel": "New game",
+  "Deine Welten": "Your worlds"
  }
 }

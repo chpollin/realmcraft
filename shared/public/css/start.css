@@ -39,7 +39,7 @@
     .asked { margin: .3rem 0 .5rem !important; font-size: 1.1rem; line-height: 1.45; } .ways { max-inline-size: none; } }
   .ways { display: grid; gap: .3rem; button { display: flex; gap: 1rem; align-items: baseline; inline-size: 100%; padding: .3rem .8rem; text-align: start; line-height: 1.42; border: 1.5px solid transparent; border-radius: .4rem; background: var(--paper); &:hover, &:focus-visible { border-color: var(--ink); outline: none; } .icon { margin-inline-start: auto; align-self: center; } } .key { color: var(--accent); font-weight: 700; } }
   .leaf {
-    padding: 1.1rem 1.4rem 1.2rem; rotate: .5deg; background: color-mix(in oklab, var(--paper), #fff 45%);
+    padding: 1.1rem 1.4rem 1.2rem; rotate: .5deg; background: light-dark(color-mix(in oklab, var(--paper), #fff 45%), color-mix(in oklab, var(--paper), var(--ink) 9%));
     border: 1.5px solid var(--soft); border-radius: 14rem .9rem 12rem .8rem / .9rem 11rem .8rem 13rem;
     h2 { font: var(--bold, 400) calc(2.1rem * .54 / var(--broad, .54))/1.15 var(--hand); text-wrap: balance; overflow-wrap: break-word; hyphens: auto; margin-block-end: .5rem; }
     dl > div { position: relative; display: grid; grid-template-columns: 1.5rem minmax(0, 1fr); gap: .7rem; padding-block: .28rem; line-height: 1.36; font-size: .9rem; }

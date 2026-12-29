@@ -92,7 +92,7 @@ export function world(sentence, given = {}) {
   put(heart.x, heart.z, reach, turn, figure, { birth: 6, kind: 9 });
 
   // The years. Each event is a deed, what it leaves behind as a law, and something to be seen.
-  const events = [];
+  const events = [], tall = [heart.x, heart.z, heart.x, heart.z];
   const wall = random() < .6 && !flat, fire = random() < .65, second = random() < .55, flood = wet && random() < .6;
   const walls = 34, burns = 56, seconds = wall ? 74 : 40, floods = fire ? 82 : 60;
   const sector = between(0, 6.28), burnt = (x, z) => Math.cos(Math.atan2(z - heart.z, x - heart.x) - sector) > .35;
@@ -113,7 +113,7 @@ export function world(sentence, given = {}) {
   if (fire) events.push([burns, pick(['A quarter burns in one night.', 'Fire. The wells are not enough.']), pick(['No open flame without a witness.', 'Who saves a house owns half of it.', 'Ash belongs to everyone.'])]);
   if (second) {
     const spot = Array.from({ length: 80 }, () => { const a = random() * 6.283, r = between(2.1, 3); return { x: heart.x + Math.cos(a) * r, z: heart.z + Math.sin(a) * r * .8 }; }).find((p) => high(p.x, p.z) > level + .08 && Math.abs(p.x) < 4 && Math.abs(p.z) < 4);
-    if (spot) { const other = pick(['tower', 'church', 'castle', 'stairs']); put(spot.x, spot.z, .85, between(-1, 1), (u, v) => MARKS[other][1](u * 1.35, v * 1.35) * .8, { birth: seconds, kind: 9 }); events.push([seconds, pick(['Half the town moves out and builds its own.', 'A rival power settles in sight of the town.']), pick(['Whoever trades with both pays twice.', 'No marriage across the field.', 'What one side forbids, the other sells.'])]); }
+    if (spot) { tall.splice(2, 2, spot.x, spot.z); const other = pick(['tower', 'church', 'castle', 'stairs']); put(spot.x, spot.z, .85, between(-1, 1), (u, v) => MARKS[other][1](u * 1.35, v * 1.35) * .8, { birth: seconds, kind: 9 }); events.push([seconds, pick(['Half the town moves out and builds its own.', 'A rival power settles in sight of the town.']), pick(['Whoever trades with both pays twice.', 'No marriage across the field.', 'What one side forbids, the other sells.'])]); }
   }
   if (flood) events.push([floods, pick(['The water rises and does not go back.', 'The lower streets go under.']), pick(['A roof belongs to whoever is standing on it.', 'Boats are land.'])]);
   // Woods stand where nobody has built yet, and fall when the town needs them.
@@ -129,14 +129,14 @@ export function world(sentence, given = {}) {
   if (events.length < 2) events.push([48, pick(['Three winters without bread.', 'The old council does not wake up.']), pick(['Nobody eats alone.', 'The oldest speaks last.', 'Debts end with the debtor.'])]);
   if (events.length < 3) events.push([88, pick(['A child is born who remembers the first year.', 'The name of the founder is forgotten.']), pick(['Names are given twice.', 'What is not written down is not owed.'])]);
   events.sort((a, b) => a[0] - b[0]);
-  return { sentence, land, mark, ground, built, level, flood: flood ? floods : 999, heart, snowy: land === 'ice', events: events.map(([year, deed, law]) => ({ year, deed, law })) };
+  return { sentence, land, mark, ground, built, tall, level, flood: flood ? floods : 999, heart, snowy: land === 'ice', events: events.map(([year, deed, law]) => ({ year, deed, law })) };
 }
 
 const VERTEX = `#version 300 es
 void main() { vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); gl_Position = vec4(p * 2. - 1., 0, 1); }`;
 const FRAGMENT = `#version 300 es
 precision highp float;
-uniform vec2 R, VIEW, CLEAR; uniform vec3 CAM, TGT, SUN; uniform float FOV, T, SEA, GROW, NIGHT, SNOWY;
+uniform vec2 R, VIEW, CLEAR; uniform vec4 TALL; uniform vec3 CAM, TGT, SUN; uniform float FOV, T, SEA, GROW, NIGHT, SNOWY;
 uniform highp sampler2D GROUND, BUILT;
 layout(location = 0) out vec4 SURFACE; layout(location = 1) out vec4 SHAPE; layout(location = 2) out vec4 DEPTH;
 const float FAR = 30.;
@@ -157,7 +157,9 @@ void main() {
   for (int i = 0; i < 210; i++) {
     p = CAM + rd * t; h = max(high(p.xz), SEA);
     if (p.y < h) { hit = true; break; }
-    back = t; t += clamp((p.y - h) * .4, .012 + .0012 * t, .5);
+    // Above low ground the steps are long. Near what stands tall they must not leap over it.
+    float near = min(distance(p.xz, TALL.xy), distance(p.xz, TALL.zw)) - .95;
+    back = t; t += clamp((p.y - h) * .4, .012 + .0012 * t, max(.05, min(.5, near)));
     if (t > FAR || p.y > 5. && rd.y > 0.) break;
   }
   // The page beside the drawing stays free for its text.

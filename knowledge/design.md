@@ -62,7 +62,7 @@ Proposal by the agent on the owner's questions of 28 December 2026 how a sequenc
 
 A world is made on the same page, in this order.
 
-- The first page has one question, what kind of world it is to be, and the input line. Saved games, a talk that was not finished and own worlds stand above the line, each under its own words. In `play/` the ready worlds follow as examples below it.
+- The first page has one question, what kind of world it is to be, and the input line. In `realm/` saved games, a talk that was not finished and own worlds are pictures below the line. In `play/` they stand above it as lines of text, and the ready worlds follow as examples below it.
 - While a world is thought up, the talk stands on the left with one piece, one question and numbered answers, and a leaf on the right holds what is settled. What the last answer changed is marked at the edge, and what is open is a dashed sign with a few words. One button builds the world at any time.
 - Text that people are to read stays until they go on. Nothing moves away by itself.
 - Sentences about a world are spoken by somebody in it. The page does not explain its terms in sentences made from fixed parts.
@@ -111,6 +111,17 @@ The trial games of `play/` led to these additions there. In `realm/` the first, 
 - What is open in a scene stands under it in plain words, with the effort it needs and what follows if it is not enough. Without this the players could not know what a scene asked of them.
 - A sentence that was refused stays in the line and is selected, so it can be changed or typed over.
 - In a private turn the drawing shows the person one speaks to.
+
+## What every page follows
+
+The owner approved the website on 29 December 2026 with emphasis, and it is the measure for the other pages.
+
+- A world comes into being before the eyes of whoever is there, out of words and in the technique and colours of this world. A page without a world is the exception.
+- What happened shows in the drawing. A law changes how everything looks.
+- There is little text. A picture stands where a list would stand, and a line of text says only what the picture cannot.
+- One thing can be done first, and it is the largest thing to be pressed.
+
+The first page of `realm/` follows this. It has the name, one question and the line. What is written there becomes the world beside it. Saved games and worlds are pictures below, with their name and round. The talk about a world takes over the colours of that world, but not yet the world itself. The judgement of an order, the map and the telling were made before this measure and have not been compared with it.
 
 ## The website
 
@@ -179,6 +190,7 @@ Judgements of the owner on the versions so far. The consequences of the rows up 
 | 2026-12-29 | On a website in English that called the game German: it is in all languages and can be adapted at will, and the page has to say exactly what the game is | two languages come with it, every other is translated once, and the page defines the game in one paragraph |
 | 2026-12-29 | Rejected a text that tied the game to an account with Claude, and one that explained that any language can be spoken | any LLM in an AI harness ([S14](specification.md#s14-any-frontier-llm-in-an-ai-harness-can-lead-the-game)), the languages go without saying |
 | 2026-12-29 | Wanted a tone that is professional and precise like that of a great role-playing game, one start prompt for everything, one short paragraph and pictures in an overwhelming design | the text page was replaced |
-| 2026-12-29 | On finished pictures that took turns: the page has to form anew and develop all the time, because worlds come into being in this game | [The website](#the-website), not judged yet |
+| 2026-12-29 | On finished pictures that took turns: the page has to form anew and develop all the time, because worlds come into being in this game | [The website](#the-website), approved with emphasis on the same day |
+| 2026-12-29 | On the first page of the game, a list of saved games in lines of text: not good | the page stands on the living world, and the list became pictures, not judged yet |
 
 No art direction was ever accepted as a whole. Acceptance stayed open for most of them, and approval was given to single parts.

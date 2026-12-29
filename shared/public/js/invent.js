@@ -25,7 +25,7 @@ const string = (v) => (typeof v === 'string' ? v : '');
 const notesAt = (turns) => Object.assign({}, ...turns.map((t) => t.notes ?? {}));
 
 /** Talks until the world is to be made. Returns { talk } or {} for another beginning. */
-export async function converse({ turns, notice = '' }) {
+export async function converse({ turns, notice = '', style }) {
   let draft = '';
   stage.clear();
   stage.mode('talk');
@@ -46,7 +46,7 @@ export async function converse({ turns, notice = '' }) {
   };
   // The question comes together with its answers, so that nothing moves while it is read.
   const choices = (question, list) => open.replaceChildren(asks(question, [...list.map((w) => ({ text: w, value: { text: w } })), { text: tr`Die Spielleitung entscheidet`, sign: 'die', value: { text: YOURS } }], stage.reply));
-  const paper = () => show({ world: '', blank: true, situation: '', step: 'start', person: '', phase: 'start', round: 0, pale: .3, words: `${turns.map((t) => `${t.said} ${t.piece ?? ''}`).join(' ')} ` });
+  const paper = () => show({ world: '', blank: true, situation: '', step: 'start', person: '', phase: 'start', round: 0, pale: .3, style, words: `${turns.map((t) => `${t.said} ${t.piece ?? ''}`).join(' ')} ` });
 
   for (;;) {
     let last = turns.at(-1);

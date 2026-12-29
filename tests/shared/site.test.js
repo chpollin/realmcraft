@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { YEARS, world } from '../../site/land.js';
+import { YEARS, world } from '../../shared/public/drawing/land.js';
 
 const root = new URL('../../', import.meta.url), text = (f) => readFileSync(new URL(f, root), 'utf8');
 
@@ -12,7 +12,7 @@ test('every file the page asks for is there, and the start prompt leads to START
   assert.match(page, /id="prompt">[^<]*github\.com\/chpollin\/realmcraft[^<]*START\.md/);
   assert.ok(existsSync(new URL('START.md', root)));
   // The drawing program lies elsewhere, so the workflow has to bring it.
-  assert.match(text('.github/workflows/pages.yml'), /cp site\/\* shared\/public\/drawing\/pencil\.js/);
+  assert.match(text('.github/workflows/pages.yml'), /cp site\/\* shared\/public\/drawing\/\{pencil,land,living\}\.js/);
 });
 
 test('a sentence decides the land, always in the same way, and each world makes laws', () => {

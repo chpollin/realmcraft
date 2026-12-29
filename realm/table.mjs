@@ -152,9 +152,9 @@ export function createTable(llm, { artist = null, seed = () => randomInt(2 ** 32
     llm.warm?.(['talk']);
     const mine = files(FOLDER);
     return {
-      games: mine.filter((x) => x.file.state && x.file.state.phase !== 'over' && !mine.some((m) => m.file.from === x.id)).map(({ id, file: { state: s } }) => ({ id, ...(s.rules === R.RULES ? {} : s.rules < MAPPED ? { flat: true } : { older: true }), title: s.title, chapter: s.chapter, round: s.round, aim: s.aim.text, players: s.players.map((p) => s.things[p].name) })),
-      worlds: mine.map(({ id, file }) => ({ id, title: file.world.title, about: file.world.about, playing: Boolean(file.state) })),
-      earlier: files(EARLIER).filter((x) => x.file.world && !mine.some((m) => m.file.old === x.id)).map(({ id, file }) => ({ id, title: file.world.title, about: file.world.pitch ?? '' })), llm: llm.status(), languages: LANGUAGES.listed(),
+      games: mine.filter((x) => x.file.state && x.file.state.phase !== 'over' && !mine.some((m) => m.file.from === x.id)).map(({ id, file: { state: s, drawn } }) => ({ id, about: s.about, drawn: listOf(drawn), style: s.look?.style ?? styleFor(null, s.title), ...(s.rules === R.RULES ? {} : s.rules < MAPPED ? { flat: true } : { older: true }), title: s.title, chapter: s.chapter, round: s.round, aim: s.aim.text, players: s.players.map((p) => s.things[p].name) })),
+      worlds: mine.map(({ id, file }) => ({ id, title: file.world.title, about: file.world.about, drawn: listOf(file.drawn), style: styleFor(file.look, file.world.title), playing: Boolean(file.state) })),
+      earlier: files(EARLIER).filter((x) => x.file.world && !mine.some((m) => m.file.old === x.id)).map(({ id, file }) => ({ id, title: file.world.title, about: file.world.pitch ?? '', style: styleFor(null, file.world.title) })), llm: llm.status(), languages: LANGUAGES.listed(),
     };
   }
   function talk(body) {

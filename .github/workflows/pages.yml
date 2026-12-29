@@ -25,8 +25,8 @@ jobs:
       - name: Assemble the published tree
         run: |
           mkdir -p _site/spielbrett/portale
-          # The page draws with the program of the game.
-          cp site/* shared/public/drawing/pencil.js LICENSE _site/
+          # The page draws with the programs of the game.
+          cp site/* shared/public/drawing/{pencil,land,living}.js LICENSE _site/
           # Links to the portals that stood here until December 2026 lead to the new page.
           echo '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=../../"><title>RealmCraft</title><a href="../../">RealmCraft</a>' > _site/spielbrett/portale/index.html
           sed 's|\.\./\.\./|../|g' _site/spielbrett/portale/index.html > _site/spielbrett/index.html
