@@ -9,7 +9,7 @@ method:
 status: draft
 language: en
 created: 2026-12-28
-updated: 2026-12-29
+updated: 2026-12-30
 template:
   name: Design template
   version: 0.3
@@ -20,196 +20,187 @@ related: [project, hot-seat-concept, specification, journal]
 ---
 # Design
 
-What is known about how the game should look and sound. [What every page follows](#what-every-page-follows) is the measure for new work. The first section holds for the game in conversation, the second for the browser. Within it the drawing style, the map and the forms, signs and sounds describe `realm/`, and the page in play describes `play/`. The owner's judgements at the end concern all versions.
+How the game looks and sounds, and why. What names no version holds for `realm/` and the website.
 
-## The game in conversation
+## The one principle
 
-### Stance
+A world has a root, one sentence from which everything else in it follows. Out of the root come the narrating voice, the way people are named, the laws, the drawing technique, the colours, the weather and the material of the sounds, so that writing, picture and sound belong together.
 
-The conversation is where the game is played. A deed is spoken, and nothing else is needed to play.
+- What the player says goes before the root, the LLM and the lot.
+- The program draws by lot how many people, powers and laws a world begins with, the manner of telling and the techniques to choose from, because an LLM left alone repeats itself ([lessons](lessons.md#writing-a-prompt)).
+- Between chapters somebody else may go on telling, in another voice. The root stays.
 
-### Voice
-
-The game master speaks briefly and concretely, with dry humour and without pathos. Violence is told factually, with one or two physical details and then what comes after it. The rules for this stand in the [guide](../game/guide.md), which the LLM reads at the start of a game.
-
-## The browser game
-
-Here the browser is the place of play. The owner has set the direction of the visual style, described next. The voice is open ([concept](hot-seat-concept.md#open)).
-
-### The drawing style
-
-The owner asked for the first three points on 28 December 2026. How they are carried out is the agent's proposal, shown in [concept pictures](../snapshots/concept-pictures-2026-12-28/README.md). The owner approved one of them, the drawn world whose unknown parts are still words, and it is the reference for the others.
-
-- The world is a pencil drawing that is still being made. What is settled has firm strokes. Rumour and the unknown stay a pale outline. What dies or is given up is rubbed out and leaves a trace.
-- Every world has a style of its own from its first page, one of eight techniques (pencil, pen, woodcut, wash, charcoal, print, light on dark, plan) with its own paper, colours and lettering. The LLM chooses it with the world. Deeds and laws move it. The technique can change at the end of a chapter, or within one when the LLM asks for it twice, and the place is then drawn anew. This holds for `realm/`. The first browser version keeps its pencil. The style is a set of values, among them pressure, density and unrest of the strokes, paper, colour and signs in the margin. The LLM may propose new values within limits and new signs. It writes no code of the page, because a broken page or a drawing that betrays a secret could follow.
-- The drawing grows out of words. At its edge the strokes dissolve into the text the picture is made from. Below it stands one input line in monospace, and a new or broken law appears as a change with plus or minus. The page keeps its own look and does not imitate the interface of a product.
-- There is one second colour. In `play/` it begins as red chalk for blood and fire and may become another when a game turns that way, as green did for the growth in the ship. In `realm/` each world begins with its own.
-- A hidden change of style would tell everyone at the table something. Style may therefore follow only what is public.
-
-For one day all games began in one common pencil style. The owner then asked why it was always the same style and wanted this much better, and approved an overview of the eight techniques. With this the earlier judgement holds again that each world has a style of its own.
-
-### The page in play
-
-Proposal by the agent on the owner's questions of 28 December 2026 how a sequence is told, how the start looks, where the resources are and how one talks to whom. The [pictures](../snapshots/concept-pictures-2026-12-28/README.md) show one round. It is built in `play/public/`. The owner liked the interface on the same day and rejected the choice among ready worlds.
-
-- A round is a sequence of drawings on the same page. The scene everyone sees, a conversation, the weighing of the deed, each player alone, the night and the changed world follow one another without a menu or a map between them. The owner has since found this too much of a narrative and asked for a map.
-- At the start the world is only faintly there. The players choose their people, and the first sentence they say about the community makes the drawing firmer.
-- One talks by naming a person in the input line. The drawing then moves close to this person, and what both say stands above the line.
-- What belongs to everyone stands in one row below the input line as small drawings with a number, namely stores, mouths and the condition of the place. What belongs to one player, such as strength, stands at the right with the person's name. The world gives these things their form, sacks and a wall in the churchyard, bottles of air and a hull in the ship.
-- The same things can be seen in the drawing itself. Whoever goes down into the crypt sees as many sacks as there are stores.
-- Before a deed counts, a row with minus names what it costs and a dashed row what stays uncertain. The row of resources already shows the loss.
-- When a player is alone, the page says for whom it is and shows only what this person knows.
-
-A world is made on the same page, in this order.
-
-- The first page has one question, what kind of world it is to be, and the input line. In `realm/` saved games, a talk that was not finished and own worlds are pictures below the line. In `play/` they stand above it as lines of text, and the ready worlds follow as examples below it.
-- While a world is thought up, the talk stands on the left with one piece, one question and numbered answers, and a leaf on the right holds what is settled. What the last answer changed is marked at the edge, and what is open is a dashed sign with a few words. One button builds the world at any time.
-- Text that people are to read stays until they go on. Nothing moves away by itself.
-- Sentences about a world are spoken by somebody in it. The page does not explain its terms in sentences made from fixed parts.
-- The paper is empty except for the player's own words. While the LLM writes, the place, the peoples, the laws, the people and the beliefs appear one after the other as they are written.
-- One part is shown at a time, and the parts are named below the line. A law says when it applies, what it demands, brings and costs.
-- One question of the game master stands above the line. It asks for what would change the world most. In `play/` any words change the built world, and what has changed is marked. In `realm/` a world is changed in the talk before it is built.
-- The drawing of the place appears on the paper when it is computed.
-
-### The map of `realm/`
-
-`realm/public/game.html` is the page of the game since 29 December 2026. The list above describes `play/`. In `realm/` the finished world is one page, with the place and what is going on at the left, the choice of an aim at the right and the people below ([What every page follows](#what-every-page-follows)). Proposal of the agent after the owner's wish for the view of a strategy game.
-
-- The map fills the window. Everything else lies at its edge and has one place, what the players have and want above, the foreign powers at the right, one card at the left, the orders and the input line below. The one button at the lower right always leads on.
-- Colour says whose something is. The players have the accent of the world, and each power gets a hue that is clearly apart from it. The borders between two owners are the strongest lines.
-- A click chooses who, a second click where, and a sentence says what. The chance stands on the arrow and in the row of the order. The example sentences of the first rounds only begin an order.
-- The plan of each power stands under its name, because a full bar makes it come true. A row of signs explains the marks of the map in the first three rounds.
-- One card is shown at a time. It holds the scene, a place, a person, an order or an answer, and it gives way when something else is chosen. A demand folds into one line while another card is read.
-- A round is played step by step, and each step stays until the player goes on. Only what must be answered or read by the right person stands in the middle, namely the signs of an aim, a near miss, an attack by another player, the change to another player, a new rule, a death and the end of a chapter.
-- What happened remains on the map as short labels until the next round. The telling is behind „Was zuletzt geschah“.
-- The aim stands above with a tally, and a click opens its five signs. Before the first order is given they stand in the middle once, with the course of a round below them. A field to have them changed opens on request. This is the only text of a new game for one player that must be answered, because everything after it is played towards these sentences.
-- With several players the page names who has the turn. Before somebody is alone, a card without a preselected button covers the page, and another one says when all may look again. What only one person knows never stands on a card all can read.
-- Whoever is attacked by another player is asked in the middle. A secret attack first covers the page until the right person sits before it, and then says what they notice and not who it is.
-- A rumour has a dotted outline and a question mark. Its card says who tells it.
-- On a phone the map comes first at the player's own place, with orders and card below it.
-
-A first reader of the finished page understood what the game is, whom they play, what the demand wants and how to act. They could not say what the marks of the plans count, what the dashed numbers of the die mean, and noticed people who stood elsewhere than the scene said. The plans now have words, the near miss is named under the die, and whoever speaks in a scene stands at its place.
-
-The density check of the house rules finds two breaches on the map. The first text lies far from the top, because it is the name of a place, and there are more pieces of text than allowed, since every name on the map counts. The first page of `realm/`, measured on 29 December 2026 with two saved worlds, exceeds it in the number of text styles and of framed parts, since each picture of a world counts as a frame.
-
-### Forms, signs and sounds
-
-The owner found too many levels of text on 28 December 2026, could not tell their own words, the world and the question apart, and asked how the judgement could be made much better. These rules answer that in `realm/`, and in `play/` where it shares the page.
-
-- Three voices have three forms. What a player said stands in a bubble with a person before it. What is told has no frame. What is to be answered stands in the only filled field, with a question mark in a circle and its answers inside, directly above the input line.
-- A sign stands for one thing everywhere (`shared/public/js/icon.js`). It replaces a word where the word would be repeated in every row, and it has a name for whoever cannot see it. The page for a world and the leaf begin with a line that explains the signs.
-- A plus is what helps and a minus what it costs, on the leaf and in the judgement.
-- What is lost is red in every world. The accent of a world can be green, and a green loss read like a gain.
-- The judgement goes from the chance to the die. The chance is a sum of numbers of the die, the deed itself and each thing that counts for or against it. In `realm/` the card of an order shows the chance, what it brings and what it costs, each consequence as a sign with its name and two or three words. What the LLM understood, its sentences and the reasons for the chance wait behind „Genauer“, which stays open once somebody has opened it. A warning always stands outside it.
-- The leaf opens over the page and has four parts, what holds in the world, the deeds, what was told and the rulebook. Each entry of the world says where it comes from, a grown rule in the words of the deeds behind it.
-- Sounds are computed in the browser without a file. The die ticks from cell to cell, the way it went can be heard before it is read, and a new rule is rung in. Beneath lies the place, at most two of wind, water, fire, wood and machines, chosen by the words of the scene. There is no music. The switch at the top has three steps, everything, only the short sounds, nothing.
-
-The trial games of `play/` led to these additions there. In `realm/` the first, the second and the effort in the third do not hold, and Enter without words does nothing, unless a rumour is chosen, where it sends somebody to look.
-
-- Enter alone goes on or says yes. A deed in the trial, one that ends the game and one that kills somebody played need a written yes.
-- At most six rows stand under a deed. Hunger comes first, then what a law costs, then the rest.
-- What is open in a scene stands under it in plain words, with the effort it needs and what follows if it is not enough. Without this the players could not know what a scene asked of them.
-- A sentence that was refused stays in the line and is selected, so it can be changed or typed over.
-- In a private turn the drawing shows the person one speaks to.
-
-### An open idea for the map
-
-An idea of the owner, not begun. The world is a small drawn planet that can be turned. The land of the players faces the viewer at the beginning, and rumours and foreign powers lie towards the horizon. While a round is played the planet turns to each event, and a sign at its edge names what happens behind it. A world under the ground is the same planet with its lid taken off. Neighbours and rules stay as they are.
+The owner asked for a principle on 29 December 2026, and the agent chose this one ([S16](specification.md#s16-each-world-grows-from-a-root)).
 
 ## What every page follows
 
-The owner approved the website on 29 December 2026 with emphasis. The agent takes it as the measure for the other pages and worded the points below.
+The owner approved the website on 29 December 2026 with emphasis. The agent takes it as the measure and worded these rules, some after the owner had been lost on the page of a finished world.
 
-- A world comes into being before the eyes of whoever is there, out of words and in the technique and colours of this world. A page without a world is the exception.
-- What happened shows in the drawing. A law changes how everything looks.
-- There is little text. A picture stands where a list would stand, and a line of text says only what the picture cannot.
-- One thing can be done first, and it is the largest thing to be pressed.
+What a page shows
 
-Since the owner did not know what to do on the page where a new world is read, these points hold as well.
-
-- Every page says where one is. The way into a game has four steps, the idea, three questions, world and aim, and the game. A round has four, orders, dice, powers and telling. The present step is marked.
-- A page asks for one decision. What need not be read for it opens on request.
-- Whoever answers questions knows how many there are and can stop at any time.
-- A fixed line on the map says what has happened and what comes next. In the first three rounds it adds two example sentences. A click only begins such a sentence in the line, and the player finishes or changes it, so it is no ready-made move. After a mere question it says that talking costs nothing and an order is still missing.
-- Nothing that ends or skips something happens by a second click or by Escape alone. Where a card asks whether to end something, Enter means the harmless answer. Words somebody wrote come back when the LLM fails.
-- What was given stays given. After an order the line is free for the next one, and changing an order is a button on its card.
-- Whoever comes back finds their place. A page loaded again says what happened last before it asks for anything.
+- A world comes into being before the eyes of whoever is there, in its own technique and colours. A page without a world is the exception.
+- What happened shows in the drawing, and a law changes how everything looks. Style follows only what is public, because a hidden change would betray a secret.
+- A picture stands where a list would stand, and text says only what the picture cannot.
+- Sentences about a world are spoken by somebody in it and never made from fixed parts.
 - A number, bar or sign has its meaning beside it as long as it is new.
 
-The first page of `realm/` follows this. It has the name, one question and the line. What is written there becomes the world beside it. Saved games and worlds are pictures below, with their name and round. The world stays behind the talk, grows with each answer and takes over the colours that were found, until the drawing of the finished world replaces it.
+What a page asks
 
-## The website
+- A page asks for one decision, whose button is the largest. What need not be read for it opens on request.
+- Every page says where one is. The way into a game has four steps, idea, three questions, world and aim, game. So has a round, orders, dice, powers, telling.
+- Whoever answers questions knows how many there are and can stop at any time.
 
-The page answers what the game is, who does what in it and how one begins. A first reader has to be able to say that a sentence becomes a world, that an LLM leads and an engine decides, and that the start prompt goes into an AI harness.
+What a page guarantees
 
-- The first screen is a world that comes into being. Its sentence is typed, the words fill the page, the drawing grows out of them, a town lives through a hundred years, and then the next world begins. No visit repeats another.
-- An event and the law that follows from it stand below the start prompt, the law marked with a plus as in a diff. Each law changes the technique and the colours of the whole page, so that the consequence of a law can be seen before the game is known.
-- The colours are drawn by lot within limits of lightness that keep the text readable, in a light and a dark form.
+- Text stays until the reader goes on. Only a banner leaves by itself, and what it says stands elsewhere too.
+- Nothing ends or is skipped by a second click or by Escape alone. Asked whether to end something, Enter means the harmless answer.
+- Words somebody wrote come back when the LLM fails. After an order the line is free for the next, and changing an order is a button on its card.
+- A page loaded again says what happened last before it asks for anything.
+- There are no ready-made moves. An example sentence only begins what the player says.
+
+Pages are made for a desktop, not for phones.
+
+### The drawing style
+
+The owner asked on 28 December 2026 for pencil, a style that develops and a coding variant, and approved one of the agent's [concept pictures](../snapshots/concept-pictures-2026-12-28/README.md), a drawn world whose unknown parts are still words.
+
+- What is settled has firm strokes, rumour stays a pale outline, and what is given up leaves a trace.
+- The drawing grows out of words, and beyond the known land there is only text. Below it stands one input line in monospace. The page imitates no product.
+- Each world has one of eight techniques (pencil, pen, woodcut, wash, charcoal, print, light on dark, plan) with its own paper, colours and lettering.
+- Deeds and laws move the style. The technique changes at the end of a chapter, or within one when the LLM asks for it twice.
+- The LLM sets values within limits and writes no code of the page, because a broken page or a betrayed secret could follow.
+- One second colour belongs to the world. Loss is red in every world, because an accent can be green and a green loss read like a gain.
+
+### Forms, signs and sounds
+
+- Three voices have three forms. The player's words stand in a bubble, what is told has no frame, and a question has a field of its own with its answers.
+- A sign stands for one thing everywhere, replaces a word that would be repeated, and has a name for whoever cannot see it. Plus is what helps, minus what it costs.
+- All sound is computed in the browser, and there is no music. The switch has three steps, everything, only the short sounds, nothing.
+- Each event has a short sound, from an order to the end of a chapter. Its tones are made of the material of the world, such as glass, wood or skin, in a row and pitch that follow from the world's name. Thuds, footsteps, the rattle of the die and the bell for a new rule are the same everywhere.
+- How the die went can be heard before it is read. Of several consequences only the gravest sounds, and pointing at something is silent.
+- Beneath lie at most two sounds that are always there, such as rain, machines or many people. The world names them, and they are also its weather. If it names none, words of the scene decide ([limit](architecture.md#languages)).
+
+## The pages
+
+### The first page and the talk
+
+- The first page has the name, one question and the line. What is written there becomes the world beside it, and saved games and worlds are pictures below.
+- The world stays behind the talk and grows with each answer. The talk has one piece, one question and numbered answers at the left, and a leaf with what is settled at the right. One button builds the world at any time.
+- The finished world is one page, with the place at the left, the choice of an aim at the right and the people below.
+
+### The map of `realm/`
+
+The agent proposed this page after the owner's wish for the view of a strategy game, and made it a game interface on 30 December 2026 ([S17](specification.md#s17-a-game-interface-and-sounds-from-the-material-of-the-world)). The map fills the window, and everything else has its place at the edge.
+
+- Top, store, aim with its five signs, round, rules and sound, and below them the steps of the round.
+- Left, one card at a time, for a scene, place, person, order or answer.
+- Right, the powers, each with a clock of six parts and a number, its plan in words and its next goal. A full clock makes the plan come true, a nearly full one pulses.
+- Bottom left, the players' own people as pictures, with the chance of their order and their wounds. A click chooses them.
+- Bottom middle, a line that says what has happened and what comes next, the orders and the input line.
+- Bottom right, a round button that always leads on, with a dot for each order that can be given.
+
+On the map
+
+- Each kind of land has a colour mixed into the paper, and small drawings. Hatching and edge say whose a province is. The players have the accent of the world, no power a hue close to it.
+- A rumour has a dotted outline and a question mark, and its card says who tells it.
+- A click chooses who, a second where, and a sentence says what. The chance stands on the arrow, or on the person's picture if they stay where they are.
+- The die falls on the map and takes the colour of its outcome. The place that was hit gets a mark, and a loss shakes the map.
+- A banner names a new round and announces the moves of the powers, and the weather of the world moves over the land. With reduced motion weather, die and banner stay away.
+- What happened stays as short labels until the next round, and its telling is behind „Was zuletzt geschah“.
+
+The card of an order shows the chance, the ten numbers of the die, what success brings and what failure costs, each with a sign and a few words. Sentences and reasons wait behind „Genauer“, a warning never does.
+
+The course
+
+- A round is played step by step. Only what must be answered or read by the right person stands in the middle.
+- Before the first order the signs of the aim stand there once with the course of a round, because everything is played towards them.
+- In the first three rounds signs are explained and example sentences offered. After a mere question the page says that an order is still missing.
+- With several players the page names whose turn it is. A card covers the page before somebody is alone and another after it, and what one person knows never stands where all can read. Whoever is attacked in secret learns what they notice and not who it is.
+
+Checks
+
+- A reader with a fresh context found on 30 December that land looked alike, clocks were hard to read, the wording of moves was wrong and things lay on top of each other where the action is. All of this was changed afterwards.
+- The page exceeds the limits of the house's density check for text styles, text elements and boxes. The agent accepts this for a map with labels. The first page exceeds them too, since each picture of a world counts as a box.
+
+#### An open idea for the map
+
+An idea of the owner, not begun. The world is a small drawn planet that can be turned. The players' land faces the viewer, rumours and powers lie towards the horizon, the planet turns to each event, and a sign at its edge names what happens behind it. A world under the ground is the same planet with its lid taken off. Neighbours and rules stay.
+
+### The website
+
+It tells a first reader that a sentence becomes a world, that an LLM leads and an engine decides, and that the start prompt goes into an AI harness.
+
+- The first screen is a world coming into being. A sentence is typed, the drawing grows out of it, a town lives through a hundred years, and the next world begins.
+- Below the start prompt stand an event and its law, which changes technique and colours of the page, so that its consequence is seen before the game is known.
 - Visitors can write the sentence. Their world stays and stands in the start prompt.
-- The first screen has one size of text besides the name. The second colour marks the button, the input line and a new law. Below the first screen stand the map with a caption and pictures from worlds without text.
-- The worlds can be paused. With reduced motion one finished world stands still. Without WebGL 2 there is a finished drawing and no input line.
+- Colours come from lot within readable limits. The second colour marks only the button, the line and a new law.
+- Worlds can be paused. With reduced motion or without WebGL 2 one finished picture stands still.
+
+### `play/` and `game/`
+
+`game/` is played by speaking alone, in the brief, dry voice its [guide](../game/guide.md) sets. `play/` tells a round as a sequence of drawings without a map. After trial games an ending or the death of somebody played needs a written yes there, at most six rows stand under a deed, hunger first, and what is open in a scene is said in plain words.
 
 ## Operator feedback
 
-Judgements of the owner on the versions so far. The consequences of the rows up to November were drawn for the game in conversation, and „the view“ means a view beside it that was planned and never built. Those of 28 December concern the browser game. Every row is a paraphrase, because this repository is public. Those up to November follow the documents of the earlier game, chiefly [its playtests](../snapshots/playtests-earlier-game.md) and [new-game-design.md](https://github.com/chpollin/realmcraft/tree/319056a/knowledge/new-game-design.md). Those from December follow the conversations about the new game.
+Judgements of the owner, paraphrased because this repository is public, each with what followed. Those up to November concern the earlier game ([playtests](../snapshots/playtests-earlier-game.md), [new-game-design.md](https://github.com/chpollin/realmcraft/tree/319056a/knowledge/new-game-design.md)). „Open“ means nothing was done, „not judged“ that the owner has yet to judge.
 
-| Date | Judgement of the owner | Consequence drawn by the agent |
-|---|---|---|
-| 2026-10-03 | Praised that consequences are visible before a decision | `weigh` comes before every deed |
-| 2026-10-03 | Too text-heavy, more symbols and consistent colours wanted | the view shows, the chat tells |
-| 2026-10-03 | The dice field is good. Wanted to see whom one sends, what each person adds and where they are | in `realm/` the page shows each number of the die, which the program rolls since the map, and in `play/` the roll is silent |
-| 2026-10-03 | Asked what a destiny is, and found that goals of others looked selectable and that there was too much text | a goal is explained by what fulfils it |
-| 2026-10-03 | Wanted real portraits of the council | portraits are drawn by code in the browser game, not judged yet |
-| 2026-10-15 | Chose a calm, mysterious narrator with some dry humour, and wanted scenes read aloud | the tone stands in the guide, reading aloud is open |
-| 2026-10-15 | Called a relief map too similar to Civilization and a painterly image cold and inauthentic | both are avoided |
-| 2026-10-15 | Wanted questions about a new world to be targeted, easy and enjoyable to answer, and a conversation that helps to understand story and worldbuilding | the talk asks one question at a time and offers three answers |
-| 2026-10-15 | Liked a reference to Dune 2 and did not want it copied | what exactly was liked is unknown |
-| 2026-10-15 | Named working with data and a woman who orchestrates as interests for a world | material for a further world |
-| 2026-10-15 | Asked for three worlds, then questioned their clichés | worlds start from something strange |
-| 2026-10-15 | Rejected a bare opening question for offering too little, according to an agent's note | every world now opens with a scene |
-| 2026-10-15 | Graphics generated by code at runtime, generated images at most for icons or single elements | applies to the view |
-| 2026-10-16 | No background music, useful sounds may stay | applies to the view |
-| 2026-10-16 | Asked whether the interface held redundant and generic AI elements, then approved a compact entry | no standing instructions, no decorative counters |
-| 2026-10-17 | One vertical visualisation without dashboard cards, prose blocks or percentage bars | applies to the view |
-| 2026-10-17 | A round closes a circle whose four quadrants fill clockwise | open whether it returns |
-| 2026-11-28 | Could not imagine anything under the titles of the worlds | a title names something one can encounter |
-| 2026-11-28 | Every portal must have a style entirely of its own | each world has its own style |
-| 2026-11-28 | Rejected clickable moves as a wrong picture of the mechanics, since it is no click game | no clickable moves |
-| 2026-11-28 | Preferred an image with Treebeard, Neo and a people faced with giant locusts, a woodcut, and objected when the same treatment was extended to other worlds | worlds may join things that do not belong together, and no treatment becomes the look of all |
-| 2026-11-28 | Preferred a close character facing a legible object to distant figures | reference for images of worlds |
-| 2026-11-28 | Questioned a control for reading a visible label | what one can see is simply shown |
-| December 2026 | Found a proposed river valley too conventional | worlds start from something strange |
-| 2026-12-28 | The game is to be valuable and not tame, with a certain brutality and historical realism, in adult fantasy, science fiction or real-life settings | violence with consequences in the rules, rule by fear as an ending, a first world in this tone |
-| 2026-12-28 | Wants a proper role-playing game in the browser, clearly more professional than what exists, for several people at one computer | the browser game ([S8](specification.md#s8-a-role-playing-game-for-several-people-at-one-computer)) |
-| 2026-12-28 | Liked an engraving of the churchyard as an idea and wanted it drawn more in pencil, because the game is about building worlds | the drawing style |
-| 2026-12-28 | Wanted a default style of RealmCraft that develops with the rules and the game, because the AI harness can change the page accordingly | the style changes with the game. That every game starts alike was given up on the same day, see the last rows |
-| 2026-12-28 | The medium of this time is tokens, harness and LLM, so sketches in a fine coding variant, lightly in the manner of a harness such as Claude Code and professionally dressed | words at the growing edge of the drawing, a monospace input line, laws as changes with plus and minus |
-| 2026-12-28 | Approved the picture `blatt.webp` without handwritten notes | reference for the look of the browser game |
-| 2026-12-28 | Asked for play scenes as pictures, showing how sequences are told, how the start looks, where the resources are and how one talks to whom | the page in play |
-| 2026-12-28 | Found `schiff-spaeter.webp` the right direction, after asking how it works in another setting and another state of a game | a game may change paper, strokes and the second colour completely |
-| 2026-12-28 | Wants to start an entirely new game and really play it, in order to understand what makes the game excellent | the browser game is built from start to ending before details are refined, and the owner's play decides what comes next |
-| 2026-12-28 | On a first page that offered three worlds to choose from: all universes, worlds, peoples, ethnic groups, cultures, rules and rules of the game are created by the user, and AI agents build them inside the harness | the first page asks for a world in one's own words, and Claude builds it ([S9](specification.md#s9-worlds-come-from-the-players)) |
-| 2026-12-28 | The text on the page where a world is made moved up too fast to be read | every part stays until the reader goes on |
-| 2026-12-28 | Asked how to improve the style of a page that described a world in sentences made from fixed parts, such as how many people live there and what a round is called | Claude writes what is at stake in the voice of the world, and a person of the world asks the question |
-| 2026-12-28 | A better way to create a new world is needed, and the interface has to improve clearly | the talk with the leaf ([S9](specification.md#s9-worlds-come-from-the-players)), titles that never break inside a word, stronger drawings |
-| 2026-12-28 | Asked how to load a saved game and where the settings are | saved games stood under „Weiterspielen“ on the first page and are pictures there since 29 December. There are no settings beyond players and length |
-| 2026-12-28 | Liked the interface apart from these points | the page keeps its form, and the making of a world follows it |
-| 2026-12-28 | Asked why the style is always the same and expected this to be much better | eight techniques, one chosen for each world, and a style that moves visibly |
-| 2026-12-28 | Approved an overview of the eight techniques | all eight stay |
-| 2026-12-28 | Found perhaps too many levels of text, asked to support it by symbols, icons and elements, and how to tell their words, the world and the question apart | three forms for three voices, signs in place of repeated words |
-| 2026-12-28 | Asked how the judgement of a deed can be improved clearly | rebuilt from the chance to the die, losses red in every world |
-| 2026-12-28 | Asked whether audio can improve the game in a sensible way | short sounds and a place that can be heard, both can be switched off, not judged yet |
-| 2026-12-28 | Found the page still too much of a narrative and asked for a view like Hearts of Iron IV, Civilization, Europa Universalis or Crusader Kings with a map, adapted to the harness | a [draft with a map](../snapshots/concept-map-2026-12-28/README.md), and from it the page of `realm/`. It reverses the judgement of 15 October on a relief map |
-| 2026-12-28 | Found the draft with a map fairly close. Missed zoom, movement and new regions to explore, and asked whether one does not have to know something about the levels beforehand. A picture from a very wide screen showed the map cut off | the map fits every window and can be zoomed and moved. Around the known land lie places one has only heard of, with who says it, and going there shows whether it is true. The agent reads the last question as a wish for knowledge before going. Not judged yet |
-| 2026-12-29 | Asked for the next playable version after the drafts with a map | `realm/` is played on the map ([S11](specification.md#s11-the-game-is-played-on-a-map)) |
-| 2026-12-29 | On a website in English that called the game German: it is in all languages and can be adapted at will, and the page has to say exactly what the game is | two languages come with it, every other is translated once, and the page defines the game in one paragraph |
-| 2026-12-29 | Rejected a text that tied the game to an account with Claude, and one that explained that any language can be spoken | any LLM in an AI harness ([S14](specification.md#s14-any-frontier-llm-in-an-ai-harness-can-lead-the-game)), the languages go without saying |
-| 2026-12-29 | Wanted a tone that is professional and precise like that of a great role-playing game, one start prompt for everything, one short paragraph and pictures in an overwhelming design | the text page was replaced |
-| 2026-12-29 | On finished pictures that took turns: the page has to form anew and develop all the time, because worlds come into being in this game | [The website](#the-website), approved with emphasis on the same day |
-| 2026-12-29 | On the first page of the game, a list of saved games in lines of text: not good | the page stands on the living world, and the list became pictures, not judged yet |
-| 2026-12-29 | On the talk about a world: having to answer again and again without knowing how many questions there are feels like being lost in a loop | three numbered questions, which can be skipped |
-| 2026-12-29 | On the page where a finished world is read: does not know what to do there, the text has to be clearer, and the whole game needs a clear, well-considered interface to work in | visible steps, one page with one decision instead of four pages to read, a line that says what comes next, and prompts that ask for plainer first sentences. Not judged yet |
-| 2026-12-29 | On the card of an order: already quite good, and still too much text and too dense. It should be clear what to do, with more signs and more room | the card shows signs with few words and keeps its sentences behind one switch, the steps of a round have signs, the line below says only what comes next. Not judged yet |
-| 2026-12-29 | Asked how audio could support the game | the agent proposed reading aloud with the voice of the browser and then speaking orders, for the version after 0.3.0. Not decided |
+### October to early December 2026
 
-The website is the first page the owner accepted as a whole. For the game itself approval was given to single parts. The owner leaves the check of its versions to agents ([testing](testing.md#whole-chapters-by-agents-without-prior-knowledge)).
+- 3 Oct. Praised that consequences are visible before a decision. Kept. Too text-heavy, more symbols and consistent colours wanted. Followed.
+- 3 Oct. The dice field is good. Wanted to see whom one sends, what each adds and where they are. Shown in `realm/`, while `play/` rolls silently.
+- 3 Oct. Asked what a destiny is. Goals of others looked selectable, and there was too much text. A goal is explained by what fulfils it.
+- 3 Oct. Wanted real portraits of the council. Drawn by code, not judged.
+- 15 Oct. Chose a calm, mysterious narrator with some dry humour. Kept in `game/`, while worlds of `realm/` have voices of their own. Wanted scenes read aloud. Open.
+- 15 Oct. Called a relief map too similar to Civilization, which the wish for a map reversed, and a painterly image cold and inauthentic.
+- 15 Oct. Questions about a new world should be targeted, easy and enjoyable, in a talk that helps to understand story and worldbuilding. Three answers to each question.
+- 15 Oct. Liked a reference to Dune 2 and did not want it copied. What was liked is unknown.
+- 15 Oct. Named working with data and a woman who orchestrates as interests for a world. Open.
+- 15 Oct. Asked for three worlds and questioned their clichés. In December found a river valley too conventional. Worlds start from something strange.
+- 15 Oct. Rejected a bare opening question for offering too little, by an agent's note. Worlds open with a scene.
+- 15 Oct. Graphics come from code at runtime, generated images at most for icons or single elements. Holds.
+- 16 Oct. No background music, useful sounds may stay. Holds. Asked about redundant and generic AI elements, then approved a compact entry. No standing instructions or decorative counters.
+- 17 Oct. One vertical visualisation without dashboard cards, prose blocks or percentage bars, and a round as a circle whose four quadrants fill clockwise. For a view never built, and whether the circle returns is open.
+- 28 Nov. Could not imagine anything under the titles of worlds. A title names something one can encounter.
+- 28 Nov. Every portal needs a style entirely of its own. Holds for worlds. Rejected clickable moves, since it is no click game. Holds.
+- 28 Nov. Preferred a woodcut with Treebeard, Neo and a people faced with giant locusts, and objected to its treatment on other worlds. No treatment becomes the look of all.
+- 28 Nov. Preferred a close character facing a legible object to distant figures. Reference for images.
+- 28 Nov. Questioned a control for reading a visible label. It is simply shown.
+
+### 28 December 2026
+
+- The game is to be valuable and not tame, with some brutality and historical realism, in adult fantasy, science fiction or real life ([S7](specification.md#s7-violence-pays-and-costs)).
+- Wants a proper role-playing game in the browser for several people at one computer, clearly more professional than what exists ([S8](specification.md#s8-a-role-playing-game-for-several-people-at-one-computer)).
+- Liked an engraving of the churchyard, wanted it more in pencil, and a default style that develops with rules and game. The common beginning was given up the same day.
+- The medium of this time is tokens, harness and LLM, so sketches in a fine coding variant, professionally dressed. Followed.
+- Approved `blatt.webp` without handwritten notes as the look, and found `schiff-spaeter.webp` right for another setting and state. Paper, strokes and second colour may change completely.
+- Asked for pictures of how sequences are told, how the start looks, where resources are and how one talks to whom. Built in `play/`.
+- Wants to start a new game and really play it, to understand what makes it excellent. It was built from start to ending first.
+- Shown three worlds to choose from, said that users create all universes, worlds, peoples, cultures and rules, those of the game included, and AI agents build them ([S9](specification.md#s9-worlds-come-from-the-players)).
+- The text where a world is made moved up too fast. It stays now.
+- Asked how to improve sentences made from fixed parts. The LLM writes in the voice of the world.
+- Needs a better way to create a world and a clearly better interface, and otherwise liked it. The talk with the leaf followed.
+- Asked how to load a game and where the settings are. Saved games stand on the first page. Settings hardly exist.
+- Asked why the style is always the same and expected much better, then approved the overview of eight techniques. All stay.
+- Found perhaps too many levels of text, asked for symbols and how to tell their words, the world and the question apart. Three forms for three voices.
+- Asked how the judgement of a deed can improve clearly. Rebuilt from the chance to the die.
+- Asked whether audio can improve the game sensibly. Built, and replaced on 30 December.
+- Found the page still too much of a narrative and asked for a map view like Hearts of Iron IV, Civilization, Europa Universalis or Crusader Kings, adapted to the harness. A [draft](../snapshots/concept-map-2026-12-28/README.md) and the map followed.
+- Found the draft fairly close, missed zoom, movement and regions to explore, and asked whether one must not know something about the levels beforehand, which the agent reads as a wish for knowledge before going. A very wide screen cut the map off. It now fits, moves and has rumours, not judged.
+
+### 29 and 30 December 2026
+
+- Asked for the next playable version after the drafts ([S11](specification.md#s11-the-game-is-played-on-a-map)).
+- The game is in all languages and can be adapted at will, and the website has to say exactly what it is ([S13](specification.md#s13-the-game-speaks-the-language-of-its-players)).
+- Rejected a text that tied the game to an account with Claude, and one explaining that any language can be spoken ([S14](specification.md#s14-any-frontier-llm-in-an-ai-harness-can-lead-the-game)).
+- Wanted the precise, professional tone of a great role-playing game, one start prompt, one short paragraph and pictures in an overwhelming design. Followed.
+- Pictures that take turns are not enough, the page has to form anew all the time. [The website](#the-website) followed, approved with emphasis.
+- Did not like saved games as lines of text. Now pictures, not judged.
+- Felt lost in a loop of questions without knowing how many there are. Three numbered questions that can be skipped.
+- Did not know what to do where a finished world is read, and wanted clearer text and a clear, well-considered interface throughout. Visible steps, one decision for each page, not judged.
+- Found the order card already good, and wanted it clearer, with less text, more icons and more room. Built, not judged.
+- Asked how audio could support the game. The agent proposed reading aloud, then spoken orders, after 0.3.0. Not decided.
+- Style, writing, names, number of characters and rules were always alike, and everything should fit together by one principle. Built, not judged.
+- Sound has to be clearly better, and the page has to become a real game interface. Built, not judged.
+- The game is played at a desktop only. No further work goes into phones.
+
+The website is the first page the owner accepted as a whole. Of the game only parts were approved, and [agents](testing.md#whole-chapters-by-agents-without-prior-knowledge) check its versions.

@@ -9,7 +9,7 @@ method:
 status: draft
 language: en
 created: 2026-12-28
-updated: 2026-12-28
+updated: 2026-12-29
 template:
   name: domain-knowledge
   url: https://dhcraft.org/Promptotyping/templates/domain-knowledge.md
@@ -19,7 +19,9 @@ related: [game-rules, design]
 ---
 # Historical setting of the world „Die Glocke unter der Erde“
 
-The world lies in a churchyard in northern Hesse in the winter of 1637, during the Thirty Years' War. Village, people and events are invented. The circumstances are meant to be possible for this place and time, and the bell is the one thing that is not. An agent searched for evidence on 28 December 2026. It read some of the sources in full and others only through a tool that summarises pages, as the table says. A second agent checked the rows against sources the same day, through a tool that summarises pages, and read none of them in full. No historian has checked the result.
+This document concerns one ready world of `game/` and `play/` (`game/worlds/glocke.json`). `realm/` has no ready worlds, and for it the document is an example of how the setting of a historical world is held against sources.
+
+The world lies in a churchyard in northern Hesse in the winter of 1637, during the Thirty Years' War. Village, people and events are invented. The circumstances are meant to be possible for this place and time, and the bell is the one thing that is not. An agent searched for evidence on 28 December 2026 and read what the table says. A second agent checked the rows the same day through a tool that summarises pages and read no source in full. No historian has checked the result.
 
 ## What the world relies on
 
@@ -30,9 +32,10 @@ The world lies in a churchyard in northern Hesse in the winter of 1637, during t
 | Payments to soldiers and letters of protection | the Kontribution was a levy for the army and weighed more the longer the war lasted [3, 6]. For Hesse a peasant chronicle notes heavy contributions in 1638 and 1639 [7]. That a Salva Guardia was dear is supported by excerpts for other regions. That it was often useless was not found again | summary |
 | Bread stretched with acorns | reported for the Rhön in 1638, as bread of ground acorns, vetches and a little grain [4]. Nothing was found for Hesse | summary |
 | A bell buried to save it from soldiers | no documented case was found. Trinkaus (2017) doubts one such story, because large bells are heavy and fresh earth betrays the pit [5]. That one small bell could be buried is an inference of the agent | full text |
-| Cannibalism | a report exists for Breisach in 1638 [6]. Stendal was named in the first search and not found again. None was found for Hesse, so the evidence supports a rumour. One scene of the world states it as a fact, which the owner has to decide ([journal](journal.md#open)) | summary |
 | Plague | documented in excerpts for the Schwalm and for Marburg in 1635 and 1636, not for the Werra valley. An outbreak in deep winter would be unusual | excerpt |
-| Witch trials | none was found for Hesse-Kassel in the 1630s, which does not rule them out. A trial in Marburg in 1631 is documented [8]. An accusation among villagers is the safer form | summary |
+| Accusation of witchcraft | no trial was found for Hesse-Kassel in the 1630s, which does not rule them out. A trial in Marburg in 1631 is documented [8]. An accusation among villagers, as in the world, is the safer form | summary |
+
+Cannibalism is left out of the world. A report exists for Breisach in 1638 [6], read as a summary. Stendal was named in the first search and not found again. None was found for Hesse, so the evidence would support a rumour at most.
 
 ## Details from sources that the world could use
 
