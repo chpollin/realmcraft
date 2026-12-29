@@ -1,4 +1,4 @@
-// A new world is thought up in a talk. Claude adds one piece and asks one question at a time,
+// A new world is thought up in a talk. The LLM adds one piece and asks one question at a time,
 // and what is settled stands on a sheet beside it. Nothing is made before somebody says so.
 
 import { el } from './dom.js';
@@ -45,7 +45,7 @@ export async function converse({ turns, notice = '' }) {
     missing.replaceChildren(...SHEET.filter(([key]) => !notes[key]).map(([, label, sign, open]) => el('li', el('button', { type: 'button', title: tr`noch offen, selbst bestimmen`, onclick: () => stage.write(`${label}: `) }, icon(sign), open))));
   };
   // The question comes together with its answers, so that nothing moves while it is read.
-  const choices = (question, list) => open.replaceChildren(asks(question, [...list.map((w) => ({ text: w, value: { text: w } })), { text: tr`Claude entscheidet`, sign: 'die', value: { text: YOURS } }], stage.reply));
+  const choices = (question, list) => open.replaceChildren(asks(question, [...list.map((w) => ({ text: w, value: { text: w } })), { text: tr`Die Spielleitung entscheidet`, sign: 'die', value: { text: YOURS } }], stage.reply));
   const paper = () => show({ world: '', blank: true, situation: '', step: 'start', person: '', phase: 'start', round: 0, pale: .3, words: `${turns.map((t) => `${t.said} ${t.piece ?? ''}`).join(' ')} ` });
 
   for (;;) {
@@ -57,7 +57,7 @@ export async function converse({ turns, notice = '' }) {
       fill(last, before);
       paper();
       stage.notice(); stage.strip(); stage.foot();
-      stage.hold(turns.length > 1 ? tr`Claude denkt weiter` : tr`Claude denkt sich hinein`);
+      stage.hold(turns.length > 1 ? tr`Die Spielleitung denkt weiter` : tr`Die Spielleitung denkt sich hinein`);
       stage.writing(true);
       try {
         await talk({ turns: turns.map((t) => ({ said: t.said, piece: t.piece, ask: t.ask })), notes: before }, (part) => {
@@ -66,7 +66,7 @@ export async function converse({ turns, notice = '' }) {
           const notes = got.notes && typeof got.notes === 'object' ? got.notes : {};
           fill({ ...last, piece: got.piece }, { ...before, ...notes }, notes);
         });
-        if (!string(got.piece)) throw new Failed(tr`Claude hat nicht zu Ende gesprochen. Versuch es noch einmal.`);
+        if (!string(got.piece)) throw new Failed(tr`Die Spielleitung hat nicht zu Ende gesprochen. Versuch es noch einmal.`);
       } catch (e) {
         stage.writing(false);
         notice = e.message;
@@ -85,7 +85,7 @@ export async function converse({ turns, notice = '' }) {
     fill(last, notes, last.notes);
     choices(string(last.ask), last.ways ?? []);
     stage.notice(notice); notice = '';
-    stage.strip(stage.make(tr`Welt bauen und spielen`, { make: true }), el('span.soft', SHEET.some(([k]) => !notes[k]) ? tr`Geht jederzeit, den Rest erfindet Claude.` : ''),
+    stage.strip(stage.make(tr`Welt bauen und spielen`, { make: true }), el('span.soft', SHEET.some(([k]) => !notes[k]) ? tr`Geht jederzeit, den Rest erfindet die Spielleitung.` : ''),
       el('span.steps', turns.length > 1 ? stage.quiet(tr`zurück`, { undo: true }, { sign: 'back' }) : null, stage.quiet(tr`neu anfangen`, { back: true }, { sign: 'again' })));
     stage.foot();
     const a = await stage.ask({ draft, hint: tr`1 bis ${(last.ways ?? []).length + 1} oder eigene Worte`, label: last.ask || tr`Wie geht es weiter?`, most: 4000 });

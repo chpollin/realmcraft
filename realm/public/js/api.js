@@ -17,6 +17,6 @@ export async function stream(command, body, onPart = () => {}) {
     for (const row of rows) { const got = JSON.parse(row); if (got.part) onPart(got.part); else last = got; }
   });
   if (last?.error) throw new Refused(last.error);
-  if (!last) throw new Failed(tr`Claude hat nicht zu Ende gesprochen. Bitte noch einmal.`);
+  if (!last) throw new Failed(tr`Die Spielleitung hat nicht zu Ende gesprochen. Bitte noch einmal.`);
   return last;
 }

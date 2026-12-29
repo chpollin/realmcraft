@@ -1,5 +1,5 @@
 // The books of the languages. German stands in the code and in the rulebook, English lies beside them, and for every
-// other language Claude writes a book once, which then stays beside the games of this computer.
+// other language the LLM writes a book once, which then stays beside the games of this computer.
 
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
@@ -11,7 +11,7 @@ import { upper } from './public/js/text.js';
 
 const MADE = join(GAMES, 'languages');
 /** What the rules call things, German and English. */
-const TERMS = { Regelwerk: 'rulebook', Blatt: 'sheet', Setzung: 'truth', Stärke: 'strength', Preis: 'price', Kerbe: 'notch', Riss: 'crack', Befehl: 'order', Runde: 'round', Kapitel: 'chapter', Ziel: 'aim', Zeichen: 'sign', Vorrat: 'store', 'fremde Macht': 'foreign power', Plan: 'plan', Gerücht: 'rumour', Tat: 'deed', verwüstet: 'laid waste' };
+const TERMS = { Spielleitung: 'game master', Regelwerk: 'rulebook', Blatt: 'sheet', Setzung: 'truth', Stärke: 'strength', Preis: 'price', Kerbe: 'notch', Riss: 'crack', Befehl: 'order', Runde: 'round', Kapitel: 'chapter', Ziel: 'aim', Zeichen: 'sign', Vorrat: 'store', 'fremde Macht': 'foreign power', Plan: 'plan', Gerücht: 'rumour', Tat: 'deed', verwüstet: 'laid waste' };
 const PIECE = 45; // sentences in one request
 const spoken = new AsyncLocalStorage();
 speakBy(() => spoken.getStore());
@@ -73,7 +73,7 @@ export function createLanguages({ sources, rules, own }) {
   const listed = () => [...new Set(known())].map((id) => { const b = books.get(id) ?? load(id); books.set(id, b); return { id, name: b.name, tag: b.tag }; });
 
   const making = new Map();
-  /** Claude writes the book of a language. What it leaves out is said in English. */
+  /** The LLM writes the book of a language. What it leaves out is said in English. */
   async function write(name, llm) {
     const id = slug(name), en = find('en'), old = find(id), words = { ...old?.words }, pieces = [], open = keys.filter((k) => !words[k]);
     for (let i = 0; i < open.length; i += PIECE) pieces.push(open.slice(i, i + PIECE));
@@ -87,7 +87,7 @@ export function createLanguages({ sources, rules, own }) {
       return list.filter((k) => !words[k]);
     };
     const part = async (list) => { const left = await ask(list); if (left.length) await ask(left); };
-    // A rule that Claude does not write to its end stays readable in English.
+    // A rule that the LLM does not write to its end stays readable in English.
     const rule = async (text, i) => { const got = await llm.json('translate', { language: name, terms, chapter: text, english: chapters(en.rules)[i] }).catch(() => ({})), t = typeof got.chapter === 'string' ? got.chapter.trim() : ''; return /^## \S/.test(t) ? `${t}\n\n` : chapters(en.rules)[i]; };
     const [, ...rules] = await Promise.all([Promise.all(pieces.map(part)), ...chapters(german).map(rule)]);
     if (Object.keys(words).length < keys.length / 2) throw new Error('hardly anything was translated');

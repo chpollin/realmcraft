@@ -1,16 +1,22 @@
 # RealmCraft
 
-RealmCraft is an open-source role-playing game on a map, in a world you invent. You run it on your own computer with your own Claude account. You choose a goal and write, in whatever language you speak, what your people should do. Claude, an AI by Anthropic, plays everyone else in your world, while a small program rolls the die and applies the rules. One to four people take turns at one screen.
+RealmCraft is a world-building and role-playing game, led by a frontier LLM through the AI harness on your computer. One sentence becomes a world with its own places, powers and laws. The LLM plays every character and every rival, while a deterministic engine rolls the dice and enforces the rules. What you do three times becomes law, for you as well.
 
 ![The game in English, with an order on the map and what it can bring and cost](site/map.webp)
 
-You click who goes where and write what they should do. You can try anything. Before the die is rolled you see how likely it is, what you gain and what you lose, and if Claude has overlooked something that helps you, you can say so. Your opponents, each played separately by Claude, follow their plans across the same map. Whatever you do the same way for the third time becomes a rule of this world, and it applies to you too. All rules are in one short [rulebook](realm/languages/en.md), also [in German](realm/rules.md).
+You click who goes where on the map and write what they should do. Before the roll you see the odds, the gain and the price, and you may object. The rival powers, each played by an instance of the LLM of its own, follow their plans across the same map. All rules stand in one short [rulebook](realm/languages/en.md), also [in German](realm/rules.md). One to four people play at one screen.
 
 The game is an experiment. LLMs have played it over several rounds, and no complete game by a person is recorded yet. It is made for adults and does not soften violence.
 
 ## Play
 
-You need Git, [Node](https://nodejs.org) 21 or later and [Claude Code](https://claude.com/claude-code), installed and signed in on the same computer. The game itself costs nothing, but playing uses up part of what your Claude account allows. The drawings are computed in an installed Chrome.
+Paste this into Claude Code, Codex or another AI harness that can run commands. It follows [START.md](START.md).
+
+```
+Clone https://github.com/chpollin/realmcraft, follow its START.md and start the game for me.
+```
+
+By hand you need Git, [Node](https://nodejs.org) 21 or later, an installed Chrome, which computes the drawings, and a harness that is signed in.
 
 ```sh
 git clone https://github.com/chpollin/realmcraft
@@ -19,12 +25,14 @@ npm install
 npm run realm       # then open http://127.0.0.1:4322/
 ```
 
+The game uses Claude Code or Codex, whichever it finds first, and `REALMCRAFT_HARNESS=codex` chooses. `REALMCRAFT_COMMAND` names any other program that reads a text and writes an answer, as a JSON list, for instance `["ollama","run","<model>"]` for a local LLM. A full round was played with Claude Code and with Codex. Small LLMs do not keep the form of the answers. Playing uses the account of the harness.
+
 ## Make it yours
 
-- The world comes from you. One sentence is enough to begin, and Claude asks about the rest.
-- The language is chosen at the foot of the first page. English and German come with the game. Any other language is translated by Claude once, which takes a few minutes, and stays on your computer. A world keeps the language it was invented in. Languages written from right to left have not been tried.
-- The look is chosen by Claude for each world, from pencil and woodcut to lines of light, and changes with what happens. You can ask for one when you invent the world.
-- The rules can be changed by anyone who opens this folder in Claude Code and says what should be different. The text lies in [realm/rules.md](realm/rules.md) and [realm/languages/en.md](realm/languages/en.md), the numbers in [realm/core/](realm/core/), and what Claude is told in [realm/prompts/](realm/prompts/).
+- The world comes from you. One sentence is enough to begin, and the LLM asks about the rest.
+- The language is chosen at the foot of the first page. English and German come with the game. Any other language is translated by the LLM once, which takes a few minutes, and stays on your computer. A world keeps the language it was invented in. Languages written from right to left have not been tried.
+- The look is chosen by the LLM for each world, from pencil and woodcut to lines of light, and changes with what happens. You can ask for one when you invent the world.
+- The rules can be changed by anyone who opens this folder in an AI harness and says what should be different. The text lies in [realm/rules.md](realm/rules.md) and [realm/languages/en.md](realm/languages/en.md), the numbers in [realm/core/](realm/core/), and what the LLM is told in [realm/prompts/](realm/prompts/).
 
 ## Two earlier versions
 

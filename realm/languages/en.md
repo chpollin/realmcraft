@@ -28,7 +28,7 @@ Going to a neighbouring place or staying at the same one is easy. One place fart
 
 ## 5. What is open is rolled for
 
-Claude names a difficulty between 3 and 9. Every truth that helps makes it easier by 1 or 2. Every one that stands in the way makes it harder by 1 or 2. On each side at most three count, together at most 4.
+The game master names a difficulty between 3 and 9. Every truth that helps makes it easier by 1 or 2. Every one that stands in the way makes it harder by 1 or 2. On each side at most three count, together at most 4.
 
 Before the roll you see what helps, what harms, what you gain and what you lose. You can object and name a truth that was overlooked. Then a ten-sided die falls.
 
@@ -80,7 +80,7 @@ No plan falls back on its own. That takes an order that hits this power. Only be
 
 ## 12. You set your aim
 
-You say yourself what you want to achieve. Claude then writes down five signs by which one can tell that it has come about. Until the first order you can change them. You reach them in any order.
+You say yourself what you want to achieve. The game master then writes down five signs by which one can tell that it has come about. Until the first order you can change them. You reach them in any order.
 
 A sign is there when it is true exactly as written. Before the roll you see which one an order brings, and every order brings at most one. If the sign is about a place, somebody on your side or something you have to know, the program counts it by itself, also on top of that one. The same holds if somebody or something is meant to be gone. What was true can be lost again. If a sign becomes impossible, you name another.
 
@@ -102,4 +102,4 @@ Everyone sets themselves a secret aim that only they know. At the end of the cha
 
 ## 15. Who decides what
 
-Claude plays the world and everyone who lives in it. Every foreign power is played by a Claude of its own that knows only what the power knows. Claude says which truths count and how hard something is. The program calculates, remembers everything and lets nothing disappear. Whether a judgement is fair, you see before the roll.
+The game master is an LLM. It plays the world and everyone who lives in it. Every foreign power is played by an instance of the LLM of its own that knows only what the power knows. The game master says which truths count and how hard something is. The program calculates, remembers everything and lets nothing disappear. Whether a judgement is fair, you see before the roll.

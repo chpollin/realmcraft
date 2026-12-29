@@ -70,6 +70,13 @@ Not tried:
 
 ## Entries
 
+### 2026-12-29 Any LLM can lead, and the page is a world itself
+
+- Trigger: the owner wanted the game independent of the LLM, a start prompt that sets everything up, little text, and a page that keeps forming anew because the game is about worlds coming into being.
+- Decided: [S14](specification.md#s14-any-frontier-llm-in-an-ai-harness-can-lead-the-game). The page computes its worlds in the browser and draws them with the program of the game.
+- Rejected: finished pictures that take turns. They were built first, and the owner found that the page has to develop.
+- Evidence: a world and a round led by Codex, the page seen at 1280 and 360 pixels, and the start prompt followed by an agent that knew nothing else.
+
 ### 2026-12-29 The game in every language, and a page that says what it is
 
 - Trigger: the owner wanted the website finished for publication, objected to the words „in German“, and asked for an exact definition.

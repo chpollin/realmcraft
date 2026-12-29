@@ -1,5 +1,5 @@
-// The course of a game after the open rulebook. Claude proposes and tells, realm/core decides,
-// and every answer goes to the page as lines of JSON, so that people read while Claude still writes.
+// The course of a game after the open rulebook. The LLM proposes and tells, realm/core decides,
+// and every answer goes to the page as lines of JSON, so that people read while the LLM still writes.
 
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, statSync, writeFileSync } from 'node:fs';
 import { randomInt } from 'node:crypto';
@@ -26,7 +26,7 @@ const PATIENCE = 20_000; // for a power that has not decided when the players ha
 const no = (text) => { throw new No(text); };
 const object = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
 const words = (v, most = WORDS) => { const t = typeof v === 'string' ? v.trim() : ''; if (t.length > most) no(tr`Das ist zu viel auf einmal. Fang mit dem Wichtigsten an.`); return t; };
-/** German typography for what Claude writes. */
+/** German typography for what the LLM writes. */
 const tidy = (t) => (language().tag !== 'de' ? t.replace(/[*#\x60]+/g, '').replace(/(\p{L})\s+[–—]\s+/gu, '$1, ').trim() : t.replace(/[*#\x60]+/g, '').replace(/\s+[–—]\s+/g, ', ').replace(/(^|[\s(„])"/g, '$1„').replace(/["”]/g, '“').trim());
 const neat = (v) => (typeof v === 'string' ? tidy(v) : Array.isArray(v) ? v.map(neat) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, neat(x)])) : v);
 
@@ -45,7 +45,7 @@ export const KIT = {
 
 // What the LLM sees.
 
-/** A place as Claude sees it. Of a rumour it hears no more than the players, so that it cannot give away what is there. */
+/** A place as the LLM sees it. Of a rumour it hears no more than the players, so that it cannot give away what is there. */
 const land = (s, t, near) => (t.known ? { owner: banner(t), near: near[t.id].filter((n) => s.things[n].known || M.rumoured(s.things[n])), here: Object.values(s.things).filter((x) => x.known && alive(x) && x.at === t.id).map((x) => x.id), ...(t.gives ? { gives: t.gives } : {}), ...(t.yields ? { yieldsStore: true } : {}) } : {});
 /** open: only what everybody may hear. aloud: the one who speaks is heard by the others. */
 const sheet = (s, who, { open = false, aloud = false } = {}) => {
@@ -60,12 +60,12 @@ const sheet = (s, who, { open = false, aloud = false } = {}) => {
 const past = (s) => ({ ...(s.chapters.length ? { chapters: s.chapters.map((c) => c.text) } : {}), earlier: s.told.slice(-TOLD).map((t) => [t.happened, t.world, t.scene].filter(Boolean).join(' ')) });
 const gone = (s) => R.things(s).filter((t) => t.gone && t.known).map((t) => `${t.name} ${t.gone}`);
 const player = (s) => (s.players.length > 1 ? {} : { you: s.things[s.players[0]].name });
-/** The aim with its signs, as Claude sees it. */
+/** The aim with its signs, as the LLM sees it. */
 const aimFor = (s) => ({ text: s.aim.text, signs: signsOf(s).map((g, i) => ({ sign: i + 1, text: g.text, ...(g.done ? { there: true } : {}), ...(g.when ? { counted: g.when } : {}), ...(g.lost ? { impossible: true } : {}) })), ...(R.holding(s) ? { holding: `Alle Zeichen sind da und müssen bis zum Ende von Runde ${R.lastHold(s)} halten. Noch ist nichts gewonnen.` } : {}) });
 const several = (s) => (s.players.length > 1 ? { several: s.players.map((id) => s.things[id].name) } : {});
 const about = (s) => ({ title: s.title, about: s.about, tone: s.tone, ...(s.store ? { store: `${s.store.name}: ${s.store.n}` } : {}), ...(gone(s).length ? { gone: gone(s) } : {}) });
 const bands = (tr) => ({ glanz: tr`glanz`, gelungen: tr`gelungen`, knapp: tr`knapp`, misslungen: tr`misslungen`, eins: tr`misslungen, und zwar schlimm`, sicher: tr`geschehen, mit seinem Preis`, entfallen: tr`nicht mehr geschehen` });
-/** How a deed ended. Claude is told in the words of its prompts, people in their own language. */
+/** How a deed ended. The LLM is told in the words of its prompts, people in their own language. */
 const resultOf = (d, tr = String.raw) => (d.band === 'knapp' ? (d.take === 'both' ? tr`gelungen, aber der Verlust kam dazu` : tr`keines von beiden, der Mensch hat verzichtet`) : bands(tr)[d.band]);
 const deedFor = (s, d) => ({ by: s.things[d.unit].name, to: s.things[d.to].name, said: d.said, understood: d.understood, result: resultOf(d), true: d.text, ...(d.found ? { found: `${s.things[d.found].name}. ${s.things[d.found].text} ${d.right ? 'Das Gerücht stimmte.' : `Das Gerücht war falsch: ${s.things[d.found].heard.text}`}` } : {}), changes: d.changes.filter((c) => c.op !== 'notch').map((c) => c.says), helped: d.changes.filter((c) => c.op === 'notch').map((c) => s.things[c.id].name) });
 
@@ -160,7 +160,7 @@ export function createTable(llm, { artist = null, seed = () => randomInt(2 ** 32
   function talk(body) {
     const input = talkOf(body);
     if (!input.turns.length) no(tr`Was für eine Welt soll es sein? Ein Satz genügt.`);
-    if (input.turns.at(-1).piece) no(tr`Darauf hat Claude schon geantwortet.`);
+    if (input.turns.at(-1).piece) no(tr`Darauf hat die Spielleitung schon geantwortet.`);
     llm.warm?.(['talk', 'build']);
     return llm.stream('talk', input);
   }
@@ -283,7 +283,7 @@ export function createTable(llm, { artist = null, seed = () => randomInt(2 ** 32
       if (problems.length && !again) { input = { ...input, problems, answer: got }; continue; }
       if (problems.length) console.error(`signs: ${problems.join('; ')}`);
       R.readSigns(s, got, { reached });
-      if (s.aim === aim) no(tr`Claude hat die Zeichen für dein Ziel nicht zu Ende geschrieben. Bitte noch einmal.`);
+      if (s.aim === aim) no(tr`Die Spielleitung hat die Zeichen für dein Ziel nicht zu Ende geschrieben. Bitte noch einmal.`);
       return got;
     }
   }
@@ -364,8 +364,8 @@ export function createTable(llm, { artist = null, seed = () => randomInt(2 ** 32
   /** Nobody waits long for a power. One that has not answered goes the next step of its plan or stays where it is. */
   const schemed = (id) => { let t; return Promise.race([scheme(id), new Promise((r) => { t = setTimeout(r, PATIENCE); t.unref?.(); })]).finally(() => clearTimeout(t)); };
 
-  /** Nothing changes a round while Claude still weighs one of its orders. */
-  function free(id) { if (busy.has(id)) no(tr`Claude ist noch mit dem letzten Satz beschäftigt.`); if (hearing.get(id)) no(tr`Claude wiegt noch einen Befehl. Einen Augenblick.`); }
+  /** Nothing changes a round while the LLM still weighs one of its orders. */
+  function free(id) { if (busy.has(id)) no(tr`Die Spielleitung ist noch mit dem letzten Satz beschäftigt.`); if (hearing.get(id)) no(tr`Die Spielleitung wiegt noch einen Befehl. Einen Augenblick.`); }
   /** One thing at a time in each game, so that no answer meets a state it was not made for. */
   async function* alone(id, work) {
     free(id);
@@ -374,7 +374,7 @@ export function createTable(llm, { artist = null, seed = () => randomInt(2 ** 32
   }
   /** Several orders can be weighed at once, because none of them changes what holds. */
   async function* beside(id, work) {
-    if (busy.has(id)) no(tr`Claude ist noch mit dem letzten Satz beschäftigt.`);
+    if (busy.has(id)) no(tr`Die Spielleitung ist noch mit dem letzten Satz beschäftigt.`);
     hearing.set(id, (hearing.get(id) ?? 0) + 1);
     try { yield* work(); } finally { const n = hearing.get(id) - 1; if (n) hearing.set(id, n); else hearing.delete(id); }
   }
@@ -577,7 +577,7 @@ export function createTable(llm, { artist = null, seed = () => randomInt(2 ** 32
       ...(rule ? { rule: { why: rule.why, deeds: rule.words } } : {}), ...(due ? { due: { id: due.id, name: due.name, price: due.price } } : {}), ...(R.dead(s).length ? { dead: R.dead(s).map((id) => `${s.things[id].name} ${s.things[id].gone}`) } : {}),
     };
     const got = yield* written('tell', input, (g) => ({ news: listOf(g.news).map((n) => line(typeof n === 'string' ? n : n?.text, 70)), happened: g.happened ?? '', ...(rule && g.rule ? { rule: { name: g.rule.name ?? '', text: g.rule.text ?? '' } } : {}), world: g.world ?? '', scene: g.scene?.text ?? '', title: g.scene?.title ?? '' }));
-    if ((!line(got.happened) && done.length) || (!line(got.world) && s.moved.some((m) => m.do !== 'wait')) || !line(got.scene?.text)) no(tr`Claude hat nicht zu Ende erzählt. Bitte noch einmal.`);
+    if ((!line(got.happened) && done.length) || (!line(got.world) && s.moved.some((m) => m.do !== 'wait')) || !line(got.scene?.text)) no(tr`Die Spielleitung hat nicht zu Ende erzählt. Bitte noch einmal.`);
     const out = change(game, (x) => {
       const r = R.nextRound(x, got, { rule, at });
       const said = listOf(got.news).map((n) => line(typeof n === 'string' ? n : n?.text, 70)), short = [...done.map((d) => ({ at: d.to, good: !['misslungen', 'eins', 'entfallen'].includes(d.band) && d.take !== 'none', text: d.short })),
@@ -657,7 +657,7 @@ export function createTable(llm, { artist = null, seed = () => randomInt(2 ** 32
   /** The language a world was thought up in. Its games go on in it, whatever the first page speaks. */
   const languageOf = (id) => (typeof id === 'string' && ID.test(id) && existsSync(path(id)) ? LANGUAGES.find(read(id).language ?? 'de') : null);
   function wordsFor({ language: wish, game }) { const { rules: _, ...book } = languageOf(game) ?? LANGUAGES.find(wish) ?? LANGUAGES.find('en'); return book; }
-  /** Chooses a language. One that nobody has used here is written by Claude first. */
+  /** Chooses a language. One that nobody has used here is written by the LLM first. */
   async function speak({ language: wish }) {
     const book = await LANGUAGES.make(words(wish, 40), llm).catch((err) => { console.error(`translate: ${err.message}`); no(err.constructor.name === 'LlmError' ? err.message : tr`Diese Sprache ist nicht fertig geworden. Bitte noch einmal.`); });
     if (!book) no(tr`Welche Sprache soll es sein?`);

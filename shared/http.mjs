@@ -160,7 +160,7 @@ export async function open({ kit, pages, worlds, table: create, Refused, text, p
 export async function runServer(serve, port) {
   try {
     const game = await serve({ port });
-    console.log(`RealmCraft: ${game.url}\n${game.llm.status().ready ? 'Open this address in a browser.' : 'Claude Code was not found on this computer. The game needs it, installed and signed in.'}\nStop with Ctrl+C.`);
+    console.log(`RealmCraft: ${game.url}\n${game.llm.status().ready ? 'Open this address in a browser.' : 'No AI harness was found on this computer. The game needs Claude Code, Codex or another one, installed and signed in.'}\nStop with Ctrl+C.`);
     for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(signal, async () => { game.llm.close(); await game.artist?.close(); process.exit(0); });
     process.on('exit', () => game.llm.close());
   } catch (err) {

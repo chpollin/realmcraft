@@ -60,7 +60,7 @@ const JSON_TASKS = { build: () => WORLD, depth: () => DEPTH, chart: () => CHART,
 const answer = (task, input) => (task === 'close' ? 'Der Morgen ist still. Asta zählt die Pfeiler und kommt auf vier.' : JSON.stringify(JSON_TASKS[task](input)));
 
 export const fake = () => ({
-  status: () => ({ ready: true, note: 'Es spielt die Attrappe, nicht Claude.' }),
+  status: () => ({ ready: true, note: 'Es spielt die Attrappe, nicht die Spielleitung.' }),
   json: async (task, input) => JSON.parse(answer(task, input)),
   async* stream(task, input) { yield* answer(task, input).match(/[^]{1,300}/g); },
   close() {},

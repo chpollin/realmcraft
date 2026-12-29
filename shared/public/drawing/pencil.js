@@ -349,6 +349,14 @@ export function createPencil() {
   let wordsNow = null;
 
   function load(name, scene) {
+    // A scene that moves renders its three layers itself, in the same graphics context and anew for every picture.
+    if (scene.render) {
+      const layers = scene.render(gl);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.useProgram(program);
+      layers.forEach((t, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); });
+      return;
+    }
     let set = scenes.get(name);
     scenes.delete(name);
     if (!set) {

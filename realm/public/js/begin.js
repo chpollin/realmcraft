@@ -14,13 +14,14 @@ const backdrop = (id, world, pale) => show({ world: id ?? '', drawn: world?.draw
 
 /** Returns the id of a game to go on with or the view of a new one. */
 export async function choose() {
-  let notice = '', draft = '';
+  // The website hands over the sentence somebody has written there. It waits in the line until they send it.
+  let notice = '', draft = (new URLSearchParams(location.search).get('world') ?? '').slice(0, 4000);
   for (;;) {
     let a = await first(await api.start(), notice, draft);
     notice = ''; draft = '';
     if (a.game && !a.flat && !a.older) return { game: a.game };
     if (a.flat || a.older) {
-      stage.clear(); stage.mode('wait'); stage.title(a.title); stage.hold(a.flat ? tr`Claude zeichnet die Karte zu deinem Spiel. Das dauert etwa eine Minute` : tr`Einen Augenblick`);
+      stage.clear(); stage.mode('wait'); stage.title(a.title); stage.hold(a.flat ? tr`Die Spielleitung zeichnet die Karte zu deinem Spiel. Das dauert etwa eine Minute` : tr`Einen Augenblick`);
       try { return await api.post('carry', { id: a.game }); } catch (e) { notice = e.message; continue; }
     }
     let from = a.id ? { id: a.id } : a.old ? { ask: { old: a.old }, title: a.title } : null;
@@ -49,7 +50,7 @@ async function first({ games, worlds, earlier, llm, languages }, notice, draft) 
     block(tr`Weiterspielen`, games.map((g) => row(g.title, tr`${g.flat ? tr`Geht als Kopie auf der Karte weiter. ` : g.older ? tr`Geht als Kopie mit den heutigen Regeln weiter. ` : ''}Runde ${g.round}. ${g.players.length > 1 ? `${list(g.players)}. ` : ''}${g.aim}`, { game: g.id, flat: g.flat, older: g.older, title: g.title }))),
     block(tr`Weiter erfinden`, begun ? [row(begun.turns.map((t) => t.notes?.name).filter(Boolean).at(-1) ?? tr`eine Welt ohne Namen`, begun.turns[0].said, { turns: begun.turns })] : []),
     block(tr`Ein neues Spiel in einer deiner Welten`, [...worlds.filter((w) => !w.playing || !games.some((g) => g.id === w.id)).map((w) => row(w.title, w.about, { id: w.id })), ...earlier.map((w) => row(w.title, tr`aus der ersten Fassung. ${w.about}`, { old: w.id, title: w.title }))]),
-    asks(games.length || worlds.length || earlier.length ? tr`Oder eine neue Welt. Was für eine soll es sein?` : tr`Was für eine Welt soll es sein?`, [], stage.reply, '', tr`Ein Ort, ein Volk, eine Regel, was dir einfällt. Claude fragt nach, und du sagst, wann es losgeht.`),
+    asks(games.length || worlds.length || earlier.length ? tr`Oder eine neue Welt. Was für eine soll es sein?` : tr`Was für eine Welt soll es sein?`, [], stage.reply, '', tr`Ein Ort, ein Volk, eine Regel, was dir einfällt. Die Spielleitung fragt nach, und du sagst, wann es losgeht.`),
   );
   backdrop('', null, .4);
   stage.foot(stage.quiet(tr`Regelwerk`, async () => (await import('./leaf.js')).open(null, 'rules'), { sign: 'law' }), stage.quiet(language().name, async () => (await import('./tongue.js')).open(languages), { sign: 'world', title: tr`Sprache wählen` }));
@@ -74,7 +75,7 @@ async function build({ ask, id, title = '' }) {
   const read = new Set();
   const next = () => PARTS.find(([k]) => k !== part && !read.has(k) && has(now.world, k));
   const turn = (k) => { read.add(part); part = k; draw(); };
-  const WAIT = tr`Claude baut deine Welt. Was dasteht, kannst du schon lesen`;
+  const WAIT = tr`Die Spielleitung baut deine Welt. Was dasteht, kannst du schon lesen`;
   stage.clear(); stage.mode('build'); stage.where(tr`eine neue Welt`); stage.title(title); stage.hold(WAIT);
   const draw = () => {
     const w = now.world;
@@ -137,7 +138,7 @@ async function build({ ask, id, title = '' }) {
       const words = a.text?.trim() ?? '', aim = /^[1-3]$/.test(words) ? aims[words - 1] : words;
       if (!aim) continue;
       if (count > 1 && people.length !== count) { notice = tr`Es fehlt noch, wer spielt. Wählt ${count} Leute.`; draft = words; continue; }
-      stage.hold(now.world.map ? tr`Es geht los` : tr`Claude zeichnet noch die Karte`);
+      stage.hold(now.world.map ? tr`Es geht los` : tr`Die Spielleitung zeichnet noch die Karte`);
       try { return await api.post('begin', { id, aim, ...(count > 1 ? { people } : {}) }); } catch (e) { notice = e.message; draft = words; }
     }
   } finally { stop = true; }

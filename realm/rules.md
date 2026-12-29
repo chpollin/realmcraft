@@ -28,7 +28,7 @@ Zum Nachbarort und am selben Ort ist es leicht zu gehen. Ein Ort weiter macht es
 
 ## 5. Was offen ist, wird gewürfelt
 
-Claude nennt eine Schwierigkeit zwischen 3 und 9. Jede Setzung, die hilft, macht es um 1 oder 2 leichter. Jede, die im Weg steht, macht es um 1 oder 2 schwerer. Auf jeder Seite zählen höchstens drei, zusammen höchstens 4.
+Die Spielleitung nennt eine Schwierigkeit zwischen 3 und 9. Jede Setzung, die hilft, macht es um 1 oder 2 leichter. Jede, die im Weg steht, macht es um 1 oder 2 schwerer. Auf jeder Seite zählen höchstens drei, zusammen höchstens 4.
 
 Du siehst vor dem Wurf, was hilft, was schadet, was du gewinnst und was du verlierst. Du kannst widersprechen und eine Setzung nennen, die übersehen wurde. Dann fällt ein zehnseitiger Würfel.
 
@@ -80,7 +80,7 @@ Von selbst fällt kein Plan zurück. Dafür braucht es einen Befehl, der diese M
 
 ## 12. Du setzt dein Ziel
 
-Du sagst selbst, was du erreichen willst. Claude schreibt dazu fünf Zeichen auf, an denen man erkennt, dass es so weit ist. Bis zum ersten Befehl kannst du sie ändern. Du erreichst sie in beliebiger Reihenfolge.
+Du sagst selbst, was du erreichen willst. Die Spielleitung schreibt dazu fünf Zeichen auf, an denen man erkennt, dass es so weit ist. Bis zum ersten Befehl kannst du sie ändern. Du erreichst sie in beliebiger Reihenfolge.
 
 Ein Zeichen ist da, wenn es genau so wahr ist, wie es dasteht. Vor dem Wurf siehst du, welches ein Befehl bringt, und jeder Befehl bringt höchstens eines. Gehört dazu ein Ort, jemand auf eurer Seite oder etwas, das ihr wissen müsst, zählt das Programm es von selbst, auch zusätzlich zu dem einen. Dasselbe gilt, wenn jemand oder etwas nicht mehr da sein soll. Was wahr war, kann wieder verloren gehen. Wird ein Zeichen unmöglich, sagst du ein anderes.
 
@@ -102,4 +102,4 @@ Jeder setzt sich ein heimliches Ziel, das nur er kennt. Am Ende des Kapitels kom
 
 ## 15. Wer was entscheidet
 
-Claude spielt die Welt und alle, die darin leben. Jede fremde Macht spielt ein eigener Claude, der nur weiß, was sie weiß. Claude sagt, welche Setzungen zählen und wie schwer etwas ist. Das Programm rechnet, merkt sich alles und lässt nichts verschwinden. Ob ein Urteil gerecht ist, siehst du vor dem Wurf.
+Die Spielleitung ist ein LLM. Sie spielt die Welt und alle, die darin leben. Jede fremde Macht spielt eine eigene Instanz des LLM, die nur weiß, was die Macht weiß. Die Spielleitung sagt, welche Setzungen zählen und wie schwer etwas ist. Das Programm rechnet, merkt sich alles und lässt nichts verschwinden. Ob ein Urteil gerecht ist, siehst du vor dem Wurf.

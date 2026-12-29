@@ -8,7 +8,7 @@ const box = document.getElementById('event');
 let answer = null;
 box.addEventListener('cancel', (e) => { e.preventDefault(); if (box.dataset.loose) answer?.({ back: true }); });
 
-/** Shows a card. lines: what stands in it. hold: Claude still writes, and nothing can be done. */
+/** Shows a card. lines: what stands in it. hold: the LLM still writes, and nothing can be done. */
 export function show({ sign, title, lines = [], hold = '', cls = '' }, ...more) {
   box.className = cls;
   box.setAttribute('aria-label', title);

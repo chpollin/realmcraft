@@ -1,4 +1,4 @@
-// The LLM is the Claude Code of the person who starts the server. Every call is
+// The LLM is reached through an AI harness of the person who starts the server (harness.mjs). Every call is
 // a process of its own without tools, settings or memory, so nothing of one call
 // is known to the next. Starting one takes seconds, therefore a few wait ready
 // with their system prompt and read the request from standard input.
@@ -6,8 +6,9 @@
 import { spawn } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { delimiter, join } from 'node:path';
+import { join } from 'node:path';
 import { AsyncResource } from 'node:async_hooks';
+import { chosen } from './harness.mjs';
 import { inTheirs } from './languages.mjs';
 import { zeros } from './public/js/readable.js';
 import { language, tr } from './public/js/say.js';
@@ -15,7 +16,6 @@ import { language, tr } from './public/js/say.js';
 /** The call failed for good. The message is for the people at the screen. */
 export class LlmError extends Error {}
 
-const MODEL = process.env.REALMCRAFT_MODEL || 'sonnet';
 // People wait for these. The model thinks before it writes and cannot be kept
 // from it, but a low effort and a request for haste halve the time to the first word.
 const HASTE = '\n\nSchreib die Antwort sofort hin, ohne vorher zu überlegen, zu entwerfen oder zu prüfen.';
@@ -25,18 +25,10 @@ const PARALLEL = 9;
 const SILENCE = 30_000;
 const SILENCE_LARGE = 75_000;
 const LONGEST = 90_000;
+// A harness that answers in one piece is given this time in any case.
+const PATIENCE = 180_000;
 const LONGEST_LARGE = 240_000;
 const OLD = 15 * 60_000;
-
-/** The program itself. A .cmd file would need a shell, and no text may reach one. */
-function findClaude() {
-  if (process.platform !== 'win32') return (process.env.PATH ?? '').split(delimiter).map((d) => join(d, 'claude')).find(existsSync);
-  for (const dir of (process.env.Path ?? process.env.PATH ?? '').split(delimiter)) {
-    const exe = [join(dir, 'claude.exe'), join(dir, 'node_modules/@anthropic-ai/claude-code/bin/claude.exe')].find(existsSync);
-    if (exe) return exe;
-  }
-  return undefined;
-}
 
 /** folders: where prompts are looked for, the first that has one gives it. parts: what stands for {{NAME}}. */
 export const promptOf = (task, { folders, parts }) => readFileSync(folders.map((f) => new URL(`${task}.md`, f)).find(existsSync), 'utf8').replace(/\{\{([A-Z]+)\}\}/g, (_, k) => parts[k]).trim();
@@ -59,7 +51,7 @@ export function parseAnswer(t) {
 export async function createLlm(kit) {
   const { tasks: TASKS, large: LARGE, unhurried: UNHURRIED, fakes } = kit;
   if (process.env.REALMCRAFT_LLM === 'fake') { const { fake } = await import(fakes); return fake(); }
-  const exe = findClaude();
+  const harness = chosen(), { exe } = harness;
   const prompts = Object.fromEntries(TASKS.map((t) => [t, promptOf(t, kit)]));
   // A process that waits ready knows its prompt already, so there is one for each task in each language.
   const slot = (task) => `${language().id} ${task}`, promptFor = (task) => (task === 'translate' ? prompts[task] : inTheirs(prompts[task])) + (UNHURRIED.includes(task) ? '' : HASTE);
@@ -72,12 +64,12 @@ export async function createLlm(kit) {
   let lastUse = 0;
   let closed = false;
   // What is wrong, said in the language of whoever asks.
-  let trouble = exe ? null : () => tr`Claude Code wurde auf diesem Computer nicht gefunden. Ohne Claude Code lässt sich nicht spielen.`;
+  let trouble = exe ? null : () => tr`Auf diesem Computer wurde kein AI Harness gefunden. Das Spiel braucht Claude Code, Codex oder einen anderen, der in REALMCRAFT_COMMAND steht.`;
 
   function launch(task) {
-    const child = spawn(exe, ['-p', '--model', MODEL, '--tools', '', '--strict-mcp-config', '--setting-sources', '', '--disable-slash-commands', '--no-session-persistence', '--system-prompt', promptFor(task), '--input-format', 'stream-json', '--output-format', 'stream-json', '--include-partial-messages', '--verbose', ...(UNHURRIED.includes(task) ? [] : ['--effort', 'low'])],
-      { cwd, windowsHide: true, stdio: ['pipe', 'pipe', 'ignore'], env: { ...process.env, MAX_THINKING_TOKENS: '0' } });
-    const p = { child, born: Date.now(), dead: false }, mine = slot(task);
+    const quick = !UNHURRIED.includes(task), prompt = promptFor(task);
+    const child = spawn(exe, harness.args({ prompt, quick, dir: mkdtempSync(join(cwd, 'call-')) }), { cwd, windowsHide: true, stdio: ['pipe', 'pipe', 'ignore'], env: { ...process.env, ...harness.env } });
+    const p = { child, prompt, born: Date.now(), dead: false }, mine = slot(task);
     all.add(p);
     const gone = () => { p.dead = true; all.delete(p); if (idle.get(mine) === p) idle.delete(mine); };
     child.on('error', gone);
@@ -113,28 +105,26 @@ export async function createLlm(kit) {
     let over = null;
     const finish = (err) => { over ??= { err }; wake(); };
     let silence;
-    const heard = () => { clearTimeout(silence); silence = setTimeout(() => finish(new Error('silence')), LARGE.includes(task) ? SILENCE_LARGE : SILENCE); };
-    const longest = setTimeout(() => finish(new Error('too long')), LARGE.includes(task) ? LONGEST_LARGE : LONGEST);
+    const heard = () => { clearTimeout(silence); silence = harness.silent ? undefined : setTimeout(() => finish(new Error('silence')), LARGE.includes(task) ? SILENCE_LARGE : SILENCE); };
+    const longest = setTimeout(() => finish(new Error('too long')), LARGE.includes(task) ? LONGEST_LARGE : harness.silent ? PATIENCE : LONGEST);
     let rest = '';
     p.child.stdout.setEncoding('utf8');
+    const digest = ({ text, thinks, done, failed }) => {
+      // In a large task a long time of thinking is no silence.
+      if (text) { heard(); parts.push(text); wake(); } else if (thinks && LARGE.includes(task)) heard();
+      if (failed) finish(new Error(failed)); else if (done) finish();
+    };
     p.child.stdout.on('data', (d) => {
+      if (harness.plain) return digest(harness.read(d));
       rest += d;
       const rows = rest.split('\n');
       rest = rows.pop();
-      for (const row of rows) {
-        let m;
-        try { m = JSON.parse(row); } catch { continue; }
-        // In a large task a long time of thinking is no silence.
-        if (m.event?.delta?.type === 'thinking_delta') { if (LARGE.includes(task)) heard(); } else if (m.event?.delta?.type === 'text_delta') { heard(); parts.push(m.event.delta.text); wake(); }
-        // What follows the message costs seconds and nobody reads it.
-        else if (m.event?.type === 'message_stop') finish();
-        else if (m.type === 'result') finish(m.is_error ? new Error(String(m.result)) : undefined);
-      }
+      for (const row of rows) digest(harness.read(row));
     });
     p.child.on('error', finish);
-    p.child.on('exit', () => finish(new Error('the process ended')));
+    p.child.on('close', (code) => finish(harness.plain && code === 0 ? undefined : new Error('the process ended')));
     heard();
-    p.child.stdin.end(`${JSON.stringify({ type: 'user', message: { role: 'user', content: JSON.stringify(input) } })}\n`);
+    p.child.stdin.end(`${harness.input(JSON.stringify(input), p.prompt)}\n`);
     try {
       for (;;) {
         if (parts.length) yield parts.splice(0).join('');
@@ -149,9 +139,9 @@ export async function createLlm(kit) {
   }
 
   function explain(err) {
-    if (/log ?in|api key|auth|credential|401/i.test(err.message)) trouble = () => tr`Claude Code ist nicht angemeldet. In einem Terminal „claude“ starten und sich anmelden, dann geht es hier weiter.`;
-    else if (/limit|429|quota/i.test(err.message)) trouble = () => tr`Claude Code antwortet gerade nicht, weil das Kontingent erreicht ist. Das Spiel ist gespeichert und lässt sich später fortsetzen.`;
-    else return new LlmError(tr`Claude hat nicht geantwortet. Das Spiel ist gespeichert. Bitte noch einmal versuchen.`);
+    if (/log ?in|api key|auth|credential|401/i.test(err.message)) trouble = () => tr`${harness.name} ist nicht angemeldet. In einem Terminal „${harness.login}“ ausführen und sich anmelden, dann geht es hier weiter.`;
+    else if (/limit|429|quota/i.test(err.message)) trouble = () => tr`${harness.name} antwortet gerade nicht, weil das Kontingent erreicht ist. Das Spiel ist gespeichert und lässt sich später fortsetzen.`;
+    else return new LlmError(tr`Die Spielleitung hat nicht geantwortet. Das Spiel ist gespeichert. Bitte noch einmal versuchen.`);
     return new LlmError(trouble());
   }
 
@@ -192,6 +182,6 @@ export async function createLlm(kit) {
     try { rmSync(cwd, { recursive: true, force: true }); } catch { /* left to the system */ }
   }
 
-  const status = () => ({ ready: !trouble, note: trouble?.() ?? tr`Claude Code spricht und erzählt (${MODEL}).` });
+  const status = () => ({ ready: !trouble, note: trouble?.() ?? tr`${harness.name} leitet das Spiel.` });
   return { json, stream, warm, close, status };
 }

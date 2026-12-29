@@ -71,7 +71,8 @@ player  <->  LLM in the player's harness
 | `play/kit.mjs`, `play/prompts/`, `play/public/` | what this version asks of the LLM, its prompts and its page |
 | `realm/` | see its [README](../realm/README.md) |
 | `shared/http.mjs` | the server of both versions, on this computer only |
-| `shared/llm.mjs` | one warm process of the owner's Claude Code per task, without tools and settings |
+| `shared/llm.mjs` | one warm process of the harness per task, with its waiting times, retries and queue |
+| `shared/harness.mjs` | how Claude Code, Codex or any other program is found, started without tools and settings, and read |
 | `shared/talk.mjs`, `shared/prompts/` | the talk in which a world is thought up, and the prompts for it and for the drawings |
 | `shared/artist.mjs`, `shared/draw.mjs` | have a place or face described in building blocks and compute its drawing |
 | `shared/style.mjs` | which style a world begins with, and how far it may move at once |
@@ -136,7 +137,7 @@ A new sentence in `realm/` or `shared/` gets the tag and a line in `realm/langua
 
 [play/README.md](../play/README.md) is the contract between server and page and the document of record for its commands and views. Four decisions shape it. The first and the third hold for `realm/` too.
 
-- The page talks to a server on the same computer, and the server starts the owner's own Claude Code. No key exists in the page or the repository. The model is set by `REALMCRAFT_MODEL`, and one model serves all tasks.
+- The page talks to a server on the same computer, and the server starts the harness of the person who started it. No key exists in the page or the repository. `REALMCRAFT_HARNESS` chooses between Claude Code and Codex, `REALMCRAFT_COMMAND` names any other program, and `REALMCRAFT_MODEL` sets the model. One model serves all tasks. Codex sends its answers in one piece, so its players see a text only when it is complete.
 - Each task of the LLM has a system prompt of its own and receives only what the table or the one person may know. Its answer is checked as data. Moves the rules refuse go back to it once with the reason, and after that the player reads a sentence saying what does not work.
 - No session of the LLM stays open through a game. In a small comparison on one computer an open session answered no sooner than a process that waited ready, and an LLM has no memory beyond the text it is given in either case. The server therefore gives each call what everybody has been told so far. An open session would also have heard the secrets of all players, and with this arrangement none can slip from one player's talk into another's.
 - Facts of a round are shown at once and the telling follows as it is written, so a slow or failing LLM never stops a game. Without an LLM the page tells the facts themselves.
@@ -153,6 +154,6 @@ The rules use integers and a random generator whose state is part of the game. I
 
 ## The website
 
-The folder `site/` is one static page in English. It says what the game is, what one can adapt and how one starts it, with drawings and two maps from trial worlds. The game itself cannot run there, because it starts Claude Code on the computer of whoever plays. `.github/workflows/pages.yml` publishes this folder and the licence, and nothing else of the repository. It also writes two small pages that lead from the addresses of the former portal gallery to the new page. The gallery itself is kept in the history ([project.md](project.md#given-up)).
+The folder `site/` is one static page in English with a start prompt, one paragraph and pictures. Its stage is a world that keeps beginning. `land.js` decides from a sentence what the land is like, what stands on it and what happens in a hundred years, and a shader renders any year of it as distance, light and material. `shared/public/drawing/pencil.js`, the drawing program of the game, turns that into a drawing in one of its techniques. `world.js` leads through the years, and every law changes technique and colours of the page. A visitor can write the sentence, which then stands in the start prompt. The harness follows `START.md` and opens the game with `?world=`, where the sentence waits in the input line. No LLM works on the page, so its worlds are sketches from a few key words and from lot, and the page says so. The workflow copies `pencil.js` beside the page. Without WebGL 2 or a script a finished drawing stands there. The game itself cannot run there, because it starts a harness on the computer of whoever plays.
 
 `.claude/settings.json` still starts the scripts in `tools/hooks/`, which use `tools/harness/`. `guard-state.mjs` keeps agents from writing into the owner's `campaigns/`, which lie on the owner's computer outside version control. The other two served the agents of the earlier game, whose engine is gone.

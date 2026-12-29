@@ -62,7 +62,7 @@ async function invent({ worlds, own, games, llm }, draft, notice) {
     begun ? [el('p.soft', 'Weiter erfinden'), el('ul.worlds.games.wide', { role: 'list' }, entry(begun.turns.map((t) => t.notes?.name).filter(Boolean).at(-1) ?? 'eine Welt ohne Namen', begin(begun.turns[0].said, 90), { turns: begun.turns }))] : null,
     own.length ? [el('p.soft', 'Ein neues Spiel in einer deiner Welten'), el('ul.worlds.games.wide', { role: 'list' }, own.map((w) => entry(w.title, w.pitch, { make: { id: w.id } })))] : null,
     el('p.told', open.length || own.length ? 'Oder eine neue Welt. Was für eine soll es sein?' : 'Was für eine Welt soll es sein?'),
-    el('p.soft', 'Schreib, was dir einfällt: ein Ort, Völker, Regeln, woran sie glauben, was knapp ist. Claude fragt nach, ihr erfindet sie zusammen, und du sagst, wann es losgeht.'),
+    el('p.soft', 'Schreib, was dir einfällt: ein Ort, Völker, Regeln, woran sie glauben, was knapp ist. Die Spielleitung fragt nach, ihr erfindet sie zusammen, und du sagst, wann es losgeht.'),
   );
   outline({ id: '', opening: '' }, .4);
   stage.foot(el('span', 'Zum Ausprobieren gibt es fertige: ', worlds.map((w) => [stage.quiet(w.title, { world: w }), ' '])));
@@ -76,7 +76,7 @@ async function invent({ worlds, own, games, llm }, draft, notice) {
   }
 }
 
-/** In the order in which Claude writes them. */
+/** In the order in which the LLM writes them. */
 const PARTS = [['place', 'Der Ort'], ['peoples', 'Völker'], ['laws', 'Gesetze'], ['lore', 'Was man glaubt'], ['persons', 'Leute']];
 const filled = (w, part) => (part === 'place' ? Boolean(w.opening) : w[part]?.length > 0);
 /** What stands in a part, for the eye and for the question whether it has changed. */
@@ -107,14 +107,14 @@ async function build({ words, talk, id }) {
   if (words) {
     stage.lines(el('p.told', talk ? 'Aus eurem Gespräch wird jetzt eine Welt mit Leuten, Gesetzen und Geheimnissen.' : quote(words)));
     stage.title(talk?.notes.name ?? '');
-    stage.hold('Claude baut deine Welt, das dauert ungefähr eine halbe Minute');
+    stage.hold('Die Spielleitung baut deine Welt, das dauert ungefähr eine halbe Minute');
     outline({ id: '', words, drawn: [] }, .25);
     try { ({ id } = await persist(() => api.world(words, undefined, talk))); } catch (e) { return { failed: e.message }; }
   }
   const tabs = () => stage.strip(el('nav.parts', { 'aria-label': 'Teile der Welt' }, PARTS.filter(([k]) => now && filled(now.world, k)).map(([k, name]) => el(k === part ? 'button.quiet.here' : 'button.quiet', { type: 'button', 'aria-current': k === part ? 'true' : undefined, onclick: () => { turn(k); if (now.state === 'ready') document.querySelector('#line textarea')?.focus(); } }, name))));
   const draw = () => {
     const w = now.world, writing = now.state === 'writing', last = now.state === 'ready' && !unread();
-    // What is read stands still while Claude writes elsewhere.
+    // What is read stands still while the LLM writes elsewhere.
     const key = JSON.stringify([part, contents(w, part), w.title, writing, last, now.ask, PARTS.map(([k]) => filled(w, k))]);
     if (key === drawn) return;
     drawn = key;
@@ -138,7 +138,7 @@ async function build({ words, talk, id }) {
     }
   };
   const settle = async () => {
-    stage.hold(old ? 'die Welt ändert sich' : 'Claude baut deine Welt, das dauert ungefähr eine halbe Minute');
+    stage.hold(old ? 'die Welt ändert sich' : 'Die Spielleitung baut deine Welt, das dauert ungefähr eine halbe Minute');
     stage.notice();
     stage.foot();
     const written = follow();
@@ -151,7 +151,7 @@ async function build({ words, talk, id }) {
       const went = stage.go('weiter lesen');
       await went;
       if (unread()) turn(unread()[0]);
-      if (now.state === 'writing') stage.hold('Claude schreibt weiter');
+      if (now.state === 'writing') stage.hold('Die Spielleitung schreibt weiter');
     }
     await written;
     if (now.state === 'failed') return false;

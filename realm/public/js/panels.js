@@ -71,7 +71,7 @@ export function card(g, does) {
 
 /** The orders of this round, those that are being weighed, and a demand that waits for an answer. */
 export function orders(g, does) {
-  const { view } = g, now = { ...view, board: g.board }, row = (o) => el(`li${g.about === o.unit ? '.on' : ''}`, el('button.what', { type: 'button', disabled: o.pending, onclick: () => does.open(o.unit) }, el('b', o.unit ? nameOf(now, o.unit) : tr`Du`), o.to ? [icon('play'), el('b', nameOf(now, o.to))] : null, el('span', o.short), o.pending ? el('em', tr`Claude wiegt`) : el('b.odds', o.certain ? tr`sicher` : tr`${o.chance} von 10`)), o.pending ? null : el('button.cut', { type: 'button', title: tr`Befehl streichen`, onclick: () => does.drop(o.unit) }, icon('gone', tr`Befehl für ${nameOf(now, o.unit)} streichen`)));
+  const { view } = g, now = { ...view, board: g.board }, row = (o) => el(`li${g.about === o.unit ? '.on' : ''}`, el('button.what', { type: 'button', disabled: o.pending, onclick: () => does.open(o.unit) }, el('b', o.unit ? nameOf(now, o.unit) : tr`Du`), o.to ? [icon('play'), el('b', nameOf(now, o.to))] : null, el('span', o.short), o.pending ? el('em', tr`Die Spielleitung wiegt`) : el('b.odds', o.certain ? tr`sicher` : tr`${o.chance} von 10`)), o.pending ? null : el('button.cut', { type: 'button', title: tr`Befehl streichen`, onclick: () => does.drop(o.unit) }, icon('gone', tr`Befehl für ${nameOf(now, o.unit)} streichen`)));
   $('queue').replaceChildren(...(g.playing ? [] : [...view.orders.filter((o) => !g.pending.some((p) => p.about === o.unit)), ...g.pending].map(row)));
   const d = !g.playing && !view.me && view.demand, waits = d && g.card.kind !== 'scene';
   // While something else is read, the demand only says that it waits. Otherwise it would cover the card.
@@ -91,7 +91,7 @@ export function entry(g, does) {
 /** The button leads on: it carries out the round, and while the round runs it goes from step to step. */
 export function runner(g) {
   const { view } = g, n = view.orders.length, b = $('run'), held = g.pending.length > 0;
-  const [title, note] = g.next ? [g.next, g.note ?? 'Enter'] : g.hold ? [g.hold, ''] : held ? [tr`Claude wiegt`, tr`einen Augenblick`] : n ? [tr`Runde ausführen`, n === 1 ? tr`1 Befehl von höchstens ${view.most}` : tr`${n} Befehle${n >= view.most ? '' : tr` von höchstens ${view.most}`}`] : [view.me ? tr`Nichts tun` : tr`Runde abwarten`, view.me ? tr`und weitergeben` : tr`noch kein Befehl`];
+  const [title, note] = g.next ? [g.next, g.note ?? 'Enter'] : g.hold ? [g.hold, ''] : held ? [tr`Die Spielleitung wiegt`, tr`einen Augenblick`] : n ? [tr`Runde ausführen`, n === 1 ? tr`1 Befehl von höchstens ${view.most}` : tr`${n} Befehle${n >= view.most ? '' : tr` von höchstens ${view.most}`}`] : [view.me ? tr`Nichts tun` : tr`Runde abwarten`, view.me ? tr`und weitergeben` : tr`noch kein Befehl`];
   b.replaceChildren(icon(g.hold ? 'again' : 'play'), el('span', title), note ? el('small', note) : '');
   b.disabled = Boolean(!g.next && (g.hold || held)); b.classList.toggle('plain', !g.next && !n); b.classList.toggle('working', Boolean(g.hold));
 }

@@ -1,40 +1,59 @@
-/* The page wears the paper, ink and lettering of the game. */
+/* The page wears the paper and ink of the world that is on the stage. world.js sets both. */
 :root {
-  --paper: #f4f0e8;
-  --ink: #2a2a2e;
-  --soft: #55534f;
-  --accent: #b22c1a;
-  font: 100%/1.6 "Cascadia Mono", Consolas, ui-monospace, monospace;
-  scroll-behavior: smooth;
+  --paper: #0f161f;
+  --ink: #e6ebe0;
+  --lamp: #fa991f;
+  font: 100%/1.6 "Cascadia Mono", "SF Mono", Menlo, Consolas, ui-monospace, monospace;
 }
-@media (prefers-reduced-motion: reduce) { :root { scroll-behavior: auto; } }
 *, ::before, ::after { box-sizing: border-box; margin: 0; padding: 0; }
-body { background: var(--paper); color: var(--ink); padding: clamp(1rem, 2vw, 1.75rem) clamp(1rem, 7vw, 8rem) 2.5rem; }
-header, main, footer { max-inline-size: 72rem; margin-inline: auto; }
-header { display: flex; flex-wrap: wrap; gap: .25rem 2rem; justify-content: space-between; }
-header nav { display: flex; gap: 1.5rem; }
-.brand { font-weight: 700; }
-h1 { font-size: clamp(1.5rem, 3vw, 2.1rem); line-height: 1.2; margin-block-start: 1.75rem; text-wrap: balance; }
-h2 { font-size: 1.35rem; line-height: 1.3; margin-block-end: 1rem; }
-p, li { max-inline-size: 76ch; text-wrap: pretty; }
-a { color: inherit; text-underline-offset: .2em; }
-a:hover { text-decoration-thickness: .15em; }
-:focus-visible { outline: .15rem solid var(--ink); outline-offset: .2rem; }
-img { display: block; inline-size: 100%; block-size: auto; border-radius: .3rem; }
-.lead { margin-block: .75rem 1.5rem; }
-figcaption { color: var(--soft); margin-block-start: .6rem; max-inline-size: 76ch; }
-section { margin-block-start: 3.5rem; scroll-margin-block-start: 1.5rem; }
-.steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); gap: 1rem 2.5rem; list-style: none; counter-reset: step; }
-.steps li { counter-increment: step; padding-inline-start: 2.25rem; position: relative; }
-.steps li::before { content: counter(step); position: absolute; inset-inline-start: 0; font-weight: 700; color: var(--accent); }
-.worlds { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 1.25rem 1rem; }
-.worlds p { color: var(--soft); margin-block-start: .4rem; }
-dl { display: grid; gap: 1rem; }
-dl div { display: grid; grid-template-columns: 10rem 1fr; gap: .1rem 1.5rem; }
-dt { font-weight: 700; }
-dd { max-inline-size: 76ch; }
-@media (max-width: 40rem) { dl div { grid-template-columns: 1fr; } }
-pre { font: inherit; margin-block: 1rem; padding: 1rem 1.25rem; border: 1px solid var(--ink); border-radius: .4rem; max-inline-size: 76ch; overflow-x: auto; }
-code { font: inherit; }
-footer { margin-block-start: 4rem; color: var(--soft); }
-dd img { margin-block: .75rem .5rem; max-inline-size: 40rem; }
+body { background: var(--paper); color: var(--ink); transition: background-color 1.2s, color 1.2s; }
+img, canvas { display: block; }
+a { color: inherit; text-underline-offset: .25em; }
+:focus-visible { outline: .18rem solid var(--lamp); outline-offset: .25rem; }
+
+.hero { position: relative; min-block-size: 100svh; display: grid; align-content: space-between; gap: 2rem; padding: clamp(1.25rem, 4vw, 4rem); overflow: hidden; isolation: isolate; }
+canvas, .still { position: absolute; z-index: -1; inset: 0; inline-size: 100%; block-size: 100%; }
+.still { object-fit: cover; object-position: right; opacity: .4; }
+[hidden] { display: none; }
+#before { opacity: 0; }
+.say { max-inline-size: 33rem; }
+h1 { font-size: clamp(2.9rem, 7.4vw, 7rem); font-weight: 700; line-height: 1; letter-spacing: -.06em; margin-block-end: 1.5rem; }
+.say > p { text-wrap: pretty; }
+.start { margin-block-start: 1.75rem; padding: 1.1rem 1.25rem 1.25rem; background: var(--ink); color: var(--paper); transition: background-color 1.2s, color 1.2s; }
+.start h2 { font-size: 1rem; font-weight: 700; line-height: 1.4; }
+.start p { margin-block: .35rem 1rem; overflow-wrap: anywhere; user-select: all; }
+button { font: inherit; cursor: pointer; }
+#copy { font-weight: 700; padding: .6rem 1.1rem; min-block-size: 2.75rem; color: #14110d; background: var(--lamp); border: 0; }
+#copy:hover { filter: brightness(1.12); }
+.start :focus-visible { outline-color: var(--paper); }
+
+.fate:not([hidden]) { max-inline-size: 64rem; }
+#year, #law { min-block-size: 1.6em; }
+#law { font-weight: 700; margin-block-end: 1rem; }
+#law:not(:empty)::before { content: "+ "; color: var(--lamp); }
+#seed { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+#seed label { flex-basis: 100%; font-weight: 700; }
+.line { flex: 1 1 18rem; display: flex; align-items: center; gap: .6rem; padding-inline: .8rem; border: 2px solid currentColor; background: var(--paper); transition: background-color 1.2s; }
+.line::before { content: ">"; font-weight: 700; color: var(--lamp); }
+.line:focus-within { outline: .18rem solid var(--lamp); outline-offset: .15rem; }
+#words { flex: 1; min-inline-size: 0; font: inherit; color: inherit; background: none; border: 0; outline: 0; min-block-size: 2.75rem; }
+#seed button { font-weight: 700; padding: .5rem 1rem; min-block-size: 3rem; color: var(--paper); background: var(--ink); border: 2px solid var(--ink); }
+#seed #pause { color: inherit; background: var(--paper); }
+#seed button:hover { filter: brightness(1.15); }
+
+.map img { inline-size: 100%; block-size: auto; }
+.map { background: #232b2d; color: #e6ebe0; }
+.map figcaption { padding: 1.5rem clamp(1.25rem, 4vw, 4rem) 2rem; font-size: clamp(1.15rem, 2.2vw, 1.75rem); font-weight: 700; line-height: 1.35; text-wrap: balance; }
+.wall { display: grid; grid-template-columns: repeat(4, 1fr); }
+.wall img { inline-size: 100%; block-size: 100%; aspect-ratio: 1; object-fit: cover; }
+.wall .wide { grid-column: span 2; aspect-ratio: 2; }
+footer { padding: 2.5rem clamp(1.25rem, 4vw, 4rem) 3rem; display: flex; flex-wrap: wrap; gap: 1rem 3rem; justify-content: space-between; }
+footer p { max-inline-size: 42rem; }
+footer nav { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; }
+
+@media (max-width: 56rem) {
+  .hero { padding-block-start: 80vw; }
+  canvas { block-size: 82vw; }
+  .wall { grid-template-columns: 1fr 1fr; }
+}
+@media (prefers-reduced-motion: reduce) { body, .start, .line { transition: none; } }

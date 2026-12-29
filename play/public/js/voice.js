@@ -1,4 +1,4 @@
-// A text that Claude writes while people read it.
+// A text that the LLM writes while people read it.
 
 import { el } from './dom.js';
 import { pencil, writing, follow } from './stage.js';

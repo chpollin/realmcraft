@@ -61,7 +61,7 @@ They are derived from the [concept](hot-seat-concept.md). The rules for HS-2 to 
 | HS-8 | A custom binds everyone, and a secret deed counts towards a custom once it has come out. | agent | a repeated secret deed founds no custom while it is hidden and counts from the moment it is known |
 | HS-9 | After each round the LLM can add a place, a person, a meaning, the next scene or an answer to something a player has claimed about the world, the last at a price. | owner for the change of the world, agent for the way | an accepted proposal is stored and met again in a later round, a refused one changes nothing, and tests show that a proposal which revives the dead or favours a player is refused |
 | HS-10 | The ending says whether the community survives and which players reach their goals. If the community breaks, nobody has won. | agent | every ending states both, and in a broken community no player counts as a winner |
-| HS-11 | The browser reaches the LLM without a key in the client. The server on the same computer starts the owner's own Claude Code. | agent | no file or answer the browser receives contains a key |
+| HS-11 | The browser reaches the LLM without a key in the client. The server on the same computer starts the harness of the person who plays. | agent | no file or answer the browser receives contains a key |
 | HS-12 | A game in the browser begins with the players' own words about a world. Claude builds from them the place, its peoples, laws in force from the first day, beliefs, people, what is scarce and the scenes, and further words change it. The scenes are written anew when more than beliefs or the opening scene has changed. | owner | a sentence becomes a playable world before the eyes of the players, everything they said is found in it or its absence is named, a change leaves the rest as it was, and a game in it reaches its ending |
 | HS-13 | A world the players made has drawings of its own. | agent, from the owner's demand that everything is created | the place and the people of an invented world are recognisable in its drawings, and play never waits for them |
 
@@ -186,3 +186,13 @@ Decision. German and English come with the game. Any other language is written b
 Reason. A list of languages would always leave somebody out, and the LLM that leads the game speaks theirs anyway. Prompts in several languages would drift apart.
 
 Effect. Every sentence of the program needs its tag and its English form. The first start in a new language takes a few minutes. Languages written from right to left and scripts without spaces have not been tried on the page.
+
+### S14 Any frontier LLM in an AI harness can lead the game
+
+Context. The version on the map started Claude Code and named Claude in its texts. The owner decided on 29 December 2026 that the game is independent of the LLM.
+
+Decision. Claude Code and Codex are built in, any other program is named by a command. The texts of the game speak of the game master (Spielleitung), and the rulebook says that it is an LLM.
+
+Reason. All a harness has to do is to answer one text with another. Without tools, settings and memory each of them does the same work, and the rules do not depend on who answers.
+
+Effect. The prompts were tuned with Claude and have been tried with Codex for a few rounds. How weakly an LLM may answer before the game suffers is unknown.

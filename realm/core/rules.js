@@ -91,7 +91,7 @@ export function setAim(s, words) {
 export const loose = (s) => signsOf(s).some((g) => g.lost) || !(signsOf(s).some((g) => g.done) || s.deeds.some((d) => d.chapter === s.chapter && d.aim === s.aim.text));
 /** Reads the signs of an aim and what lies hidden behind it. reached: how many of them are there already. problems is in words for the LLM. */
 const SAYS = { hold: (n) => `nur, dass „${n}“ euch gehört,`, with: (n) => `nur, dass „${n}“ auf eurer Seite steht,`, know: (n) => `nur, dass ihr „${n}“ wisst,`, gone: (n) => `nur, dass es „${n}“ nicht mehr gibt,` };
-/** The sentence is held against what is counted in German and English. In another language Claude is trusted. */
+/** The sentence is held against what is counted in German and English. In another language the LLM is trusted. */
 function says(s, { text, when }) {
   const { tag } = language(), english = tag === 'en';
   if (tag !== 'de' && !english) return true;
@@ -391,7 +391,7 @@ export function takeOver(s, old, id) {
 
 /** The first scene of a game follows from what the player wants. */
 export function open(s, raw) {
-  s.scene = readScene(s, raw.scene) ?? no(tr`Claude hat die erste Szene nicht zu Ende erzählt. Bitte noch einmal.`);
+  s.scene = readScene(s, raw.scene) ?? no(tr`Die Spielleitung hat die erste Szene nicht zu Ende erzählt. Bitte noch einmal.`);
   s.phase = 'scene';
 }
 /** People talk about more land than there was. */
@@ -434,7 +434,7 @@ export function nextRound(s, raw, { rule, at } = {}) {
   for (const r of listOf(raw.new).slice(0, 2)) if (!things(s).some((t) => t.name === line(r?.name, 48))) write(r);
   // What everybody can see is no longer as the leaf says it.
   applyOps(s, readOps(s, listOf(raw.now).slice(0, 2).map((r) => ({ do: 'change', id: r?.id, text: r?.text })), { most: 2 }).filter((op) => s.things[op.id].known && !s.things[op.id].binds), from);
-  // What the program cannot count, Claude has to say when it can never come true any more.
+  // What the program cannot count, the LLM has to say when it can never come true any more.
   for (const n of listOf(raw.impossible).slice(0, 1)) { const g = signsOf(s)[n - 1]; if (g && !g.when && !g.done) g.lost = true; }
   const heard = hearSay(s, raw.rumours), brought = income(s);
   s.store.n = Math.min(STORE, s.store.n + brought);
@@ -467,7 +467,7 @@ export function nextChapter(s, raw, { aim, said, rule }) {
   s.chapter++;
   Object.assign(s, { aim: { text }, about: line(raw.about, 900) || s.about, claimed: [], aside: {}, orders: [], demand: null, phase: 'scene' });
   hearSay(s, raw.rumours);
-  s.scene = readScene(s, raw.scene) ?? no(tr`Claude hat die Jahre nicht zu Ende erzählt. Bitte noch einmal.`);
+  s.scene = readScene(s, raw.scene) ?? no(tr`Die Spielleitung hat die Jahre nicht zu Ende erzählt. Bitte noch einmal.`);
   s.began = ++s.round;
   plot(s);
   return changes;

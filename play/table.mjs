@@ -596,11 +596,11 @@ export function createTable(llm, { artist } = {}) {
     const { turns, notes } = made.talkOf(talk ?? {});
     return made.make({ words: said, ...(turns.length && !id ? { talk: { turns, notes } } : {}), id });
   }
-  /** The next piece of a world that people and Claude think up together. */
+  /** The next piece of a world that people and the LLM think up together. */
   function talk(body) {
     const input = made.talkOf(body);
     if (!input.turns.length) refuse('Was für eine Welt soll es sein? Ein Satz genügt.');
-    if (input.turns.at(-1).piece) refuse('Darauf hat Claude schon geantwortet.');
+    if (input.turns.at(-1).piece) refuse('Darauf hat die Spielleitung schon geantwortet.');
     return made.talk(input);
   }
   const worldNow = (id) => made.look(id) ?? refuse('Diese Welt gibt es nicht mehr.');

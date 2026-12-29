@@ -101,7 +101,7 @@ const TEXTS = {
 };
 
 export const fake = () => ({
-  status: () => ({ ready: true, note: 'Es spielt die Attrappe, nicht Claude.' }),
+  status: () => ({ ready: true, note: 'Es spielt die Attrappe, nicht die Spielleitung.' }),
   json: async (task, input) => structuredClone(TASKS[task](input)),
   async* stream(task, input) { yield* TEXTS[task](input); },
   close() {},

@@ -53,16 +53,16 @@ function pick(x, order) {
 /** Opens an order. What is said now is about it. */
 function weigh(unit) { g.about = unit; g.picked = { unit, to: '' }; g.card = { kind: 'order', unit }; render(); say(); }
 
-/** Words go to Claude. Others can be said meanwhile, because an order changes nothing until the round is carried out. */
+/** Words go to the LLM. Others can be said meanwhile, because an order changes nothing until the round is carried out. */
 async function speak(text) {
   const { view, picked, about } = g, goal = panel.rumourOf(view, picked.to);
   if (!text && goal) text = tr`Geh hin und sieh nach, was dort ist.`;
   if (!text) return;
   // Without a word about who, whoever is free goes to look.
   const job = { unit: picked.unit, to: picked.to, about: about && !picked.to ? about : '', short: text, pending: true };
-  if (g.pending.some((p) => p.unit === job.unit && p.unit)) { g.notice = tr`Diesen Befehl wiegt Claude gerade noch.`; return render(); }
+  if (g.pending.some((p) => p.unit === job.unit && p.unit)) { g.notice = tr`Diesen Befehl wiegt die Spielleitung gerade noch.`; return render(); }
   g.pending.push(job); g.notice = ''; $('say').value = ''; g.picked = { unit: '', to: '' }; g.about = ''; g.answer = null;
-  if (!job.unit || !job.to) g.card = { kind: 'answer', title: tr`Claude liest`, words: text, says: '' }; else g.card = { kind: 'scene' };
+  if (!job.unit || !job.to) g.card = { kind: 'answer', title: tr`Die Spielleitung liest`, words: text, says: '' }; else g.card = { kind: 'scene' };
   const mine = g.card;
   render();
   try {
@@ -95,7 +95,7 @@ async function newAim(draft = '') {
   event.close(); render(); say();
 }
 
-const writing = (text) => event.show({ sign: 'goal', title: tr`Dein Ziel`, lines: [el('p', text)], hold: tr`Claude schreibt auf, woran man es erkennt` });
+const writing = (text) => event.show({ sign: 'goal', title: tr`Dein Ziel`, lines: [el('p', text)], hold: tr`Die Spielleitung schreibt auf, woran man es erkennt` });
 /** By which signs one will know that the aim is reached. Until the first order they can be changed. now: somebody has asked for it. */
 async function marks(now = false) {
   for (let note = ''; g.view.board.aim.signs.length;) {
@@ -190,15 +190,15 @@ async function near(view) {
   }
 }
 async function opening(view) {
-  use(view); Object.assign(g, { playing: true, card: { kind: 'scene', part: { title: tr`Es beginnt`, text: view.board.aim.text } }, hold: tr`Claude erzählt` }); render();
-  return insist(async () => { g.hold = tr`Claude erzählt`; render(); return (await api.stream('tell', { game: id }, (p) => { g.card.part = { title: p.title || tr`Es beginnt`, text: p.scene || view.board.aim.text }; if (p.waits) { g.hold = tr`Claude notiert dein Ziel`; render(); } else panel.card(g, does); })).view; });
+  use(view); Object.assign(g, { playing: true, card: { kind: 'scene', part: { title: tr`Es beginnt`, text: view.board.aim.text } }, hold: tr`Die Spielleitung erzählt` }); render();
+  return insist(async () => { g.hold = tr`Die Spielleitung erzählt`; render(); return (await api.stream('tell', { game: id }, (p) => { g.card.part = { title: p.title || tr`Es beginnt`, text: p.scene || view.board.aim.text }; if (p.waits) { g.hold = tr`Die Spielleitung notiert dein Ziel`; render(); } else panel.card(g, does); })).view; });
 }
-/** Claude puts words to what the program has decided. */
+/** The LLM puts words to what the program has decided. */
 async function told(view) {
   use(view); g.playing = true;
   const { next, got } = await insist(async () => {
     const t = telling ?? tell(), look = () => { if (t.part.scene) { g.card = { kind: 'scene', part: { title: t.part.title || '…', text: t.part.scene } }; panel.card(g, does); } };
-    telling = null; g.hold = tr`Claude erzählt`; g.card = { kind: 'scene', part: { title: tr`Was daraus wird`, text: '' } }; render(); t.heard = look; look();
+    telling = null; g.hold = tr`Die Spielleitung erzählt`; g.card = { kind: 'scene', part: { title: tr`Was daraus wird`, text: '' } }; render(); t.heard = look; look();
     const got = await t.done;
     return { got, next: got.view };
   });
@@ -208,9 +208,9 @@ async function told(view) {
   return next;
 }
 async function closing(view) {
-  use(view); g.playing = true; g.hold = tr`Claude erzählt`; g.card = { kind: 'scene', part: { title: tr`Das Kapitel endet`, text: '' } }; render();
+  use(view); g.playing = true; g.hold = tr`Die Spielleitung erzählt`; g.card = { kind: 'scene', part: { title: tr`Das Kapitel endet`, text: '' } }; render();
   const d = view.done.at(-1), facts = d ? [outcome(d), changes(d.changes)] : [], shown = (t, hold) => event.show({ sign: 'goal', cls: 'long', title: tr`Das Kapitel endet`, lines: [el('p.prose', t), facts], hold });
-  const { view: next } = await insist(async () => { shown('', tr`Claude erzählt, wie es ausgeht`); try { return await api.stream('tell', { game: id }, (p) => shown(p.text, tr`Claude erzählt`)); } catch (e) { event.close(); throw e; } });
+  const { view: next } = await insist(async () => { shown('', tr`Die Spielleitung erzählt, wie es ausgeht`); try { return await api.stream('tell', { game: id }, (p) => shown(p.text, tr`Die Spielleitung erzählt`)); } catch (e) { event.close(); throw e; } });
   const c = next.chapters.at(-1);
   await event.ask({ sign: 'goal', cls: 'long', title: c.won ? tr`Erreicht` : tr`Nicht erreicht`, lines: [el('p.prose', c.text), facts] });
   if (c.secrets?.length) await event.ask({ sign: 'faith', cls: 'long', title: tr`Was heimlich war`, lines: c.secrets.map((x) => el('p', x)) });
@@ -232,8 +232,8 @@ async function years(view) {
     aim = a.text;
     try {
       const shown = (x, hold) => event.show({ sign: 'scarce', cls: 'long', title: tr`Zeit vergeht`, lines: el('p.prose', x), hold });
-      shown('', tr`Claude erzählt`);
-      const got = await api.stream('years', { game: id, words: time, aim }, (p) => shown(p.passed, tr`Claude erzählt`));
+      shown('', tr`Die Spielleitung erzählt`);
+      const got = await api.stream('years', { game: id, words: time, aim }, (p) => shown(p.passed, tr`Die Spielleitung erzählt`));
       use(got.view); render();
       await event.ask({ sign: 'scarce', cls: 'long', title: tr`Zeit ist vergangen`, lines: [el('p.prose', got.done.passed), changes(got.done.changes)] });
       event.close();
@@ -248,7 +248,7 @@ async function alone(view) {
   await event.ask({ sign: 'faith', cls: 'cover', title: tr`${name}, du bist allein.`, lines: [el('p', tr`Alle anderen sehen weg, bis ${name} den Platz weitergibt.`)], go: tr`ich bin ${name}` });
   let mine = (await insist(() => api.get('view', { game: id, who }))).view;
   for (let note = ''; !mine.me.secret;) {
-    const a = await event.ask({ sign: 'goal', title: tr`Was willst du heimlich?`, lines: [el('p.soft', tr`Nur du und Claude wissen davon. Am Ende des Kapitels kommt es heraus.`), note ? el('p.less', note) : null], field: { hint: tr`Ein Satz, und es darf den anderen schaden`, label: tr`Dein heimliches Ziel` } });
+    const a = await event.ask({ sign: 'goal', title: tr`Was willst du heimlich?`, lines: [el('p.soft', tr`Nur du und die Spielleitung wissen davon. Am Ende des Kapitels kommt es heraus.`), note ? el('p.less', note) : null], field: { hint: tr`Ein Satz, und es darf den anderen schaden`, label: tr`Dein heimliches Ziel` } });
     try { mine = (await api.post('secret', { game: id, who, aim: a.text })).view; } catch (e) { note = e.message; }
   }
   event.close();
@@ -266,7 +266,7 @@ async function defend(view) {
   map.see(view.board.units.find((u) => u.id === s.whom)?.at);
   for (let note = ''; ;) {
     const a = await event.ask({ sign: 'crack', title: s.open ? tr`${s.by} greift ${s.name} an` : tr`Jemand greift dich an`, lines: [s.open ? el('p.soft', `${s.by}: „${s.said}“`) : null, el('p', s.felt), el('p.soft', tr`${s.open ? tr`${s.name} ist gefragt. ` : ''}Bis jetzt gelingt es mit ${s.chance} von 10. Was du dagegen tust, macht es um 0 bis 2 schwerer. Sterben kannst du daran nicht.`), note ? el('p.less', note) : null], field: { hint: tr`Was tust du?`, label: tr`Wie ${s.name} sich wehrt` }, go: tr`das tue ich`, loose: tr`nichts tun` });
-    event.show({ sign: 'crack', title: s.name, lines: [el('p', a.text ?? '')], hold: tr`Claude wiegt deine Abwehr` });
+    event.show({ sign: 'crack', title: s.name, lines: [el('p', a.text ?? '')], hold: tr`Die Spielleitung wiegt deine Abwehr` });
     try { const got = await api.post('parry', { game: id, words: a.text ?? '' }); event.close(); return await after(got); } catch (e) { note = e.message; }
   }
 }

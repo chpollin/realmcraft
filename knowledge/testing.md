@@ -67,6 +67,8 @@ What is checked, how, and what remains unproven. The next two sections were writ
 
 `tests/realm/languages.test.js` shows that the English book has every sentence of the program and no other, that both rulebooks have the same chapters and numbers, that a world keeps its language, and that a book Claude leaves incomplete is filled in English. On 29 December 2026 a world was invented and a round played with real Claude in English and in French, and the game was translated into French and Turkish. Before the language stood in the prompts themselves, Claude told an English world in German, which no test with fixed answers could show.
 
+`tests/shared/harness.test.js` shows how Codex and a program named by a command are called and read. `tests/shared/site.test.js` shows that the page is complete and that a sentence always gives the same world. A round with real Codex was played on 29 December 2026. A local LLM was not tried.
+
 It does not show
 
 - how the page looks and works, since only the delivery of its files is tested,
