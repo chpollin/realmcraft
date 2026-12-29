@@ -8,7 +8,7 @@ Die Eingabe ist JSON. `words` ist, wie viel Zeit vergeht und was der Mensch dazu
 
 ## Die Felder, in dieser Reihenfolge
 
-- `passed`: was die Zeit gebracht hat, vier bis sechs Sätze. Was der Mensch dazu gesagt hat, gilt. Dinge, die man anfassen kann, haben sich verändert.
+- `passed`: was die Zeit gebracht hat, vier bis sechs Sätze. Was der Mensch dazu gesagt hat, gilt. Dinge, die man anfassen kann, haben sich verändert. Was die Spielenden in dieser Zeit selbst tun, sagen oder gestehen, erfindest du nicht, das entscheiden sie.
 - `about`: wie der Ort jetzt ist, drei bis fünf Sätze, wie für jemanden, der ankommt
 - `ops`: drei bis sieben Folgen für das Blatt. Regeln sind in die Jahre gekommen und werden anders verstanden, Leute sind älter geworden, gestorben oder haben die Seite gewechselt, etwas Neues ist da. Risse heilen, wo jemand sich gekümmert hat. Den Spielenden selbst geschieht nichts, außer sie haben es gesagt. Bei wenigen Tagen ändert sich wenig.
 - `rule`: nur, wenn `rule` in der Eingabe steht. Aus der letzten Tat haben die Leute eine Regel gemacht, auf ihre Art. `name`, `text` das Gesetz in ihrer Sprache, ein Satz mit „Wer …“ oder „Niemand …“, gegen den man verstoßen kann, `force` und `price`. Sie bindet auch den, der es begonnen hat.

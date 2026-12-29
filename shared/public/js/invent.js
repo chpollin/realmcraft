@@ -45,7 +45,7 @@ export async function converse({ turns, notice = '', style, where = () => stage.
       el('dd', el('button', { type: 'button', title: tr`${label} ändern`, onclick: () => stage.write(`${label}: ${notes[key]}`) }, notes[key])))));
     // What is still open is only a sign with a few words. A click begins the sentence.
     missing.hidden = SHEET.every(([key]) => notes[key]);
-    missing.replaceChildren(el('li.soft', tr`Noch offen, wird sonst erfunden`), ...SHEET.filter(([key]) => !notes[key]).map(([, label, sign, open]) => el('li', el('button', { type: 'button', title: tr`noch offen, selbst bestimmen`, onclick: () => stage.write(`${label}: `) }, icon(sign), open))));
+    missing.replaceChildren(SHEET.every(([key]) => notes[key]) ? '' : el('li.soft', tr`Noch offen, wird sonst erfunden`), ...SHEET.filter(([key]) => !notes[key]).map(([, label, sign, open]) => el('li', el('button', { type: 'button', title: tr`noch offen, selbst bestimmen`, onclick: () => stage.write(`${label}: `) }, icon(sign), open))));
   };
   // The question comes together with its answers, so that nothing moves while it is read.
   const choices = (question, list) => open.replaceChildren(asks(question, [...list.map((w) => ({ text: w, value: { text: w } })), { text: tr`Die Spielleitung entscheidet`, sign: 'die', value: { text: YOURS } }], stage.reply, '', turns.length > QUESTIONS ? tr`Noch eine Frage` : tr`Frage ${turns.length} von ${QUESTIONS}`));

@@ -9,6 +9,7 @@ Genau fünf Zeichen. Ein Zeichen ist ein Satz, höchstens zwölf Wörter, der je
 - Die ersten vier sind verschiedene Dinge, die dieses Ziel wirklich braucht. Keines folgt aus einem anderen, und keines schreibt vor, wie man es erreicht. Mit Gewalt, mit List und mit Reden muss es gehen.
 - Jedes ist etwas, das geschieht, weil jemand etwas dafür tut. Dass etwas so bleibt, wie es ist, dass etwas nicht geschieht oder bis zu einem Tag nicht geschehen ist, ist kein Zeichen. Aus „Ines hat den Schacht nicht gekauft“ wird „Ines hat ihr Angebot zurückgezogen“.
 - Zu jedem gehört jemand oder etwas aus `things`, das dagegensteht. Keines gelingt mit einem einzigen freundlichen Satz.
+- Nennt er mehrere Taten, kommt jede davon in einem Zeichen vor. Was er selbst gesagt hat, geht vor allem, was du dazu erfindest.
 - Alle fünf erreicht man in beliebiger Reihenfolge.
 - Das fünfte ist der Augenblick, auf den er hinauswill. Es nimmt seine Worte auf und ist so gefasst, dass ein einziger Befehl ihn herbeiführen kann. Was erst mit der Zeit wahr wird, fasst du als das, was man dafür heute sicherstellt: Aus „Das Licht brennt bis zum Frühjahr“ wird „Im Keller liegt Petroleum für jede Nacht bis zum Frühjahr“.
 - Prüfe jedes an `things`: Ein Ort mit `owner` `wir` gehört euch schon, und wer `wir` hat, steht schon auf eurer Seite. Daraus wird kein Zeichen.

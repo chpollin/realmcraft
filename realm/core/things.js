@@ -125,6 +125,26 @@ export function readOps(s, raw, { most = 3, fresh = 1 } = {}) {
 }
 
 /** What an operation means, in a sentence. before: it has not happened, so what is still hidden stays hidden. */
+/** The same in two words, what it happens to and what happens, for a card that is read at a glance. */
+export function brief(s, op) {
+  const t = s.things[op.id], name = t && !t.known && t.heard ? t.heard.as : t?.name ?? '';
+  switch (op.do) {
+    case 'new': return [op.thing.name, tr`neu`];
+    case 'take': return [name, op.by === 'wir' ? tr`gehört dann euch` : op.by ? tr`gehört dann: ${s.things[op.by].name}` : tr`gehört dann niemandem`];
+    case 'move': return [name, tr`geht nach: ${s.things[op.to].name}`];
+    case 'store': return [s.store.name, `${op.by < 0 ? '−' : '+'}${Math.abs(op.by)}`];
+    case 'crack': return [name, t.cracks + 1 >= CRACKS ? goneWord(t.kind) : hurtWord(t.kind)];
+    case 'end': return [name, goneWord(t.kind)];
+    case 'heal': return [name, t.cracks ? tr`geheilt` : tr`ausgeruht`];
+    case 'settle': return [name, tr`bezahlt`];
+    case 'change': return [name, tr`verändert sich`];
+    case 'turn': return [name, op.side === 'wir' ? tr`dann auf eurer Seite` : op.side === 'sie' ? tr`dann gegen euch` : tr`dann auf keiner Seite`];
+    case 'step': return [name, op.by > 0 ? t.plan.at + op.by >= PLAN ? tr`Plan vollendet` : tr`Plan 1 weiter` : op.by < -1 && t.plan.at > 1 ? tr`Plan 2 zurück` : tr`Plan 1 zurück`];
+    case 'aim': return [sentence(signsOf(s)[op.sign - 1].text), op.by < 0 ? tr`geht verloren` : ''];
+    case 'learn': return [tr`Etwas Neues erfahren`, ''];
+    default: return null;
+  }
+}
 export function sayOp(s, op, before = false) {
   const t = s.things[op.id], place = t && !t.known && t.heard ? `${t.heard.as}` : t?.name;
   switch (op.do) {
@@ -141,7 +161,7 @@ export function sayOp(s, op, before = false) {
     case 'step': return `${op.by > 0 ? tr`Der Plan kommt einen Schritt voran` : op.by < -1 && t.plan.at > 1 ? tr`Zwei Schritte zurück` : tr`Einen Schritt zurück`}: ${t.name}.${before && op.by > 0 && t.plan.at + op.by >= PLAN ? tr` Damit ist er vollendet.` : ''}`;
     case 'aim': return `${op.by < 0 ? tr`Ein Zeichen geht verloren` : tr`Ein Zeichen`}: ${sentence(signsOf(s)[op.sign - 1].text)}`;
     case 'learn': return before ? tr`Du erfährst etwas, das du noch nicht weißt.` : tr`Du erfährst etwas: ${t.name}. ${sentence(t.text)}`;
-    case 'notch': return t.notches + 1 < NOTCHES ? tr`Eine Kerbe: ${t.name}. Bei der zweiten wird der Preis fällig.` : tr`Die zweite Kerbe: ${t.name}. Jetzt ist der Preis fällig.`;
+    case 'notch': return t.notches + 1 < NOTCHES ? tr`Eine Kerbe: ${t.name} hat geholfen. Beim zweiten Mal wird ein Preis fällig.` : tr`Die zweite Kerbe: ${t.name}. Ein Preis ist fällig, und bald verlangt ihn jemand.`;
     default: return '';
   }
 }
@@ -175,25 +195,34 @@ export function applyOps(s, ops, from, by, hidden = false) {
     else if (op.do === 'aim') signsOf(s)[op.sign - 1].done = op.by > 0;
     else if (op.do === 'learn') { if (by) t.knownBy = [...new Set([...(t.knownBy ?? []), by])]; else { t.known = true; delete t.knownBy; } }
     else if (op.do === 'notch') t.notches = Math.min(NOTCHES, t.notches + 1);
+    if (t?.gone) change.gone = true;
     if (power && t.gone) follow(s, t);
     if (op.id && !['learn', 'move'].includes(op.do)) (t.past ??= []).push({ round: from.round, says, ...(by ? { by } : {}) });
+    // What only one of several knows is no sign yet.
+    if (by && op.do === 'learn' && signsOf(s).some((g) => !g.done && g.when?.do === 'know' && g.when.id === op.id)) change.says += ` ${tr`Als Zeichen zählt es erst, wenn alle es wissen. Sag es ihnen mit einem Befehl.`}`;
     done.push(change);
   }
   const all = [...done, ...countSigns(s)];
   // The others learn what the table counts together only when everybody was alone.
-  if (by) for (const [key, now] of Object.entries(tallied(s))) if (now !== was[key]) { const u = (s.unseen ??= []).find((x) => x.key === key); if (!u) s.unseen.push({ key, was: was[key], by: [by] }); else if (!u.by.includes(by)) u.by.push(by); }
+  if (by) for (const [key, now] of Object.entries(tallied(s))) if (now !== was[key] && was[key] !== undefined) { const u = (s.unseen ??= []).find((x) => x.key === key); const x = u ?? { key, was: was[key], by: [], own: {} }; if (!u) s.unseen.push(x); if (!x.by.includes(by)) x.by.push(by); (x.own ??= {})[by] = (x.own[by] ?? 0) + now - was[key]; }
   return all;
 }
 /** What everybody can count: the signs, the plans and the store. */
-const tallied = (s) => ({ ...Object.fromEntries(signsOf(s).map((g, i) => [`sign ${i}`, Boolean(g.done)])), ...Object.fromEntries(Object.values(s.things).filter(isPower).map((t) => [`plan ${t.id}`, t.plan.at])), ...(s.store ? { store: s.store.n } : {}) });
+const tallied = (s) => ({ ...Object.fromEntries(signsOf(s).map((g, i) => [`sign ${i}`, Boolean(g.done)])), ...Object.fromEntries(Object.values(s.things).filter(isPower).map((t) => [`plan ${t.id}`, t.plan.at])), ...Object.fromEntries(Object.values(s.things).map((t) => [`notch ${t.id}`, t.notches ?? 0])), ...(s.store ? { store: s.store.n } : {}) });
 /** The same as one person sees it, or the table without a name. */
-export const counted = (s, who) => ({ ...tallied(s), ...Object.fromEntries((s.unseen ?? []).filter((u) => !u.by.includes(who)).map((u) => [u.key, u.was])) });
+export function counted(s, who) {
+  const now = tallied(s);
+  // Whoever moved a plan in secret sees their own step and not that somebody else had moved it before.
+  for (const u of s.unseen ?? []) if (typeof u.was === 'number') now[u.key] = u.was + (u.own?.[who] ?? 0); else if (!u.by.includes(who)) now[u.key] = u.was;
+  return now;
+}
 /** Everybody was alone, and what was counted in secret shows itself. */
 export function unveil(s) {
   const now = tallied(s), out = [];
   for (const { key, was } of s.unseen ?? []) {
     const n = now[key], [what, id] = key.split(/ (.*)/);
-    if (n === undefined || n === was) continue;
+    // A notch is a trace. It is seen from now on, and nobody is told where it comes from.
+    if (n === undefined || n === was || what === 'notch') continue;
     if (what === 'sign') out.push({ op: 'aim', bad: !n, says: sayOp(s, { do: 'aim', sign: Number(id) + 1, by: n ? 1 : -1 }) });
     else if (what === 'plan') out.push({ op: 'step', id, bad: n > was, says: tr`Der Plan steht jetzt bei ${n} von ${PLAN}: ${s.things[id].name}.` });
     else out.push({ op: 'store', bad: n < was, says: tr`${s.store.name}: jetzt ${n}.` });

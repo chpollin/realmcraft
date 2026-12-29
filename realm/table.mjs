@@ -14,7 +14,7 @@ import { talkOf } from '../shared/talk.mjs';
 import * as R from './core/rules.js';
 import * as M from './core/map.js';
 import { No } from './core/rules.js';
-import { AIM, NOTCHES, PLAN, alive, asSeen, banner, counted, follow, hurts, isPlace, isPower, line, listOf, sayOp, seenBy, signsOf, stateWord, unveil } from './core/things.js';
+import { AIM, NOTCHES, PLAN, alive, asSeen, banner, brief, counted, follow, hurts, isPlace, isPower, line, listOf, sayOp, seenBy, signsOf, stateWord, unveil } from './core/things.js';
 import { language, tr } from '../shared/public/js/say.js';
 
 export const FOLDER = join(GAMES, 'realm');
@@ -91,7 +91,7 @@ function boardOf(s, who) {
 function forEyes(s, who, thing) {
   const t = seenBy(thing, who);
   return {
-    id: t.id, kind: t.kind, name: t.name, text: t.text, force: t.force, price: t.price, side: t.side, notches: t.notches, cracks: t.cracks, state: stateWord(t), gone: Boolean(t.gone), binds: Boolean(t.binds),
+    id: t.id, kind: t.kind, name: t.name, text: t.text, force: t.force, price: t.price, side: t.side, notches: counted(s, who)[`notch ${t.id}`] ?? t.notches, cracks: t.cracks, state: stateWord(t), gone: Boolean(t.gone), binds: Boolean(t.binds),
     ...(t.at ? { at: t.at } : {}), ...(isPlace(t) ? { gives: t.gives ?? '' } : {}), ...(isPower(t) ? { plan: { text: t.plan.text, at: t.plan.at, of: PLAN } } : {}), ...(t.player ? { player: true } : {}), ...(t.known ? {} : { secret: true }),
     from: { round: t.from.round, said: t.from.said ?? '', ...(t.from.words ? { words: t.from.words } : {}), ...(t.from.claimed ? { claimed: true } : {}) }, past: listOf(t.past).filter((p) => !p.by || p.by === who).slice(-5).map(({ round, says }) => ({ round, says })),
   };
@@ -104,11 +104,11 @@ function weighedFor(game, v, before = []) {
   const row = (x) => ({ by: x.by, ...(x.unseen ? { name: tr`Etwas, das du noch nicht weißt`, why: '' } : kept(x.id) ? { name: tr`Etwas, das nicht alle wissen`, why: '' } : { id: x.id, name: s.things[x.id].name, why: x.why, ...(x.breaks ? { breaks: true } : {}) }) });
   // A sign can be there already when this order is carried out, and the last one needs the others.
   const same = (op) => before.find((o) => o.gain.ops.some((x) => x.do === 'aim' && x.sign === op.sign && x.by > 0));
-  const effect = (op) => ({ says: op.do !== 'learn' && kept(op.id) ? tr`Etwas ändert sich, das nicht alle wissen.` : sayOp(s, op, true), op: op.do, bad: hurts(s, op), ...(op.do !== 'aim' || op.by < 0 ? {} : same(op) ? { says: tr`${sayOp(s, op, true)} Das zählt nur, wenn es nicht schon vorher gelingt.` } : {}), ...(v.roll && op.do === 'aim' && op.by > 0 && signsOf(s)[op.sign - 1].done ? { idle: true, says: tr`${sayOp(s, op, true)} Das ist schon da und zählt nicht noch einmal.` } : {}) });
+  const effect = (op) => ({ ...(op.id && !kept(op.id) ? { id: op.id } : {}), ...(op.do !== 'learn' && kept(op.id) ? {} : { brief: brief(s, op) }), says: op.do !== 'learn' && kept(op.id) ? tr`Etwas ändert sich, das nicht alle wissen.` : sayOp(s, op, true), op: op.do, bad: hurts(s, op), ...(op.do !== 'aim' || op.by < 0 ? {} : same(op) ? { says: tr`${sayOp(s, op, true)} Das zählt nur, wenn es nicht schon vorher gelingt.` } : {}), ...(v.roll && op.do === 'aim' && op.by > 0 && signsOf(s)[op.sign - 1].done ? { idle: true, says: tr`${sayOp(s, op, true)} Das ist schon da und zählt nicht noch einmal.` } : {}) });
   const side = (g) => ({ text: g.text, says: [...g.ops.map(effect), ...R.signsAfter(s, g.ops, v.secret ? v.who : undefined)] });
   // Whoever is asked for a price is never punished without having read it.
   const unpaid = s.demand && !v.secret ? sayOp(s, R.unpaid(s, s.demand.id), true) : '';
-  const owed = !unpaid ? '' : !v.settles ? tr`Damit bleibt unbezahlt, was man von dir verlangt. ${unpaid}` : v.certain ? tr`Damit ist auch bezahlt, was man von dir verlangt.` : tr`Gelingt es, ist auch bezahlt, was man von dir verlangt. Misslingt es, bleibt es offen. ${unpaid}`;
+  const owed = !unpaid ? '' : !v.settles ? tr`Der Preis ist damit noch nicht bezahlt. Bezahlst du ihn nicht bis zum Ende der Runde: ${unpaid}` : v.certain ? tr`Damit ist auch bezahlt, was man von dir verlangt.` : tr`Gelingt es, ist auch bezahlt, was man von dir verlangt. Misslingt es, bleibt es offen. ${unpaid}`;
   return { unit: v.unit, to: v.to, short: v.short, stake: v.stake, far: v.far, explores: Boolean(v.explores), chance: v.certain ? 10 : 11 - v.need, said: v.said, understood: v.understood, certain: v.certain, target: v.target, why: v.why, helps: v.helps.map(row), against: v.against.map(row), sum: v.sum, need: v.need, gain: side(v.gain), loss: side(v.loss), ...(v.rule ? { rule: v.rule, way: v.way, ...(before.some((o) => o.rule) ? { second: true } : {}) } : {}), times: v.times, ...(owed ? { owed } : {}), ...(v.guard ? { guard: v.guard, guarded: v.guarded } : {}), ...(v.guard === undefined && R.victim(s, v) ? { hits: s.things[R.victim(s, v)].name } : {}), ...(v.roll ? { roll: v.roll, band: v.band } : {}) };
 }
 const deedForEyes = (s, d) => ({ who: s.things[d.unit].name, unit: d.unit, start: d.start, to: d.to, short: d.short, ...(d.stake ? { stake: d.stake } : {}), ...(d.found ? { found: d.found, right: d.right } : {}), said: d.said, understood: d.understood, roll: d.roll, need: d.need, band: d.band, take: d.take, text: d.text, changes: d.changes, ...(d.rule ? { rule: d.rule } : {}) });
@@ -341,7 +341,7 @@ export function createTable(llm, { artist = null, seed = () => randomInt(2 ** 32
       id, title: s.title, about: s.about, chapter: s.chapter, round: s.round, phase: s.phase, scene: s.scene, actor: R.actor(s) ?? '', drawn, style: s.look.style, notchesDue: NOTCHES, most: who ? 1 : R.ORDERS, stake: R.STAKE,
       board: boardOf(s, who), sends: R.things(s).filter((t) => me && (who ? t.id === who : R.canSend(s, t, me))).map((t) => t.id), orders: listOf(own.orders).map((v, i, all) => weighedFor(s, v, all.slice(0, i))), ...(own.open ? { open: weighedFor(s, own.open) } : {}),
       players: s.players.map((p) => ({ id: p, name: s.things[p].name })), waiting: s.waiting ?? [], ...(s.phase === 'parry' ? { strike: struck(s) } : {}), things: R.things(s).filter((t) => R.known(t, who)).map((t) => forEyes(s, who, t)),
-      ...(s.demand && s.phase === 'scene' ? { demand: { ...s.demand, refused: refusedFor(s) } } : {}), done: roundOf(s).map((d) => deedForEyes(s, d)), moved: ['tell', 'close'].includes(s.phase) ? listOf(s.moved) : [], late: ['tell', 'close'].includes(s.phase) ? [...listOf(s.shown), ...listOf(s.missed)] : [],
+      ...(s.demand && s.phase === 'scene' ? { demand: { ...s.demand, refused: refusedFor(s) } } : {}), ...(listOf(s.benched).length ? { benched: s.benched.map((p) => s.things[p].name) } : {}), done: roundOf(s).map((d) => deedForEyes(s, d)), moved: ['tell', 'close'].includes(s.phase) ? listOf(s.moved) : [], late: ['tell', 'close'].includes(s.phase) ? [...listOf(s.shown), ...listOf(s.missed)] : [],
       claimed: s.claimed.includes(me), chapters: s.chapters.map((c) => ({ won: c.won, aim: c.aim, plan: c.plan, text: c.text, ...(c.secrets ? { secrets: c.secrets } : {}) })), deeds: s.deeds.filter((d) => !d.secret).map((d) => ({ round: d.round, chapter: d.chapter, who: s.things[d.unit].name, said: d.said, band: d.band, take: d.take })), told: s.told.slice(-12),
       ...(left.length && ['scene', 'years'].includes(s.phase) ? { dead: left.map((p) => ({ id: p, name: s.things[p].name })), heirs: R.heirs(s).map((t) => ({ id: t.id, name: t.name, text: t.text })) } : {}), ...(who ? { me: { id: who, name: s.things[who].name, secret: s.secrets[who] ?? '' } } : {}),
     };
@@ -426,7 +426,7 @@ export function createTable(llm, { artist = null, seed = () => randomInt(2 ** 32
       const ways = {};
       for (const d of s0.deeds) if (!d.secret && d.way && d.chapter === s0.chapter && !d.ruled) ways[d.way] = (ways[d.way] ?? 0) + 1;
       const input = { words: text, you: { id: me, name: s0.things[me].name }, ...(doer ? { unit: called(doer) } : {}), ...(aimed ? { to: called(aimed) } : {}), world: about(s0), things: sheet(s0, me, { aloud: !who && s0.players.length > 1 }), aim: aimFor(s0), ...(who ? { wants: s0.secrets[me] ?? 'nichts gesagt' } : {}), scene: s0.scene.text, ...past(s0), talk: listOf(own.talk).slice(-TALK), ways, orders: listOf(own.orders).filter((o) => o !== v).map((o) => `${s0.things[o.unit].name}: ${o.understood}`), ...(who ? { secret: true, today: roundOf(s0).map((d) => deedFor(s0, d)) } : {}), ...several(s0),
-        ...(s0.demand && !who ? { demand: { of: s0.demand.id, text: s0.demand.text, cost: s0.demand.says } } : {}), ...(v ? { weighed: v.raw } : {}) };
+        ...(s0.demand && !who ? { demand: { of: s0.demand.id, text: s0.demand.text, asks: s0.demand.says } } : {}), ...(v ? { weighed: v.raw } : {}) };
       const got = yield* written('hear', input, (g) => ({ kind: g.kind, ...(g.who && s0.things[g.who]?.known ? { who: { id: g.who, name: s0.things[g.who].name } } : g.name ? { who: { name: g.name } } : {}), says: g.says ?? g.no ?? '', understood: g.understood ?? '' }));
       const out = change(game, (s) => {
         mayAct(s, who);
@@ -455,7 +455,7 @@ export function createTable(llm, { artist = null, seed = () => randomInt(2 ** 32
           }
           case 'pay': case 'refuse': if (s.demand && !who) {
             const offer = [got.cost ?? []].flat(), asked = s.demand.says.join(' '), changes = R.answerDemand(s, got.kind === 'pay', text, got.instead === true || offer.length ? offer : undefined);
-            if (!changes) return { kind: 'no', says: tr`Das ist noch kein Preis, denn auf dem Blatt kostet es dich nichts. Sag genau, was du dafür hergibst. Verlangt ist: ${asked}` };
+            if (!changes) return { kind: 'no', says: tr`Das ist noch kein Preis, denn auf dem Blatt kostet es dich nichts. Nenn etwas, das du hast, etwa einen Ort, Vorrat oder jemanden auf deiner Seite. Verlangt ist: ${asked}` };
             return { kind: got.kind, changes, says };
           } return { kind: 'look', says: says || tr`Gerade verlangt niemand etwas von dir.` };
           case 'aim': return { kind: 'aim', aim: line(got.aim ?? text, 300) || text };
@@ -576,8 +576,13 @@ export function createTable(llm, { artist = null, seed = () => randomInt(2 ** 32
   }
   /** One for each deed of the round and then for each move, in this order. */
   const notes = (got) => listOf(got.news).map((n) => line(typeof n === 'string' ? n : n?.text, 70));
-  /** Who died and has nobody to go on with plays no more. */
-  const leave = (s) => { if (s.players.length && !R.heirs(s).length) { const lost = R.dead(s); s.players = s.players.filter((p) => !lost.includes(p)); } };
+  /** Who died and has nobody to go on with waits, and comes back as soon as there is somebody. */
+  const leave = (s) => {
+    const free = R.heirs(s).length, lost = free ? [] : R.dead(s);
+    s.players = s.players.filter((p) => !lost.includes(p));
+    s.benched = [...listOf(s.benched), ...lost];
+    if (s.players.length) s.players.push(...s.benched.splice(0, Math.max(0, free - R.dead(s).length)));
+  };
   async function* telling(game) {
     await deepened(game);
     const s = stateOf(game);
@@ -652,6 +657,7 @@ export function createTable(llm, { artist = null, seed = () => randomInt(2 ** 32
         const heirs = R.heirs(x);
         for (const id of R.dead(x)) if (heirs.length) R.takeOver(x, id, heirs.shift().id);
         const done = R.nextChapter(x, got, { aim: next, said: text, rule: x.rule });
+        leave(x);
         delete x.rule;
         x.told.push({ round: x.round, chapter: x.chapter, happened: line(got.passed, 1200), world: '', scene: x.scene.text });
         x.last = null; x.moved = [];

@@ -96,7 +96,7 @@ export function createMap(host, { onPick, frame }) {
       const a = spot(u), same = now.orders.filter((x) => x.to === o.to), says = o.pending ? tr`wird gewogen` : o.chance >= 10 ? tr`sicher` : tr`${o.chance} von 10`, w = says.length * 7.6 + 18;
       const label = (x, y) => { taken.push({ x, y, w: w / 2 * k, h: 12 * k }); return svg('g', { class: 'label' }, svg('rect', { x: x - w / 2, y: y - 12, width: w, height: 24, rx: 12 }), words('', x, y + 4.6, says)); };
       // What somebody does where they stand needs no arrow.
-      if (u.at === o.to) return svg('g', { class: `order${o.unit === now.about ? ' on' : ''}`, 'data-order': o.unit }, svg('circle', { class: 'here', cx: a.x, cy: a.y, r: 28 }), label(a.x, a.y - 38));
+      if (u.at === o.to) return svg('g', { class: `order${o.unit === now.about ? ' on' : ''}`, 'data-order': o.unit }, svg('circle', { class: 'here', cx: a.x, cy: a.y, r: 28 }), (() => { const [y] = [-38, 58].map((d) => [a.y + d * k, covers({ x: a.x, y: a.y + d * k }, w / 2 * k, taken, 12 * k)]).sort((x, z) => x[1] - z[1])[0]; return label(a.x, y); })());
       const crowd = at(o.to).length, c = { x: goal.x, y: goal.y + 40 + (same.indexOf(o) - (same.length - 1) / 2) * 22 }, away = Math.atan2(a.y - c.y, a.x - c.x), b = { x: c.x + Math.cos(away) * (crowd ? 8 + crowd * 25 : 6), y: c.y + Math.sin(away) * (crowd ? 33 : 6) }, len = Math.hypot(b.x - a.x, b.y - a.y) || 1, v = { x: (b.x - a.x) / len, y: (b.y - a.y) / len };
       const from = { x: a.x + v.x * 27, y: a.y + v.y * 27 };
       // The way bends to the side where its label covers no name and nobody.
@@ -243,7 +243,7 @@ export function createMap(host, { onPick, frame }) {
   addEventListener('resize', () => settle(true));
 
   return {
-    show, walk, see, zoom, whole: (ms) => go(all(), ms), step: (x, y) => go({ x: eye.x + x * 160 / eye.s, y: eye.y + y * 160 / eye.s }, 180),
+    show, walk, see, zoom, /** Where the map stands, and back to it unless somebody has moved it since. */ keep: () => ({ to: { ...eye }, trip }), back: (k) => trip === k.trip + 1 && go(k.to), whole: (ms) => go(all(), ms), step: (x, y) => go({ x: eye.x + x * 160 / eye.s, y: eye.y + y * 160 / eye.s }, 180),
     to: (id) => place[id] && go({ s: Math.max(eye.s, 1.5), x: place[id].x, y: place[id].y }), side: (id) => sides[id] ?? sides[''],
     /** Only the plan of one power stays clear. */
     mark: (id) => { board.classList.toggle('seek', Boolean(id)); for (const w of under.querySelectorAll('.way')) w.classList.toggle('on', w.dataset.side === id); },

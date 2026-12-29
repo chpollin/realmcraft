@@ -752,3 +752,28 @@ test('nobody pays or refuses for somebody else at the table, and no price is hig
   assert.deepEqual(R.readDemand(s, { text: 'x', cost: [{ do: 'store', by: -2 }] }).cost, [{ do: 'store', by: -1 }]);
   assert.deepEqual(R.readDemand(s, { text: 'x', cost: [{ do: 'store', by: -1 }, { do: 'crack', id: 'cilla' }] }).cost.map((c) => c.do), ['crack']);
 });
+
+test('a wound says at once whether it was the last one', () => {
+  const s = game(), hit = () => applyOps(s, [{ do: 'crack', id: 'cilla' }], { round: 1 })[0];
+  assert.equal(hit().gone, undefined); assert.equal(hit().gone, true);
+});
+
+test('a secret step of one player does not show in the count of the next, who made one too', () => {
+  const s = game(1, ['asta', 'bero']), p = R.powers(s)[0], step = (by) => applyOps(s, [{ do: 'step', id: p.id, by: 1 }], { round: 1 }, by, true), at = p.plan.at, seen = (who) => counted(s, who)[`plan ${p.id}`];
+  step('asta'); assert.equal(seen('bero'), at); step('bero');
+  assert.deepEqual([seen('asta'), seen('bero'), seen(), p.plan.at], [at + 1, at + 1, at, at + 2]);
+});
+
+test('whoever dies when nobody is free waits, and comes back when somebody is', async () => {
+  let v = await newGame(['du', 'cilla']);
+  const path = join(folder, 'realm', `${v.id}.json`), edit = (act) => { const f = JSON.parse(readFileSync(path, 'utf8')); act(f.state); Object.assign(f.state, { phase: 'tell', moved: [], missed: [] }); writeFileSync(path, JSON.stringify(f)); }, free = [];
+  edit((s) => { s.things.cilla.gone = 'ist tot'; for (const t of R.heirs(s)) { free.push(t.id); t.side = 'sie'; } });
+  v = (await last('tell', { game: v.id })).view; assert.deepEqual([v.benched, v.dead, v.players.length], [['Cilla'], undefined, 1]);
+  edit((s) => { s.things[free[0]].side = 'offen'; });
+  v = (await last('tell', { game: v.id })).view; assert.deepEqual([v.benched, v.dead.map((d) => d.id), v.heirs[0].id], [undefined, ['cilla'], free[0]]);
+});
+
+test('a notch from a secret deed is seen when everybody was alone', () => {
+  const s = game(1, ['asta', 'bero']); applyOps(s, [{ do: 'notch', id: 'salz' }], { round: 1 }, 'asta', true);
+  assert.equal(counted(s, 'bero')['notch salz'], 0); assert.equal(counted(s, 'asta')['notch salz'], 1); assert.deepEqual(unveil(s), []); assert.equal(counted(s, 'bero')['notch salz'], 1);
+});
