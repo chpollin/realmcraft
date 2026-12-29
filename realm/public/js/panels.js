@@ -2,7 +2,7 @@
 
 import { el } from './dom.js';
 import { KIND, icon } from './icon.js';
-import { sentence } from './text.js';
+import { quote, sentence } from './text.js';
 import { priceOf, tally } from './leaf.js';
 import { changes, judged, outcome, ruler } from './judge.js';
 import { token } from './tokens.js';
@@ -18,16 +18,16 @@ const tool = (sign, name, act, more = {}) => el('button.tool', { type: 'button',
 /** What the players have and what they want. */
 export function head(g, { aim, book }, sound) {
   const { view, board } = g, { store } = board, laws = view.things.filter((t) => t.binds && !t.gone).length;
-  $('name').textContent = view.title;
+  $('name').replaceChildren(el('a', { href: '/', title: tr`Zur ersten Seite. Das Spiel ist gespeichert.` }, view.title));
   $('store').replaceChildren(...(store.name ? [el('span.store', { title: tr`${store.name}: höchstens 9. Ihr könnt davon etwas in einen Befehl geben.` }, icon('store'), el('span', store.name), el('b', String(store.n)), store.brings ? el('small', tr`+${store.brings} je Runde`) : null)] : []));
   $('aim').replaceChildren(el('button', { type: 'button', title: tr`Woran ihr erkennt, dass das Ziel erreicht ist`, onclick: aim }, icon('goal'), el('b', tr`Ziel`), el('span', board.aim.text), tally(board.aim.at, board.aim.of), el('small', board.aim.hold ? tr`halten bis Runde ${board.aim.hold}` : tr`${board.aim.at} von ${board.aim.of}`)));
-  const many = view.players.length > 1 && view.players.find((p) => p.id === (view.me?.id ?? view.actor));
+  const many = view.players.length > 1 && (view.me || !g.playing) && view.players.find((p) => p.id === (view.me?.id ?? view.actor));
   $('tools').replaceChildren(el('b', many ? tr`${many.name}, Runde ${view.round}` : tr`Runde ${view.round}`), el('button.tool.worded', { type: 'button', title: tr`Das Blatt: was hier gilt, eure Taten und das Regelwerk`, onclick: book }, icon('law'), laws === 1 ? tr`1 Regel` : tr`${laws} Regeln`), sound);
 }
 
 export function powers(g, map, onPick) {
-  $('powers').replaceChildren(...(g.board.powers.length ? [el('h2', tr`Gegen dich arbeiten`), el('p', tr`Bei vollem Balken wird wahr, was darunter steht.`)] : []), ...g.board.powers.map((p) => {
-    const n = el('button.power', { type: 'button', title: tr`Plan: ${p.plan}`, onmouseenter: () => map.mark(p.id), onmouseleave: () => map.mark(''), onfocus: () => map.mark(p.id), onblur: () => map.mark(''), onclick: () => onPick(p.id, '') }, el('b', p.name), tally(p.at, p.of), el('span.next', sentence(p.plan)), p.next && !g.playing ? el('span.next', tr`Will als Nächstes: `, el('b', nameOf({ ...g.view, board: g.board }, p.next))) : null);
+  $('powers').replaceChildren(...(g.board.powers.length ? [el('h2', g.view.players.length > 1 ? tr`Gegen euch arbeiten` : tr`Gegen dich arbeiten`), el('p', tr`Ist ein Balken am Ende einer Runde voll, wird wahr, was darunter steht.`)] : []), ...g.board.powers.map((p) => {
+    const n = el('button.power', { type: 'button', title: tr`Plan: ${p.plan}`, onmouseenter: () => map.mark(p.id), onmouseleave: () => map.mark(''), onfocus: () => map.mark(p.id), onblur: () => map.mark(''), onclick: () => onPick(p.id, '') }, el('b', p.name), tally(p.at, p.of), el('span.next', sentence(p.plan)), p.next && !g.playing ? el('span.next', tr`Handelt als Nächstes hier: `, el('b', nameOf({ ...g.view, board: g.board }, p.next))) : null);
     n.style.setProperty('--side', map.side(p.id));
     return n;
   }));
@@ -56,9 +56,9 @@ export function card(g, does) {
     body = [face(g, c.id, 'bust', again), el('h2', unit.name, unit.id === (view.me?.id ?? view.actor) ? el('small', tr` du`) : null), unit.state ? el('p.fact.less', icon('crack'), el('span', unit.state)) : null, el('p', sentence(t?.text ?? '')), ...both(t), t?.plan ? fact('power', tr`Plan: ${t.plan.text}`) : null];
   } else if (order) {
     const price = board.store, free = price.n - view.orders.reduce((n, o) => n + (o === order ? 0 : o.stake), 0);
-    body = [el('h2', order.short), el('p', order.understood), order.said && g.answer?.unit === c.unit ? el('p.says', g.answer.says) : null, ...judged(order, order.certain || view.me || !price.name ? null : el('p.stakes', icon('store'), el('span', tr`${price.name} hergeben, jedes Stück bringt 1 von 10 mehr: `), [0, 1, 2].filter((n) => n <= view.stake).map((n) => el('button', { type: 'button', 'aria-pressed': String(order.stake === n), disabled: n > free, title: n ? tr`${n} hergeben, dafür ${n} Zahlen mehr` : tr`nichts hergeben`, onclick: () => does.stake(order.unit, n) }, n ? `${n}` : tr`nichts`))))];
-  } else if (c.kind === 'aim') body = [el('h2', view.players.length > 1 ? tr`Euer Ziel` : tr`Dein Ziel`), el('p', board.aim.text), signs(board.aim), board.aim.hold ? el('p', tr`Alle Zeichen sind da. Haltet sie bis zum Ende von Runde ${board.aim.hold}.`) : null, g.playing || view.me ? null : el('div.does', board.aim.loose ? el('button.more', { type: 'button', onclick: does.marks }, tr`Zeichen ändern`) : null, el('button.more', { type: 'button', onclick: does.aim }, tr`ein anderes Ziel`))];
-  else if (c.kind === 'answer') body = [el('h2', c.title), c.words ? el('p.soft', `„${c.words}“`) : null, el('p.says', c.says), changes(c.changes ?? [])];
+    body = [el('h2', order.short), el('p', order.understood), g.about === c.unit ? null : el('button.more', { type: 'button', onclick: () => does.open(c.unit) }, tr`ändern oder widersprechen`), order.said && g.answer?.unit === c.unit ? el('p.says', g.answer.says) : null, ...judged(order, order.certain || view.me || !price.name ? null : el('p.stakes', icon('store'), el('span', tr`${price.name} hergeben, jedes Stück bringt 1 von 10 mehr: `), [0, 1, 2].filter((n) => n <= view.stake).map((n) => el('button', { type: 'button', 'aria-pressed': String(order.stake === n), disabled: n > free, title: n ? tr`${n} hergeben, dafür ${n} Zahlen mehr` : tr`nichts hergeben`, onclick: () => does.stake(order.unit, n) }, n ? `${n}` : tr`nichts`))))];
+  } else if (c.kind === 'aim') body = [el('h2', view.players.length > 1 ? tr`Euer Ziel` : tr`Dein Ziel`), el('p', board.aim.text), signs(board.aim), board.aim.hold ? el('p', tr`Alle Zeichen sind da. Haltet sie bis zum Ende von Runde ${board.aim.hold}.`) : null, g.playing || view.me ? null : el('div.does', board.aim.loose && !view.orders.length ? el('button.more', { type: 'button', onclick: does.marks }, tr`Zeichen ändern`) : null, el('button.more', { type: 'button', onclick: does.aim }, tr`ein anderes Ziel`))];
+  else if (c.kind === 'answer') body = [el('h2', c.title), c.words ? el('p.soft', quote(c.words)) : null, el('p.says', c.says), changes(c.changes ?? [])];
   else if (c.kind === 'deed') body = [el('h2', c.deed.who), el('p', c.deed.understood), c.deed.roll ? ruler(c.deed.need, c.rolled ? c.deed.roll : 0) : null, c.rolled || !c.deed.roll ? [outcome(c.deed), el('p', c.deed.text), changes(c.deed.changes)] : null];
   else if (c.kind === 'move') body = [el('h2', c.move.name), c.move.text ? el('p', c.move.text) : null, c.move.need ? el('p.outcome', el('span.number', String(c.move.roll)), el('b', c.move.won ? tr`gelungen, ab ${c.move.need}` : tr`gescheitert, erst ab ${c.move.need}`)) : null, changes(c.move.changes.map((x) => ({ ...x, bad: x.bad ?? true })))];
   else {
@@ -66,38 +66,40 @@ export function card(g, does) {
     body = [el('h2', s?.title ?? ''), el('p.story', s?.text ?? ''),
       view.me?.secret ? fact('faith', tr`Heimlich: `, view.me.secret) : null, !c.part && last?.happened ? el('button.more', { type: 'button', onclick: does.story }, tr`Was zuletzt geschah`) : null];
   }
+  // Another card is read from its beginning.
+  const which = `${c.kind} ${c.id ?? c.unit ?? ''}`; if (box.dataset.which !== which) { box.dataset.which = which; box.scrollTop = 0; }
   box.dataset.kind = c.kind; box.replaceChildren(...[body].flat(9).filter(Boolean));
   if (c.kind !== 'scene') box.append(el('button.shut', { type: 'button', title: tr`Schließen`, onclick: () => does.pick({ kind: 'scene' }), hidden: ['deed', 'move'].includes(c.kind) }, icon('gone', tr`Schließen`)));
 }
 
 /** Example sentences for the first rounds. They only begin what is said, and whoever plays changes and sends them. */
 function examples({ view, board }) {
-  const met = [...(view.scene?.near ?? []), ...board.units.map((u) => u.id)].map((id) => view.things.find((t) => t.id === id)).find((t) => t?.kind === 'mensch' && !view.sends.includes(t.id)), [heard] = board.rumours, power = board.powers.find((p) => placeOf({ board }, p.next)?.owner === 'wir');
+  const met = [...(view.scene?.near ?? []), ...board.units.map((u) => u.id)].map((id) => view.things.find((t) => t.id === id)).find((t) => t?.kind === 'mensch' && !t.player && !view.sends.includes(t.id)), [heard] = board.rumours, power = board.powers.find((p) => placeOf({ board }, p.next)?.owner === 'wir');
   return [met && [met.id, tr`Ich frage ${met.name}, was hier los ist.`], heard && [heard.id, tr`Ich sehe nach, was es mit „${heard.as}“ auf sich hat.`], power && [power.next, tr`Wir halten „${placeOf({ board }, power.next).name}“ gegen „${power.name}“.`]].filter(Boolean).slice(0, 2);
 }
 
 /** The one place that says what goes on and what can be done now. */
 export function guide(g, does) {
-  const { view, picked, about, card: c } = g, now = { ...view, board: g.board }, n = view.orders.length, name = (id) => nameOf(now, id), o = about && view.orders.find((x) => x.unit === about);
-  const at = !g.playing ? 0 : c.kind === 'move' ? 2 : c.kind === 'deed' || view.open ? 1 : 3;
-  const [title, text] = g.playing ? (g.failed ? [tr`Das hat nicht geklappt.`, tr`Dein Spiel ist gespeichert. Versuch es noch einmal.`] : g.next ? [c.kind === 'move' ? tr`Eine Macht hat gezogen.` : tr`Es ist geschehen.`, tr`Lies, was daraus wurde, und geh dann weiter.`] : [`${g.hold || tr`Einen Augenblick`}.`, view.phase === 'open' ? tr`Gleich bist du dran.` : ''])
-    : view.demand && !view.me ? [tr`Jemand fordert einen Preis.`, tr`Bezahl ihn oder weigere dich.`]
+  const { view, picked, about, card: c } = g, now = { ...view, board: g.board }, n = view.orders.length, name = (id) => nameOf(now, id), o = view.orders.find((x) => x.unit === (about || (c.kind === 'order' && !picked.unit && !picked.to && c.unit))), many = view.players.length > 1 && view.players.find((p) => p.id === (view.me?.id ?? view.actor))?.name;
+  const at = !g.playing ? 0 : ['alone', 'parry'].includes(view.phase) ? 1 : c.kind === 'move' ? 2 : c.kind === 'deed' || view.open ? 1 : 3;
+  const [title, text] = g.playing ? (g.failed ? [tr`Das hat nicht geklappt.`, tr`Dein Spiel ist gespeichert. Versuch es noch einmal.`] : g.next ? [c.kind === 'move' ? tr`Eine Macht hat gezogen.` : tr`Es ist geschehen.`, tr`Lies, was daraus wurde, und geh dann weiter.`] : [(g.hold || tr`Einen Augenblick`).replace(/[^.?!…]$/, '$&.'), view.phase === 'open' ? tr`Gleich bist du dran.` : ''])
+    : view.demand && !view.me ? [many ? tr`${many}, jemand fordert einen Preis.` : tr`Jemand fordert einen Preis.`, tr`Bezahl ihn, weigere dich oder biete in deinen Worten etwas anderes an.`]
     : g.pending.length ? [tr`Die Spielleitung wiegt deinen Befehl.`, n + g.pending.length < view.most ? tr`Du kannst inzwischen den nächsten geben.` : '']
-    : o ? [tr`Dein Befehl ist vorgemerkt.`, o.certain ? tr`Er gelingt sicher. Lies, was er bringt.` : tr`Er gelingt mit ${o.chance} von 10. Lies, was er bringt und was er kosten kann.`]
+    : o ? [tr`Dein Befehl ist vorgemerkt.`, o.certain ? tr`Er gelingt sicher. Lies, was er bringt.` : tr`Er gelingt mit ${o.chance} von 10. ${about ? tr`Schreib, was daran anders sein soll.` : n < view.most ? tr`Schreib den nächsten oder führ die Runde aus.` : tr`Führ jetzt die Runde aus.`}`]
     : c.free && !picked.unit ? [tr`Fragen und Reden kosten nichts.`, n >= view.most ? tr`Führ jetzt die Runde aus.` : n ? tr`Gib noch einen Befehl oder führ die Runde aus.` : tr`Ein Befehl fehlt noch. Schreib, was geschehen soll.`]
     : picked.unit && picked.to ? [tr`${name(picked.unit)} und ${name(picked.to)} sind gewählt.`, tr`Schreib, was geschehen soll.`]
     : picked.unit ? [tr`${name(picked.unit)} ist gewählt.`, tr`Klick an, wohin, oder schreib, was geschehen soll.`]
     : picked.to ? [tr`${name(picked.to)} ist gewählt.`, rumourOf(now, picked.to) ? tr`Mit Enter geht jemand hin und sieht nach.` : placeOf(now, picked.to) ? tr`Schreib, was du dort tun willst.` : tr`Schreib, was du sagen oder tun willst.`]
     : n >= view.most ? [tr`Alle Befehle sind gegeben.`, tr`Führ jetzt die Runde aus.`]
-    : n ? [tr`Du bist dran.`, tr`Gib noch einen Befehl oder führ die Runde aus.`]
-    : [tr`Du bist dran.`, view.me ? tr`Schreib, was du heimlich tust, oder tu nichts.` : tr`Schreib, was geschehen soll. Bis zu ${view.most} Befehle gehen in einer Runde.`];
+    : n ? [many ? tr`${many}, du bist dran.` : tr`Du bist dran.`, tr`Gib noch einen Befehl oder führ die Runde aus.`]
+    : [many ? tr`${many}, du bist dran.` : tr`Du bist dran.`, view.me ? tr`Schreib, was du heimlich tust, oder tu nichts.` : tr`Schreib, was geschehen soll. Bis zu ${view.most} Befehle gehen in einer Runde.`];
   const free = !g.playing && !n && !g.pending.length && !picked.unit && !picked.to && !view.demand && !view.me && view.round <= 3 ? examples(g) : [];
   $('now').replaceChildren(...[view.phase === 'open' ? null : steps(tr`So läuft eine Runde`, [tr`Befehle`, tr`Würfel`, tr`Mächte`, tr`Erzählung`], at), el('p', el('b', title), ' ', text), free.length ? el('div.examples', el('span', tr`Zum Beispiel`), free.map(([id, words]) => el('button', { type: 'button', onclick: () => does.begin(id, words) }, words))) : null].filter(Boolean));
 }
 
 /** What the signs on the map mean, as long as they are new. */
 export function legend(g) {
-  $('key').hidden = g.playing || g.view.round > 3 || g.card.kind !== 'scene';
+  $('key').hidden = g.playing || Boolean(g.view.demand) || g.view.round > 3 || g.card.kind !== 'scene';
   $('key').replaceChildren(...[['land', tr`gehört euch`], ['face', tr`eure Leute`], ['band', tr`eine Gruppe`], ['force', tr`eine fremde Macht`], ['guess', tr`nur davon gehört`]].map(([k, name]) => el('span', el(`i.${k}`), name)));
 }
 
@@ -110,7 +112,7 @@ export function orders(g, does) {
   $('queue').replaceChildren(...(g.playing ? [] : [...standing(g), ...g.pending].map(row)));
   const d = !g.playing && !view.me && view.demand, waits = d && g.card.kind !== 'scene';
   // While something else is read, the demand only says that it waits. Otherwise it would cover the card.
-  $('demand').replaceChildren(...(waits ? [el('button.waits', { type: 'button', onclick: () => does.pick({ kind: 'scene' }) }, icon(KIND[view.things.find((t) => t.id === d.id)?.kind] ?? 'store'), el('span', tr`${nameOf(now, d.id)}: ein Preis ist offen`))] : d ? [el('p', icon(KIND[view.things.find((t) => t.id === d.id)?.kind] ?? 'store'), el('span', d.text)), el('div', el('button', { type: 'button', onclick: () => does.demand(true) }, el('b', tr`Bezahlen. `), d.says.join(' ')), el('button', { type: 'button', onclick: () => does.demand(false) }, el('b', tr`Nicht bezahlen. `), d.refused))] : []));
+  $('demand').replaceChildren(...(waits ? [el('button.waits', { type: 'button', onclick: () => does.pick({ kind: 'scene' }) }, icon(KIND[view.things.find((t) => t.id === d.id)?.kind] ?? 'store'), el('span', tr`${nameOf(now, d.id)}: ein Preis ist offen. Bezahlst du ihn nicht: ${d.refused}`))] : d ? [el('p', icon(KIND[view.things.find((t) => t.id === d.id)?.kind] ?? 'store'), el('span', d.text)), el('div', el('button', { type: 'button', onclick: () => does.demand(true) }, el('b', tr`Bezahlen. `), d.says.join(' ')), el('button', { type: 'button', onclick: () => does.demand(false) }, el('b', tr`Nicht bezahlen. `), d.refused))] : []));
   $('demand').hidden = !d; $('demand').classList.toggle('small', Boolean(waits));
 }
 
@@ -119,14 +121,14 @@ export function entry(g, does) {
   const { view, picked, about } = g, now = { ...view, board: g.board }, chip = (id, off) => el('button', { type: 'button', title: tr`Nicht mehr gewählt`, onclick: off }, nameOf(now, id)), o = about && view.orders.find((x) => x.unit === about), goal = view.board.units.find((u) => u.id === picked.to);
   $('chips').replaceChildren(...(o ? [el('span', tr`Befehl für`), chip(about, does.clear)] : [picked.unit && chip(picked.unit, does.clear), picked.to && icon('play'), picked.to && chip(picked.to, does.aimless)]).filter(Boolean));
   $('say').disabled = g.playing; $('entry').hidden = g.playing;
-  $('say').placeholder = o ? tr`Ändere oder ergänze ihn` : goal ? tr`Sag ${goal.name.split(' ')[0]} etwas oder befiehl, was geschehen soll` : tr`Schreib hier und drück Enter`;
+  $('say').placeholder = o ? tr`Ändere oder ergänze ihn` : goal ? tr`Sag ${goal.name} etwas oder befiehl, was geschehen soll` : tr`Schreib hier und drück Enter`;
   $('notice').textContent = g.notice; $('notice').hidden = !g.notice;
 }
 
 /** The button leads on: it carries out the round, and while the round runs it goes from step to step. */
 export function runner(g) {
   const { view } = g, n = view.orders.length, b = $('run'), held = g.pending.length > 0;
-  const [title, note] = g.next ? [g.next, g.failed ? tr`versuchen` : 'Enter'] : g.hold ? [g.hold, ''] : held ? [tr`Die Spielleitung wiegt`, tr`einen Augenblick`] : n ? [tr`Runde ausführen`, n === 1 ? tr`1 Befehl von höchstens ${view.most}` : tr`${n} Befehle${n >= view.most ? '' : tr` von höchstens ${view.most}`}`] : [view.me ? tr`Nichts tun` : tr`Runde beenden`, view.me ? tr`und weitergeben` : tr`ohne einen Befehl`];
+  const [title, note] = g.next ? [g.next, g.failed ? tr`versuchen` : 'Enter'] : g.hold ? [g.hold, ''] : held ? [tr`Die Spielleitung wiegt`, tr`einen Augenblick`] : n && view.me ? [tr`Heimlich ausführen`, tr`und weitergeben`] : n ? [tr`Runde ausführen`, n === 1 ? tr`1 Befehl von höchstens ${view.most}` : tr`${n} Befehle${n >= view.most ? '' : tr` von höchstens ${view.most}`}`] : [view.me ? tr`Nichts tun` : tr`Runde beenden`, view.me ? tr`und weitergeben` : tr`ohne einen Befehl`];
   b.replaceChildren(icon(g.hold && !g.next ? 'again' : 'play'), el('span', title), note ? el('small', note) : '');
   b.disabled = Boolean(!g.next && (g.hold || held)); b.classList.toggle('plain', !g.next && !n); b.classList.toggle('working', Boolean(g.hold && !g.next));
 }

@@ -94,7 +94,7 @@ Nobody says what you do, think or feel. If you have two cracks, you are dead. Th
 
 ## 14. Several at one table
 
-In turn, one of you gives the orders in each round, and everyone sees them. They cannot order the other players to do anything. Afterwards each of the others is alone at the screen and may do one thing in secret with their own person. All rules hold there too. What happens in secret leaves a trace, and whoever fails at it is seen. If you have changed something in secret, the others see it only when they need it. Then it stands in their way. Only a changed sentence and a first crack in things, rules, forces, stores and knowledge stay hidden. In secret you cannot put in anything from the store, and no rule comes of a secret deed.
+In turn, one of you gives the orders in each round, and everyone sees them. They cannot order the other players to do anything. Afterwards each of the others is alone at the screen and may do one thing in secret with their own person. All rules hold there too. What happens in secret leaves a trace, and whoever fails at it is seen. On the map your person stays where they were. If you have changed something in secret, the others see it only when they need it. Then it stands in their way. Only a changed sentence and a first crack in things, rules, forces, stores and knowledge stay hidden. In secret you cannot put in anything from the store, and no rule comes of a secret deed.
 
 You can hurt each other, but not kill. Whoever of you already has a crack cannot be attacked by the others. An order can attack only one of you. Whoever is attacked says before the roll how they defend themselves. That makes it harder by 0 to 2. If it is a near miss, nothing happens.
 

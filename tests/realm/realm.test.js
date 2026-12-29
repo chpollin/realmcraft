@@ -669,3 +669,40 @@ test('the old aim stays when Claude does not finish the signs of a new one', asy
   await assert.rejects(table.aim({ game: v.id, aim: 'Ich will weg.' }), /nicht zu Ende geschrieben/);
   const now = (await get(`view?game=${v.id}`)).view; assert.deepEqual(now.board.aim, v.board.aim);
 });
+
+test('a near miss gives what it says, because the loss cannot take back what is won', () => {
+  const s = game(), v = R.judge(s, deed({ gain: { text: 'Die Grube ist euer.', ops: [{ do: 'take', id: 'grube', by: 'wir' }] }, loss: { text: 'Die Grube geht an den Regen, und Dorn hinkt.', ops: [{ do: 'take', id: 'grube', by: 'regen' }, { do: 'crack', id: 'dorn', as: 'hinkt' }] } }), { said: 'x' });
+  assert.deepEqual([v.gain.ops.map((o) => o.do), v.loss.ops.map((o) => o.do)], [['take'], ['crack']]);
+  assert.doesNotMatch(v.loss.text, /Grube/, 'the text does not promise what no longer happens');
+  R.settle(s, { ...v, band: 'knapp', roll: 4 }, 'both'); assert.equal(s.things.grube.side, 'wir');
+});
+
+test('a price names only what the players know, and it kills no wounded player in passing', () => {
+  const s = game(), due = (cost) => { s.things.salz.notches = 2; return R.readDemand(s, { text: 'Gib es her.', cost }).cost; };
+  assert.deepEqual(due([{ do: 'crack', id: 'du' }]).map((o) => [o.do, o.id]), [['crack', 'du']]);
+  s.things.du.cracks = 1; assert.ok(due([{ do: 'crack', id: 'du' }]).every((o) => o.do !== 'crack' || o.id !== 'du'));
+  const hidden = R.things(s).find((t) => !t.known); assert.ok(hidden); assert.ok(due([{ do: 'crack', id: hidden.id }]).every((o) => o.id !== hidden.id));
+});
+
+test('a notch and a last step say what they lead to', () => {
+  const s = game(); assert.match(sayOp(s, { do: 'notch', id: 'salz' }, true), /^Eine Kerbe/);
+  s.things.salz.notches = 1; assert.match(sayOp(s, { do: 'notch', id: 'salz' }, true), /^Die zweite Kerbe.*fällig/);
+  assert.doesNotMatch(sayOp(s, { do: 'step', id: 'regen', by: 1 }, true), /vollendet/);
+  s.things.regen.plan.at = 5; assert.match(sayOp(s, { do: 'step', id: 'regen', by: 1 }, true), /vollendet/);
+});
+
+test('an open order does not name to the table what only its player knows', async () => {
+  let v = await newGame(['du', 'cilla']);
+  const path = join(folder, 'realm', `${v.id}.json`), read = () => JSON.parse(readFileSync(path, 'utf8'));
+  await order(v, 'ich flicke den Pfeiler'); const file = read(), o = file.state.orders[0];
+  Object.assign(file.state.things, { pakt: { ...file.state.things.asta, id: 'pakt', name: 'Der stille Pakt', kind: 'wahrheit', known: false, player: undefined } });
+  o.helps = [{ id: 'pakt', by: 2, why: 'Dorn verkauft nur an Runa.' }]; writeFileSync(path, JSON.stringify(file));
+  const all = JSON.stringify((await get(`view?game=${v.id}`)).view); assert.doesNotMatch(all, /Der stille Pakt|nur an Runa/); assert.match(all, /Etwas, das nicht alle wissen/);
+});
+
+test('a page that is behind decides nothing', async () => {
+  let v = await newGame(); const before = v.round;
+  v = (await run(v, [], { round: before })).view; v = (await last('tell', { game: v.id })).view; assert.equal(v.round, before + 1);
+  assert.match((await run(v, [], { round: before })).refused, /schon weiter/); assert.equal((await get(`view?game=${v.id}`)).view.round, before + 1);
+  assert.equal((await run(v, [], { round: v.round })).refused, undefined);
+});

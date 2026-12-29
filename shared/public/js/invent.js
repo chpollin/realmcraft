@@ -92,6 +92,8 @@ export async function converse({ turns, notice = '', style, where = () => stage.
     stage.strip(enough ? stage.quiet(tr`noch eine Frage beantworten`, { more: true }) : stage.quiet(tr`Fragen überspringen und die Welt gleich bauen`, { make: true }, { sign: 'play' }),
       el('span.steps', turns.length > 1 ? stage.quiet(tr`zurück`, { undo: true }, { sign: 'back' }) : null, stage.quiet(tr`neu anfangen`, { back: true }, { sign: 'again' })));
     stage.foot();
+    // The button that leads on must not lie below the edge of the window.
+    if (enough) open.scrollIntoView({ block: 'end' });
     const a = enough ? await stage.wordless() : await stage.ask({ draft, hint: tr`Oder antworte mit eigenen Worten`, label: last.ask || tr`Wie geht es weiter?`, most: 4000 });
     draft = '';
     if (a.more || a.write) { more = true; draft = a.write ?? ''; continue; }

@@ -24,7 +24,7 @@ export const legend = () => el('p.legend.wide', el('span', el('b.plus', '+'), tr
 export function entry(t, { you = '', due = 2, history = false } = {}) {
   const origin = !history || !t.from?.round ? '' : t.from.claimed ? tr`Von dir erfunden in Runde ${t.from.round}: ` : tr`Seit Runde ${t.from.round}: `;
   return el(`li.entry.${t.side || 'offen'}${t.gone ? '.gone' : ''}`, { id: t.id ? `thing-${t.id}` : undefined },
-    icon(KIND[t.kind] ?? 'thing', NAMES[t.kind]), el('p', el('b', t.name), t.id && t.id === you || t.player ? el('span.soft', tr` (du)`) : null, t.side && t.side !== 'offen' ? el('span.sr', `, ${SIDE[t.side]}`) : null, t.state ? el('span.hurt', ` ${t.state}`) : null, t.notches && !t.gone ? tally(t.notches, due, 'notches') : null, ' ', sentence(t.text)),
+    icon(KIND[t.kind] ?? 'thing', NAMES[t.kind]), el('p', el('b', t.name), t.id && t.id === you ? el('span.soft', tr` (du)`) : null, t.side && t.side !== 'offen' ? el('span.sr', `, ${SIDE[t.side]}`) : null, t.state ? el('span.hurt', ` ${t.state}`) : null, t.notches && !t.gone ? tally(t.notches, due, 'notches') : null, ' ', sentence(t.text)),
     t.gone ? null : signed('force', sentence(t.force)), t.gone ? null : signed('price', sentence(priceOf(t))),
     t.plan ? el('p.sub.threat', el('span.mark', icon('power', tr`Plan`)), el('span', sentence(t.plan.text ?? t.plan), t.plan.of ? tally(t.plan.at, t.plan.of, 'bad') : null)) : null,
     origin ? el('p.sub.soft', origin, t.from.words?.length ? t.from.words.map((w, i) => [i ? ' ' : '', quote(w)]) : quote(t.from.said)) : null,
@@ -33,14 +33,14 @@ export function entry(t, { you = '', due = 2, history = false } = {}) {
 
 function sheet(view) {
   const live = view.things.filter((t) => !t.gone), gone = view.things.filter((t) => t.gone);
-  const group = (name, rows) => (rows.length ? el('section', el('h2', name), el('ul.entries', { role: 'list' }, rows.map((t) => entry(t, { due: view.notchesDue, history: true })))) : null);
+  const group = (name, rows) => (rows.length ? el('section', el('h2', name), el('ul.entries', { role: 'list' }, rows.map((t) => entry(t, { you: view.me?.id ?? view.actor, due: view.notchesDue, history: true })))) : null);
   return [legend(), el('p.soft', tr`Ein Strich ist eine Kerbe, beim zweiten wird der Preis fällig. Du kannst auch selbst sagen, was zählen soll.`),
     ...SORTS.map((k) => group(NAMES[k], live.filter((t) => t.kind === k))), group(tr`Nicht mehr da`, gone)];
 }
 const BAND = { glanz: tr`glänzend`, gelungen: tr`gelungen`, knapp: tr`knapp`, misslungen: tr`misslungen`, eins: tr`eine Eins`, sicher: tr`sicher` };
 export const bandWord = (d) => (d.band === 'knapp' ? (d.take === 'both' ? tr`knapp, beides geschah` : d.take === 'none' ? tr`knapp, verzichtet` : tr`knapp`) : BAND[d.band]);
 const deeds = (view) => (view.deeds.length ? el('ol.deeds', { role: 'list' }, view.deeds.map((d) => el('li', el('span.soft', tr`Runde ${d.round} `), view.players.length > 1 ? el('b', `${d.who} `) : null, quote(d.said), el('span.soft', ` ${bandWord(d)}`)))) : el('p.soft', tr`Noch ist nichts geschehen.`));
-const story = (view) => [...view.chapters.map((c, i) => [el('h2', tr`Kapitel ${i + 1}, ${c.won ? tr`gewonnen` : tr`verloren`}`), el('p.prose', c.text)]), el('h2', tr`Zuletzt`), ...(view.told.length ? view.told.map((t) => el('p.prose', [t.happened, t.world].filter(Boolean).join('\n'))) : [el('p.soft', tr`Noch ist nichts geschehen.`)])];
+const story = (view) => [...view.chapters.map((c, i) => [el('h2', tr`Kapitel ${i + 1}, ${c.won ? tr`gewonnen` : tr`verloren`}`), el('p.prose', c.text), c.secrets?.map((x) => el('p.soft', x))]), el('h2', tr`Zuletzt`), ...(view.told.length ? view.told.map((t) => el('p.prose', [t.happened, t.world].filter(Boolean).join('\n'))) : [el('p.soft', tr`Noch ist nichts geschehen.`)])];
 
 /** The rulebook is plain Markdown with headings, paragraphs and lists. */
 async function rules() {

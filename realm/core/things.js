@@ -129,7 +129,7 @@ export function sayOp(s, op, before = false) {
   const t = s.things[op.id], place = t && !t.known && t.heard ? `${t.heard.as}` : t?.name;
   switch (op.do) {
     case 'new': return tr`Neu auf dem Blatt: ${op.thing.name}. ${sentence(op.thing.text)}`;
-    case 'take': return op.by === 'wir' ? tr`Jetzt euer: ${place}.` : op.by ? tr`${t.side === 'wir' ? tr`Verloren` : tr`Genommen`} durch ${s.things[op.by].name}: ${place}.` : tr`Ohne Besitzer: ${place}.`;
+    case 'take': return op.by === 'wir' ? tr`Jetzt euer: ${place}.` : op.by ? tr`${t.side === 'wir' ? tr`Verloren` : tr`Genommen`} durch ${s.things[op.by].name}: ${place}.${t.side === 'wir' && t.yields && s.store ? tr` Von dort kommt nichts mehr: ${s.store.name}.` : ''}` : tr`Ohne Besitzer: ${place}.`;
     case 'move': return tr`${t.name}, jetzt hier: ${s.things[op.to].name}.`;
     case 'store': return op.by <= -STORE ? tr`${s.store.name}: nichts mehr da.` : `${s.store.name}: ${Math.abs(op.by)} ${op.by < 0 ? tr`weniger` : tr`mehr`}.`;
     case 'crack': return t.cracks + 1 >= CRACKS ? join(t, goneWord(t.kind)) : tr`Ein Riss: ${join(t, op.as || hurtWord(t.kind), op.as)}`;
@@ -138,10 +138,10 @@ export function sayOp(s, op, before = false) {
     case 'settle': return tr`Bezahlt und wieder frei: ${t.name}.`;
     case 'change': return op.to.text ? `${t.name}: ${sentence(op.to.text)}` : tr`${t.name} ist nicht mehr wie vorher.`;
     case 'turn': { const taken = isPower(t) ? followers(s, t) : []; return `${op.side === 'wir' ? tr`Jetzt auf eurer Seite` : op.side === 'sie' ? tr`Jetzt gegen euch` : tr`Auf keiner Seite mehr`}: ${t.name}.${taken.length ? tr` Dazu gehört: ${taken.join(', ')}.` : ''}`; }
-    case 'step': return `${op.by > 0 ? tr`Der Plan kommt einen Schritt voran` : op.by < -1 ? tr`Zwei Schritte zurück` : tr`Einen Schritt zurück`}: ${t.name}.`;
+    case 'step': return `${op.by > 0 ? tr`Der Plan kommt einen Schritt voran` : op.by < -1 ? tr`Zwei Schritte zurück` : tr`Einen Schritt zurück`}: ${t.name}.${before && op.by > 0 && t.plan.at + op.by >= PLAN ? tr` Damit ist er vollendet.` : ''}`;
     case 'aim': return `${op.by < 0 ? tr`Ein Zeichen geht verloren` : tr`Ein Zeichen`}: ${sentence(signsOf(s)[op.sign - 1].text)}`;
     case 'learn': return before ? tr`Du erfährst etwas, das du noch nicht weißt.` : tr`Du erfährst etwas: ${t.name}. ${sentence(t.text)}`;
-    case 'notch': return tr`${t.name} bekommt eine Kerbe. Bei der zweiten wird der Preis fällig.`;
+    case 'notch': return t.notches + 1 < NOTCHES ? tr`Eine Kerbe: ${t.name}. Bei der zweiten wird der Preis fällig.` : tr`Die zweite Kerbe: ${t.name}. Jetzt ist der Preis fällig.`;
     default: return '';
   }
 }

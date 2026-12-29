@@ -177,7 +177,9 @@ export function judge(s, raw, { said, who = actor(s), secret = false, unit = who
   // A power that has not begun cannot be thrown back, and nobody can promise what lies behind a rumour.
   // Which sign an order brings is asked for by itself, because it was often forgotten among the consequences.
   const sign = signsOf(s)[raw.sign - 1], brings = sign && !sign.done && !sign.when && !listOf(raw.gain?.ops).some((op) => op?.do === 'aim') ? [{ do: 'aim', sign: raw.sign, by: 1 }] : [];
-  const gain = fair([...brings, ...listOf(raw.gain?.ops)]).filter((op) => (op.do !== 'step' || op.by > 0 || s.things[op.id].plan.at > 0) && !(unknown && op.do === 'new')), loss = fair(listOf(raw.loss?.ops)).filter((op) => !(spared(s, op, who) && s.things[op.id].cracks));
+  const gain = fair([...brings, ...listOf(raw.gain?.ops)]).filter((op) => (op.do !== 'step' || op.by > 0 || s.things[op.id].plan.at > 0) && !(unknown && op.do === 'new')), feared = fair(listOf(raw.loss?.ops)).filter((op) => !(spared(s, op, who) && s.things[op.id].cracks));
+  // On a near miss both come true, so a loss cannot undo what is won.
+  const loss = feared.filter((op) => !['take', 'turn'].includes(op.do) || !gain.some((x) => x.do === op.do && x.id === op.id));
   const hit = gain.find((op) => spared(s, op, who));
   if (hit && s.things[hit.id].cracks) no(tr`${s.things[hit.id].name} ist schon verwundet. Ihr könnt einander verletzen, aber nicht töten.`);
   if (gain.some((op) => spared(s, op, who) && op.id !== hit.id)) no(tr`Ein Befehl kann nur einen von euch angreifen.`);
@@ -193,7 +195,7 @@ export function judge(s, raw, { said, who = actor(s), secret = false, unit = who
   return weigh({
     unit, to: goal, far: farther(s, s.things[unit].at, goal), stake: Math.min(STAKE, Math.max(0, stake)), ...(unknown ? { explores: true } : {}), ...(shakes ? { shakes } : {}),
     said: line(said, 600), who, understood: line(raw.understood, 420), short: line(raw.short, 60) || line(raw.understood, 60), way, certain, target, why: line(raw.why, 200), helps: certain ? [] : helps, against: certain ? against.filter((a) => a.breaks) : against, breaks,
-    gain: mild(raw.gain, gain), loss: mild(raw.loss, loss), ...(rule ? { rule } : {}), ...(settles ? { settles } : {}), times: secret || !way ? 1 : alike(s, way).length + 1, ...(secret ? { secret: true, trace: line(raw.trace, 240) || tr`Am Morgen liegt etwas anders, als es am Abend lag.` } : {}), ...(hit ? { felt: line(raw.felt, 240) || tr`Jemand will dir etwas tun. Du merkst es im letzten Augenblick.` } : {}),
+    gain: mild(raw.gain, gain), loss: mild(loss.length < feared.length ? { text: loss.map((op) => sayOp(asSeen(s), op, true)).join(' ') } : raw.loss, loss), ...(rule ? { rule } : {}), ...(settles ? { settles } : {}), times: secret || !way ? 1 : alike(s, way).length + 1, ...(secret ? { secret: true, trace: line(raw.trace, 240) || tr`Am Morgen liegt etwas anders, als es am Abend lag.` } : {}), ...(hit ? { felt: line(raw.felt, 240) || tr`Jemand will dir etwas tun. Du merkst es im letzten Augenblick.` } : {}),
   });
 }
 
@@ -295,11 +297,11 @@ export function learn(s, ids, { said, who = actor(s), alone = false }) {
 export const unpaid = (s, id) => (spared(s, { do: 'crack', id }, actor(s)) && s.things[id].cracks ? worse(s, actor(s) ?? s.players[0]) : { do: 'crack', id });
 /** What can count as a price: it hurts, goes to somebody else or is no longer what it was. */
 const priceIn = (s, id, raw) => { const cost = readOps(s, raw, { most: 2, fresh: 1 }).filter((op) => op.id !== id && !['learn', 'settle', 'heal'].includes(op.do) && !spared(s, op, actor(s))); return cost.some((op) => hurts(s, op) || op.do === 'change' || (op.do === 'new' && (op.thing.side !== 'wir' || op.thing.binds)) || (op.do === 'turn' && op.side !== 'wir')) ? cost : null; };
-/** The price of something that has helped as often as it does for nothing. */
+/** The price of something that has helped as often as it does for nothing. It never kills a player in passing, only when their life itself is asked for. */
 export function readDemand(s, raw) {
   const due = dueOf(s);
   if (!due) return null;
-  const t = seenBy(due), eyes = asSeen(s), cost = priceIn(s, t.id, raw?.cost) ?? [worse(s, actor(s) ?? s.players[0])];
+  const t = seenBy(due), eyes = asSeen(s), asked = priceIn(s, t.id, raw?.cost)?.filter((op) => !op.id || (known(s.things[op.id]) && !(op.do === 'crack' && s.things[op.id].player && s.things[op.id].cracks))), cost = asked?.length ? asked : [worse(s, actor(s) ?? s.players[0])];
   return { id: t.id, text: line(raw?.text, 400) || t.price, cost, says: cost.map((op) => sayOp(eyes, op, true)) };
 }
 /** A price that names a sign is asked for anew when the signs are others. */
