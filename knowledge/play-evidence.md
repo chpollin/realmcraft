@@ -31,6 +31,7 @@ What is known from actual play, who played, and what the new game can take from 
 | First games of the new game, 28 December 2026 | LLMs only | that a game works from founding to ending | [snapshot](../snapshots/new-game-playtests-2026-12-28.md) |
 | Three games of „Die Glocke unter der Erde“, 28 December 2026 | an agent in both roles, once as a decent, once as a ruthless and once as a pragmatic player | which scenes and rules hold together over a whole game with violence | [decent](../snapshots/playtest-glocke-decent-2026-12-28.md), [ruthless](../snapshots/playtest-glocke-ruthless-2026-12-28.md), [pragmatic](../snapshots/playtest-glocke-pragmatist-2026-12-28.md) |
 | Two games in invented worlds, 28 December 2026 | an agent in the browser game, once for two players and once alone | what becomes of a player's sentences about a world | [village of the dead](../snapshots/playtest-own-world-2026-12-28.md), [circus](../snapshots/playtest-own-world-circus-2026-12-28.md) |
+| Games in `realm/`, 28 and 29 December 2026 | agents, led by real Claude | what the open rulebook and the map do over whole chapters | only the [section below](#games-with-signs) and the [journal](journal.md#entries), no record is kept |
 
 The repository and its commits belong to the owner, which makes it likely that the owner played at least some of the campaigns. No document says so. „Die Mehrung“ had two leaders. This document therefore speaks of the player.
 
@@ -169,7 +170,7 @@ Another session then had agents play four new worlds for three rounds each, one 
 - The aim, still a counter then, moved when Claude had marked an order as serving it, and once in a round at most. Reaching a place that was not even entered counted, and finding the daylight the aim spoke of did not.
 - With two players, a secret change to something both knew stood openly on the leaf at once, and one player killed the other with a single secret roll the other could not answer.
 
-The owner's judgements of this version concern its page before the map and stand in [design.md](design.md#operator-feedback).
+The owner's judgements of this version stand in [design.md](design.md#operator-feedback). None concerns a game played on the map.
 
 ### Games with signs
 

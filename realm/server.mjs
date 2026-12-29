@@ -9,7 +9,7 @@ const GAME = {
   kit: KIT, worlds: FOLDER, Refused: No,
   pages: [new URL('./public', import.meta.url), new URL('../shared/public', import.meta.url)],
   text: ['talk', 'hear', 'tell', 'years'],
-  post: ['build', 'begin', 'carry', 'run', 'stake', 'choose', 'parry', 'drop', 'pass', 'secret', 'aim', 'signs', 'demand', 'takeover', 'end', 'speak'],
+  post: ['build', 'begin', 'carry', 'run', 'stake', 'choose', 'parry', 'drop', 'secret', 'aim', 'signs', 'demand', 'takeover', 'end', 'speak'],
   get: Object.fromEntries(['start', 'made', 'view', 'rules', 'words'].map((c) => [c, (q, table) => table[c](q)])),
 };
 

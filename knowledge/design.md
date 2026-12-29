@@ -73,7 +73,7 @@ A world is made on the same page, in this order.
 
 ### The map of `realm/`
 
-`realm/public/game.html` is the page of the game since 29 December 2026. The list above describes `play/`, and in `realm/` its part on making a world still holds. Proposal of the agent after the owner's wish for the view of a strategy game, not judged yet.
+`realm/public/game.html` is the page of the game since 29 December 2026. The list above describes `play/`. In `realm/` the finished world is one page, with the place and what is going on at the left, the choice of an aim at the right and the people below ([What every page follows](#what-every-page-follows)). Proposal of the agent after the owner's wish for the view of a strategy game, not judged yet.
 
 - The map fills the window. Everything else lies at its edge and has one place, what the players have and want above, the foreign powers at the right, one card at the left, the orders and the input line below. The one button at the lower right always leads on.
 - Colour says whose something is. The players have the accent of the world, and each power gets a hue that is clearly apart from it. The borders between two owners are the strongest lines.
@@ -99,11 +99,9 @@ The owner found too many levels of text on 28 December 2026, could not tell thei
 - A sign stands for one thing everywhere (`shared/public/js/icon.js`). It replaces a word where the word would be repeated in every row, and it has a name for whoever cannot see it. The page for a world and the leaf begin with a line that explains the signs.
 - A plus is what helps and a minus what it costs, on the leaf and in the judgement.
 - What is lost is red in every world. The accent of a world can be green, and a green loss read like a gain.
-- The judgement goes from the chance to the die. The chance is a sum of numbers of the die, the deed itself and each thing that counts for or against it, and one reason at a time stands below. The outcomes follow in the order of the numbers, each with the numbers it belongs to. In `realm/` the chance, the outcomes and then the reasons follow one another on the card of the order.
+- The judgement goes from the chance to the die. The chance is a sum of numbers of the die, the deed itself and each thing that counts for or against it. In `realm/` the chance, the outcomes and then the reasons follow one another on the card of the order.
 - The leaf opens over the page and has four parts, what holds in the world, the deeds, what was told and the rulebook. Each entry of the world says where it comes from, a grown rule in the words of the deeds behind it.
 - Sounds are computed in the browser without a file. The die ticks from cell to cell, the way it went can be heard before it is read, and a new rule is rung in. Beneath lies the place, at most two of wind, water, fire, wood and machines, chosen by the words of the scene. There is no music. The switch at the top has three steps, everything, only the short sounds, nothing.
-
-A first reader took a name followed by „−2“ for a disadvantage and saw outcomes under the wrong numbers. Both led to the present form.
 
 The trial games of `play/` led to these additions there. In `realm/` the first, the second and the effort in the third do not hold, and Enter without words does nothing, unless a rumour is chosen, where it sends somebody to look.
 
@@ -112,6 +110,10 @@ The trial games of `play/` led to these additions there. In `realm/` the first, 
 - What is open in a scene stands under it in plain words, with the effort it needs and what follows if it is not enough. Without this the players could not know what a scene asked of them.
 - A sentence that was refused stays in the line and is selected, so it can be changed or typed over.
 - In a private turn the drawing shows the person one speaks to.
+
+### An open idea for the map
+
+An idea of the owner, not begun. The world is a small drawn planet that can be turned. The land of the players faces the viewer at the beginning, and rumours and foreign powers lie towards the horizon. While a round is played the planet turns to each event, and a sign at its edge names what happens behind it. A world under the ground is the same planet with its lid taken off. Neighbours and rules stay as they are.
 
 ## What every page follows
 
@@ -127,7 +129,8 @@ Since the owner did not know what to do on the page where a new world is read, t
 - Every page says where one is. The way into a game has four steps, the idea, three questions, world and aim, and the game. A round has four, orders, dice, powers and telling. The present step is marked.
 - A page asks for one decision. What need not be read for it opens on request.
 - Whoever answers questions knows how many there are and can stop at any time.
-- A fixed line on the map says what has happened and what comes next. In the first three rounds it adds two example sentences. A click only begins such a sentence in the line, and the player finishes or changes it, so it is no ready-made move.
+- A fixed line on the map says what has happened and what comes next. In the first three rounds it adds two example sentences. A click only begins such a sentence in the line, and the player finishes or changes it, so it is no ready-made move. After a mere question it says that talking costs nothing and an order is still missing.
+- Nothing that ends or skips something happens by a second click or by Escape alone, and words somebody wrote come back when the LLM fails.
 - A number, bar or sign has its meaning beside it as long as it is new.
 
 The first page of `realm/` follows this. It has the name, one question and the line. What is written there becomes the world beside it. Saved games and worlds are pictures below, with their name and round. The world stays behind the talk, grows with each answer and takes over the colours that were found, until the drawing of the finished world replaces it.

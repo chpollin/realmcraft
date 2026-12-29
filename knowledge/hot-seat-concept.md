@@ -38,7 +38,7 @@ The points are the agent's wording. The first two and the last follow sentences 
 
 This section describes the first browser version. In the open rulebook everything invented becomes a thing with a sentence, a strength and a price, in any number and size, also a people, a law of nature or an empire. A rule is computed as a hindrance of 2 for whoever acts against it, and Claude judges by its wording when this is the case.
 
-The course is the agent's proposal. The players say something about a world, Claude builds it while they watch, asks one question about it, and more words change it until they accept it. The table shows how far the owner's wish is met today.
+The course is the agent's proposal. The players say something about a world in a talk, and the LLM builds it ([course](../play/README.md#course)). The table shows how far the owner's wish is met today.
 
 | The players invent | What becomes of it | Limit |
 |---|---|---|
@@ -51,7 +51,7 @@ The course is the agent's proposal. The players say something about a world, Cla
 | a rule of the game itself, such as another course of a round or another way to win | nothing | not possible ([OR-15](specification.md#open-requirements)) |
 | a universe of several worlds | nothing | each world stands alone ([OR-14](specification.md#open-requirements)) |
 
-A law the rules cannot express becomes a belief, and the page says so. What exceeds the numbers above is left out with a message. What Claude adds, a second law for instance, is not told apart from what the players said, and they can change it.
+A law the rules cannot express becomes a belief, and the page says so. What exceeds the numbers above is left out with a message. What the LLM adds, a second law for instance, is not told apart from what the players said, and they can change it.
 
 The limits follow from the agent's principle that a program computes every consequence, so that a game stays fair and traceable. The owner has asked that the story be traceable and has not decided that this outweighs the wish that all rules come from the players.
 
@@ -63,7 +63,7 @@ The LLM changes the world so far by proposing the meaning of a repeated deed. Ne
 
 ## Open
 
-The questions were asked about the first browser version. The open rulebook proposes an answer to several of them. Claude judges invented rules by their wording, and the program counts. Each player may invent one thing in each round, a law included. Peoples help and hinder. One thing is always scarce and counted, as before. A life can end at once if this was named before the roll, except that players can only wound each other. The players have a common aim and one secret aim each. The rulebook itself cannot be changed by players.
+The questions were asked about the first browser version. The open rulebook proposes an answer to several of them. The LLM judges invented rules by their wording, and the program counts. Each player may invent one thing in each round, a law included. Peoples help and hinder. One thing is always scarce and counted, as before. A life can end at once if this was named before the roll, except that players can only wound each other. The players have a common aim and one secret aim each. The rulebook itself cannot be changed by players.
 
 What the owner decides, best after a first game.
 
@@ -73,7 +73,7 @@ What the owner decides, best after a first game.
 - Whether peoples get an effect (OR-12), and whether universes are worlds that belong together (OR-14).
 - Whether several AI agents are to build a world together, as the owner's sentence can be read.
 - Whether every world has to be short of something and as harsh as the owner wanted the game in general.
-- Whether Claude's own additions to a world are marked.
+- Whether the LLM's own additions to a world are marked.
 - Whether players may harm or kill each other's people. The rules allow it, and a first attempt only wounds.
 - Whether players can also speak a deed, and whether a voice reads the telling aloud.
 

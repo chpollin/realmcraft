@@ -412,7 +412,8 @@ test('a game over HTTP: ask, invent, order, object, stake, carry out, be told', 
   assert.equal(r.steps[0].deed.band, 'gelungen'); assert.equal(r.view.phase, 'tell'); assert.deepEqual(r.view.board.aim.signs.map((g) => g.done), [true, false, false, false, false]); assert.equal(r.view.board.store.n, 2);
   assert.ok(r.steps.slice(1).every((x) => x.move)); assert.ok(r.view.moved.length >= 1);
   assert.ok((await run(v)).refused);
-  const t = await last('tell', { game: v.id });
+  const lines = (await (await post('tell', { game: v.id })).text()).trim().split('\n').map(JSON.parse), t = lines.at(-1), whose = lines.filter((x) => x.part?.news).at(-1).part.news.map((n) => n.of);
+  assert.deepEqual(whose, [r.steps[0].deed.unit, ...r.view.moved.map((m) => m.id)], 'each report says whose it is, because not every page has shown all of them');
   assert.equal(t.view.round, 2); assert.equal(t.view.phase, 'scene'); assert.match(t.view.told[0].happened, /Pfeiler hält/); assert.equal(t.view.board.store.n, 3);
   assert.equal(t.view.told[0].news[0].at, 'pfeiler');
   assert.equal((await get('start')).games[0].id, v.id);
@@ -588,7 +589,7 @@ test('at a table of several nobody sees what another did in secret', async () =>
   assert.ok(marked.length); assert.ok(marked.some((t) => own.things.find((x) => x.id === t.id)?.past.length > t.past.filter((p) => !p.by).length), 'the one who did it sees it');
   for (const t of marked) for (const view of [other, all]) assert.equal(JSON.parse(view).things.find((x) => x.id === t.id)?.past.length ?? 0, t.known ? t.past.filter((p) => !p.by).length : 0, 'the leaf does not say what the night did');
   for (const t of [other, all]) { assert.doesNotMatch(t, /grabe in der Nacht/); assert.doesNotMatch(t, /zu meiner Schwester/); }
-  v = (await send('pass', { game: v.id, who: 'cilla' })).view;
+  v = (await send('run', { game: v.id, who: 'cilla' })).view;
   assert.equal(v.phase, 'tell');
   v = (await last('tell', { game: v.id })).view;
   assert.equal(v.actor, 'bero');

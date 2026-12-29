@@ -7,6 +7,8 @@ import { tr } from './say.js';
 const box = document.getElementById('event');
 let answer = null;
 box.addEventListener('cancel', (e) => { e.preventDefault(); if (box.dataset.loose) answer?.({ back: true }); });
+// A browser may close a card at the second Escape whatever the page says. What has to be answered comes back.
+box.addEventListener('close', () => { if (answer && !box.open) box.showModal(); });
 
 /** Shows a card. lines: what stands in it. hold: the LLM still writes, and nothing can be done. */
 export function show({ sign, title, lines = [], hold = '', cls = '' }, ...more) {

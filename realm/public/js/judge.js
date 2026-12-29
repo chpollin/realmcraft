@@ -5,10 +5,10 @@ import { row } from './lines.js';
 import { icon } from './icon.js';
 import * as sound from './sound.js';
 import { bandWord } from './leaf.js';
+import { bandOf } from './bands.js';
 import { tr } from './say.js';
 
 const ZONE = { eins: 'misslingt', misslungen: 'misslingt', knapp: 'knapp', gelungen: 'gelingt', glanz: 'glänzt' };
-export const bandOf = (n, need) => (n === 1 ? 'eins' : n === 10 || n >= need + 4 ? 'glanz' : n >= need ? 'gelungen' : n >= need - 2 ? 'knapp' : 'misslungen');
 
 /** Ten cells, one for each number of the die. */
 export const ruler = (need, roll) => el('div.ruler', { role: 'img', 'aria-label': tr`Zehnseitiger Würfel. Es gelingt ab ${need}.${roll ? tr` Gewürfelt: ${roll}.` : ''}` },

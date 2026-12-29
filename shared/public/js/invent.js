@@ -47,7 +47,7 @@ export async function converse({ turns, notice = '', style, where = () => stage.
     missing.replaceChildren(el('li.soft', tr`Noch offen, wird sonst erfunden`), ...SHEET.filter(([key]) => !notes[key]).map(([, label, sign, open]) => el('li', el('button', { type: 'button', title: tr`noch offen, selbst bestimmen`, onclick: () => stage.write(`${label}: `) }, icon(sign), open))));
   };
   // The question comes together with its answers, so that nothing moves while it is read.
-  const choices = (question, list) => open.replaceChildren(asks(question, [...list.map((w) => ({ text: w, value: { text: w } })), { text: tr`Die Spielleitung entscheidet`, sign: 'die', value: { text: YOURS } }], stage.reply, '', '', turns.length > QUESTIONS ? tr`Noch eine Frage` : tr`Frage ${turns.length} von ${QUESTIONS}`));
+  const choices = (question, list) => open.replaceChildren(asks(question, [...list.map((w) => ({ text: w, value: { text: w } })), { text: tr`Die Spielleitung entscheidet`, sign: 'die', value: { text: YOURS } }], stage.reply, '', turns.length > QUESTIONS ? tr`Noch eine Frage` : tr`Frage ${turns.length} von ${QUESTIONS}`));
   const paper = () => paint?.(turns.map((t) => t.said === YOURS ? t.piece ?? '' : t.said).join(' ')) ?? show({ world: '', blank: true, situation: '', step: 'start', person: '', phase: 'start', round: 0, pale: .3, style, words: `${turns.map((t) => `${t.said} ${t.piece ?? ''}`).join(' ')} ` });
 
   for (;;) {
@@ -74,6 +74,7 @@ export async function converse({ turns, notice = '', style, where = () => stage.
         notice = e.message;
         draft = last.said;
         turns = turns.slice(0, -1);
+        more = turns.length > QUESTIONS;
         if (!turns.length) return { failed: notice, said: draft };
         continue;
       }
@@ -93,11 +94,11 @@ export async function converse({ turns, notice = '', style, where = () => stage.
     stage.foot();
     const a = enough ? await stage.wordless() : await stage.ask({ draft, hint: tr`Oder antworte mit eigenen Worten`, label: last.ask || tr`Wie geht es weiter?`, most: 4000 });
     draft = '';
-    if (a.more) { more = true; continue; }
+    if (a.more || a.write) { more = true; draft = a.write ?? ''; continue; }
     more = false;
     if (a.back) { forget(); return {}; }
     if (a.make) return { talk: { turns: turns.map((t) => ({ said: t.said, piece: t.piece, ask: t.ask })), notes }, turns };
-    if (a.undo) { draft = turns.at(-1).said; turns = turns.slice(0, -1); keep({ turns }); continue; }
+    if (a.undo) { draft = turns.at(-1).said; turns = turns.slice(0, -1); more = turns.length > QUESTIONS; keep({ turns }); continue; }
     const words = string(a.text).trim();
     if (!words) continue;
     const picked = /^[1-4]$/.test(words) ? [...(last.ways ?? []), YOURS][words - 1] : words;

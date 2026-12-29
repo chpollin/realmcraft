@@ -250,7 +250,7 @@ test('only the own page on this computer reaches the game', async () => {
   assert.equal((await raw('/api/start', { headers: { Host: host, Origin: `http://${host}` } })).status, 200);
   assert.equal((await raw('/api/new', { method: 'POST', headers: { Host: host, 'Content-Type': 'text/plain' }, body: '{}' })).status, 415);
   assert.equal((await raw('/api/new', { method: 'POST', headers: { Host: host, ...json }, body: '{' })).status, 400);
-  assert.equal((await raw('/api/new', { method: 'POST', headers: { Host: host, ...json }, body: JSON.stringify({ creed: 'x'.repeat(20_000) }) })).status, 413);
+  assert.equal((await raw('/api/new', { method: 'POST', headers: { Host: host, ...json }, body: JSON.stringify({ creed: 'x'.repeat(70_000) }) })).status, 413);
   assert.equal((await raw('/api/new', { headers: { Host: host } })).status, 404);
   for (const path of ['/../server.mjs', '/%2e%2e/server.mjs', '/..%2f..%2fpackage.json', '/..%5c..%5cpackage.json', '/js/../../README.md', '/C:/Windows/win.ini', '/.env', '/%00', '/%E0%A4%A']) {
     const r = await raw(path, { headers: { Host: host } });

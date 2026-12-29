@@ -100,7 +100,7 @@ The world is a list of things with one sentence each, and the rules know only th
 
 What the LLM may set are the difficulty, up to three things on each side with one or two points, whether a deed is certain, breaks a rule or shakes everyone, and what is gained and at stake. `judge()` in `core/rules.js` holds each of these to its limits, never lets something unknown help, and puts a loss where none was named. The player reads the result before the roll and can object.
 
-A game is one file in `games/realm/` with the world as it was made (`world`), its style (`look`), the drawings that exist (`drawn`) and the game itself (`state`). The state goes through these phases, and a command that does not fit the phase is refused.
+A game is one file in `games/realm/` with the world as it was made (`world`), its style (`look`), the drawings that exist (`drawn`) and the game itself (`state`). In the state `things` is the leaf, `orders` what is given in this round, `aside` the talk, orders and near miss of each player who is alone, `strikes` the attacks that wait for a defence, `plot` what the powers have decided, `demand` the price asked for, `deeds` and `told` what happened, and `secrets` the hidden aims. `carry` has to know each of them. The state goes through these phases, and a command that does not fit the phase is refused.
 
 ```
 aim  ->  open  ->  scene  ->  run  ->  alone  ->  tell  ->  scene
@@ -113,21 +113,27 @@ tell is close when a plan or the aim is complete  ->  years  ->  scene of the ne
 
 With one player `alone` is skipped. Several orders can be weighed at once. Everything else happens one at a time in each game, which `table.mjs` keeps in memory, so two servers on one folder would not notice each other. The file is read again before each change, because drawings arrive while people play.
 
-A map is a list of places with a point each. `core/map.js` keeps the points apart and `public/js/land.js` makes provinces and neighbours of them. Both the server and the page use this one file, so what is a neighbour in the rules has a common border on the screen. The LLM names places, owners, ways and rumours (`prompts/chart.md`), and the program repairs what cannot be, such as a way that jumps or an owner who does not exist.
+A map is a list of places with a point each. `public/js/land.js` keeps the points apart and makes provinces and neighbours of them. Both the server, through `core/map.js`, and the page use this one file, so what is a neighbour in the rules has a common border on the screen. The LLM names places, owners, ways and rumours (`prompts/chart.md`), and the program repairs what cannot be, such as a way that jumps or an owner who does not exist.
 
 Besides the drawings, five kinds of calls run in the background while people read or think, namely the depths of a world, its map, the signs of an aim, the next moves of the powers and the change of the drawing style. A round waits for the moves for a short time and goes on without them if they fail.
 
 A world is built in two calls. The first gives what players see and is shown while it is written. The second adds what is hidden and runs while people read, and the first telling waits for it. The style is chosen in the first, so the page takes on the colours of the world within the first seconds.
 
-The rulebook is one file, `realm/rules.md`. The page shows it, and the prompts contain it, so the player and the LLM read the same words. Its English form lies in `realm/languages/en.md`, and a test holds chapters and numbers of both against each other.
+The rulebook is one file, `realm/rules.md`. The prompts contain it in German in every case, and the page shows it in the language of the game. Its English form lies in `realm/languages/en.md`, and a test holds chapters and numbers of both against each other.
 
 The LLM that weighs and tells receives everything on the list of things when it weighs a deed, hidden ones included, among them what one player made in secret. They are marked as unknown, and only its prompt keeps it from naming them. The program removes them from the judgement a player reads, and what one player did in secret from the telling. This differs from `play/`, where each call receives only what the table or the one person may know.
 
-`REALMCRAFT_PLAY_PORT` sets the port of a server for both browser versions, `REALMCRAFT_GAMES` the folder of the games and `REALMCRAFT_LLM=fake` the fixed answers. Work on the code uses all three, so that it never meets the owner's games.
+`REALMCRAFT_PLAY_PORT` sets the port of a server for both browser versions, `REALMCRAFT_GAMES` the folder of the games and `REALMCRAFT_LLM=fake` the fixed answers. Work on the code uses all three, so that it never meets the owner's games. In PowerShell:
+
+```powershell
+$env:REALMCRAFT_LLM='fake'; $env:REALMCRAFT_GAMES="$env:TEMP\realmcraft"; $env:REALMCRAFT_PLAY_PORT='4399'; npm run realm
+```
+
+Without the first variable the same server asks a real LLM.
 
 ### Languages
 
-Every sentence of the program stands in the code in German and is marked with the tag `tr` from `shared/public/js/say.js`. The German text with `{0}` for what is put in is its key in a book. `shared/languages.mjs` collects the keys from the sources, finds the book of a language, and has the LLM write one that is missing (`shared/prompts/translate.md`), first the terms of the rules and then all sentences and chapters at once. A translation that loses a place for a name is asked for once more and then said in English. The books that come with the game lie in `realm/languages/`, the others in `games/languages/`.
+Every sentence `realm/` shows to players stands in the code in German and is marked with the tag `tr` from `shared/public/js/say.js`. The German text with `{0}` for what is put in is its key in a book. `shared/languages.mjs` collects the keys from the sources, finds the book of a language, and has the LLM write one that is missing (`shared/prompts/translate.md`), first the terms of the rules and then all sentences and chapters at once. A translation that loses a place for a name is asked for once more and then said in English. The books that come with the game lie in `realm/languages/`, the others in `games/languages/`.
 
 A world records the language it was invented in, and its games stay in it. The server sets the language for each request, and work that goes on in the background inherits it. The prompts are German in every case. `inTheirs` names the language of the players in them, while keys and fixed values such as „wir“ stay. Two checks read words and therefore know German and English only, namely whether a sign says what the program counts for it, and which sounds a place has. For other languages the first trusts the LLM, and the second falls back to wind.
 
@@ -135,9 +141,9 @@ A new sentence in `realm/` or `shared/` gets the tag and a line in `realm/langua
 
 ## The first browser version
 
-[play/README.md](../play/README.md) is the contract between server and page and the document of record for its commands and views. Four decisions shape it. The first and the third hold for `realm/` too.
+[play/README.md](../play/README.md) is the contract between server and page and the document of record for its commands and views. Four decisions shape it. The first holds for `realm/` too, and of the third only that no session stays open. Calls in `realm/` receive the last tellings and the text of the chapters, and what is hidden is kept back by the prompt alone, as described above.
 
-- The page talks to a server on the same computer, and the server starts the harness of the person who started it. No key exists in the page or the repository. `REALMCRAFT_HARNESS` chooses between Claude Code and Codex, `REALMCRAFT_COMMAND` names any other program, and `REALMCRAFT_MODEL` sets the model. Without it Claude Code uses `sonnet` and Codex its own default. One model serves all tasks. A program named by a command gets up to three minutes for an answer, four for a large task, and has to end with code 0 (`shared/llm.mjs`). It runs with whatever tools it was given, so an agentic program should be named with its tools switched off. Codex sends its answers in one piece, so its players see a text only when it is complete.
+- The page talks to a server on the same computer, and the server starts the harness of the person who started it. No key exists in the page or the repository. `REALMCRAFT_HARNESS` chooses between Claude Code and Codex, `REALMCRAFT_COMMAND` names any other program and goes before it, and `REALMCRAFT_MODEL` sets the model. Without it Claude Code uses `sonnet` and Codex its own default. One model serves all tasks. A program named by a command gets up to three minutes for an answer, four for a large task, and has to end with code 0 (`shared/llm.mjs`). It runs with whatever tools it was given, so an agentic program should be named with its tools switched off. Codex sends its answers in one piece, so its players see a text only when it is complete.
 - Each task of the LLM has a system prompt of its own and receives only what the table or the one person may know. Its answer is checked as data. Moves the rules refuse go back to it once with the reason, and after that the player reads a sentence saying what does not work.
 - No session of the LLM stays open through a game. In a small comparison on one computer an open session answered no sooner than a process that waited ready, and an LLM has no memory beyond the text it is given in either case. The server therefore gives each call what everybody has been told so far. An open session would also have heard the secrets of all players, and with this arrangement none can slip from one player's talk into another's.
 - Facts of a round are shown at once and the telling follows as it is written, so a slow or failing LLM never stops a game. Without an LLM the page tells the facts themselves.

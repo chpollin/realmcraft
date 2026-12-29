@@ -51,7 +51,6 @@
     .missing { display: flex; flex-wrap: wrap; gap: .35rem .5rem; margin-block-start: .7rem; font-size: .82rem; &:empty { display: none; }
       button { display: flex; gap: .35rem; align-items: center; padding: .1rem .55rem .1rem .4rem; color: var(--soft); border: 1.5px dashed var(--faint); border-radius: 1rem; &:hover, &:focus-visible { color: var(--ink); border-color: var(--ink); } } }
   }
-  #line .make { align-self: center; margin-block: -.25rem; } .worded .make, .busy .make { visibility: hidden; }
   .steps { margin-inline-start: auto; }
   .make { display: inline-flex; align-items: center; gap: .55rem; padding: .45rem 1.1rem; border-radius: .4rem; font-weight: 700; color: var(--paper); background: var(--ink); &:hover { background: var(--accent); } }
   @media (width < 60rem) { .talk { grid-template-columns: minmax(0, 1fr); } }

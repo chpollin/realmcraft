@@ -55,18 +55,15 @@ export function pencil(inline = false) {
 
 /**
  * Asks for words. marked: the draft was refused, and typing takes its place. who speaks stands before the prompt sign. Resolves with { text } or with what reply() was given.
- * act: { label, sign } a button at the end of the line for what Enter does while nothing is written.
  * The field is new each time, so that neither undo nor autocomplete brings back what somebody else has typed.
  */
-export function ask({ who = '', to = '', hint = '', draft = '', marked = false, label = '', most = 600, act = null }) {
+export function ask({ who = '', to = '', hint = '', draft = '', marked = false, label = '', most = 600 }) {
   const before = el('span'), caret = el('span.caret');
   const field = el('textarea', { rows: 1, value: draft, placeholder: hint, autocomplete: 'off', spellcheck: false, maxLength: most, 'aria-label': label || `${who ? `${who}: ` : ''}${hint || tr`Was sagst du oder tust du?`}`, autocapitalize: 'sentences', enterKeyHint: 'send' });
   const form = el('form', { autocomplete: 'off' },
     el('span.prompt', { 'aria-hidden': 'true' }, who ? [el('b', who), ' '] : null, to ? `zu ${to} ` : '', '>'),
-    el('div.field', field, el('div.mirror', { 'aria-hidden': 'true' }, before, caret)), pencil(),
-    act ? el('button.make', { type: 'submit' }, icon(act.sign), act.label) : null);
+    el('div.field', field, el('div.mirror', { 'aria-hidden': 'true' }, before, caret)), pencil());
   const place = () => {
-    if (act) form.classList.toggle('worded', Boolean(field.value.trim()));
     before.textContent = field.value.slice(0, field.selectionStart);
     field.style.height = 'auto'; field.style.height = `${field.scrollHeight}px`;
   };
@@ -88,18 +85,19 @@ export function busy(on = true) {
   form?.classList.toggle('busy', on);
   if (field) { field.readOnly = on; field.setAttribute('aria-busy', String(on)); }
 }
-/** Puts words into the open line, for somebody to change. */
+/** Puts words into the open line, for somebody to change. Where no line is open, the question is answered with { write }. */
 export function write(text) {
   const field = part.line.querySelector('textarea');
-  if (!field || field.readOnly) return;
+  if (!field) return reply({ write: text });
+  if (field.readOnly) return;
   field.value = text; field.focus(); field.setSelectionRange(text.length, text.length); field.dispatchEvent(new Event('input'));
 }
 export const typed = () => part.line.querySelector('textarea')?.value ?? '';
 
 /** One step on. guard: milliseconds in which a key that is still held from before does nothing. */
-export function go(label, { key = 'Enter', guard = 220 } = {}) {
+export function go(label, { guard = 220 } = {}) {
   const since = performance.now();
-  const button = el('button.go', { type: 'button' }, el('span.prompt', { 'aria-hidden': 'true' }, '>'), el('span', label), el('span.caret', { 'aria-hidden': 'true' }), key ? el('span.key', { 'aria-hidden': 'true' }, key) : null);
+  const button = el('button.go', { type: 'button' }, el('span.prompt', { 'aria-hidden': 'true' }, '>'), el('span', label), el('span.caret', { 'aria-hidden': 'true' }), el('span.key', { 'aria-hidden': 'true' }, 'Enter'));
   button.addEventListener('keydown', (e) => { if (e.repeat && e.key !== 'Tab') e.preventDefault(); });
   button.addEventListener('click', () => { if (performance.now() - since >= guard) reply({ go: true }); });
   part.line.replaceChildren(button);
@@ -112,7 +110,8 @@ export const wordless = () => { part.line.replaceChildren(); return expect(); };
 /** Nothing can be done for the moment. */
 export function hold(text) { part.line.replaceChildren(el('p', { role: 'status' }, el('span.soft', text), pencil(true))); }
 
-export const quiet = (label, value, { sign, ...props } = {}) => el(sign ? 'button.quiet.signed' : 'button.quiet', { type: 'button', onclick: () => (typeof value === 'function' ? value() : reply(value)), ...props }, sign ? icon(sign) : null, el('span', label));
+/** A word that does something. The second click of a double click does nothing, because another word may stand there by then. */
+export const quiet = (label, value, { sign, ...props } = {}) => el(sign ? 'button.quiet.signed' : 'button.quiet', { type: 'button', onclick: (e) => { if (e.detail > 1) return; if (typeof value === 'function') value(); else reply(value); }, ...props }, sign ? icon(sign) : null, el('span', label));
 /** The step that leads on, where there is one. */
 export const make = (label, value, sign = 'play') => el('button.make', { type: 'button', onclick: () => reply(value) }, icon(sign), label);
 

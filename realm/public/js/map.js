@@ -8,6 +8,8 @@ import { icon } from './icon.js';
 import { token } from './tokens.js';
 import { tr } from './say.js';
 
+/** How much larger everything is drawn on a large screen. */
+export const ui = () => Number(getComputedStyle(document.documentElement).getPropertyValue('--ui')) || 1;
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const rgb = (c) => `rgb(${c.map((v) => Math.round(v * 255)).join(' ')})`;
 const g = (cls, ...c) => svg('g', { class: cls }, ...c);
@@ -20,7 +22,7 @@ const given = new Map(); // a power keeps its colour when another one is gone
 /** Where a colour lies on the wheel, in degrees. */
 const hue = ([r, g, b]) => (Math.atan2(Math.sqrt(3) * (g - b), 2 * r - g - b) * 180) / Math.PI;
 /** Each side has a colour that can be read on the paper of this world. No power gets one that could be taken for that of the players. */
-export function sidesOf(view) {
+function sidesOf(view) {
   const { paper, ink } = colours(view.style), own = view.style.accent ?? [.7, .17, .1], away = (c) => 180 - Math.abs(180 - Math.abs(hue(c) - hue(own)) % 360);
   const free = POWERS.filter((c) => away(c) > 38), out = { wir: rgb(readable(own, paper, 4.5)), '': rgb(ink) };
   for (const p of view.board.powers) { if (!given.has(p.id)) given.set(p.id, given.size); out[p.id] = rgb(readable(free[given.get(p.id) % free.length], paper, 4.5)); }
@@ -103,9 +105,11 @@ export function createMap(host, { onPick, frame }) {
     }).filter(Boolean);
   }
   const BESIDE = [[0, -44], [0, -84], [40, -52], [-40, -52], [0, 96], [90, 20], [-90, 20], [0, -110], [150, 40], [-150, 40], [120, 96], [-120, 96], [0, 130], [0, -140], [170, -30], [-170, -30], [190, 80], [-190, 80], [-230, 30], [230, 30]];
-  const reports = (taken) => now.news.filter((n) => place[n.at]).map((n) => {
+  /** What the panels leave free, in the measure of the land. */
+  const clear = () => { const f = frame(), w = host.clientWidth / 2, h = host.clientHeight / 2; return { left: eye.x + (f.l - w) / eye.s, right: eye.x + (w - f.r) / eye.s, top: eye.y + (f.t - h) / eye.s, low: eye.y + (h - f.b) / eye.s }; };
+  const reports = (taken, c = clear()) => now.news.filter((n) => place[n.at]).map((n) => {
     const rows = broken(n.text), w = Math.max(...rows.map((r) => r.length)) * 7.25 + 36, h = rows.length * 16 + 9, p = place[n.at];
-    const q = BESIDE.map(([dx, dy]) => ({ x: p.x + dx * Math.max(1, k), y: p.y + dy * Math.max(1, k) })).map((z) => ({ ...z, cost: covers(z, w / 2 * k, taken, (h / 2 + 2) * k) * 3 + Math.hypot(z.x - p.x, z.y - p.y) / 60 })).sort((a, b) => a.cost - b.cost)[0];
+    const q = BESIDE.map(([dx, dy]) => ({ x: p.x + dx * Math.max(1, k), y: p.y + dy * Math.max(1, k) })).map((z) => ({ ...z, cost: covers(z, w / 2 * k, taken, (h / 2 + 2) * k) * 3 + (Math.max(0, c.left - z.x + w / 2 * k, z.x + w / 2 * k - c.right) + Math.max(0, c.top - z.y + h / 2 * k, z.y + h / 2 * k - c.low)) / 20 + Math.hypot(z.x - p.x, z.y - p.y) / 60 })).sort((a, b) => a.cost - b.cost)[0];
     taken.push({ x: q.x, y: q.y, w: w / 2 * k + 6, h: (h / 2 + 3) * k });
     const label = g('label', svg('rect', { x: -w / 2, y: -h / 2, width: w, height: h, rx: 2 }), svg('circle', { cx: -w / 2 + 13, r: 4.5 }), ...rows.map((r, i) => words('', -w / 2 + 25, (i - (rows.length - 1) / 2) * 16 + 4.4, r))), node = svg('g', { class: `news${n.good ? ' good' : ''}`, transform: `translate(${q.x} ${q.y})` }, label);
     node.style.setProperty('--side', sides[n.power ?? 'wir'] ?? sides['']);
@@ -172,7 +176,6 @@ export function createMap(host, { onPick, frame }) {
   // The view moves over the land like a hand over a table: drag, wheel, two fingers, keys or buttons.
 
   const eye = { x: 0, y: 0, s: 1 }, MORE = 1.4; // the drawing is larger than the window, so that a short way shows no empty edge
-  const ui = () => Number(getComputedStyle(document.documentElement).getPropertyValue('--ui')) || 1;
   const edge = (cs) => { const pts = cs.flatMap((c) => c.outline), xs = pts.map((p) => p.x), ys = pts.map((p) => p.y); return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; };
   let stands = null, rest = 0, trip = 0;
   // While it moves, the finished picture is only shifted and stretched. It is drawn anew when it rests, because one drawing takes longer than a frame.
@@ -188,14 +191,14 @@ export function createMap(host, { onPick, frame }) {
     // Names stay readable from far away, and close by they do not grow with the land.
     const s = eye.s / ui(), was = k;
     k = Math.min(1.7, Math.max(.62, s < 1 ? 1 / s : 1 / Math.sqrt(s))); board.style.setProperty('--k', k.toFixed(3));
-    if (Math.abs(k - was) > .02 && now) label();
+    if (now && (now.news.length || Math.abs(k - was) > .02)) label();
     board.classList.toggle('afar', s < .45);
   }
   /** The middle of what the panels leave free is not the middle of the page. */
   function fit(cs, most = 2.2, f = frame()) { const [x0, y0, x1, y1] = edge(cs), w = Math.max(200, host.clientWidth - f.l - f.r), h = Math.max(200, host.clientHeight - f.t - f.b), s = Math.min(most, w / (x1 - x0), h / (y1 - y0)); return { s, x: (x0 + x1) / 2 + (f.r - f.l) / 2 / s, y: (y0 + y1) / 2 + (f.b - f.t) / 2 / s }; }
   // The corners are free of land, so the whole of it may reach below the panels there.
   const at0 = () => now.board.units.find((u) => u.id === now.you)?.at;
-  const all = () => { const f = frame(); return fit([...known, ...heard], 2.2, { ...f, l: f.l * .5, r: f.r * .5 }); };
+  const all = () => { const f = frame(); return fit([...known, ...heard], 2.2, { ...f, l: f.l * .75, r: f.r * .8 }); };
   async function go(to, ms = 450) {
     const from = { ...eye }, mine = ++trip, start = performance.now();
     if (calm) ms = 0;
@@ -205,7 +208,7 @@ export function createMap(host, { onPick, frame }) {
   async function see(...ids) {
     const cs = [...known, ...heard].filter((c) => ids.includes(c.id));
     if (!cs.length) return;
-    const [x0, y0, x1, y1] = edge(cs), f = frame(), left = eye.x + (f.l - host.clientWidth / 2) / eye.s, right = eye.x + (host.clientWidth / 2 - f.r) / eye.s, top = eye.y + (f.t - host.clientHeight / 2) / eye.s, low = eye.y + (host.clientHeight / 2 - f.b) / eye.s;
+    const [x0, y0, x1, y1] = edge(cs), { left, right, top, low } = clear();
     if (x0 >= left && x1 <= right && y0 >= top && y1 <= low) return;
     if (x1 - x0 > right - left || y1 - y0 > low - top) return go({ ...fit(cs, eye.s) });
     return go({ x: eye.x + (x0 < left ? x0 - left : x1 > right ? x1 - right : 0), y: eye.y + (y0 < top ? y0 - top : y1 > low ? y1 - low : 0) });

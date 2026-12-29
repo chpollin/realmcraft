@@ -57,10 +57,10 @@ Your games are files in `games/` and stay on your machine. The conversation itse
 npm run test:game            # rules and commands of the game
 npm run test:realm           # the game after the open rulebook, without an LLM
 npm run test:play            # the first browser version, without an LLM
-npm run test:shared          # the drawings, signs and sounds
+npm run test:shared          # drawings, signs, sounds, harness and website
 node tools/game-balance.mjs  # how simulated attitudes fare
 npm run test:unit            # the hooks that guard older campaigns
-npm run check                # syntax of every module
+npm run check                # syntax of every tracked module
 npm test                     # all of these tests and the check
 ```
 

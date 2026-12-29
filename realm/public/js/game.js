@@ -8,7 +8,7 @@ import { wear, wearLast } from './look.js';
 import * as sound from './sound.js';
 import { bandWord, open as openLeaf, priceOf } from './leaf.js';
 import { changes, outcome, run as roll } from './judge.js';
-import { createMap } from './map.js';
+import { createMap, ui } from './map.js';
 import * as event from './event.js';
 import * as panel from './panels.js';
 import { tr } from './say.js';
@@ -16,9 +16,8 @@ import { tr } from './say.js';
 wearLast();
 const { $ } = panel, id = decodeURIComponent(location.hash.slice(1));
 /** view: what the server said last. board: what lies on the map just now, which runs behind while a round is played. pending: orders that are being weighed. */
-const g = { view: null, board: null, who: undefined, picked: { unit: '', to: '' }, about: '', card: { kind: 'scene' }, pending: [], news: [], notice: '', next: '', hold: '', playing: true, answer: null };
-const ui = () => Number(getComputedStyle(document.documentElement).getPropertyValue('--ui')) || 1;
-const map = createMap($('map'), { onPick: pick, frame: () => { const z = ui(), side = Math.max(14 * z, (innerWidth - 1800 * z) / 2); return innerWidth < 768 ? { l: 10, r: 10, t: 60, b: 10 } : { l: 322 * z + side, r: 262 * z + side, t: 60 * z, b: innerHeight - $('orders').getBoundingClientRect().top + 12 * z }; } });
+const g = { view: null, board: null, who: undefined, picked: { unit: '', to: '' }, about: '', card: { kind: 'scene' }, pending: [], news: [], notice: '', next: '', hold: '', playing: true, answer: null, since: 0 };
+const map = createMap($('map'), { onPick: pick, frame: () => { const z = ui(), side = Math.max(14 * z, (innerWidth - 1800 * z) / 2); return innerWidth < 768 ? { l: 10, r: 10, t: 60, b: 10 } : { l: 322 * z + side, r: 262 * z + side, t: 60 * z, b: innerHeight - $('orders').getBoundingClientRect().top + (g.view?.round <= 3 ? 44 : 12) * z }; } });
 // The card at the left ends where the orders begin.
 new ResizeObserver(() => document.documentElement.style.setProperty('--orders-top', `${$('orders').getBoundingClientRect().top}px`)).observe($('orders'));
 const speaker = sound.button();
@@ -30,7 +29,7 @@ const does = { render, stake, drop, demand, clear, aimless, open: weigh, pick: (
 function use(view) { g.view = view; g.board = view.board; wear(view.style); sound.place(`${view.title} ${view.scene?.title ?? ''} ${view.scene?.text ?? ''}`); document.title = `${view.title}, RealmCraft`; }
 function render() {
   if (!g.view) return;
-  const { view } = g, orders = g.playing ? [] : [...view.orders.filter((o) => !g.pending.some((p) => p.about === o.unit)), ...g.pending.filter((p) => p.unit && p.to)];
+  const { view } = g, orders = g.playing ? [] : [...panel.standing(g), ...g.pending.filter((p) => p.unit && p.to)];
   map.show({ view, board: g.board, picked: g.picked, card: g.card.id, about: g.about, orders, news: g.news, sends: view.sends, you: view.me?.id ?? view.actor });
   panel.head(g, { aim: () => { if (!g.playing) { g.card = { kind: 'aim' }; render(); } }, book: () => openLeaf(view, 'sheet') }, speaker);
   panel.powers(g, map, (x) => pick(x, '')); panel.card(g, does); panel.orders(g, does); panel.entry(g, does); panel.runner(g); panel.guide(g, does); panel.legend(g);
@@ -74,7 +73,7 @@ async function speak(text) {
     const d = got.done, idle = g.card === mine || g.card.job === job;
     if (d.kind === 'deed') { if (d.says) g.answer = { unit: d.unit, says: d.says }; if (idle && !$('say').value) { g.about = d.unit; g.picked = { unit: d.unit, to: '' }; g.card = { kind: 'order', unit: d.unit }; } } else if (d.kind === 'aim') { g.card = { kind: 'scene' }; render(); return newAim(d.aim); } else if (idle) {
       const learned = [...(d.changes ?? []), ...(d.learned ?? []), ...(d.kind === 'claim' ? [{ op: 'learn', says: tr`Neu auf dem Blatt: ${got.view.things.find((t) => t.id === d.id)?.name}. Es hat schon eine Kerbe, weil du es erfunden hast.` }] : [])];
-      g.card = { kind: 'answer', title: d.who?.name ?? { claim: tr`Erfunden`, no: tr`Das geht nicht`, pay: tr`Bezahlt`, refuse: tr`Nicht bezahlt` }[d.kind] ?? tr`Was du siehst`, words: text, says: d.says, changes: learned };
+      g.card = { kind: 'answer', title: d.who?.name ?? { claim: tr`Erfunden`, no: tr`Das geht nicht`, pay: tr`Bezahlt`, refuse: tr`Nicht bezahlt` }[d.kind] ?? tr`Was du siehst`, words: text, says: d.says, changes: learned, free: ['talk', 'look'].includes(d.kind) };
       if (d.who?.id) g.picked = { unit: '', to: d.who.id };
     }
   } catch (e) { g.pending = g.pending.filter((p) => p !== job); g.notice = e.message; if (g.card === mine) g.card = { kind: 'scene' }; if (!$('say').value) { $('say').value = text; g.picked = { unit: job.unit, to: job.to }; g.about = job.about; } }
@@ -99,7 +98,7 @@ async function newAim(draft = '') {
 const writing = (text) => event.show({ sign: 'goal', title: tr`Dein Ziel`, lines: [el('p', text)], hold: tr`Die Spielleitung schreibt auf, woran man es erkennt` });
 /** By which signs one will know that the aim is reached. Until the first order they can be changed. now: somebody has asked for it. */
 async function marks(now = false) {
-  for (let note = '', change = now; g.view.board.aim.signs.length;) {
+  for (let note = '', draft = '', change = now; g.view.board.aim.signs.length;) {
     const { view } = g, { aim } = view.board, lost = aim.signs.some((s) => s.lost), one = view.players.length < 2;
     if (!lost && !change) {
       const a = await event.ask({ sign: 'goal', title: one ? tr`Dein Ziel` : tr`Euer Ziel`, lines: [el('p.text', aim.text), el('p', tr`Es ist erreicht, wenn all das wahr geworden ist, in beliebiger Reihenfolge. Das Spiel hakt es selbst ab.`), panel.signs(aim),
@@ -107,23 +106,24 @@ async function marks(now = false) {
       if (!a.back) break;
       change = true; continue;
     }
-    const field = { hint: lost ? tr`Woran erkennt man es stattdessen?` : tr`Etwa: Statt des dritten etwas, das mit Reden gelingt`, label: tr`Was an den Zeichen anders sein soll` };
+    const field = { draft, hint: lost ? tr`Woran erkennt man es stattdessen?` : tr`Etwa: Statt des dritten etwas, das mit Reden gelingt`, label: tr`Was an den Zeichen anders sein soll` };
     const a = await event.ask({ sign: 'goal', title: lost ? tr`Ein Zeichen ist nicht mehr möglich` : one ? tr`Woran du dein Ziel erkennst` : tr`Woran ihr euer Ziel erkennt`, lines: [el('p', aim.text), panel.signs(aim), el('p.soft', lost ? tr`Sag, was an seine Stelle treten soll.` : tr`Sag, was anders sein soll. Mit dem ersten Befehl stehen die Zeichen fest.`), note ? el('p.less', note) : null], field, go: tr`so ändern`, loose: tr`zurück` });
-    if (a.back) { if (lost || now) break; change = false; note = ''; continue; }
-    writing(aim.text); note = '';
-    try { use((await api.post('signs', send({ words: a.text }))).view); if (lost) break; change = now; } catch (e) { note = e.message; change = true; }
+    if (a.back) { if (lost || now) break; change = false; note = ''; draft = ''; continue; }
+    writing(aim.text); note = ''; draft = '';
+    try { use((await api.post('signs', send({ words: a.text }))).view); if (lost) break; change = now; } catch (e) { note = e.message; draft = a.text; change = true; }
   }
   g.marked = g.view.board.aim.text; event.close(); render(); say();
 }
 
-/** The button waits until somebody goes on. */
-function onward(label, note) { g.next = label; g.note = note; render(); $('run').focus({ preventScroll: true }); return new Promise((ok) => { g.go = () => { g.next = ''; g.go = null; render(); ok(); }; }); }
+/** The button waits until somebody goes on. failed: what was tried has to be tried again. */
+function onward(label, failed = false) { g.next = label; g.failed = failed; g.since = performance.now(); render(); $('run').focus({ preventScroll: true }); return new Promise((ok) => { g.go = () => { g.next = ''; g.failed = false; g.go = null; render(); ok(); }; }); }
 /** Repeats what failed when somebody asks for it. */
-async function insist(work) { for (;;) try { return await work(); } catch (e) { g.hold = ''; g.notice = e.message; await onward(tr`noch einmal`, 'versuchen'); g.notice = ''; } }
+async function insist(work) { for (;;) try { return await work(); } catch (e) { g.hold = ''; g.notice = e.message; await onward(tr`noch einmal`, true); g.notice = ''; } }
 
 $('orders').addEventListener('submit', (e) => { e.preventDefault(); if (!g.playing) speak($('say').value.trim()); });
 $('run').addEventListener('keydown', (e) => { if (e.repeat && e.key === 'Enter') e.preventDefault(); });
-$('run').addEventListener('click', () => { if (g.go) g.go(); else if (!g.playing && !g.pending.length) g.leave?.(); });
+// The second click of a double click must neither skip a step nor carry out a round without orders.
+$('run').addEventListener('click', () => { if (performance.now() - g.since < 300) return; if (g.go) g.go(); else if (!g.playing && !g.pending.length) g.leave?.(); });
 addEventListener('keydown', (e) => {
   if (document.querySelector('dialog[open]') || e.ctrlKey || e.metaKey || e.altKey) return;
   const typing = e.target.id === 'say', way = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
@@ -139,7 +139,7 @@ $('eye').replaceChildren(...[['+', tr`Näher`, () => map.zoom(1.4)], ['−', tr`
 async function scene(view, who) {
   g.who = who; use(view);
   if (view.dead) return heir(view);
-  Object.assign(g, { playing: false, hold: '', next: '', pending: [], picked: { unit: '', to: '' }, about: '', card: { kind: 'scene' }, news: who ? [] : reported(view) });
+  Object.assign(g, { playing: false, since: performance.now(), hold: '', next: '', pending: [], picked: { unit: '', to: '' }, about: '', card: { kind: 'scene' }, news: who ? [] : reported(view) });
   render(); say();
   // Whoever asks for a price must not stand in front of the one who is asked.
   if (view.demand) map.see(view.board.units.find((u) => u.id === view.actor)?.at);
@@ -151,12 +151,12 @@ async function scene(view, who) {
     if (got?.dead) return got;
     g.leave = null; g.playing = true; g.hold = tr`Es geschieht`; g.notice = ''; g.picked = { unit: '', to: '' }; g.about = ''; g.card = { kind: 'scene' };
     render();
-    try { return await after(await api.post(g.view.orders.length || !who ? 'run' : 'pass', send())); } catch (e) { g.playing = false; g.hold = ''; g.notice = e.message; render(); }
+    try { return await after(await api.post('run', send())); } catch (e) { g.playing = false; g.hold = ''; g.notice = e.message; render(); }
   }
 }
 let telling = null;
 const well = (d) => !['misslungen', 'eins', 'entfallen'].includes(d.band) && d.take !== 'none';
-const deedNews = (d) => ({ at: d.to, good: well(d), text: `${d.short}: ${bandWord(d)}` });
+const deedNews = (d) => ({ of: d.unit, at: d.to, good: well(d), text: `${d.short}: ${bandWord(d)}` });
 /** The telling is asked for at once, so that it is there when people have seen what happened. */
 const tell = () => { const t = { part: {}, heard: null }; t.done = api.stream('tell', { game: id }, (p) => { t.part = p; t.heard?.(); }); t.done.catch(() => {}); return t; };
 /** What the server has decided is played step by step, at the pace of whoever looks. */
@@ -164,8 +164,8 @@ async function after({ steps, view }) {
   const secret = Boolean(g.who), hits = secret && g.view.orders.some((o) => o.hits), rest = view.phase === 'tell' ? steps.filter((x) => x.move?.do !== 'wait') : steps;
   if (view.phase === 'tell') telling = tell();
   g.hold = tr`Es geschieht`; g.view = { ...g.view, things: view.things, drawn: view.drawn }; g.news = [...(g.round === view.round ? g.news : [])]; g.round = view.round;
-  // The telling has one report for each deed and each move of the round, in the same order.
-  const name = () => telling?.part.news?.forEach((n, i) => { if (n && g.news[i]) g.news[i].text = n; });
+  // Not every page has shown all deeds of the round, so each report says whose it is.
+  const name = () => telling?.part.news?.forEach((n) => { const x = g.news.find((y) => y.of === n.of); if (x) x.text = n.text; });
   if (telling) telling.heard = () => { name(); map.show({ view: g.view, board: g.board, picked: g.picked, card: '', about: '', orders: [], news: g.news, sends: [], you: g.view.actor }); };
   for (const x of rest) {
     if (x.open) break;
@@ -178,10 +178,10 @@ async function after({ steps, view }) {
     if (x.deed && d.roll && !g.card.rolled) { await roll(d.roll); g.card.rolled = true; }
     if (done) await map.walk(unit, d.to);
     g.board = x.board;
-    if (!hidden) { g.news.push(x.deed ? deedNews(d) : { at: d.to, good: !d.won, power: d.id, text: `${d.name}: ${d.won ? tr`gelungen` : tr`gescheitert`}` }); name(); }
-    await onward(hidden ? 'weitergeben' : tr`weiter`);
+    if (!hidden) { g.news.push(x.deed ? deedNews(d) : { of: d.id, at: d.to, good: !d.won, power: d.id, text: `${d.name}: ${d.won ? tr`gelungen` : tr`gescheitert`}` }); name(); }
+    await onward(hidden ? tr`weitergeben` : tr`weiter`);
   }
-  if (hits && !steps.length) { await event.ask({ sign: 'faith', title: tr`Es ist unterwegs`, lines: [el('p', tr`Was daraus wird, entscheidet sich, wenn alle allein waren. Dann fragt das Spiel, wie sich der andere wehrt, und sagt nicht, von wem es kommt.`)], go: 'weitergeben' }); event.close(); }
+  if (hits && !steps.length) { await event.ask({ sign: 'faith', title: tr`Es ist unterwegs`, lines: [el('p', tr`Was daraus wird, entscheidet sich, wenn alle allein waren. Dann fragt das Spiel, wie sich der andere wehrt, und sagt nicht, von wem es kommt.`)], go: tr`weitergeben` }); event.close(); }
   g.hold = view.open ? '' : tr`einen Augenblick`;
   return view;
 }
@@ -232,7 +232,11 @@ async function years(view) {
   const c = view.chapters.at(-1), many = view.players.length > 1;
   for (let note = '', time = '', aim = ''; ;) {
     const t = await event.ask({ sign: 'scarce', title: tr`Wie viel Zeit vergeht?`, lines: [el('p', c.won ? tr`Erreicht: ${c.aim}` : tr`Nicht erreicht: ${c.aim}`), el('p', tr`Was gilt, gilt weiter. Orte, Regeln, Risse, Tote und Erfindungen bleiben.`), note ? el('p.less', note) : null], field: { draft: time, rows: 2, hint: tr`Eine Woche. Oder: Zwanzig Jahre, und meine Tochter hält jetzt das Tor.`, label: tr`Wie viel Zeit vergeht` }, loose: tr`hier aufhören` });
-    if (t.back) { event.close(); return (await insist(() => api.post('end', { game: id }))).view; }
+    if (t.back) {
+      const sure = await event.ask({ sign: 'goal', title: tr`Soll das Spiel hier enden?`, lines: [el('p', tr`Danach geht es nicht mehr weiter. Die Welt bleibt, und du kannst in ihr ein neues Spiel beginnen.`)], go: tr`das Spiel beenden`, loose: tr`weiterspielen` });
+      if (sure.back) continue;
+      event.close(); return (await insist(() => api.post('end', { game: id }))).view;
+    }
     time = t.text;
     const a = await event.ask({ sign: 'goal', title: many ? tr`Was wollt ihr jetzt?` : tr`Was willst du jetzt?`, lines: [el('p.soft', time)], field: { draft: aim, hint: tr`Ein neues Ziel in einem Satz`, label: tr`Dein neues Ziel` }, loose: tr`zurück` });
     note = '';
@@ -255,9 +259,9 @@ async function alone(view) {
   g.who = undefined; use(view); g.playing = true; g.hold = tr`Wechsel`; g.card = { kind: 'scene' }; render();
   await event.ask({ sign: 'faith', cls: 'cover', title: tr`${name}, du bist allein.`, lines: [el('p', tr`Alle anderen sehen weg, bis ${name} den Platz weitergibt.`)], go: tr`ich bin ${name}` });
   let mine = (await insist(() => api.get('view', { game: id, who }))).view;
-  for (let note = ''; !mine.me.secret;) {
-    const a = await event.ask({ sign: 'goal', title: tr`Was willst du heimlich?`, lines: [el('p.soft', tr`Nur du und die Spielleitung wissen davon. Am Ende des Kapitels kommt es heraus.`), note ? el('p.less', note) : null], field: { hint: tr`Ein Satz, und es darf den anderen schaden`, label: tr`Dein heimliches Ziel` } });
-    try { mine = (await api.post('secret', { game: id, who, aim: a.text })).view; } catch (e) { note = e.message; }
+  for (let note = '', draft = ''; !mine.me.secret;) {
+    const a = await event.ask({ sign: 'goal', title: tr`Was willst du heimlich?`, lines: [el('p.soft', tr`Nur du und die Spielleitung wissen davon. Am Ende des Kapitels kommt es heraus.`), note ? el('p.less', note) : null], field: { draft, hint: tr`Ein Satz, und es darf den anderen schaden`, label: tr`Dein heimliches Ziel` } });
+    try { mine = (await api.post('secret', { game: id, who, aim: a.text })).view; } catch (e) { note = e.message; draft = a.text; }
   }
   event.close();
   g.who = who;
@@ -272,10 +276,10 @@ async function defend(view) {
   g.who = undefined; use(view); Object.assign(g, { playing: true, hold: tr`Abwehr`, card: { kind: 'scene' } }); render();
   if (!s.open) await event.ask({ sign: 'faith', cls: 'cover', title: tr`${s.name}, das ist nur für dich.`, lines: [el('p', tr`Alle anderen sehen weg, bis ${s.name} den Platz weitergibt.`)], go: tr`ich bin ${s.name}` });
   map.see(view.board.units.find((u) => u.id === s.whom)?.at);
-  for (let note = ''; ;) {
-    const a = await event.ask({ sign: 'crack', title: s.open ? tr`${s.by} greift ${s.name} an` : tr`Jemand greift dich an`, lines: [s.open ? el('p.soft', `${s.by}: „${s.said}“`) : null, el('p', s.felt), el('p.soft', tr`${s.open ? tr`${s.name} ist gefragt. ` : ''}Bis jetzt gelingt es mit ${s.chance} von 10. Was du dagegen tust, macht es um 0 bis 2 schwerer. Sterben kannst du daran nicht.`), note ? el('p.less', note) : null], field: { hint: tr`Was tust du?`, label: tr`Wie ${s.name} sich wehrt` }, go: tr`das tue ich`, loose: tr`nichts tun` });
+  for (let note = '', draft = ''; ;) {
+    const a = await event.ask({ sign: 'crack', title: s.open ? tr`${s.by} greift ${s.name} an` : tr`Jemand greift dich an`, lines: [s.open ? el('p.soft', `${s.by}: „${s.said}“`) : null, el('p', s.felt), el('p.soft', tr`${s.open ? tr`${s.name} ist gefragt. ` : ''}Bis jetzt gelingt es mit ${s.chance} von 10. Was du dagegen tust, macht es um 0 bis 2 schwerer. Sterben kannst du daran nicht.`), note ? el('p.less', note) : null], field: { draft, hint: tr`Was tust du?`, label: tr`Wie ${s.name} sich wehrt` }, go: tr`das tue ich`, loose: tr`nichts tun` });
     event.show({ sign: 'crack', title: s.name, lines: [el('p', a.text ?? '')], hold: tr`Die Spielleitung wiegt deine Abwehr` });
-    try { const got = await api.post('parry', { game: id, words: a.text ?? '' }); event.close(); return await after(got); } catch (e) { note = e.message; }
+    try { const got = await api.post('parry', { game: id, words: a.text ?? '' }); event.close(); return await after(got); } catch (e) { note = e.message; draft = a.text ?? ''; }
   }
 }
 async function heir(view) {

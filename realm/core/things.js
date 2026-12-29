@@ -141,7 +141,7 @@ export function sayOp(s, op, before = false) {
     case 'step': return `${op.by > 0 ? tr`Der Plan kommt einen Schritt voran` : op.by < -1 ? tr`Zwei Schritte zurück` : tr`Einen Schritt zurück`}: ${t.name}.`;
     case 'aim': return `${op.by < 0 ? tr`Ein Zeichen geht verloren` : tr`Ein Zeichen`}: ${sentence(signsOf(s)[op.sign - 1].text)}`;
     case 'learn': return before ? tr`Du erfährst etwas, das du noch nicht weißt.` : tr`Du erfährst etwas: ${t.name}. ${sentence(t.text)}`;
-    case 'notch': return tr`Eine Kerbe: ${t.name}.`;
+    case 'notch': return tr`${t.name} bekommt eine Kerbe. Bei der zweiten wird der Preis fällig.`;
     default: return '';
   }
 }

@@ -62,7 +62,7 @@ They are derived from the [concept](hot-seat-concept.md). The rules for HS-2 to 
 | HS-9 | After each round the LLM can add a place, a person, a meaning, the next scene or an answer to something a player has claimed about the world, the last at a price. | owner for the change of the world, agent for the way | an accepted proposal is stored and met again in a later round, a refused one changes nothing, and tests show that a proposal which revives the dead or favours a player is refused |
 | HS-10 | The ending says whether the community survives and which players reach their goals. If the community breaks, nobody has won. | agent | every ending states both, and in a broken community no player counts as a winner |
 | HS-11 | The browser reaches the LLM without a key in the client. The server on the same computer starts the harness of the person who plays. | agent | no file or answer the browser receives contains a key |
-| HS-12 | A game in the browser begins with the players' own words about a world. Claude builds from them the place, its peoples, laws in force from the first day, beliefs, people, what is scarce and the scenes, and further words change it. The scenes are written anew when more than beliefs or the opening scene has changed. | owner | a sentence becomes a playable world before the eyes of the players, everything they said is found in it or its absence is named, a change leaves the rest as it was, and a game in it reaches its ending |
+| HS-12 | A game in the browser begins with the players' own words about a world. The LLM builds from them the place, its peoples, laws in force from the first day, beliefs, people, what is scarce and the scenes, and further words change it. The scenes are written anew when more than beliefs or the opening scene has changed. | owner | a sentence becomes a playable world before the eyes of the players, everything they said is found in it or its absence is named, a change leaves the rest as it was, and a game in it reaches its ending |
 | HS-13 | A world the players made has drawings of its own. | agent, from the owner's demand that everything is created | the place and the people of an invented world are recognisable in its drawings, and play never waits for them |
 
 ### Open requirements
@@ -89,7 +89,7 @@ What the game does stands in the [rulebook](../realm/rules.md). These requiremen
 | No | Requirement | Decided by | Accepted when |
 |---|---|---|---|
 | RB-1 | Anything may be tried, in a world of any size. | owner | the players find a deed outside every list weighed fittingly, and a war, a marriage and a miracle are played with the same rules |
-| RB-2 | The rulebook is explicit and the same for player and LLM. | owner | one text is read by both, and every outcome can be derived from it |
+| RB-2 | The rulebook is explicit and the same for player and LLM. | owner | one text is read by both, or its translation by a player of another language, and every outcome can be derived from it |
 | RB-3 | Before a roll the player knows what helps, hinders, is gained and is at stake, and may object. | owner for visible consequences, agent for the objection | no consequence follows that was not shown before the roll or stated in the rulebook |
 | RB-4 | A ten-sided die decides what is open. Until the map the player rolled and could enter their own number. With up to three orders a round the program rolls them in turn, and the page shows each number. | owner for dice, agent for the change | every number can be read before the outcome |
 | RB-5 | Everything that helps has a price. | agent | the second notch makes it due, and another price of the same weight counts |
@@ -143,9 +143,7 @@ Context. The browser game first asked where to play and offered three ready worl
 
 Decision of the owner. All universes, worlds, peoples, ethnic groups, cultures, rules and rules of the game are created by the user and built by AI agents inside the harness.
 
-First attempt. One sentence went to Claude, and after half a minute a finished world stood there. The owner could not read it while it appeared and asked for a better way to make a world ([judgement](design.md#operator-feedback)).
-
-Solution of the agent. A world is thought up in a talk. Claude adds one piece, asks one question about the world and offers three different answers, and people choose, write their own or leave it to Claude. What is settled stands on a leaf beside the talk and can be changed there. Whenever the player says so, the world is built from the whole talk. After three questions the game offers to build it. The finished world is one page, on which the player chooses an aim and thereby begins. A large world is played in the circle that decides in it, such as a council, because the rules count a small community. Ready worlds stay as examples. The [concept](hot-seat-concept.md#what-players-invent-and-what-the-game-does-with-it) lists for each kind of invention what the game does with it and where it falls short.
+Solution of the agent. A world is thought up in a talk. The LLM adds one piece, asks one question about the world and offers three different answers, and people choose, write their own or leave it to the LLM. What is settled stands on a leaf beside the talk and can be changed there. Whenever the player says so, the world is built from the whole talk. After three questions the game offers to build it. In `realm/` the finished world is one page, on which the player chooses an aim and thereby begins. A large world is played in the circle that decides in it, such as a council, because the rules count a small community. Ready worlds stay as examples. The [concept](hot-seat-concept.md#what-players-invent-and-what-the-game-does-with-it) lists for each kind of invention what the game does with it and where it falls short.
 
 Limits. A law is tied to one of seven occasions, such as somebody having done something, and does not know what exactly was done. „Wer lügt, verliert seinen Namen“ therefore demands a punishment whenever somebody has done something, does not notice a lie told by a player, and the loss of the name is only told. A deed can also count against a law whose wording it fulfils, and a law can weigh on a scene its wording does not concern, as a [game in an invented circus](play-evidence.md#games-in-invented-worlds) showed. The owner spoke of AI agents. What builds a world are separate calls of the owner's Claude Code without tools, one for the world and others for its goals, scenes and drawings.
 
@@ -157,7 +155,7 @@ Decision. The agent built a second version with a rulebook of twelve short secti
 
 Reason. A judgement about an invented rule needs its wording, which a fixed list cannot have. Fairness then rests on the player seeing the judgement before the roll and on a program that forgets nothing.
 
-Effect. S2, S3 and part of S4 do not hold in `realm/`. There is no fixed number of rounds, the LLM judges a deed instead of naming moves, and people may promise and demand by themselves. Which version stays is for the owner to decide after playing. Until then both use `shared/`, and neither depends on the other.
+Effect. S2, S3 and part of S4 do not hold in `realm/`. There is no fixed number of rounds, the LLM judges a deed instead of naming moves, and people may promise and demand by themselves. `realm/` is the version developed further. Whether `play/` and `game/` are removed is for the owner to decide after playing. Until then both use `shared/`, and neither depends on the other.
 
 ### S11 The game is played on a map
 

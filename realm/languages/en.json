@@ -84,7 +84,6 @@
   "Ein Zeichen": "A sign",
   "Du erfährst etwas, das du noch nicht weißt.": "You learn something you do not know yet.",
   "Du erfährst etwas: {0}. {1}": "You learn something: {0}. {1}",
-  "Eine Kerbe: {0}.": "A notch: {0}.",
   "Karte": "Map",
   "Spiel": "Game",
   "Fremde Mächte": "Foreign powers",
@@ -448,7 +447,6 @@
   "Mächte, Regeln und Orte": "Powers, laws and places",
   "Drei Ziele zur Wahl": "Three aims to choose from",
   "Deine Welt entsteht": "Your world is coming into being",
-  "Das dauert ein paar Minuten. Du musst nichts tun und kannst schon lesen, was dasteht.": "This takes a few minutes. There is nothing you have to do, and you can already read what is there.",
   "Du bist {0}": "You are {0}",
   "Wer spielt? Wählt {0} Leute.": "Who is playing? Choose {0} people.",
   "Wähl ein Ziel, und das Spiel beginnt.": "Choose an aim, and the game begins.",
@@ -525,6 +523,18 @@
   "Drei Fragen sind beantwortet. Das genügt für eine Welt.": "Three questions are answered. That is enough for a world.",
   "Die Spielleitung macht daraus Menschen, Gegner, Regeln und eine Karte.": "The game master turns it into people, opponents, laws and a map.",
   "Noch offen, wird sonst erfunden": "Still open, or else invented",
-  "Bei {0} geschieht beides, oder du verzichtest auf beides.": "With {0} both happen, or you do without both."
+  "Bei {0} geschieht beides, oder du verzichtest auf beides.": "With {0} both happen, or you do without both.",
+  "{0} bekommt eine Kerbe. Bei der zweiten wird der Preis fällig.": "{0} gets a notch. At the second one the price is due.",
+  "Das dauert eine halbe Minute bis ein paar Minuten. Du musst nichts tun und kannst schon lesen, was dasteht.": "This takes between half a minute and a few minutes. You need not do anything and can already read what is there.",
+  "weitergeben": "pass it on",
+  "Soll das Spiel hier enden?": "Should the game end here?",
+  "Danach geht es nicht mehr weiter. Die Welt bleibt, und du kannst in ihr ein neues Spiel beginnen.": "After that it cannot go on. The world stays, and you can begin a new game in it.",
+  "das Spiel beenden": "end the game",
+  "weiterspielen": "go on playing",
+  "Das hat nicht geklappt.": "That did not work.",
+  "Dein Spiel ist gespeichert. Versuch es noch einmal.": "Your game is saved. Please try again.",
+  "Fragen und Reden kosten nichts.": "Asking and talking cost nothing.",
+  "Ein Befehl fehlt noch. Schreib, was geschehen soll.": "You have not given an order yet. Write what should happen.",
+  "versuchen": "try"
  }
 }

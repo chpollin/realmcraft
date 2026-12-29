@@ -4,11 +4,12 @@
 import { below, seedRng } from '../../shared/rng.js';
 import { AIM, KINDS, NOTCHES, PLAN, STORE, alive, applyOps, asSeen, banner, countSigns, hold, holds, hurts, idFor, isPlace, isPower, line, listOf, readOps, readThing, sayOp, seenBy, signsOf } from './things.js';
 import { addPlace, farther, isUnit, lead, neighbours, openRumours, ours, places, readRumour, rumoured, settleIn, stationOf, unitsAt } from './map.js';
+import { bandOf } from '../public/js/bands.js';
 import { language, tr } from '../../shared/public/js/say.js';
 
 export const RULES = 4;
 export const ORDERS = 3, STAKE = 2, HOLD = 3; // a chapter is won in its third round at the earliest
-const EASIEST = 3, HARDEST = 9, COUNTED = 3, MOST = 4, NEAR = 2, FAR = 4, HABIT = 3;
+const EASIEST = 3, HARDEST = 9, COUNTED = 3, MOST = 4, HABIT = 3;
 const HELD = 4, GUARD = 2, GRASP = 6, SUREST = 9, MANY = 44, WHOLE = 600; // a truth is told in full
 const clone = structuredClone;
 
@@ -214,8 +215,6 @@ export function stake(s, unit, n) {
   v.stake = Math.min(STAKE, free, Math.max(0, Math.round(Number(n)) || 0));
   return weigh(v);
 }
-
-export const bandOf = (roll, need) => (roll === 1 ? 'eins' : roll === 10 || roll >= need + FAR ? 'glanz' : roll >= need ? 'gelungen' : roll >= need - NEAR ? 'knapp' : 'misslungen');
 
 /** Rolls for a judgement. own: the number of a real die on the table. */
 export function roll(s, order, own) {

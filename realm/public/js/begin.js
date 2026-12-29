@@ -7,7 +7,7 @@ import { show } from './picture.js';
 import { converse, forget, kept } from './invent.js';
 import { asks } from './lines.js';
 import { icon } from './icon.js';
-import { SORTS, entry, legend } from './leaf.js';
+import { SORTS, book, entry, legend } from './leaf.js';
 import { token } from './tokens.js';
 import { language, tr } from './say.js';
 import { wear } from './look.js';
@@ -45,7 +45,6 @@ export async function choose() {
       if (!said.talk) { notice = said.failed ?? ''; draft = said.said ?? ''; break; }
       a = { turns: said.turns };
       from = await build({ ask: { words: said.turns[0].said, talk: said.talk }, title: said.talk.notes.name });
-      if (from.view) forget();
       if (from.back) break;
     }
     if (!from || from.failed || from.back) continue;
@@ -130,18 +129,7 @@ const PARTS = [['people', tr`Leute`], ['powers', tr`Mächte`], ['rest', tr`Regel
 const inPart = (part, t) => (part === 'people' ? t.kind === 'mensch' : part === 'powers' ? Boolean(t.plan) : t.kind !== 'mensch' && !t.plan);
 
 /** Everything in a world, for those who want to read more before they begin. */
-function leaf(w, part, at = '') {
-  const box = document.getElementById('book'), turn = (key) => {
-    box.replaceChildren(el('nav.tabs', PARTS.map(([k, name]) => el(k === key ? 'button.quiet.here' : 'button.quiet', { type: 'button', 'aria-current': k === key ? 'true' : undefined, onclick: () => turn(k) }, name)), el('button.quiet.close', { type: 'button', onclick: () => box.close() }, tr`schließen`)),
-      el('div.page', legend(), el('ul.entries', { role: 'list' }, w.things.filter((t) => inPart(key, t)).sort((a, b) => SORTS.indexOf(a.kind) - SORTS.indexOf(b.kind)).map((t) => entry(t, { you: w.you })))));
-    box.scrollTop = 0;
-  };
-  turn(part);
-  box.onclose = () => document.querySelector('#line textarea')?.focus();
-  box.onclick = (e) => { if (e.target === box) box.close(); };
-  box.showModal();
-  if (at) { const row = document.getElementById(`thing-${at}`); row?.scrollIntoView({ block: 'center' }); row?.classList.add('found'); }
-}
+const leaf = (w, part, at = '') => book(Object.fromEntries(PARTS.map(([k, name]) => [k, [name, () => [legend(), el('ul.entries', { role: 'list' }, w.things.filter((t) => inPart(k, t)).sort((a, b) => SORTS.indexOf(a.kind) - SORTS.indexOf(b.kind)).map((t) => entry(t, { you: w.you })))]]])), part, { at });
 
 /** The aims were written for one person. For several only those are left that still make sense. */
 const aimsFor = (w, count, people) => (count === 1 ? w.aims : language().tag === 'en' ? w.aims.map((x) => x.replace(/^I want/, 'We want')).filter((x) => /^We\b/.test(x) && !/\b(?:I|me|my|mine|myself)\b/.test(x)) : language().tag !== 'de' ? [] : w.aims.map((x) => x.replace(/^Ich will/, 'Wir wollen')).filter((x) => /^Wir/.test(x) && !/\b(?:ich|mich|mir|mein\w*)\b/i.test(x) && !people.some((id) => x.includes(w.things.find((t) => t.id === id).name.split(' ')[0]))));
@@ -169,7 +157,7 @@ async function build({ ask, id, title = '' }) {
   const progress = () => {
     const w = now.world, n = (k) => w.things.filter((t) => inPart(k, t)).length, parts = [[tr`Der Ort`, w.about, 0], [tr`Was gerade geschieht`, w.stakes, 0], [tr`Leute`, n('people'), n('people')], [tr`Mächte, Regeln und Orte`, n('powers') + n('rest'), n('powers') + n('rest')], [tr`Drei Ziele zur Wahl`, 0, 0]];
     // A part is finished when the next one has begun.
-    stage.strip(making(tr`Deine Welt entsteht`, tr`Das dauert ein paar Minuten. Du musst nichts tun und kannst schon lesen, was dasteht.`, parts.map(([name, , many], i) => [name, parts.slice(i + 1).some(([, begun]) => begun), many])));
+    stage.strip(making(tr`Deine Welt entsteht`, tr`Das dauert eine halbe Minute bis ein paar Minuten. Du musst nichts tun und kannst schon lesen, was dasteht.`, parts.map(([name, , many], i) => [name, parts.slice(i + 1).some(([, begun]) => begun), many])));
   };
   /** Below those who live here, for whoever wants to know more. */
   const cast = () => {
@@ -187,19 +175,24 @@ async function build({ ask, id, title = '' }) {
   } catch (e) { return { failed: e.message }; }
   if (now.state === 'failed') return { failed: now.error };
   id = now.world.id; key = '';
+  // The talk has become a world, which lies among the others from now on.
+  if (ask?.talk) forget();
   const paint = () => { backdrop(id, now.world, now.world.drawn.includes('world') ? 0 : .15); cast(); };
   paint();
   // Drawings are made while people read, and they appear as they are done.
   (async () => { for (let i = 0; !stop && i < 90; i++) { await new Promise((r) => { setTimeout(r, 2500); }); const n = now.world.drawn.length; const got = await api.get('made', { id }).catch(() => null); if (!stop && got && got.world.drawn.length !== n) { now = got; paint(); } } })();
   try {
-    let notice = '', draft = '';
+    let notice = '', draft = '', at = '';
     for (;;) {
       stage.notice(notice); notice = '';
       const w = now.world, aims = aimsFor(w, count, people), persons = w.things.filter((t) => t.kind === 'mensch'), you = persons.find((t) => t.id === w.you);
-      stage.strip(el('div.table', el('span', tr`Es spielt `), stage.choice('count', tr`Wie viele spielen`, [[1, tr`eine Person`], [2, tr`zwei`], [3, tr`drei`], [4, tr`vier`]], count, (k) => { count = k; stage.reply({ count: k }); })),
-        el('section.you', el('h2', count === 1 ? tr`Du bist ${you.name}` : tr`Wer spielt? Wählt ${count} Leute.`), count === 1 ? el('p', you.text) : el('div.people', persons.map((p) => el('label.pick', el('input', { type: 'checkbox', value: p.id, checked: people.includes(p.id), onchange: (e) => { people = people.filter((x) => x !== p.id); if (e.target.checked) people = [...people.slice(0, count - 1), p.id]; stage.reply({ chosen: true }); } }), el('span.box', { 'aria-hidden': 'true' }), el('span', p.name))))),
-        asks(count === 1 ? tr`Was willst du hier erreichen?` : tr`Was wollt ihr gemeinsam erreichen?`, aims.map((x) => ({ text: x, value: { text: x } })), stage.reply, '', aims.length ? tr`Wähl ein Ziel, und das Spiel beginnt.` : tr`Schreibt unten ein Ziel, und das Spiel beginnt.`));
-      const a = await stage.ask({ draft, hint: aims.length ? tr`Oder schreib dein eigenes Ziel` : tr`Ein Satz, so kühn ihr wollt`, label: tr`Was willst du erreichen?` });
+      stage.strip(el('div.table', el('span', tr`Es spielt `), stage.choice('count', tr`Wie viele spielen`, [[1, tr`eine Person`], [2, tr`zwei`], [3, tr`drei`], [4, tr`vier`]], count, (k) => { count = k; at = document.querySelector('.table :focus-visible') ? '.table :checked' : ''; stage.reply({ count: k }); })),
+        el('section.you', el('h2', count === 1 ? tr`Du bist ${you.name}` : tr`Wer spielt? Wählt ${count} Leute.`), count === 1 ? el('p', you.text) : el('div.people', persons.map((p) => el('label.pick', el('input', { type: 'checkbox', value: p.id, checked: people.includes(p.id), onchange: (e) => { at = e.target.matches(':focus-visible') ? `.people input[value="${p.id}"]` : ''; people = people.filter((x) => x !== p.id); if (e.target.checked) people = [...people.slice(0, count - 1), p.id]; stage.reply({ chosen: true }); } }), el('span.box', { 'aria-hidden': 'true' }), el('span', p.name))))),
+        asks(count === 1 ? tr`Was willst du hier erreichen?` : tr`Was wollt ihr gemeinsam erreichen?`, aims.map((x) => ({ text: x, value: { text: x } })), stage.reply, aims.length ? tr`Wähl ein Ziel, und das Spiel beginnt.` : tr`Schreibt unten ein Ziel, und das Spiel beginnt.`));
+      const said = stage.ask({ draft, hint: aims.length ? tr`Oder schreib dein eigenes Ziel` : tr`Ein Satz, so kühn ihr wollt`, label: tr`Was willst du erreichen?` });
+      // Whoever chooses with the keyboard stays where they are.
+      if (at) document.querySelector(at)?.focus();
+      const a = await said;
       draft = '';
       if (a.back) return { back: true };
       if (a.chosen || a.count) { people = people.slice(0, count); draft = stage.typed(); continue; }

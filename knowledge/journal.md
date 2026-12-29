@@ -22,53 +22,51 @@ related: [project, specification, testing]
 
 ## Open
 
-The game is played on its map since 29 December 2026. The next step is the owner's own play on it, with the interface rebuilt on the same day. The agent decided that players can wound and not kill each other, that the scene `g_pot` with cannibalism stays out of „Die Glocke unter der Erde“, and that `play/` and `game/` stay until the owner has played. The owner can overturn each of these.
+The next step is the owner's own play on the map of `realm/` (`npm run realm`, then `http://127.0.0.1:4322/`). No person has played a chapter there, and no two people have played at one table. The questions to ask then stand in [testing.md](testing.md#the-open-rulebook). The owner has judged neither the new first page of the game nor the rebuilt interface.
 
-The owner has judged neither the new first page of the game nor the rebuilt interface.
+The owner can overturn three decisions of the agent, namely that players can wound and not kill each other, that the scene `g_pot` with cannibalism (`game/worlds/glocke.json` at commit `d7ec031`) stays out of „Die Glocke unter der Erde“, and that `play/` and `game/` stay until the owner has played. Nothing was found on cannibalism for Hesse. One more decision about older history is kept outside this repository.
 
-Also waiting is a draft to look at, in which the world is a small drawn planet that can be turned, an idea of the owner. The land of the players faces the viewer at the beginning, and rumours and foreign powers lie towards the horizon. While a round is played the planet turns to each event, and a sign at its edge names what happens behind it. A world under the ground is the same planet with its lid taken off. Neighbours and rules stay as they are.
+The owner has also not judged four departures from earlier wishes, namely one LLM for all people instead of agents in every turn, no dice in the player's hand, no reading aloud, and, beyond the example sentences of the first three rounds, no offered ways when a player is stuck.
 
-To start again: `npm run realm` serves the game at `http://127.0.0.1:4322/`, `npm run play` the first version at `http://127.0.0.1:4321/`, and `node snapshots/concept-map-2026-12-28/serve.mjs` the draft of the map at `http://127.0.0.1:4338/`. The draft in the repository holds the dome on Mars only. The one with the owner's own world was a temporary copy and is not kept here, because that game is private.
+Not begun:
 
-The version developed further is the game after the open rulebook in `realm/`. It starts with `npm run realm`. The owner has agreed to it as a second version and has played it only as a trial, so nothing said about it so far is an acceptance. What they judge first is whether the map is the view they wanted, whether orders are weighed fairly, whether the price of things makes play tense, and whether worlds look different enough. Their play decides which version stays. If it is this one, `play/` can be removed whole. `game/` then remains only for the game in conversation.
-
+- The world as a small drawn planet that can be turned ([idea of the owner](design.md#an-open-idea-for-the-map)).
 - Before `play/` and `game/` leave the repository, the description of `talk` and of the drawings in `play/README.md`, which `realm/` uses too, [S4, S7 and S9](specification.md), the owner's decisions in [hot-seat-concept.md](hot-seat-concept.md), the rules for new content in [game-rules.md](game-rules.md) and the tests of the server that only `tests/play/` has must move.
-
-Decisions of the owner that are not about play:
-
-- One decision about older history is open. It is kept outside this repository.
-- The text of the scene `g_pot` is in `game/worlds/glocke.json` at commit `d7ec031`. Nothing was found on cannibalism for Hesse.
-- The owner has not judged four departures from earlier wishes, namely one LLM for all people instead of agents in every turn, no dice in the player's hand (in `realm/` the program rolls since the map), no reading aloud, and no offered ways when a player is stuck.
 
 Known in the open rulebook:
 
-- May Claude know all secrets while it leads the game, those between players included? It does at present, and only its prompt keeps it silent.
-- Whether Claude weighs the same deed alike twice was never measured ([testing.md](testing.md#the-open-rulebook)).
-- The sounds of a place follow single words of the scene, so a mere comparison can mislead them. They were measured and not judged by ear.
+- May the LLM know all secrets while it leads the game, those between players included? It does at present ([architecture.md](architecture.md#the-game-after-the-open-rulebook)), and only its prompt keeps it silent.
+- The rulebook says that a power knows only what the power can know. Its call also receives the whole last telling, which everybody heard. Whether that is too much is for play to show.
 - Whoever plays on as somebody else after a death inherits the aim of the dead in its old words, „meinen Vater“ included. The aim can be set anew by hand, and nothing suggests it.
-- An answer to an order takes about five to fifteen seconds.
-- No person has played a chapter on the map, and no two people have played at one table. Agents have done both.
-- The first page exceeds the density check of the house rules in text styles and frames ([design.md](design.md#the-map-of-realm)).
+- The LLM tells the same demand in several scenes in a row, although its prompt forbids it, and sometimes tells of the players' own people at another place than the map shows. Both were seen with Claude.
+- The sounds of a place follow single words of the scene, so a mere comparison can mislead them. They were measured and not judged by ear.
 - What a player sees when a provider refuses a violent deed, and how much of an account a round uses, were never looked at.
-- Claude tells the same demand in several scenes in a row, although its prompt forbids it.
-- Claude sometimes tells of the players' own people at another place than the map shows.
 
 Known in `game/` and `play/`:
 
-- Invented laws are judged past their own wording ([S9](specification.md#s9-worlds-come-from-the-players)). How often this happens is not measured.
-- What an invented law does to a person can be forgotten in a scene, because the scenes of a world are written before the game. The clown who had lost his voice made a loud demand in the trial. Talks and tellings now receive everything told before. Whether this helps has not been tried in a game.
+- An invented law is judged past its own wording ([S9](specification.md#s9-worlds-come-from-the-players)), and what it does to a person can be forgotten in a scene, because the scenes of a world are written before the game.
 - An invented place can be drawn with the wrong surroundings. Ships on runners in the sand stood in water, beside a steamer.
 - The telling can claim a rule nobody computes, such as „Heute zählt jede Tat doppelt“, or name grain in a world that has none.
+- With simulated players most communities break within ten rounds, in invented worlds somewhat more often than in the ready ones.
 - The doubtful details in [historical-setting.md](historical-setting.md#doubtful-details-in-the-world) are not corrected in the world.
 
 Not tried:
 
-- A complete game by people, taking over somebody after a death, and more than three rounds in the browser with Claude.
-- Whether ten rounds are too hard. With simulated players most communities break, in invented worlds somewhat more often than in „Die Mitschrift“ and „Die zweite Luft“.
 - A whole chapter led by Codex, and any LLM on the own computer.
-- The start prompt from the published website on a computer that is not the owner's, languages written from right to left, and the first page read by somebody who does not know the game.
+- The start prompt from the published website on a computer that is not the owner's, languages written from right to left, and the first page read by a person who does not know the game.
 
 ## Entries
+
+### 2026-12-29 Tested with a real LLM, reviewed and simplified
+
+- Trigger: the owner asked to test, curate, distill and refactor.
+- Kinds of curation: against the project, by two agents with a fresh context, one for the code of `realm/` and `shared/` and one for this folder. The main agent checked their findings in the code. Nothing was grounded against outside sources.
+- Found in play with real Claude: with the changed prompts two worlds were each written in about half a minute and in plain sentences. One person played two rounds in German and two players several rounds in English, with secret moments and hand-over, without an error of the page. After a mere question the page did not say that an order was still missing, and reports on the map slid under the panels.
+- Found in the review: Escape at the question how much time passes ended a game for good. A double click could carry out a round without orders or skip a step. With several players a report could get the words of another deed. Words were lost when the LLM failed. A card that has to be answered could be closed with two Escapes.
+- Corrected: these points, and the same class of fault where it stood elsewhere. A report now carries `of`, whose it is. Ending a game asks once more.
+- Simplified: a private moment ends with `run` and the command `pass` is gone. The bands of the die stand in one file for rules and page (`realm/public/js/bands.js`), and the book with its tabs, the lock of a game and the sharing of a running call have one form each. Unused parameters, fields and styles are removed.
+- Distilled: the section Open holds only what is open, and the entries on `play/` and `game/` up to 28 December are condensed. The contract names the modules of the page and the calls of the LLM.
+- Evidence: all test groups pass. Ten trials in the browser cover the faults that no test with fixed answers can show, and the way from the first page into the second round was seen at 1280 by 800 and 360 by 740 pixels.
 
 ### 2026-12-29 An interface that says what to do
 
@@ -187,105 +185,33 @@ Not tried:
 - Changed: the missing points stand in [lessons.md](lessons.md), [play-evidence.md](play-evidence.md), [design.md](design.md), [testing.md](testing.md) and [project.md](project.md). The [playtests](../snapshots/playtests-earlier-game.md) are kept whole for the owner's words.
 - Evidence: the website was assembled the way the workflow does it and opened in a browser without a failed request, and all remaining tests pass. The whole repository with all branches and the saves outside version control were backed up on the owner's computer before.
 
-### 2026-12-28 A world is thought up in a talk
+### 2026-12-28 Players make their own worlds, in a talk
 
-- Trigger: the owner's first attempt to make a world. It appeared too fast to be read, one sentence decided everything, and they asked for a better mechanism, a better page and an open session of Claude Code.
-- Found: the title broke inside a word and ran off the page, and the drawing of a finished world was the palest of all because a value was read the wrong way round. One open session and a process that waits ready were compared with four turns each. The first word came after about two seconds in the session and after half a second to two and a half seconds with the process, apart from the first call, which was slower for both.
-- Decided: a talk before the building ([S9](specification.md#s9-worlds-come-from-the-players)), and no session that stays open ([architecture](architecture.md)). Calls receive all earlier tellings instead.
+- Trigger: the owner opened the first browser version and could not choose a world, because in this game every world, people and rule is made by the players. Their first attempt to make one appeared too fast to be read, and one sentence decided everything.
+- Found: Claude makes a playable world from one sentence in about half a minute. Two worlds starved at once, because a law and the world both took stores. One faulty law cost a world all its laws without a word to the player. An open session answered no sooner than a process that waits ready.
+- Decided: own words come first, ready worlds are examples, and what the rules cannot compute is a belief and is called so ([S9](specification.md#s9-worlds-come-from-the-players)). A talk comes before the building. No session stays open, and calls receive the earlier tellings instead ([architecture](architecture.md#the-first-browser-version)). A punishment tied to a condition is asked about instead of being taken for a mere idea.
 - Rejected: building the world bit by bit in the rules' own form, since every turn would take as long as the whole.
-- Changed: `play/public/js/invent.js`, `play/prompts/talk.md`, `play/worlds.mjs`, `play/server.mjs`, `play/table.mjs`, the first page and its styles.
-- Evidence: two talks with Claude in a browser, about war with a people in the fog and about ships in a desert. A turn took four to six seconds, and both became worlds. `tests/play/worlds.test.js` covers the talk without Claude. The owner has not tried it yet.
+- Evidence: `tests/play/worlds.test.js`, `tests/game/worlds.test.js`, the [village of the dead](../snapshots/playtest-own-world-2026-12-28.md) and the [circus](../snapshots/playtest-own-world-circus-2026-12-28.md).
 
-### 2026-12-28 Redundancy removed from the knowledge
+### 2026-12-28 The first browser version for several players
 
-- Trigger: the owner asked what is overengineered and redundant and to act on it.
-- Found: the course of a round stood in the concept, the specification, the rules and the README of the browser game. The code of the new game repeats almost nothing. The earlier game makes up most of the repository, and the new one uses none of it.
-- Decided: the concept keeps decisions, inventions and open questions. Course and rules have one place each. Two requirements and the user stories nobody had asked for are withdrawn, and the view planned beside the conversation is given up.
-- Changed: [hot-seat-concept.md](hot-seat-concept.md), [specification.md](specification.md), [design.md](design.md), the open points of this journal. The longer wording is in the history of the repository.
-- Evidence: each removed passage was compared with the place that remains.
+- Trigger: the owner wanted a role-playing game in the browser that several people play at one computer, and then to start a new game, really play it and learn from it.
+- Found: in a game of three rounds the best moments came from people who wanted something of their own. It failed where the rules had no answer to an obvious sentence, among them killing somebody from outside, exchanging shelter for knowledge and confessing one's own secret. The round as first proposed would have exposed secrets, above all with two players.
+- Decided: a missing answer to an obvious sentence is a fault of the rules and not of the player. Each player has one secret deed a round, traces always include somebody nobody plays while one is left, an attempt on a player's life wounds first, and a deed has up to four moves. These are proposals of the agent.
+- Given up: two requirements and the user stories nobody had asked for, and the view planned beside the conversation.
+- Evidence: `npm run test:game` and `npm run test:play`. The trial games are not kept, because they were played by an agent and the tests hold what was corrected.
 
-### 2026-12-28 Knowledge curated after the turn to invented worlds
+### 2026-12-28 Violence and a historical world
 
-- Trigger: the owner asked to curate and distil.
-- Kinds of curation: against the project by the main agent, and a review by an agent with a fresh context. Nothing was grounded against outside sources.
-- Found: no document named the invention of worlds as a principle, and the browser game was still called the next version. The balance of invented worlds over ten rounds stood as measured and had been measured over six only. The review found that one faulty law cost a world all its laws without a word to the player, that beliefs were lost when a game in conversation was resumed, that a law knows only the kind of occasion, that „alle Spielregeln“ had no requirement, and that the agent's own principle limits the owner's wish without this being said.
-- Corrected: these points in the code and the documents. The missing measurement was made up for.
-- Changed: a table of what players can invent in [hot-seat-concept.md](hot-seat-concept.md), S9 and OR-12 to OR-15 in [specification.md](specification.md), questions about the invented world in [testing.md](testing.md), a record of a game in an invented world under `snapshots/`, the beginning of the guide.
-- Corrected after a game in the circus: a punishment tied to a condition is asked about instead of being taken for a mere idea, and the answer to a question keeps the sentence it answers, so that the ending can quote it.
-- Evidence: `tests/play/worlds.test.js`, `tests/play/play.test.js`, `tests/game/worlds.test.js` and the [record](../snapshots/playtest-own-world-circus-2026-12-28.md) of the circus. The changed translation was tried with Claude on four sentences. The report of the review is not kept.
-
-### 2026-12-28 Players make their own worlds
-
-- Trigger: the owner opened the browser game, was asked where to play and could not choose, because in this game every world, people and rule is made by the players.
-- Found: Claude makes a playable world from one spoken sentence in about half a minute, and its first sentences stand on the page after about ten seconds. The worlds tried were a walking tortoise, a house in Graz in a heat wave, a convent of beekeepers on a glacier, a village of the dead and a circus on a train in 1919 that must not stop. The laws, scenes and names grew from what had been said. Goals failed at first because of a wrong form, and two worlds starved at once because a law and the world both took stores.
-- Decided by the agent on the owner's statement: own words come first, ready worlds are examples. What the rules cannot compute is a belief and is called so ([S9](specification.md#s9-worlds-come-from-the-players)).
-- Changed: `play/worlds.mjs`, `play/artist.mjs`, `play/draw.mjs`, the drawings of invented worlds, the first page, laws, peoples and beliefs in `game/core/`.
-- Evidence: `tests/play/worlds.test.js`, `tests/play/drawing.test.js`, `tests/game/worlds.test.js`.
-
-### 2026-12-28 The browser game built and played to its end
-
-- Trigger: the owner wanted to start a completely new game, really play it and learn from it how the game becomes excellent.
-- Found: one game of three rounds with three people, played by an agent with Claude as LLM. The best moments came from people who wanted something of their own. A rider demanded a price for what he knew, one player tried twice to kill him, another guarded him, and the traces fitted three people. The game failed where the rules had no answer to an obvious sentence, among them killing somebody from outside, exchanging shelter for knowledge, fetching what one had hidden and confessing one's own secret. Two faults hid consequences. The page did not warn that two would starve, and six sacks brought in on a cart never reached the stores.
-- Decided: a missing answer to an obvious sentence is treated as a fault of the rules and not of the player. The number of moves per deed is four.
-- Corrected: these gaps in the rules, the wording of views the LLM had read the wrong way round, and the order of the rows.
-- Changed: `play/`, `tests/play/`, `game/core/`, `game/worlds/`, and the documents that called the browser unbuilt.
-- Evidence: `npm test`. The trial games are not kept, because they were played by an agent and the tests hold what was corrected.
-
-### 2026-12-28 Rules for several players and the page in play
-
-- Trigger: the direction chosen on the same day, the third trial game, and the owner's questions about sequences, start, resources, conversation and another setting.
-- Found: the review of the documents had named claims the code did not support, among them that beating and torture can be secret and that the omen precedes every attack.
-- Decided: one secret deed per player and round, traces that always include somebody nobody plays while one is left, an attempt on a player's life wounds first. These are proposals of the agent.
-- Corrected: the findings of the third trial game in the rules, and [game-rules.md](game-rules.md), [architecture.md](architecture.md) and [testing.md](testing.md).
-- Changed: `game/core/` divided into parts, new `seats.js`, `night.js` and `goals.js`, pictures of one round and of the ship world.
-- Evidence: `npm run test:game`. The answers of one-player games before and after the division were compared by the agent that made it and were identical.
-
-### 2026-12-28 Knowledge curated in three kinds, drawing style begun
-
-- Trigger: the owner called for curation, then asked for concept pictures and set the direction of the style in three messages.
-- Found: comparison with the project by the main agent, a review with a fresh context, a harvest of the documents of the earlier game and a check of the historical setting against sources, each by a separate agent. The review found that the round as proposed would expose secrets, above all with two players.
-- Corrected: [historical-setting.md](historical-setting.md), [lessons.md](lessons.md), [hot-seat-concept.md](hot-seat-concept.md), [design.md](design.md), [project.md](project.md), [llm-game-research.md](llm-game-research.md).
-- Changed: concept pictures in the drawing style with the program that draws them.
-- Evidence: the reports of the agents are not kept. Sources stand in the documents.
-
-### 2026-12-28 Violence, a historical world and a new direction
-
-- Trigger: the owner asked for a game that is valuable and not tame, with a certain brutality and historical realism, and later the same day for a proper role-playing game in the browser that several people can play at one computer.
-- Found: with moralising rules a ruthless player always lost. Three trial games led by an agent with the guide alone showed that violence against named people, the opening scene and customs that turn against the player work strongly, while attacks repeated themselves and captives stayed furniture.
-- Decided: violence works and has a price in the story (S7). Dark customs are possible, as the agent reads the owner's wish for a game that is not tame. This answers a question open since October. The bell announces attacks on the player. Scenes that can return exist in several versions.
-- Changed: `game/`, `tests/game/`, the world `glocke`, [historical-setting.md](historical-setting.md), [hot-seat-concept.md](hot-seat-concept.md), three records under `snapshots/`.
-- Evidence: `npm run test:game`. In one run with all suites at once two tests of the earlier game timed out, and both passed twice on their own.
-
-### 2026-12-28 Knowledge curated and distilled
-
-- Trigger: the owner asked to curate and distil the knowledge base.
-- Kinds of curation: against the project, grounding of the research, and a review by agents with a fresh context.
-- Found: the campaigns of May to July 2026 were missing, although they are the only record of play over many rounds. In them some rules grew from single deeds, and drastic deeds of the players have no counterpart in the new rules. The review found that the draft named the owner as their player without evidence, that it called a first custom before round five impossible although round three suffices, and that secrets are not protected in a world the leading LLM writes itself. Several statements in `lessons.md` and `specification.md` had no support in the earlier documents, among them that the earlier game never had a limit for institutions, that binary scenes were rejected as flat, and that further use of `hochland-1` had been promised.
-- Corrected: these statements, the source of a quotation, and wordings in which the agent's reading stood as the owner's. FR-2 is marked as doubted.
-- Changed: new `play-evidence.md` and `llm-game-research.md`, open requirements in `specification.md`, a protocol for the owner's first game in `testing.md`, the planned view in `design.md`, a record of both playtests under `snapshots/`. The guide names the calm, mysterious tone the owner chose in October. An own world is now checked for bonds, secrets, voices and conditions, and the MCP server delivers the reference that only the command line had.
-- Evidence: the state at commit `f63d517` was read for rules and chronicles of these campaigns. All documents in `previous-game/` that an earlier pass had left out were read in full by an agent, and its main findings were checked at the source.
-
-### 2026-12-28 A complete game from founding to ending
-
-- Trigger: an LLM with only the guide and the commands played all rounds in „Die zweite Luft“, taking both the part of the game master and that of a player.
-- Found: own words returning as consequences, an own idea based on a confided secret, and knowingly breaking a custom to avoid a worse one were the strong moments. A secret that was announced to come out never did. The same scene of someone packing came three times. In the trial it remained open what somebody had done. The ending called the community broken although most people stayed.
-- Decided: a third outcome for communities that survive their order. Confided knowledge can be made public. Circumstances that decide between readings are given in words the player can be told.
-- Corrected: `game/core/`, both worlds, the guide and the messages of the command line.
-- Evidence: `tests/game/rules.test.js`. The player was simulated and saw more than a person would, so the judgement on excitement remains open.
+- Trigger: the owner asked for a game that is valuable and not tame, with a certain brutality and historical realism.
+- Found: with moralising rules a ruthless player always lost. In three trial games violence against named people, the opening scene and customs that turn against the player worked strongly, while attacks repeated themselves and captives stayed furniture.
+- Decided: violence works and has a price in the story (S7). Dark customs are possible, as the agent reads the owner's wish, which answers a question open since October. The bell announces attacks on the player. Scenes that can return exist in several versions.
+- Evidence: `npm run test:game` and the three records of „Die Glocke unter der Erde“ under `snapshots/`, listed in [play-evidence.md](play-evidence.md#sources).
 
 ### 2026-12-28 A new game whose rules grow from deeds
 
 - Trigger: the owner found the state of the game unsatisfying, confirmed the principle that one becomes what one does and that there is no research menu, and asked to rebuild everything and to curate the existing knowledge.
-- Found: the earlier game was well tested as software, while no complete game played by a person was documented. Its practice ledger already contained the seed of the confirmed principle.
-- Decided: a short game in conversation, situations with several open parts, customs that grow from the third deed of a kind, a trial made from the player's own customs. One LLM voices all people. An MCP server and a command line share one set of commands.
+- Found: the earlier game was well tested as software, while no complete game played by a person was documented. Its practice ledger already contained the seed of the confirmed principle. The campaigns of May to July 2026 are the only record of play over many rounds. In the first complete game led by an LLM own words returning as consequences and knowingly breaking a custom were the strong moments, a secret that was announced never came out, and the ending called a community broken although most people stayed.
+- Decided: a short game in conversation, situations with several open parts, customs that grow from the third deed of a kind, a trial made from the player's own customs that can be failed. Circumstances decide between readings and liking only breaks a tie. The forecast includes the end of the round. Used confidences cost trust. A third outcome exists for communities that survive their order. One LLM voices all people, and an MCP server and a command line share one set of commands.
 - Rejected: a river valley as setting, since the owner found it conventional. Separate agents per person, because of their cost and the hints they need. An external narrative engine, since the state of a story lives in the rules anyway.
-- Changed: `game/`, `tests/game/`, `tools/game-balance.mjs`, `.mcp.json`, this folder. The documents of the earlier game moved to `previous-game/`.
-- Evidence: `npm run test:game`, `node tools/game-balance.mjs`.
-
-### 2026-12-28 Review and first played rounds
-
-- Trigger: an independent review of the code and rounds led by an LLM that had only the guide and the commands.
-- Found: after a lost vote the forecast contradicted the result. A failed trial could still end well. Taking, asking and repairing left no trace in the customs. Secrets cost almost nothing when they came out. Demands could be stacked. Some readings could never win. The game master lacked formats and reasons for people's reactions.
-- Decided: circumstances decide between readings and liking only breaks a tie. The forecast includes the end of the round. The trial prefers customs that oppose each other and can be failed. Used confidences cost trust.
-- Corrected: `game/core/`, `game/guide.md`, both worlds. Each finding has a test in `tests/game/rules.test.js`.
-- Evidence: tests on constructed and random games. The balance figures come from simulated players and say nothing about enjoyment.
+- Evidence: `npm run test:game`, `node tools/game-balance.mjs`, whose simulated players say nothing about enjoyment, and the [first playtests](../snapshots/new-game-playtests-2026-12-28.md). The documents of the earlier game were read at commit `f63d517`.

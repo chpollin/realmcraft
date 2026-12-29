@@ -1,6 +1,6 @@
 # The game after the open rulebook
 
-`npm run realm` serves the game at `http://127.0.0.1:4322/`. One to four people play at one screen. They invent a world, say what they want in it and may try anything. They do so in their own language. The rules stand in [rules.md](rules.md) in German and in [languages/en.md](languages/en.md) in English, and they are the same text the players read on the page and the LLM receives in its prompts. A rule is changed there first, then in `core/`. The prompts always contain the German text.
+`npm run realm` serves the game at `http://127.0.0.1:4322/`. One to four people play at one screen. They invent a world, say what they want in it and may try anything. They do so in their own language. The rules stand in [rules.md](rules.md) in German and in [languages/en.md](languages/en.md) in English, and players read them on the page in the language of their game. The prompts always contain the German text. A rule is changed there first, in both languages, then in `core/`.
 
 ## Parts
 
@@ -15,6 +15,33 @@
 | `prompts/` | one system prompt per task. `fake.mjs` answers in tests |
 | `public/` | two pages. `index.html` leads into a game, with a [living world](../knowledge/architecture.md#the-living-world) on its first page, and `game.html` is the game on its map. What both versions share comes from [`shared/`](../shared/) |
 | `server.mjs` | names the commands |
+
+### Modules of the page
+
+| Module | Task |
+|---|---|
+| `main.js`, `begin.js`, `tongue.js` | `index.html`: the start, the way from an idea to a game, the choice of a language |
+| `game.js` | the course of a game, one function for each phase |
+| `panels.js`, `event.js`, `judge.js`, `bands.js` | what stands around the map, the card that has to be answered, the judgement of an order with the die, and how a roll ends |
+| `map.js`, `land.js`, `glyphs.js`, `tokens.js` | the map, its provinces, its small signs, and faces and places out of the drawings |
+| `leaf.js` | the book with the leaf, the deeds, the story and the rulebook |
+| `stage.js`, `invent.js`, `lines.js` in `shared/` | the page before the game with its input line, the talk about a world, and the kinds of lines above it |
+
+### Calls of the LLM
+
+Each has a prompt of the same name. `prompts/ops.md` and `prompts/style.md` are parts of others.
+
+| Call | When | Checked by |
+|---|---|---|
+| `talk` | each turn of the talk | the page (`invent.js`) |
+| `build`, `depth`, `chart` | a world is written, then what is hidden in it, then its map | `core/rules.js`, `core/map.js` |
+| `open`, `signs` | the first scene, and the signs of the aim, also of a new or changed one | `core/rules.js` |
+| `power` | before each round, once for each power | `readPlot` |
+| `hear` | something is said or ordered | `judge`, `claim`, `learn`, `answerDemand` |
+| `parry` | somebody at the table is attacked | `parry` |
+| `tell`, `close`, `years` | after a round, after a chapter, between two chapters | `nextRound`, `nextChapter` |
+| `change`, `place`, `looks` | the style moves, or a place or a face is drawn | `shared/style.mjs`, `shared/public/drawing/geometry/own.js` |
+| `translate` | a language nobody has used | `shared/languages.mjs` |
 
 ## Course
 
@@ -32,7 +59,7 @@ A game that began with earlier rules has another `RULES` number. It is never cha
 Commands marked with * answer line by line in JSON, `{ "part": … }` while the text is written and at the end `{ "view", "done" }` or `{ "error" }`. `talk` streams the text of its answer. The others answer once. A no of the rules is `{ "refused": "sentence" }`, also from a streaming command before its first line. After that it is a line `{ "error" }`, also for a no found only then. What a view holds is defined by `view` and `weighedFor` in `table.mjs`. A drawing is `GET /drawings/<world>/<name>.a.bin`.
 
 ```
-GET  /api/start                    saved games, worlds and languages. Each game and world comes with its style and the drawings it has, for the pictures of the first page. A game with `flat` has no map yet, one with `older` has a map and earlier rules
+GET  /api/start                    saved games, worlds, worlds from play/ that are not taken over yet (`earlier`), languages, and whether an LLM is ready (`llm`). Each game and world comes with its style and the drawings it has, for the pictures of the first page. A game with `flat` has no map yet, one with `older` has a map and earlier rules
 POST /api/talk    { turns, notes } the next piece of a world, as in play/README.md
 POST /api/build   { words, talk? } begins to build a world -> { key }, or { old } for a world from play/
 GET  /api/made    ?key= or ?id=    the world as far as it is written, or a finished one
@@ -42,10 +69,9 @@ GET  /api/view    ?game=&who=      who: what this player alone may see
 POST /api/hear  * { game, words, who?, unit?, to?, about? }   a question, a talk, an invention, an order for unit at to, an objection to the order of about, or an answer to a demand. The words go before unit and to, which can be left over from a talk
 POST /api/stake   { game, unit, n }       adds 0 to 2 of the store to an order
 POST /api/drop    { game, unit, who? }    takes an order back
-POST /api/run     { game, who? }          carries out the orders -> { steps, view }
+POST /api/run     { game, who? }          carries out the orders, none at all in a private moment ends it -> { steps, view }
 POST /api/parry   { game, words }         how the attacked player defends themselves, empty for not at all. Goes on -> { steps, view }
 POST /api/choose  { game, take, who? }    after a near miss: gain and loss together, or neither. Goes on -> { steps, view }
-POST /api/pass    { game, who }           ends a private moment
 POST /api/demand  { game, pays }
 POST /api/tell  * { game }
 POST /api/secret  { game, who, aim }      the aim only this player knows
@@ -65,7 +91,7 @@ The header `x-language` names the language of the page.
 
 - The LLM proposes operations from a short list, and `core/` checks each one. A value in the telling changes nothing.
 - Each step of `steps` is a deed, a near miss (`open`), an unpaid price (`missed`) or the move of a power, with the map as it stands after it, so the page can show one after the other.
-- A power is played by a call of its own that receives its places, its people, what lies next to them and what happened to it. Its order is settled before the players give theirs and is not sent to the page. When the call fails, the program takes the next step of the plan or waits.
+- A power is played by a call of its own that receives its places, its people, what lies next to them and what was told to everybody in the last round. Its order is settled before the players give theirs and is not sent to the page. When the call fails, the program takes the next step of the plan or waits.
 - A place nobody has heard of is sent to the page only as a point without a name. Whether a rumour is false is known after somebody was there.
 - A sign that is a place held, somebody won over, somebody gone or a thing known is counted by the program, whatever was said about the order. The others are reached by an order that names them. The LLM names at most one for each order when it weighs, and signs the program counts can come on top.
 - A sign the program cannot count becomes impossible only when the LLM says so in the telling of a round. The players then name another.

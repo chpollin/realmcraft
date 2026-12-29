@@ -52,8 +52,8 @@ export function card(g, does) {
     body = [face(g, c.id, 'land', again), el('h2', place.name), el('p', sentence(thing(c.id)?.text ?? '')), fact('power', who(place.owner), place.waste ? tr`, verwüstet` : '', place.guard > 0 && place.owner === 'wir' ? tr`. Eine Macht braucht hier ${place.guard} oder mehr` : ''),
       place.yields ? fact('store', tr`bringt jede Runde 1 ${board.store.name}${place.owner === 'wir' ? '' : tr`, sobald er euch gehört`}`) : null, ...both(thing(c.id)), here.length ? fact('people', here.join(', ')) : null, place.heard ? fact('knowing', place.heard.right === false ? tr`Das Gerücht war falsch: „${place.heard.text}“` : tr`Das Gerücht stimmte: „${place.heard.text}“`) : null];
   } else if (unit) {
-    const t = thing(c.id), said = view.talk.filter((x) => x.id === c.id).at(-1);
-    body = [face(g, c.id, 'bust', again), el('h2', unit.name, unit.id === (view.me?.id ?? view.actor) ? el('small', tr` du`) : null), unit.state ? el('p.fact.less', icon('crack'), el('span', unit.state)) : null, said && c.said ? el('p.says', said.says) : el('p', sentence(t?.text ?? '')), ...(said && c.said ? [] : both(t)), t?.plan ? fact('power', tr`Plan: ${t.plan.text}`) : null];
+    const t = thing(c.id);
+    body = [face(g, c.id, 'bust', again), el('h2', unit.name, unit.id === (view.me?.id ?? view.actor) ? el('small', tr` du`) : null), unit.state ? el('p.fact.less', icon('crack'), el('span', unit.state)) : null, el('p', sentence(t?.text ?? '')), ...both(t), t?.plan ? fact('power', tr`Plan: ${t.plan.text}`) : null];
   } else if (order) {
     const price = board.store, free = price.n - view.orders.reduce((n, o) => n + (o === order ? 0 : o.stake), 0);
     body = [el('h2', order.short), el('p', order.understood), order.said && g.answer?.unit === c.unit ? el('p.says', g.answer.says) : null, ...judged(order, order.certain || view.me || !price.name ? null : el('p.stakes', icon('store'), el('span', tr`${price.name} hergeben, jedes Stück bringt 1 von 10 mehr: `), [0, 1, 2].filter((n) => n <= view.stake).map((n) => el('button', { type: 'button', 'aria-pressed': String(order.stake === n), disabled: n > free, title: n ? tr`${n} hergeben, dafür ${n} Zahlen mehr` : tr`nichts hergeben`, onclick: () => does.stake(order.unit, n) }, n ? `${n}` : tr`nichts`))))];
@@ -80,10 +80,11 @@ function examples({ view, board }) {
 export function guide(g, does) {
   const { view, picked, about, card: c } = g, now = { ...view, board: g.board }, n = view.orders.length, name = (id) => nameOf(now, id), o = about && view.orders.find((x) => x.unit === about);
   const at = !g.playing ? 0 : c.kind === 'move' ? 2 : c.kind === 'deed' || view.open ? 1 : 3;
-  const [title, text] = g.playing ? (g.next ? [c.kind === 'move' ? tr`Eine Macht hat gezogen.` : tr`Es ist geschehen.`, tr`Lies, was daraus wurde, und geh dann weiter.`] : [`${g.hold || tr`Einen Augenblick`}.`, view.phase === 'open' ? tr`Gleich bist du dran.` : ''])
+  const [title, text] = g.playing ? (g.failed ? [tr`Das hat nicht geklappt.`, tr`Dein Spiel ist gespeichert. Versuch es noch einmal.`] : g.next ? [c.kind === 'move' ? tr`Eine Macht hat gezogen.` : tr`Es ist geschehen.`, tr`Lies, was daraus wurde, und geh dann weiter.`] : [`${g.hold || tr`Einen Augenblick`}.`, view.phase === 'open' ? tr`Gleich bist du dran.` : ''])
     : view.demand && !view.me ? [tr`Jemand fordert einen Preis.`, tr`Bezahl ihn oder weigere dich.`]
     : g.pending.length ? [tr`Die Spielleitung wiegt deinen Befehl.`, n + g.pending.length < view.most ? tr`Du kannst inzwischen den nächsten geben.` : '']
     : o ? [tr`Dein Befehl ist vorgemerkt.`, o.certain ? tr`Er gelingt sicher. Lies, was er bringt.` : tr`Er gelingt mit ${o.chance} von 10. Lies, was er bringt und was er kosten kann.`]
+    : c.free && !picked.unit ? [tr`Fragen und Reden kosten nichts.`, n >= view.most ? tr`Führ jetzt die Runde aus.` : n ? tr`Gib noch einen Befehl oder führ die Runde aus.` : tr`Ein Befehl fehlt noch. Schreib, was geschehen soll.`]
     : picked.unit && picked.to ? [tr`${name(picked.unit)} und ${name(picked.to)} sind gewählt.`, tr`Schreib, was geschehen soll.`]
     : picked.unit ? [tr`${name(picked.unit)} ist gewählt.`, tr`Klick an, wohin, oder schreib, was geschehen soll.`]
     : picked.to ? [tr`${name(picked.to)} ist gewählt.`, rumourOf(now, picked.to) ? tr`Mit Enter geht jemand hin und sieht nach.` : placeOf(now, picked.to) ? tr`Schreib, was du dort tun willst.` : tr`Schreib, was du sagen oder tun willst.`]
@@ -100,10 +101,13 @@ export function legend(g) {
   $('key').replaceChildren(...[['land', tr`gehört euch`], ['face', tr`eure Leute`], ['band', tr`eine Gruppe`], ['force', tr`eine fremde Macht`], ['guess', tr`nur davon gehört`]].map(([k, name]) => el('span', el(`i.${k}`), name)));
 }
 
+/** The orders that hold, without the one that is being weighed anew. */
+export const standing = (g) => g.view.orders.filter((o) => !g.pending.some((p) => p.about === o.unit));
+
 /** The orders of this round, those that are being weighed, and a demand that waits for an answer. */
 export function orders(g, does) {
   const { view } = g, now = { ...view, board: g.board }, row = (o) => el(`li${g.about === o.unit ? '.on' : ''}`, el('button.what', { type: 'button', disabled: o.pending, onclick: () => does.open(o.unit) }, el('b', o.unit ? nameOf(now, o.unit) : tr`Du`), o.to ? [icon('play'), el('b', nameOf(now, o.to))] : null, el('span', o.short), o.pending ? el('em', tr`Die Spielleitung wiegt`) : el('b.odds', o.certain ? tr`sicher` : tr`${o.chance} von 10`)), o.pending ? null : el('button.cut', { type: 'button', title: tr`Befehl streichen`, onclick: () => does.drop(o.unit) }, icon('gone', tr`Befehl für ${nameOf(now, o.unit)} streichen`)));
-  $('queue').replaceChildren(...(g.playing ? [] : [...view.orders.filter((o) => !g.pending.some((p) => p.about === o.unit)), ...g.pending].map(row)));
+  $('queue').replaceChildren(...(g.playing ? [] : [...standing(g), ...g.pending].map(row)));
   const d = !g.playing && !view.me && view.demand, waits = d && g.card.kind !== 'scene';
   // While something else is read, the demand only says that it waits. Otherwise it would cover the card.
   $('demand').replaceChildren(...(waits ? [el('button.waits', { type: 'button', onclick: () => does.pick({ kind: 'scene' }) }, icon(KIND[view.things.find((t) => t.id === d.id)?.kind] ?? 'store'), el('span', tr`${nameOf(now, d.id)}: ein Preis ist offen`))] : d ? [el('p', icon(KIND[view.things.find((t) => t.id === d.id)?.kind] ?? 'store'), el('span', d.text)), el('div', el('button', { type: 'button', onclick: () => does.demand(true) }, el('b', tr`Bezahlen. `), d.says.join(' ')), el('button', { type: 'button', onclick: () => does.demand(false) }, el('b', tr`Nicht bezahlen. `), d.refused))] : []));
@@ -122,7 +126,7 @@ export function entry(g, does) {
 /** The button leads on: it carries out the round, and while the round runs it goes from step to step. */
 export function runner(g) {
   const { view } = g, n = view.orders.length, b = $('run'), held = g.pending.length > 0;
-  const [title, note] = g.next ? [g.next, g.note ?? 'Enter'] : g.hold ? [g.hold, ''] : held ? [tr`Die Spielleitung wiegt`, tr`einen Augenblick`] : n ? [tr`Runde ausführen`, n === 1 ? tr`1 Befehl von höchstens ${view.most}` : tr`${n} Befehle${n >= view.most ? '' : tr` von höchstens ${view.most}`}`] : [view.me ? tr`Nichts tun` : tr`Runde beenden`, view.me ? tr`und weitergeben` : tr`ohne einen Befehl`];
+  const [title, note] = g.next ? [g.next, g.failed ? tr`versuchen` : 'Enter'] : g.hold ? [g.hold, ''] : held ? [tr`Die Spielleitung wiegt`, tr`einen Augenblick`] : n ? [tr`Runde ausführen`, n === 1 ? tr`1 Befehl von höchstens ${view.most}` : tr`${n} Befehle${n >= view.most ? '' : tr` von höchstens ${view.most}`}`] : [view.me ? tr`Nichts tun` : tr`Runde beenden`, view.me ? tr`und weitergeben` : tr`ohne einen Befehl`];
   b.replaceChildren(icon(g.hold && !g.next ? 'again' : 'play'), el('span', title), note ? el('small', note) : '');
   b.disabled = Boolean(!g.next && (g.hold || held)); b.classList.toggle('plain', !g.next && !n); b.classList.toggle('working', Boolean(g.hold && !g.next));
 }

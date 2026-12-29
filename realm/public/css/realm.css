@@ -41,7 +41,7 @@
     &.wir > .icon { color: var(--ink); } &.sie > .icon { color: var(--loss); }
     .sub:has(.mark) { display: grid; grid-template-columns: 1.5rem minmax(0, 1fr); } .mark { font-weight: 700; } .sign-price .mark, .threat .mark { color: var(--loss); }
     &.wir { border-color: var(--ink); } &.sie { border-color: var(--loss); }
-    .sub { font-size: .9em; } .lead { color: var(--soft); } .hurt { color: var(--loss); }
+    .sub { font-size: .9em; } .hurt { color: var(--loss); }
     &.gone { opacity: .8; b { text-decoration: line-through; } }
     &.found { background: color-mix(in srgb, var(--accent) 10%, transparent); } }
   .ways { max-inline-size: 100ch; }

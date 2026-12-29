@@ -55,18 +55,19 @@ async function rules() {
 }
 
 const PAGES = { sheet: [tr`Das Blatt`, sheet], deeds: [tr`Taten`, deeds], story: [tr`Was geschehen ist`, story], rules: [tr`Regelwerk`, rules] };
-export async function open(view, page = 'sheet', at = '') {
+/** The book with its tabs. pages: { key: [name, () => what stands on it] }. at: the thing that is looked for on the first page. */
+export async function book(pages, first, { at = '' } = {}) {
   const box = document.getElementById('book');
   const turn = async (key) => {
-    const body = el('div.page', { 'data-page': key }), kept = [await PAGES[key][1](view)].flat(9).filter(Boolean);
-    body.append(...kept);
-    box.replaceChildren(el('nav.tabs', Object.entries(PAGES).filter(([k]) => view || k === 'rules').map(([k, [name]]) => el(k === key ? 'button.quiet.here' : 'button.quiet', { type: 'button', 'aria-current': k === key ? 'true' : undefined, onclick: () => turn(k) }, name)), el('button.quiet.close', { type: 'button', onclick: () => box.close() }, tr`schließen`)), body);
+    const body = el('div.page', { 'data-page': key }, [await pages[key][1]()].flat(9).filter(Boolean));
+    box.replaceChildren(el('nav.tabs', Object.entries(pages).map(([k, [name]]) => el(k === key ? 'button.quiet.here' : 'button.quiet', { type: 'button', 'aria-current': k === key ? 'true' : undefined, onclick: () => turn(k) }, name)), el('button.quiet.close', { type: 'button', onclick: () => box.close() }, tr`schließen`)), body);
     box.scrollTop = 0;
   };
-  await turn(page);
+  await turn(first);
   // Whoever comes back wants to go on writing.
   box.onclose = () => document.querySelector('#say:enabled, #line textarea, #line button')?.focus();
   box.onclick = (e) => { if (e.target === box) box.close(); };
   if (!box.open) box.showModal();
   if (at) { const row = document.getElementById(`thing-${at}`); row?.scrollIntoView({ block: 'center' }); row?.classList.add('found'); }
 }
+export const open = (view, page = 'sheet') => book(Object.fromEntries(Object.entries(PAGES).filter(([k]) => view || k === 'rules').map(([k, [name, fill]]) => [k, [name, () => fill(view)]])), page);

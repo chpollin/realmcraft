@@ -27,9 +27,9 @@ What is checked, how, and what remains unproven. The next two sections were writ
 | Rules and commands | `npm run test:game` | requirements FR-3 to FR-13 except the trial made of own customs (FR-8), and HS-2 to HS-8 and HS-10 as far as the rules answer them, on constructed and on random games, both entrances, and a ready world with added laws, peoples and beliefs played to its end |
 | Open rulebook | `npm run test:realm` | each number of the die leads where the rulebook says, prices, notches, cracks, rules that arise, death and a next chapter, a whole game over HTTP with fixed answers, what stays secret among several players, a style of its own for each world, and that page and prompts receive the rulebook |
 | First browser version | `npm run test:play` | whole games for one and three players over HTTP with fixed answers in place of the LLM, what each call of the LLM receives, restarts, tokens, limits of the server and the wording of the rows. `worlds.test.js` makes and changes a world with fixed answers and founds a game in it |
-| Syntax | `npm run check` | Node can read every module |
+| Syntax | `npm run check` | Node can read every module that Git knows, so a new file counts once it is added |
 | Hooks | `npm run test:unit` | agents cannot write into the owner's older campaigns |
-| Drawings, signs and sounds | `npm run test:shared` | no text of the LLM reaches a shader, something can be drawn of almost everything, a loss is red in every style, every kind of thing has a sign, and the words of a scene decide what is heard |
+| Drawings, signs, sounds, harness and website | `npm run test:shared` | no text of the LLM reaches a shader, something can be drawn of almost everything, a loss is red in every style, every kind of thing has a sign, and the words of a scene decide what is heard |
 | Balance | `node tools/game-balance.mjs` | how simulated ways of playing fare, which customs arise, how often a custom stands in the way of a wish |
 | Play | a game led by an LLM with the guide alone | whether guide and tools suffice and how it reads |
 
@@ -71,12 +71,13 @@ What is checked, how, and what remains unproven. The next two sections were writ
 
 It does not show
 
-- how the page looks and works, the living world on it included, since only the delivery of its files is tested. It is looked at in a browser wide, narrow, empty and full,
+- how the page looks and works, the living world on it included. Only the delivery of its files, the colours, the signs and the choice of sounds are tested. It is looked at in a browser wide, narrow, empty and full,
 - that a decided grasp or attack of a power is carried out as such in every case,
 - whether the LLM weighs the same deed alike twice, and whether its difficulty and stakes are fair,
 - whether hidden knowledge slips into an answer or a telling, since only the prompts forbid it,
 - whether two peoples take the same deed differently and whether an invented rule that favours one player is refused (OR-12, OR-13),
 - how a table of several people plays, since agents have spoken for all players,
+- double clicks, Escape and the keyboard, which are tried in a browser by hand,
 - whether distances, the store and the pace of the powers are balanced on the map,
 - whether what is told agrees with the map, since only the prompts ask for it.
 

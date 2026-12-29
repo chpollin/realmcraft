@@ -96,7 +96,7 @@ Niemand sagt, was du tust, denkst oder fühlst. Hast du zwei Risse, bist du tot.
 
 Reihum gibt jede Runde einer von euch die Befehle, die alle sehen. Den anderen Mitspielenden kann er nichts befehlen. Danach ist jeder andere allein vor dem Bildschirm und darf mit der eigenen Person eine Sache heimlich tun. Alle Regeln gelten auch dort. Was heimlich geschieht, hinterlässt eine Spur, und wer dabei scheitert, wird gesehen. Hast du heimlich etwas verändert, sehen es die anderen erst, wenn sie es brauchen. Dann steht es ihnen im Weg. Verborgen bleiben nur ein geänderter Satz und ein erster Riss an Dingen, Regeln, Kräften, Vorräten und Wissen. Heimlich könnt ihr nichts vom Vorrat einsetzen, und aus einer heimlichen Tat wird keine Regel.
 
-Ihr könnt einander verletzen, aber nicht töten. Ein Befehl kann nur einen von euch angreifen. Wer angegriffen wird, sagt vor dem Wurf, wie er sich wehrt. Das macht es um 0 bis 2 schwerer. Geht es knapp aus, geschieht nichts.
+Ihr könnt einander verletzen, aber nicht töten. Wer von euch schon einen Riss hat, kann von den anderen nicht angegriffen werden. Ein Befehl kann nur einen von euch angreifen. Wer angegriffen wird, sagt vor dem Wurf, wie er sich wehrt. Das macht es um 0 bis 2 schwerer. Geht es knapp aus, geschieht nichts.
 
 Jeder setzt sich ein heimliches Ziel, das nur er kennt. Am Ende des Kapitels kommt es ans Licht, und mit ihm alles, was heimlich getan wurde.
 
