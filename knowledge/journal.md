@@ -22,12 +22,9 @@ related: [project, specification, testing]
 
 ## Open
 
-The game is played on its map since 29 December 2026. The next step is the owner's own play on it. Two questions wait for the owner, in this order.
+The game is played on its map since 29 December 2026. The next step is the owner's own play on it, with the interface rebuilt on the same day. The agent decided that players can wound and not kill each other, that the scene `g_pot` with cannibalism stays out of „Die Glocke unter der Erde“, and that `play/` and `game/` stay until the owner has played. The owner can overturn each of these.
 
-1. May players kill each other? They can wound each other since 29 December and not kill, as the agent recommends.
-2. Do `play/` and `game/` leave after that? They stay until the owner has played on the map.
-
-The agent proposed on 29 December that the world grows through the talk with each answer of the player, and that the map is then held against [what every page follows](design.md#what-every-page-follows). The owner has not answered yet, nor judged the new first page of the game.
+The owner has judged neither the new first page of the game nor the rebuilt interface.
 
 Also waiting is a draft to look at, in which the world is a small drawn planet that can be turned, an idea of the owner. The land of the players faces the viewer at the beginning, and rumours and foreign powers lie towards the horizon. While a round is played the planet turns to each event, and a sign at its edge names what happens behind it. A world under the ground is the same planet with its lid taken off. Neighbours and rules stay as they are.
 
@@ -40,7 +37,7 @@ The version developed further is the game after the open rulebook in `realm/`. I
 Decisions of the owner that are not about play:
 
 - One decision about older history is open. It is kept outside this repository.
-- Does the scene `g_pot` with cannibalism return to „Die Glocke unter der Erde“, perhaps as a suspicion? Nothing was found on it for Hesse. Its text is in `game/worlds/glocke.json` at commit `d7ec031`.
+- The text of the scene `g_pot` is in `game/worlds/glocke.json` at commit `d7ec031`. Nothing was found on cannibalism for Hesse.
 - The owner has not judged four departures from earlier wishes, namely one LLM for all people instead of agents in every turn, no dice in the player's hand (in `realm/` the program rolls since the map), no reading aloud, and no offered ways when a player is stuck.
 
 Known in the open rulebook:
@@ -72,6 +69,14 @@ Not tried:
 - The start prompt from the published website on a computer that is not the owner's, languages written from right to left, and the first page read by somebody who does not know the game.
 
 ## Entries
+
+### 2026-12-29 An interface that says what to do
+
+- Trigger: the owner felt lost in the questions of the talk and did not know what to do on the page of the finished world ([judgements](design.md#operator-feedback)).
+- Found: four pages had to be read before an aim could be said, the number of questions was nowhere stated, and nothing on the map said whose turn it was. Starting a new game from an older world with a scene and no aim crashed. A reader without prior knowledge knew on every page where they were and what to do, and failed at the numbers of the die, the plans of the powers and the marks of the map.
+- Decided: visible steps, one decision for each page, a guiding line on the map, and explanations beside whatever is new ([What every page follows](design.md#what-every-page-follows)).
+- Changed: `realm/public/`, `shared/public/`, `realm/prompts/build.md` and `open.md`, `realm/table.mjs`, `realm/languages/en.json`.
+- Evidence: all test groups pass. A browser went from the first page to the second round in three saved worlds at 1280 by 800 and 360 by 740 pixels, with a stand-in for the LLM. No world was written with the changed prompts, and several players were not looked at.
 
 ### 2026-12-29 What the website taught becomes knowledge
 

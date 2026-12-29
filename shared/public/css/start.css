@@ -30,7 +30,7 @@
   }
   .talk { display: grid; grid-template-columns: minmax(0, 1fr) minmax(17rem, 27%); gap: 1rem clamp(1.5rem, 4vw, 4rem); min-block-size: 100%; padding: .3rem .5rem 0 0; }
   /* What is told stands above, what is to be answered below at the input line. */
-  .talk .now { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; align-content: space-between; }
+  .talk .now { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; align-content: end; }
   .talk .told { font-size: clamp(1.1rem, .55rem + .9vw, 1.35rem); line-height: 1.6; margin-block-start: .8rem; max-inline-size: 72ch; }
   .talk .leaf { align-self: start; }
   /* The question: the only filled field on the page, with a sign that is seen before it is read. */
@@ -58,4 +58,11 @@
   .fresh { box-shadow: -.7rem 0 0 -.45rem var(--accent); padding-inline-start: .1rem; }
   .asked { margin-block-start: .9rem !important; font-weight: 700; }
   .parts { display: flex; flex-wrap: wrap; gap: .2rem 1.6rem; .here { font-weight: 700; color: var(--ink); text-decoration: underline; text-underline-offset: .35em; } }
+}
+@layer start {
+  /* Where people are on the way: idea, questions, world and aim, game. */
+  .way { display: flex; flex-wrap: wrap; gap: .2rem 1.5rem; list-style: none; padding: 0; counter-reset: way; color: var(--soft);
+    li { display: flex; align-items: center; gap: .5rem; counter-increment: way; &::before { content: counter(way); display: grid; place-items: center; inline-size: 1.5rem; block-size: 1.5rem; font-size: .85em; font-weight: 700; border: 1.5px solid currentColor; border-radius: 50%; } }
+    .past::before { content: "✓"; } .here { font-weight: 700; color: var(--ink); &::before { color: var(--paper); background: var(--accent); border-color: var(--accent); } } }
+  .enough { display: grid; justify-items: start; gap: .5rem; padding: 1.2rem 1.4rem 1.4rem; border-radius: .5rem; background: color-mix(in srgb, var(--ink) 10%, var(--paper)); .asked { margin: 0 !important; font-size: 1.3rem; } .make { margin-block-start: .5rem; padding: .7rem 1.6rem; font-size: 1.1rem; } }
 }

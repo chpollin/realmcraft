@@ -220,7 +220,7 @@ export function createTable(llm, { artist = null, seed = () => randomInt(2 ** 32
     })().finally(() => deeps.delete(id)));
     return deeps.get(id);
   }
-  const chartFor = (s, f) => ({ world: about(s), you: s.things[s.players?.[0] ?? s.you].name, things: sheet(s), ...(f.talk ? { talk: f.talk } : { words: f.words }), ...(s.scene ? { aim: s.aim.text, scene: s.scene.text, ...past(s) } : {}) });
+  const chartFor = (s, f) => ({ world: about(s), you: s.things[s.players?.[0] ?? s.you].name, things: sheet(s), ...(f.talk ? { talk: f.talk } : { words: f.words }), ...(s.scene && s.aim ? { aim: s.aim.text, scene: s.scene.text, ...past(s) } : {}) });
   /** Asks for the map of a world or of a game. It is tried on a copy, and what is missing is asked for once more. */
   async function drawChart(s, f) {
     let input = chartFor(s, f), got = {};

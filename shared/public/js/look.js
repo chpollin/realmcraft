@@ -23,7 +23,11 @@ export function colours(style = {}) {
   return { paper, ink: readable(graphite, paper, 9), accent: readable(accent, paper, 5), loss: readable(LOSS, paper, 5) };
 }
 
+const WORN = 'realmcraft.style';
+/** The next page begins in the colours of the last one. */
+export function wearLast() { try { const s = JSON.parse(sessionStorage.getItem(WORN)); if (s) { document.documentElement.style.transition = 'none'; wear(s); requestAnimationFrame(() => { document.documentElement.style.transition = ''; }); } } catch { /* it begins on plain paper */ } }
 export function wear(style) {
+  try { sessionStorage.setItem(WORN, JSON.stringify(style)); } catch { /* the next page begins on plain paper */ }
   const c = colours(style), root = document.documentElement;
   for (const k of ['paper', 'ink', 'accent', 'loss']) root.style.setProperty(`--${k}`, css(c[k]));
   root.dataset.medium = style?.medium ?? 'pencil'; // the hand the headings are written in

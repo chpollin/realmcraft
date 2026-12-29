@@ -59,7 +59,7 @@ function lookOf(medium, night, hue) {
  */
 export function living({ stage, before, size, invent, wear, write = () => {}, tell = () => {} }) {
   const pencil = createPencil();
-  let look = null, hue = between(0, 360), scene, now = null, time = 0, grow = 0, turn = 0, paused = false, visible = true, sway = 0, lean = 0, leaned = 0, wide = true, clear = 0, lift = 0;
+  let look = null, hue = between(0, 360), scene, now = null, time = 0, grow = 0, turn = 0, paused = false, visible = true, sway = 0, lean = 0, leaned = 0, wide = true, clear = 0, lift = 0, side = 0;
 
   function newLook(night) {
     const medium = pick((night ? DARK : LIGHT).filter((m) => m !== look?.medium));
@@ -67,7 +67,7 @@ export function living({ stage, before, size, invent, wear, write = () => {}, te
     look = lookOf(medium, night, hue); wear(look);
   }
   const camera = (angle, night, w, year, aspect, open) => ({ world: w, TALL: w.tall, CAM: [Math.sin(angle) * 8.4, 3.7, Math.cos(angle) * 8.4], TGT: [0, .3, 0], SUN: night ? [.5, .62, .6] : [-.55, .55, .62], FOV: open ? 1.55 : 1.9, T: year, SEA: w.level + .13 * Math.min(1, Math.max(0, (year - w.flood) / 6)), NIGHT: night ? 1 : 0, SNOWY: w.snowy ? 1 : 0, GROW: 1, VIEW: [0, -.03], CLEAR: [0, 0] });
-  const view = () => ({ ...camera(sway + leaned, look.night, now, time, 1, wide), GROW: grow, VIEW: wide ? [.19 * stage.width / stage.height, lift - .02] : [0, -.03], CLEAR: wide ? [clear, 0] : [0, .02] });
+  const view = () => ({ ...camera(sway + leaned, look.night, now, time, 1, wide), GROW: grow, VIEW: wide ? [side * stage.width / stage.height, lift - .02] : [0, -.03], CLEAR: wide ? [clear, 0] : [0, .02] });
   function draw() { if (now) pencil.draw(stage, 'world', scene, look, `${now.sentence} `); }
 
   /** The picture as it was fades, while the new one is already there. */
@@ -92,7 +92,7 @@ export function living({ stage, before, size, invent, wear, write = () => {}, te
   });
 
   /** given: { sentence, lang, land, mark }. own: the words of a person. Their world stays, the others make room for the next one. */
-  async function live(given, own = false) {
+  async function live(given, own = false, steady = false) {
     const mine = ++turn;
     tell(null, own);
     if (now && !calm && !await run(mine, (s) => { grow -= s / 1.2; return grow <= 0; })) return;
@@ -104,9 +104,9 @@ export function living({ stage, before, size, invent, wear, write = () => {}, te
     await wait(20);
     if (mine !== turn) return;
     now = world(given.sentence, given); time = 0; grow = 0; sway = between(-.35, .2);
-    newLook(Math.random() < .5);
+    if (!steady || !look) newLook(Math.random() < .5);
     if (calm) { time = YEARS; grow = 1; draw(); tell(now.events.at(-1), own); return; }
-    const left = [...now.events];
+    const left = steady ? [] : [...now.events];
     if (!await run(mine, (s) => { grow += s / (grow < .35 ? 6 : 4); time += s * PACE; return grow >= 1; })) return;
     grow = 1;
     if (!await run(mine, (s) => {
@@ -121,7 +121,7 @@ export function living({ stage, before, size, invent, wear, write = () => {}, te
     const box = stage.getBoundingClientRect(), k = Math.min(devicePixelRatio || 1, 1.5, 1700 / box.width);
     if (!box.width || !box.height) return;
     stage.width = Math.round(box.width * k); stage.height = Math.round(box.height * k);
-    ({ wide, clear, lift = 0 } = size());
+    ({ wide, clear, lift = 0, side = .19 } = size());
     const w = Math.min(1200, stage.width);
     scene = moving(w, Math.round(w * stage.height / stage.width), view);
     draw();
@@ -136,6 +136,11 @@ export function living({ stage, before, size, invent, wear, write = () => {}, te
     begin: () => live(invent()),
     /** The words of a person become a world. */
     own: (sentence) => live({ sentence }, true),
+    /** The same while people read and answer: the colours stay, and only the world changes. */
+    grow: (sentence) => live({ sentence }, true, true),
+    /** The world takes on the style that was found for it. */
+    dress(style) { if (JSON.stringify(style) === JSON.stringify(look)) return; look = style; wear(style); draw(); },
+    fit,
     /** Whoever writes has the line for themselves. The world that stands there goes on turning. */
     listen() { const mine = ++turn; if (now) run(mine, () => false); },
     pause(to) { paused = to; },

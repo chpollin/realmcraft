@@ -84,7 +84,7 @@ FR-2 needs the owner's judgement. In November the owner rejected a scene with tw
 
 ### Requirements of the open rulebook
 
-What the game does stands in the [rulebook](../realm/rules.md). These requirements say what it has to achieve. All are built except RB-12, which holds on the first page and not yet in the talk. Their rules and commands are tested with fixed answers, the page is not, and none is accepted, because the owner has not played on the map yet.
+What the game does stands in the [rulebook](../realm/rules.md). These requirements say what it has to achieve. All are built. Their rules and commands are tested with fixed answers, the page is not, and none is accepted, because the owner has not played on the map yet.
 
 | No | Requirement | Decided by | Accepted when |
 |---|---|---|---|
@@ -145,7 +145,7 @@ Decision of the owner. All universes, worlds, peoples, ethnic groups, cultures, 
 
 First attempt. One sentence went to Claude, and after half a minute a finished world stood there. The owner could not read it while it appeared and asked for a better way to make a world ([judgement](design.md#operator-feedback)).
 
-Solution of the agent. A world is thought up in a talk. Claude adds one piece, asks one question about the world and offers three different answers, and people choose, write their own or leave it to Claude. What is settled stands on a leaf beside the talk and can be changed there. Whenever the player says so, the world is built from the whole talk and read part by part, each part staying until the reader goes on. A large world is played in the circle that decides in it, such as a council, because the rules count a small community. Ready worlds stay as examples. The [concept](hot-seat-concept.md#what-players-invent-and-what-the-game-does-with-it) lists for each kind of invention what the game does with it and where it falls short.
+Solution of the agent. A world is thought up in a talk. Claude adds one piece, asks one question about the world and offers three different answers, and people choose, write their own or leave it to Claude. What is settled stands on a leaf beside the talk and can be changed there. Whenever the player says so, the world is built from the whole talk. After three questions the game offers to build it. The finished world is one page, on which the player chooses an aim and thereby begins. A large world is played in the circle that decides in it, such as a council, because the rules count a small community. Ready worlds stay as examples. The [concept](hot-seat-concept.md#what-players-invent-and-what-the-game-does-with-it) lists for each kind of invention what the game does with it and where it falls short.
 
 Limits. A law is tied to one of seven occasions, such as somebody having done something, and does not know what exactly was done. „Wer lügt, verliert seinen Namen“ therefore demands a punishment whenever somebody has done something, does not notice a lie told by a player, and the loss of the name is only told. A deed can also count against a law whose wording it fulfils, and a law can weigh on a scene its wording does not concern, as a [game in an invented circus](play-evidence.md#games-in-invented-worlds) showed. The owner spoke of AI agents. What builds a world are separate calls of the owner's Claude Code without tools, one for the world and others for its goals, scenes and drawings.
 
@@ -207,4 +207,4 @@ Decision. Both pages stand on one [living world](architecture.md#the-living-worl
 
 Reason. The page then does what the game is about, and nobody has to describe it. A sketch without an LLM costs nothing and appears at once. The same sentence gives the same land and town, and only technique and colours differ.
 
-Effect. The owner approved the website with emphasis and the agent takes it as the measure for the look of the game ([What every page follows](design.md#what-every-page-follows)). The sketch promises something the next pages do not keep yet, because the talk about a world shows only its colours. Growing the world through the talk with each answer is a later step.
+Effect. The owner approved the website with emphasis and the agent takes it as the measure for the look of the game ([What every page follows](design.md#what-every-page-follows)). The same world stays behind the talk and grows with each answer. On the map a new rule changes the drawing only through the style.

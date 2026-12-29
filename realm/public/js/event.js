@@ -19,15 +19,14 @@ export function close() { answer = null; if (box.open) box.close(); }
 
 /**
  * Asks and waits. ways: [{ strong, text, value }] to choose from. field: a line to write in, with its hint and draft.
- * go: the word on the button. bare: the word on it as long as nothing is written, and then it leads on without an answer. loose: whether one may leave without an answer, and the word for it. Returns { value }, { text } or { back }.
+ * go: the word on the button. loose: whether one may leave without an answer, and the word for it. Returns { value }, { text } or { back }.
  */
-export function ask({ ways = [], field, go = tr`weiter`, bare = '', loose = '', ...card }) {
+export function ask({ ways = [], field, go = tr`weiter`, loose = '', ...card }) {
   return new Promise((ok) => {
     answer = (a) => { answer = null; ok(a); };
     const input = field ? el('textarea', { rows: field.rows ?? 1, maxLength: 1200, value: field.draft ?? '', placeholder: field.hint ?? '', 'aria-label': field.label }) : null;
-    const form = el('form', input, el('div.go', loose ? el('button.back', { type: 'button', onclick: () => answer?.({ back: true }) }, loose) : null, ways.length && !field ? null : el('button.on', { type: 'submit' }, icon('play'), el('span', (!field?.draft && bare) || go))));
-    form.addEventListener('submit', (e) => { e.preventDefault(); if (!input) answer?.({ value: true }); else if (input.value.trim()) answer?.({ text: input.value.trim() }); else if (bare) answer?.({ back: true }); });
-    if (bare) input.addEventListener('input', () => { form.querySelector('.on span').textContent = input.value.trim() ? go : bare; });
+    const form = el('form', input, el('div.go', loose ? el('button.back', { type: 'button', onclick: () => answer?.({ back: true }) }, loose) : null, ways.length && !field ? null : el('button.on', { type: 'submit' }, icon('play'), el('span', go))));
+    form.addEventListener('submit', (e) => { e.preventDefault(); if (!input) answer?.({ value: true }); else if (input.value.trim()) answer?.({ text: input.value.trim() }); });
     input?.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!e.repeat) form.requestSubmit(); } });
     show(card, ways.length ? el('ol.choices', { role: 'list' }, ways.map((w) => el('li', el('button', { type: 'button', onclick: () => answer?.({ value: w.value }) }, w.strong ? el('b', `${w.strong} `) : null, w.text)))) : '', form);
     if (loose) box.dataset.loose = '1'; else delete box.dataset.loose;

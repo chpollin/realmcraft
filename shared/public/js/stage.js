@@ -2,6 +2,7 @@
 
 import { el, svg } from './dom.js';
 import { icon } from './icon.js';
+import { steps } from './lines.js';
 import { tr } from './say.js';
 
 const $ = (id) => document.getElementById(id);
@@ -10,6 +11,8 @@ let answer = null; // resolves the question that is open at the moment
 
 export const mode = (name) => { document.body.dataset.mode = name; };
 export const where = (text) => { part.where.textContent = text; };
+/** Where people are on the way from an idea to the game. at: 0 to 3. */
+export const way = (at) => { part.where.replaceChildren(steps(tr`Der Weg bis zum Spiel`, [tr`Idee`, tr`Drei Fragen`, tr`Welt und Ziel`, tr`Spiel`], at)); };
 /** The longest word decides how large the title can be without breaking it. */
 export const title = (text) => { part.title.textContent = text; part.title.style.setProperty('--longest', Math.max(7, ...text.split(/[\s-]+/).map((w) => w.length))); };
 export const notice = (text = '') => { part.notice.textContent = text; };
@@ -104,6 +107,8 @@ export function go(label, { key = 'Enter', guard = 220 } = {}) {
   return expect();
 }
 
+/** No line, because the answer is given elsewhere on the page. */
+export const wordless = () => { part.line.replaceChildren(); return expect(); };
 /** Nothing can be done for the moment. */
 export function hold(text) { part.line.replaceChildren(el('p', { role: 'status' }, el('span.soft', text), pencil(true))); }
 

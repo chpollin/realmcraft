@@ -19,7 +19,7 @@
 ## Course
 
 1. A world is thought up in a talk and then built. It gets a drawing technique and colours of its own. While people read it, the LLM draws its map in the background, with who stands where, what the store is and how each power wants to go.
-2. The player says an aim. The first scene is told, and meanwhile the LLM proposes five signs by which one will know that the aim is reached. Until the first order the player can have them changed.
+2. The player chooses one of three aims or writes one, and the game begins. The first scene is told, and meanwhile the LLM proposes five signs by which one will know that the aim is reached. Until the first order the player can have them changed.
 3. In a round people ask, talk and may invent one thing. They give up to three orders, each to one of their own people or groups, on the map and in their own words. The LLM names what helps, what is in the way, what is gained and what is at stake, and the player may object or add from the store.
 4. The round is carried out step by step. A near miss stops it until the player has decided. Whoever at the table is attacked says before the die falls how they defend themselves. With several players everybody else is alone at the screen once and may do one thing in secret. A secret attack is asked and rolled after everybody was alone, without a word on who it comes from. Then every power acts, as it had decided before the orders were given.
 5. The round is told, and the next scene may demand a price. Every second round, and when a rule arises, the drawing style moves.

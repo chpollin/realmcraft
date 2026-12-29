@@ -10,8 +10,8 @@ Das ist das Regelwerk, nach dem gespielt wird:
 
 - `title`: der Name der Welt
 - `look`: wie diese Welt gezeichnet ist, siehe unten
-- `about`: der Ort, wie man ihn beim Ankommen erlebt, vier bis sechs Sätze. Man sieht sofort, was es nur hier gibt. Der Mensch hat das Gespräch eben gelesen: Wiederhole keinen Satz daraus, zeig einen anderen Winkel desselben Orts
-- `stakes`: ein oder zwei Sätze, was gerade auf der Kippe steht, von jemandem gesagt, der dort lebt, mit wörtlicher Rede
+- `about`: der Ort, drei Sätze, höchstens fünfzig Wörter. Der erste sagt schlicht, was für ein Ort das ist und wer dort lebt, so dass ihn jemand versteht, der nichts davon weiß. Die anderen zeigen, was es nur hier gibt. Der Mensch hat das Gespräch eben gelesen: Wiederhole keinen Satz daraus, zeig einen anderen Winkel desselben Orts
+- `stakes`: zwei Sätze, höchstens dreißig Wörter. Der erste sagt schlicht, was gerade geschieht und wen es trifft. Im zweiten sagt jemand mit Namen, der dort lebt, in wörtlicher Rede, was auf dem Spiel steht
 - `tone`: wie hart und wie heiter, höchstens zehn Wörter
 - `signs`: `place` der Ort, `stores` was knapp ist, `outsiders` wer draußen steht, je mit Artikel, zum Zeichnen
 - `you`: die `id` des Menschen, den der Spielende spielt. Er steht in `things`, ohne Meinung und Gefühle, aber mit einer Lage, aus der heraus er handeln kann

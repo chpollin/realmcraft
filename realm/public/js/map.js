@@ -134,7 +134,7 @@ export function createMap(host, { onPick, frame }) {
     if (tag[u.id]) n.append(words('tag', 0, tag[u.id].dy, tag[u.id].says)); else { const t = svg('title'); t.textContent = u.name; n.append(t); }
     return n;
   });
-  const short = ({ name, kind }) => { const t = name.replace(/^(?:Der|Die|Das|Dr\.|Frau|Herr|The|Mrs?\.?) /, ''); return kind === 'mensch' ? t.split(' ')[0] : t.length > 14 ? `${t.slice(0, 12).replace(/[\s-]\S{0,3}$/, '')}…` : t; };
+  const short = ({ name, kind }) => { const t = name.replace(/^(?:Der|Die|Das|Dr\.|Frau|Herr|The|Mrs?\.?) /, ''); return kind === 'mensch' ? t.split(/[\s,]/)[0] : t.length > 14 ? `${t.slice(0, 12).replace(/[\s-]\S{0,3}$/, '')}…` : t; };
 
   const label = () => { const taken = boxes(); signs.replaceChildren(...arrows(taken)); notes.replaceChildren(...reports(taken)); };
   function paint() {

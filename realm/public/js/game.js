@@ -4,7 +4,7 @@ import { el } from './dom.js';
 import * as api from './api.js';
 import { icon } from './icon.js';
 import { list, quote } from './text.js';
-import { wear } from './look.js';
+import { wear, wearLast } from './look.js';
 import * as sound from './sound.js';
 import { bandWord, open as openLeaf, priceOf } from './leaf.js';
 import { changes, outcome, run as roll } from './judge.js';
@@ -13,6 +13,7 @@ import * as event from './event.js';
 import * as panel from './panels.js';
 import { tr } from './say.js';
 
+wearLast();
 const { $ } = panel, id = decodeURIComponent(location.hash.slice(1));
 /** view: what the server said last. board: what lies on the map just now, which runs behind while a round is played. pending: orders that are being weighed. */
 const g = { view: null, board: null, who: undefined, picked: { unit: '', to: '' }, about: '', card: { kind: 'scene' }, pending: [], news: [], notice: '', next: '', hold: '', playing: true, answer: null };
@@ -24,7 +25,7 @@ const speaker = sound.button();
 speaker.classList.add('tool');
 const send = (more = {}) => ({ game: id, ...(g.who ? { who: g.who } : {}), ...more });
 const reported = (view) => (view.told.at(-1)?.news ?? []).map((n) => ({ ...n }));
-const does = { render, stake, drop, demand, clear, aimless, open: weigh, pick: (c) => { g.card = c; if (c.kind === 'scene') clear(); else render(); }, story: () => openLeaf(g.view, 'story'), aim: () => newAim(), marks: () => marks(true) };
+const does = { render, stake, drop, demand, clear, aimless, open: weigh, pick: (c) => { g.card = c; if (c.kind === 'scene') clear(); else render(); }, story: () => openLeaf(g.view, 'story'), aim: () => newAim(), marks: () => marks(true), begin: (to, words) => { pick(to); $('say').value = words; say(); } };
 
 function use(view) { g.view = view; g.board = view.board; wear(view.style); sound.place(`${view.title} ${view.scene?.title ?? ''} ${view.scene?.text ?? ''}`); document.title = `${view.title}, RealmCraft`; }
 function render() {
@@ -32,7 +33,7 @@ function render() {
   const { view } = g, orders = g.playing ? [] : [...view.orders.filter((o) => !g.pending.some((p) => p.about === o.unit)), ...g.pending.filter((p) => p.unit && p.to)];
   map.show({ view, board: g.board, picked: g.picked, card: g.card.id, about: g.about, orders, news: g.news, sends: view.sends, you: view.me?.id ?? view.actor });
   panel.head(g, { aim: () => { if (!g.playing) { g.card = { kind: 'aim' }; render(); } }, book: () => openLeaf(view, 'sheet') }, speaker);
-  panel.powers(g, map, (x) => pick(x, '')); panel.card(g, does); panel.orders(g, does); panel.entry(g, does); panel.runner(g);
+  panel.powers(g, map, (x) => pick(x, '')); panel.card(g, does); panel.orders(g, does); panel.entry(g, does); panel.runner(g); panel.guide(g, does); panel.legend(g);
 }
 function clear() { g.picked = { unit: '', to: '' }; g.about = ''; g.card = { kind: 'scene' }; render(); }
 function aimless() { g.picked.to = ''; render(); say(); }
@@ -98,12 +99,19 @@ async function newAim(draft = '') {
 const writing = (text) => event.show({ sign: 'goal', title: tr`Dein Ziel`, lines: [el('p', text)], hold: tr`Die Spielleitung schreibt auf, woran man es erkennt` });
 /** By which signs one will know that the aim is reached. Until the first order they can be changed. now: somebody has asked for it. */
 async function marks(now = false) {
-  for (let note = ''; g.view.board.aim.signs.length;) {
-    const { aim } = g.view.board, lost = aim.signs.some((s) => s.lost), one = g.view.players.length < 2, field = { hint: lost ? tr`Woran erkennt man es stattdessen?` : tr`Etwa: Statt des dritten etwas, das mit Reden gelingt`, label: tr`Was an den Zeichen anders sein soll` };
-    const a = await event.ask({ sign: 'goal', title: lost ? tr`Ein Zeichen ist nicht mehr möglich` : one ? tr`Woran du dein Ziel erkennst` : tr`Woran ihr euer Ziel erkennt`, lines: [el('p', aim.text), panel.signs(aim), el('p.soft', lost ? tr`Sag, was an seine Stelle treten soll.` : tr`${one ? tr`Du erreichst` : tr`Ihr erreicht`} sie in beliebiger Reihenfolge. Soll etwas anders sein, sag es. Mit dem ersten Befehl stehen sie fest.`), note ? el('p.less', note) : null], field, go: tr`so ändern`, ...(lost || now ? { loose: tr`zurück` } : { bare: tr`so spielen` }) });
-    if (a.back) break;
+  for (let note = '', change = now; g.view.board.aim.signs.length;) {
+    const { view } = g, { aim } = view.board, lost = aim.signs.some((s) => s.lost), one = view.players.length < 2;
+    if (!lost && !change) {
+      const a = await event.ask({ sign: 'goal', title: one ? tr`Dein Ziel` : tr`Euer Ziel`, lines: [el('p.text', aim.text), el('p', tr`Es ist erreicht, wenn all das wahr geworden ist, in beliebiger Reihenfolge. Das Spiel hakt es selbst ab.`), panel.signs(aim),
+        view.chapter === 1 && view.round === 1 ? el('section', el('h3', tr`So läuft eine Runde`), el('ol.turn', el('li', tr`Du sagst, was geschehen soll, mit bis zu ${view.most} Befehlen.`), el('li', tr`Vor jedem Wurf siehst du, wie gut die Chancen stehen und was auf dem Spiel steht.`), el('li', tr`Dann ziehen die Mächte, die gegen dich arbeiten.`))) : null], go: tr`losspielen`, loose: tr`daran etwas ändern` });
+      if (!a.back) break;
+      change = true; continue;
+    }
+    const field = { hint: lost ? tr`Woran erkennt man es stattdessen?` : tr`Etwa: Statt des dritten etwas, das mit Reden gelingt`, label: tr`Was an den Zeichen anders sein soll` };
+    const a = await event.ask({ sign: 'goal', title: lost ? tr`Ein Zeichen ist nicht mehr möglich` : one ? tr`Woran du dein Ziel erkennst` : tr`Woran ihr euer Ziel erkennt`, lines: [el('p', aim.text), panel.signs(aim), el('p.soft', lost ? tr`Sag, was an seine Stelle treten soll.` : tr`Sag, was anders sein soll. Mit dem ersten Befehl stehen die Zeichen fest.`), note ? el('p.less', note) : null], field, go: tr`so ändern`, loose: tr`zurück` });
+    if (a.back) { if (lost || now) break; change = false; note = ''; continue; }
     writing(aim.text); note = '';
-    try { use((await api.post('signs', send({ words: a.text }))).view); if (lost) break; } catch (e) { note = e.message; }
+    try { use((await api.post('signs', send({ words: a.text }))).view); if (lost) break; change = now; } catch (e) { note = e.message; change = true; }
   }
   g.marked = g.view.board.aim.text; event.close(); render(); say();
 }

@@ -77,18 +77,19 @@ A world is made on the same page, in this order.
 
 - The map fills the window. Everything else lies at its edge and has one place, what the players have and want above, the foreign powers at the right, one card at the left, the orders and the input line below. The one button at the lower right always leads on.
 - Colour says whose something is. The players have the accent of the world, and each power gets a hue that is clearly apart from it. The borders between two owners are the strongest lines.
-- A click chooses who, a second click where, and a sentence says what. The chance stands on the arrow and in the row of the order. No move is offered ready-made.
+- A click chooses who, a second click where, and a sentence says what. The chance stands on the arrow and in the row of the order. The example sentences of the first rounds only begin an order.
+- The plan of each power stands under its name, because a full bar makes it come true. A row of signs explains the marks of the map in the first three rounds.
 - One card is shown at a time. It holds the scene, a place, a person, an order or an answer, and it gives way when something else is chosen. A demand folds into one line while another card is read.
 - A round is played step by step, and each step stays until the player goes on. Only what must be answered or read by the right person stands in the middle, namely the signs of an aim, a near miss, an attack by another player, the change to another player, a new rule, a death and the end of a chapter.
 - What happened remains on the map as short labels until the next round. The telling is behind „Was zuletzt geschah“.
-- The aim stands above with a tally, and a click opens its five signs. Before the first order they stand in the middle once, with a field to have them changed. This is the only text of a new game for one player that must be answered, because everything after it is played towards these sentences.
+- The aim stands above with a tally, and a click opens its five signs. Before the first order they stand in the middle once, with the course of a round below them. A field to have them changed opens on request. This is the only text of a new game for one player that must be answered, because everything after it is played towards these sentences.
 - Whoever is attacked by another player is asked in the middle. A secret attack first covers the page until the right person sits before it, and then says what they notice and not who it is.
 - A rumour has a dotted outline and a question mark. Its card says who tells it.
 - On a phone the map comes first at the player's own place, with orders and card below it.
 
 A first reader of the finished page understood what the game is, whom they play, what the demand wants and how to act. They could not say what the marks of the plans count, what the dashed numbers of the die mean, and noticed people who stood elsewhere than the scene said. The plans now have words, the near miss is named under the die, and whoever speaks in a scene stands at its place.
 
-The density check of the house rules passes except for the distance of the first text from the top, because the first text inside the map is the name of a place. The first page of `realm/`, measured on 29 December 2026 with two saved worlds, exceeds it in the number of text styles and of framed parts, since each picture of a world counts as a frame.
+The density check of the house rules finds two breaches on the map. The first text lies far from the top, because it is the name of a place, and there are more pieces of text than allowed, since every name on the map counts. The first page of `realm/`, measured on 29 December 2026 with two saved worlds, exceeds it in the number of text styles and of framed parts, since each picture of a world counts as a frame.
 
 ### Forms, signs and sounds
 
@@ -121,7 +122,15 @@ The owner approved the website on 29 December 2026 with emphasis. The agent take
 - There is little text. A picture stands where a list would stand, and a line of text says only what the picture cannot.
 - One thing can be done first, and it is the largest thing to be pressed.
 
-The first page of `realm/` follows this. It has the name, one question and the line. What is written there becomes the world beside it. Saved games and worlds are pictures below, with their name and round. The talk about a world takes over the colours of that world, but not yet the world itself. The judgement of an order, the map and the telling were made before this measure and have not been compared with it.
+Since the owner did not know what to do on the page where a new world is read, these points hold as well.
+
+- Every page says where one is. The way into a game has four steps, the idea, three questions, world and aim, and the game. A round has four, orders, dice, powers and telling. The present step is marked.
+- A page asks for one decision. What need not be read for it opens on request.
+- Whoever answers questions knows how many there are and can stop at any time.
+- A fixed line on the map says what has happened and what comes next. In the first three rounds it adds two example sentences. A click only begins such a sentence in the line, and the player finishes or changes it, so it is no ready-made move.
+- A number, bar or sign has its meaning beside it as long as it is new.
+
+The first page of `realm/` follows this. It has the name, one question and the line. What is written there becomes the world beside it. Saved games and worlds are pictures below, with their name and round. The world stays behind the talk, grows with each answer and takes over the colours that were found, until the drawing of the finished world replaces it.
 
 ## The website
 
@@ -192,5 +201,7 @@ Judgements of the owner on the versions so far. The consequences of the rows up 
 | 2026-12-29 | Wanted a tone that is professional and precise like that of a great role-playing game, one start prompt for everything, one short paragraph and pictures in an overwhelming design | the text page was replaced |
 | 2026-12-29 | On finished pictures that took turns: the page has to form anew and develop all the time, because worlds come into being in this game | [The website](#the-website), approved with emphasis on the same day |
 | 2026-12-29 | On the first page of the game, a list of saved games in lines of text: not good | the page stands on the living world, and the list became pictures, not judged yet |
+| 2026-12-29 | On the talk about a world: having to answer again and again without knowing how many questions there are feels like being lost in a loop | three numbered questions, which can be skipped |
+| 2026-12-29 | On the page where a finished world is read: does not know what to do there, the text has to be clearer, and the whole game needs a clear, well-considered interface to work in | visible steps, one page with one decision instead of four pages to read, a line that says what comes next, and prompts that ask for plainer first sentences. Not judged yet |
 
 The website is the first page the owner accepted as a whole. For the game itself approval was given to single parts, and its acceptance is open.

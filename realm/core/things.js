@@ -138,7 +138,7 @@ export function sayOp(s, op, before = false) {
     case 'settle': return tr`Bezahlt und wieder frei: ${t.name}.`;
     case 'change': return op.to.text ? `${t.name}: ${sentence(op.to.text)}` : tr`${t.name} ist nicht mehr wie vorher.`;
     case 'turn': { const taken = isPower(t) ? followers(s, t) : []; return `${op.side === 'wir' ? tr`Jetzt auf eurer Seite` : op.side === 'sie' ? tr`Jetzt gegen euch` : tr`Auf keiner Seite mehr`}: ${t.name}.${taken.length ? tr` Dazu gehört: ${taken.join(', ')}.` : ''}`; }
-    case 'step': return `${op.by > 0 ? tr`Einen Schritt voran` : op.by < -1 ? tr`Zwei Schritte zurück` : tr`Einen Schritt zurück`}: ${t.name}.`;
+    case 'step': return `${op.by > 0 ? tr`Der Plan kommt einen Schritt voran` : op.by < -1 ? tr`Zwei Schritte zurück` : tr`Einen Schritt zurück`}: ${t.name}.`;
     case 'aim': return `${op.by < 0 ? tr`Ein Zeichen geht verloren` : tr`Ein Zeichen`}: ${sentence(signsOf(s)[op.sign - 1].text)}`;
     case 'learn': return before ? tr`Du erfährst etwas, das du noch nicht weißt.` : tr`Du erfährst etwas: ${t.name}. ${sentence(t.text)}`;
     case 'notch': return tr`Eine Kerbe: ${t.name}.`;
