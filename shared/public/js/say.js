@@ -19,9 +19,10 @@ const root = globalThis.document?.documentElement, CHOSEN = 'realmcraft.language
 export const choose = (id) => { try { localStorage.setItem(CHOSEN, id); } catch { /* asked again next time */ } };
 if (root && 'words' in root.dataset) {
   let wish = '';
+  // What somebody has chosen here counts first, then what the harness says in the address, then the browser.
   try { wish = localStorage.getItem(CHOSEN) ?? ''; } catch { /* the browser says it */ }
   try {
-    const book = await (await fetch(`/api/words?${new URLSearchParams({ language: wish || navigator.language, game: root.dataset.words === 'game' ? decodeURIComponent(location.hash.slice(1)) : '' })}`, { cache: 'no-store' })).json();
+    const book = await (await fetch(`/api/words?${new URLSearchParams({ language: wish || new URLSearchParams(location.search).get('language') || navigator.language, game: root.dataset.words === 'game' ? decodeURIComponent(location.hash.slice(1)) : '' })}`, { cache: 'no-store' })).json();
     if (book.words) { now = () => book; root.lang = book.tag; }
   } catch { /* German, as the page is written */ }
   for (const node of document.querySelectorAll('[aria-label]')) node.setAttribute('aria-label', language().words[node.getAttribute('aria-label')] ?? node.getAttribute('aria-label'));

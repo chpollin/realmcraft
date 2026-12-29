@@ -1,6 +1,6 @@
 # RealmCraft
 
-RealmCraft is a world-building and role-playing game, led by a frontier LLM through the AI harness on your computer. One sentence becomes a world with its own places, powers and laws. The LLM plays every character and every rival, while a deterministic engine rolls the dice and enforces the rules. What you do three times becomes law, for you as well.
+RealmCraft is a world-building and role-playing game, led by a frontier LLM through the AI harness on your computer. One sentence becomes a world with its own places, powers and laws. The LLM plays every character and every rival, while a separate engine rolls the dice and enforces the rules. What you do three times becomes law, for you as well.
 
 ![The game in English, with an order on the map and what it can bring and cost](site/map.webp)
 

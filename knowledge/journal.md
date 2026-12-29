@@ -66,7 +66,7 @@ Not tried:
 
 - A complete game by people, taking over somebody after a death, and more than three rounds in the browser with Claude.
 - Whether ten rounds are too hard. With simulated players most communities break, in invented worlds somewhat more often than in „Die Mitschrift“ and „Die zweite Luft“.
-- Other harnesses and LLMs than Claude.
+- A whole chapter led by Codex, and any LLM on the own computer.
 
 ## Entries
 

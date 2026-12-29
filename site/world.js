@@ -30,7 +30,8 @@ const SENTENCES = [
 ];
 let last = {};
 function invent() {
-  const s = Math.random() < .72 ? SENTENCES[0] : pick(SENTENCES.slice(1));
+  // The first world is English like the page. Later ones show that a world may be told in any language.
+  const s = !last.land || Math.random() < .72 ? SENTENCES[0] : pick(SENTENCES.slice(1));
   let land, mark;
   do { land = pick(Object.keys(s.land)); mark = pick(Object.keys(s.mark)); } while (land === last.land || mark === last.mark);
   last = { land, mark };
@@ -102,7 +103,7 @@ async function live(given, visitor = false) {
   if (mine !== turn) return;
   now = made; time = 0; grow = 0; sway = between(-.35, .2);
   wear(newLook(Math.random() < .5));
-  if (visitor) year.textContent = 'Sketched from your words in this browser. The game takes it from here.';
+  if (visitor) year.textContent = 'A sketch from your words, drawn by this page. In the game the LLM takes it from here.';
   if (calm) { time = YEARS; grow = 1; draw(); const e = now.events.at(-1); year.textContent = `Year ${e.year}. ${e.deed}`; law.textContent = e.law; return; }
   const left = [...now.events];
   if (!await run(mine, (s) => { grow += s / (grow < .35 ? 6 : 4); time += s * PACE; return grow >= 1; })) return;

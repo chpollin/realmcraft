@@ -181,7 +181,7 @@ Effect. Up to three orders in a round can each bring a sign, so players who give
 
 Context. The version on the map was German throughout, in its buttons, its rulebook and its prompts, and the website said so. The owner objected on 29 December 2026 that the game is for all languages and can be adapted by everyone.
 
-Decision. German and English come with the game. Any other language is written by Claude when somebody names it. A world keeps its language. The prompts stay in one language.
+Decision. German and English come with the game. Any other language is written by the LLM when somebody names it. A world keeps its language. The prompts stay in one language.
 
 Reason. A list of languages would always leave somebody out, and the LLM that leads the game speaks theirs anyway. Prompts in several languages would drift apart.
 

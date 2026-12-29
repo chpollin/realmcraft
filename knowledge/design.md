@@ -112,6 +112,17 @@ The trial games of `play/` led to these additions there. In `realm/` the first, 
 - A sentence that was refused stays in the line and is selected, so it can be changed or typed over.
 - In a private turn the drawing shows the person one speaks to.
 
+## The website
+
+The page answers what the game is, who does what in it and how one begins. A first reader has to be able to say that a sentence becomes a world, that an LLM leads and an engine decides, and that the start prompt goes into an AI harness.
+
+- The first screen is a world that comes into being. Its sentence is typed, the words fill the page, the drawing grows out of them, a town lives through a hundred years, and then the next world begins. No visit repeats another.
+- An event and the law that follows from it stand below the start prompt, the law marked with a plus as in a diff. Each law changes the technique and the colours of the whole page, so that the consequence of a law can be seen before the game is known.
+- The colours are drawn by lot within limits of lightness that keep the text readable, in a light and a dark form.
+- Visitors can write the sentence. Their world stays and stands in the start prompt.
+- There is one size of text besides the name. Colour is left to what can be pressed. Below the first screen stand the map with one sentence and pictures from worlds without text.
+- The worlds can be paused. With reduced motion one finished world stands still. Without WebGL 2 there is a finished drawing and no input line.
+
 ## Operator feedback
 
 Judgements of the owner on the versions so far. The consequences of the rows up to November were drawn for the game in conversation, and „the view“ means a view beside it that was planned and never built. Those of 28 December concern the browser game. Every row is a paraphrase, because this repository is public. Those up to November follow the documents of the earlier game, chiefly [its playtests](../snapshots/playtests-earlier-game.md) and [new-game-design.md](https://github.com/chpollin/realmcraft/tree/319056a/knowledge/new-game-design.md). Those from December follow the conversations about the new game.
@@ -165,5 +176,9 @@ Judgements of the owner on the versions so far. The consequences of the rows up 
 | 2026-12-28 | Found the page still too much of a narrative and asked for a view like Hearts of Iron IV, Civilization, Europa Universalis or Crusader Kings with a map, adapted to the harness | a [draft with a map](../snapshots/concept-map-2026-12-28/README.md), and from it the page of `realm/`. It reverses the judgement of 15 October on a relief map |
 | 2026-12-28 | Found the draft with a map fairly close. Missed zoom, movement and new regions to explore, and asked whether one does not have to know something about the levels beforehand. A picture from a very wide screen showed the map cut off | the map fits every window and can be zoomed and moved. Around the known land lie places one has only heard of, with who says it, and going there shows whether it is true. The agent reads the last question as a wish for knowledge before going. Not judged yet |
 | 2026-12-29 | Asked for the next playable version after the drafts with a map | `realm/` is played on the map ([S11](specification.md#s11-the-game-is-played-on-a-map)) |
+| 2026-12-29 | On a website in English that called the game German: it is in all languages and can be adapted at will, and the page has to say exactly what the game is | two languages come with it, every other is translated once, and the page defines the game in one paragraph |
+| 2026-12-29 | Rejected a text that tied the game to an account with Claude, and one that explained that any language can be spoken | any LLM in an AI harness ([S14](specification.md#s14-any-frontier-llm-in-an-ai-harness-can-lead-the-game)), the languages go without saying |
+| 2026-12-29 | Wanted a tone that is professional and precise like that of a great role-playing game, one start prompt for everything, one short paragraph and pictures in an overwhelming design | the text page was replaced |
+| 2026-12-29 | On finished pictures that took turns: the page has to form anew and develop all the time, because worlds come into being in this game | [The website](#the-website), not judged yet |
 
 No art direction was ever accepted as a whole. Acceptance stayed open for most of them, and approval was given to single parts.

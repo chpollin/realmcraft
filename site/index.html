@@ -23,9 +23,9 @@
     <img class="still" id="still" src="world-deep.webp" alt="">
     <div class="say">
       <h1>RealmCraft</h1>
-      <p>A world-building and role-playing game, led by a frontier LLM. One sentence becomes a world with its own places, powers and laws. The LLM plays every character and every rival, while a deterministic engine rolls the dice and enforces the rules. What you do three times becomes law, for you as well.</p>
+      <p>A world-building and role-playing game, led by a frontier LLM. One sentence becomes a world with its own places, powers and laws. The LLM plays every character and every rival, while a separate engine rolls the dice and enforces the rules. What you do three times becomes law, for you as well.</p>
       <div class="start">
-        <h2 id="how">Paste this into your AI harness</h2>
+        <h2 id="how">Paste this into an AI harness such as Claude Code or Codex</h2>
         <p id="prompt">Clone https://github.com/chpollin/realmcraft, follow its START.md and start the game for me.</p>
         <button id="copy" type="button" aria-describedby="how">Copy start prompt</button>
       </div>
@@ -34,7 +34,7 @@
       <p id="year"></p>
       <p id="law"></p>
       <form id="seed">
-        <label for="words">Describe a world</label>
+        <p><label for="words">Sketch a world in one sentence, and the start prompt takes it into the game</label></p>
         <span class="line"><input id="words" name="words" maxlength="160" autocomplete="off" spellcheck="false"></span>
         <button type="submit">Grow it</button>
         <button id="pause" type="button">Pause</button>
@@ -44,7 +44,7 @@
 
   <figure class="map">
     <img src="map.webp" alt="The map of a lighthouse town in play. An arrow leads from Tamsin to a drowned chapel. At the left stands the judgement of the order, 4 in 10, with what success brings and what failure costs." width="1600" height="1000" loading="lazy">
-    <figcaption>Every order is weighed before the roll. This one succeeds 4 times in 10.</figcaption>
+    <figcaption>The game is played on its map. Every order is weighed before the roll, and this one succeeds 4 times in 10.</figcaption>
   </figure>
 
   <div class="wall">
@@ -63,7 +63,7 @@
 </main>
 <footer>
   <p>Open source, by <a href="https://dhcraft.org">Christopher Pollin</a>. For one to four adults at one screen, on your own computer and LLM account.</p>
-  <nav aria-label="Links"><a href="https://github.com/chpollin/realmcraft">GitHub</a> <a href="https://github.com/chpollin/realmcraft/blob/main/realm/languages/en.md">Rulebook</a> <a href="LICENSE">MIT</a> <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> <a href="https://dhcraft.org/imprint/">Imprint</a></nav>
+  <nav aria-label="Links"><a href="https://github.com/chpollin/realmcraft">GitHub</a> <a href="https://github.com/chpollin/realmcraft/blob/main/realm/languages/en.md">Rulebook</a> <a href="LICENSE">Code MIT</a> <a href="https://creativecommons.org/licenses/by/4.0/">Texts CC BY 4.0</a> <a href="https://dhcraft.org/imprint/">Imprint</a></nav>
 </footer>
 </body>
 </html>
