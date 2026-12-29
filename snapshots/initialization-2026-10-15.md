@@ -42,4 +42,4 @@ Offered approaches are checking records and material samples, requesting and com
 
 A separate observer reviewed selected conversation steps and the delegated-start brief. It distinguished delegated facilitator choices from confirmed player preferences. The player has not yet made an in-world decision, so engagement, comprehension and a successful game start remain unassessed.
 
-The full evaluation and durable integration follow the player's first actions and feedback. The maintained method is in [new-game-design.md](../knowledge/new-game-design.md).
+The full evaluation and durable integration follow the player's first actions and feedback. The maintained method is in [new-game-design.md](https://github.com/chpollin/realmcraft/tree/319056a/knowledge/new-game-design.md).

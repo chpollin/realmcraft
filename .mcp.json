@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    "realmcraft": { "command": "node", "args": ["game/mcp.mjs"] }
+  }
+}

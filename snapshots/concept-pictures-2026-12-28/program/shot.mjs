@@ -1,0 +1,10 @@
+// Draws the concept pictures in an installed Chrome.
+// First: node shot.mjs page beinhaus,wechsel,tor,ueberfall,blatt 1920 1080 (computes the scenes, one at a time is faster)
+// Then:  node shot.mjs look anfang,grausam,guetig,ueberfall,wechsel,tor,blatt 1920 1080 (draws them as pictures b-*.png)
+import { createRequire } from 'node:module'; import http from 'node:http'; import { readFileSync, writeFileSync } from 'node:fs';
+const require = createRequire(process.env.REALMCRAFT_ROOT ? process.env.REALMCRAFT_ROOT + '/package.json' : import.meta.url); const { chromium } = require('@playwright/test');
+const [page, names, w, h] = [process.argv[2], process.argv[3].split(','), +process.argv[4], +process.argv[5]];
+const srv = http.createServer((q, r) => { const f = q.url.split('?')[0].slice(1); if (q.method === 'POST') { const n = f.replace('save/', ''); if (!/^[a-z]+-\d+\.[ab]\.bin$/.test(n)) { r.statusCode = 400; r.end(); return; } const c = []; q.on('data', (d) => c.push(d)).on('end', () => { writeFileSync(new URL(n, import.meta.url), Buffer.concat(c)); r.end(); }); return; } try { r.setHeader('content-type', f.endsWith('.js') ? 'text/javascript' : f.endsWith('.bin') ? 'application/octet-stream' : 'text/html'); r.end(readFileSync(new URL(f, import.meta.url))); } catch { r.statusCode = 404; r.end(); } }).listen(0, '127.0.0.1'); await new Promise((r) => srv.once('listening', r));
+const b = await chromium.launch({ channel: 'chrome', args: ['--use-angle=d3d11', '--ignore-gpu-blocklist', '--enable-gpu'] });
+await Promise.all(names.map(async (n) => { const t = Date.now(); const p = await b.newPage({ viewport: { width: w, height: h } }); await p.goto(`http://127.0.0.1:${srv.address().port}/${page}.html#${n},${w},${h}`); try { await p.waitForFunction(() => document.title === 'done' || document.title.startsWith('ERR'), null, { timeout: 280000 }); const ti = await p.title(); if (ti !== 'done') console.log(n, ti.slice(0, 700)); else { if (page === 'look') await p.screenshot({ path: `b-${n}.png` }); console.log(n, Date.now() - t, 'ms'); } } catch (e) { console.log(n, e.message.slice(0, 200)); } await p.close(); }));
+await b.close(); srv.close();

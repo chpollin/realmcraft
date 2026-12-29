@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RealmCraft, a role-playing game led by an LLM</title>
+<meta name="description" content="You invent a world, say what you want in it and may try anything. Claude leads the game on your own computer, and an open rulebook decides.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <h1>realmcraft</h1>
+  <p class="lead">A role-playing game in German for one to four people at one computer. You invent the world, set yourself an aim and may try anything. Claude, the LLM of Anthropic, tells what happens, and a die decides.</p>
+
+  <ul class="worlds" role="list" aria-label="Six drawings from worlds invented in trial games">
+    <li><img src="whale.webp" width="1200" height="750" alt="A pencil drawing of a town on the back of a whale in a sea of sand."><p>A town on a whale that crawls a mile a day.</p></li>
+    <li><img src="airlock.webp" width="960" height="600" alt="Bright lines on black. Three people wait at a round airlock door."><p>A dome on Mars where people pay with air.</p></li>
+    <li><img src="chain.webp" width="1200" height="750" alt="A wash drawing of a small town hanging from an anchor chain over a dry sea floor."><p>A town that hangs from ships nobody sees.</p></li>
+    <li><img src="office.webp" width="960" height="600" alt="A pen drawing of three people in an office with a stove, a table and shelves."><p>The silver town of Schwaz in January 1525.</p></li>
+    <li><img src="bog.webp" width="1200" height="750" alt="A charcoal drawing of a village on an island in a bog."><p>A bog where whoever buries the dead inherits their debts.</p></li>
+    <li><img src="dome.webp" width="960" height="600" alt="A two-colour print of a dome with towers and tents under an orange sun."><p>The same dome on Mars, seen from outside.</p></li>
+  </ul>
+
+  <section class="deed">
+    <h2>Before the die falls, you know what is at stake</h2>
+    <p>The game is played on a map. In a dome on Mars a pump master wants to stop people from being sent through the airlock for their debts. She sneaks back to the archive to hide the book they are written in. You click who goes and where, and say in your own words what to do. The game answers how likely it is, what you gain and what you lose, and you may object.</p>
+    <img src="map.webp" width="1600" height="1000" alt="The page of the game in German. A map of a dome with provinces in red, blue and gold and dotted places nobody has seen yet. A red arrow leads to the archive with the chance 3 in 10. At the left stands what happens if it works or fails, at the right how far two foreign powers are with their plans.">
+    <p>Foreign powers, each led by a Claude of its own, follow their plans across the same map. Beyond its edge lie places you know only from rumours, and some of the rumours are false. What you do often enough becomes a rule that binds you too. How this works stands in the <a href="https://github.com/chpollin/realmcraft/blob/main/realm/rules.md">rulebook</a>, which is short and in German.</p>
+  </section>
+
+  <section>
+    <h2>Play</h2>
+    <p>You need Git, <a href="https://nodejs.org">Node</a> 21 or later and <a href="https://claude.com/claude-code">Claude Code</a>, signed in on the same computer. The game uses your own Claude account.</p>
+    <pre tabindex="0"><code>git clone https://github.com/chpollin/realmcraft
+cd realmcraft
+npm install
+npm run realm</code></pre>
+    <p>Then open <code>http://127.0.0.1:4322/</code>. The saved games stay on your computer, while everything you write in the game is sent to Claude.</p>
+  </section>
+</main>
+<footer>
+  <p>RealmCraft is an experiment by <a href="https://dhcraft.org">Christopher Pollin</a>. The <a href="https://github.com/chpollin/realmcraft">source</a> is open under the <a href="LICENSE">MIT License</a>, text and pictures under CC BY 4.0. The earlier version of this page is kept in the <a href="https://github.com/chpollin/realmcraft/tree/319056a">history</a>. <a href="https://dhcraft.org/imprint/">Imprint</a></p>
+</footer>
+</body>
+</html>

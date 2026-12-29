@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RealmCraft</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/game.css">
+<link rel="stylesheet" href="css/start.css">
+<link rel="stylesheet" href="css/realm.css">
+<link rel="stylesheet" href="css/map.css">
+<script type="module" src="js/game.js"></script>
+</head>
+<body class="board">
+<main id="map" aria-label="Karte"></main>
+<header><h1 id="name"></h1><div id="store"></div><div id="aim"></div><nav id="tools" aria-label="Spiel"></nav></header>
+<section id="card" aria-live="polite"></section>
+<aside id="powers" aria-label="Fremde Mächte"></aside>
+<nav id="eye" aria-label="Karte bewegen"></nav>
+<form id="orders" autocomplete="off">
+  <div id="demand"></div>
+  <ol id="queue" role="list" aria-label="Befehle dieser Runde"></ol>
+  <p id="notice" role="alert"></p>
+  <div id="entry"><span aria-hidden="true">&gt;</span><span id="chips"></span><input id="say" maxlength="1200" aria-label="Befehl"></div>
+</form>
+<button id="run" type="button"></button>
+<dialog id="event"></dialog>
+<dialog id="book" aria-label="Das Blatt, die Taten und das Regelwerk"></dialog>
+<noscript>RealmCraft braucht JavaScript.</noscript>
+</body>
+</html>

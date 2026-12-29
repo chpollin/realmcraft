@@ -1,0 +1,103 @@
+# Das Regelwerk
+
+## 1. Alles darf versucht werden
+
+Du sagst in deinen Worten, was geschehen soll. Es gibt keine Liste von Zügen. Du kannst eine Tür aufbrechen, einen Frieden schließen, einen Gott anrufen oder ein Reich gründen.
+
+Reden, fragen und dich umsehen kostet nichts. Was die Welt ändern soll, ist ein Befehl. Eine Runde dauert so lang wie das, was in ihr geschieht, eine Nacht oder einen Winter.
+
+## 2. Alles Wichtige ist eine Setzung
+
+Menschen, Völker, Heere, Orte, Gesetze, Zauber und Wissen stehen als Setzung auf dem Blatt. Jede hat einen Satz, eine Stärke und einen Preis. Beim Menschen ist die Stärke, was er kann, und der Preis, was er will.
+
+Was auf keinem Blatt steht, hilft nicht und schadet nicht. Manche Setzungen gibt es schon, ohne dass du sie kennst. Du findest sie, indem du fragst, hinsiehst und suchst.
+
+## 3. Die Welt ist eine Karte
+
+Jeder Ort gehört euch, einer fremden Macht oder niemandem und hat Nachbarn. Menschen, Gruppen und Mächte stehen an einem Ort. Wer zu keinem von euch gehört, kann von selbst zu euch kommen.
+
+Von manchen Orten kennst du nur ein Gerücht. Es kann falsch sein. Wer hingeht, findet in jedem Fall heraus, was dort ist. Misslingen kann nur der Weg. Hinter dem Gefundenen liegt oft das nächste Gerücht.
+
+Ein Ort, der zweimal beschädigt wird, ist verwüstet. Dann gehört er niemandem und bringt nichts, bis ihn jemand heilt.
+
+## 4. Drei Befehle in einer Runde
+
+Ein Befehl sagt, wer etwas tut, wo und was. Befehlen kannst du dir selbst und allen, die auf eurer Seite stehen. Jeder bekommt höchstens einen Befehl, ein neuer ersetzt den alten, und zusammen sind es höchstens drei. Sie geschehen in der Reihenfolge, in der sie stehen.
+
+Zum Nachbarort und am selben Ort ist es leicht zu gehen. Ein Ort weiter macht es um 1 schwerer, alles dahinter um 2. Gelingt der Befehl, steht der Beauftragte danach dort. Misslingt er, ist er wieder da, wo er war.
+
+## 5. Was offen ist, wird gewürfelt
+
+Claude nennt eine Schwierigkeit zwischen 3 und 9. Jede Setzung, die hilft, macht es um 1 oder 2 leichter. Jede, die im Weg steht, macht es um 1 oder 2 schwerer. Auf jeder Seite zählen höchstens drei, zusammen höchstens 4.
+
+Du siehst vor dem Wurf, was hilft, was schadet, was du gewinnst und was du verlierst. Du kannst widersprechen und eine Setzung nennen, die übersehen wurde. Dann fällt ein zehnseitiger Würfel.
+
+- Er erreicht die Zahl. Es gelingt.
+- Er liegt 4 darüber oder zeigt eine 10. Es gelingt glänzend. Niemand bekommt eine Kerbe, und eine Macht, die der Befehl zurückwirft, fällt einen Schritt weiter zurück.
+- Er liegt 1 oder 2 darunter. Du entscheidest, ob du Gewinn und Verlust zusammen nimmst oder keines von beiden.
+- Er liegt weiter darunter. Du verlierst, was auf dem Spiel stand.
+- Er zeigt eine 1. Es misslingt immer, und die Macht, die am weitesten ist, kommt einen Schritt voran.
+
+Was sicher gelingt, wird nicht gewürfelt. Dann geschieht beides, der Gewinn und sein Preis.
+
+## 6. Der Vorrat
+
+Eines ist knapp, und es wird gezählt. Du beginnst mit 3. Am Ende jeder Runde kommt für jeden eurer Orte, der davon etwas bringt, 1 dazu. Mehr als 9 könnt ihr nicht lagern.
+
+Zu jedem Befehl kannst du 1 oder 2 davon einsetzen. Er wird dadurch um so viel leichter. Was eingesetzt ist, ist weg, auch wenn es misslingt.
+
+## 7. Wer hilft, bekommt eine Kerbe
+
+Jede Setzung, die dir geholfen hat, bekommt eine Kerbe. Bei zwei Kerben ist ihr Preis fällig. Du zahlst ihn, bietest etwas an, das dich genauso viel kostet, oder sie bekommt einen Riss. Kostet dein Angebot nichts, was auf dem Blatt steht, bleibt der Preis offen. Bis dahin hilft sie nicht mehr. Danach sind die Kerben weg.
+
+## 8. Ein Riss ist ein Schaden
+
+Ein Riss heißt verwundet, angeschlagen oder einmal gebrochen. Eine Setzung mit einem Riss hilft nur noch um 1. Der zweite Riss ist das Ende. Ein Mensch ist tot oder fort, eine Gruppe zerstreut, ein Gesetz gilt nicht mehr. Ein Befehl kann einen Riss heilen.
+
+## 9. Taten werden Regeln
+
+Was zum dritten Mal auf dieselbe Art geschieht, wird eine Regel. Was alle erschüttert, wird es sofort. Die neue Regel steht auf dem Blatt und bindet auch dich. Wer gegen eine Regel handelt, hat es um 2 schwerer, und sie bekommt einen Riss.
+
+Stehen sich zwei Regeln im Weg, kann eine Tat sie ordnen. Dann gilt eine dritte, die jeder ihren Platz gibt.
+
+## 10. Du erfindest weiter
+
+Einmal in jeder Runde darfst du behaupten, dass es etwas gibt. Unter der Stadt fließt ein zweiter Fluss. Meine Mutter war eine von denen. Passt es zu dem, was schon gilt, dann ist es wahr und steht auf dem Blatt.
+
+Erfundenes kommt mit einem Preis und mit der ersten Kerbe. Behaupten kannst du nicht, was andere wollen, was schon entschieden ist oder dass du gewonnen hast. Dafür musst du etwas tun.
+
+## 11. Die Mächte ziehen auch
+
+Am Anfang gibt es mindestens zwei fremde Mächte. Jede hat einen Plan aus sechs Schritten, und er liegt als Weg auf der Karte. Du siehst, wie weit sie sind und wohin sie wollen. Was sie in dieser Runde tun, haben sie entschieden, bevor du befiehlst. Du siehst es erst, wenn eure Befehle ausgeführt sind.
+
+In jeder Runde versucht jede Macht den nächsten Schritt ihres Weges. Liegt er offen, gelingt er. Gehört der Ort euch, braucht sie eine 4. Für jeden von euch, der dort steht, braucht sie 2 mehr, höchstens eine 9. Schafft sie es nicht, bleibt ihr Plan stehen. Nimmt sie einen Ort, an dem jemand von euch steht, bekommt einer von ihnen einen Riss.
+
+Statt des Schrittes kann eine Macht nach einem Nachbarort greifen oder einen von euch angreifen. Sie braucht dafür eine 6, gegen Orte und Leute von euch so viel wie oben und mindestens eine 6. Ihr Plan kommt in dieser Runde dann nicht voran. Niemand von euch wird in einer Runde zweimal von Mächten getroffen.
+
+Von selbst fällt kein Plan zurück. Dafür braucht es einen Befehl, der diese Macht trifft. Stellt sich eine Macht auf eure Seite, ruht ihr Plan, und was ihr gehört, kommt mit. Zerbricht sie, gehört es niemandem mehr.
+
+## 12. Du setzt dein Ziel
+
+Du sagst selbst, was du erreichen willst. Claude schreibt dazu fünf Zeichen auf, an denen man erkennt, dass es so weit ist. Bis zum ersten Befehl kannst du sie ändern. Du erreichst sie in beliebiger Reihenfolge.
+
+Ein Zeichen ist da, wenn es genau so wahr ist, wie es dasteht. Vor dem Wurf siehst du, welches ein Befehl bringt, und jeder Befehl bringt höchstens eines. Gehört dazu ein Ort, jemand auf eurer Seite oder etwas, das ihr wissen müsst, zählt das Programm es von selbst. Was wahr war, kann wieder verloren gehen. Wird ein Zeichen unmöglich, sagst du ein anderes.
+
+Was hinter deinem Ziel verborgen liegt, steht vor der ersten Runde fest. Wer es herausfindet, erfährt es ganz.
+
+Ein Kapitel ist gewonnen, wenn alle fünf Zeichen da sind, frühestens in seiner dritten Runde. Habt ihr sie früher, müsst ihr sie bis dahin halten. Verloren ist es, wenn der Plan einer fremden Macht wahr wird. Dann sagst du, wie viel Zeit vergeht, und setzt ein neues Ziel. Was auf dem Blatt und auf der Karte steht, bleibt.
+
+## 13. Über dich entscheidest nur du
+
+Niemand sagt, was du tust, denkst oder fühlst. Hast du zwei Risse, bist du tot. Dann spielst du als jemand anderes weiter, der noch lebt. Das Spiel ist zu Ende, wenn niemand mehr da ist oder wenn du es sagst.
+
+## 14. Mehrere an einem Tisch
+
+Reihum gibt jede Runde einer von euch die Befehle, die alle sehen. Den anderen Mitspielenden kann er nichts befehlen. Danach ist jeder andere allein vor dem Bildschirm und darf mit der eigenen Person eine Sache heimlich tun. Alle Regeln gelten auch dort. Was heimlich geschieht, hinterlässt eine Spur, und wer dabei scheitert, wird gesehen. Hast du heimlich etwas verändert, sehen es die anderen erst, wenn sie es brauchen. Dann steht es ihnen im Weg.
+
+Ihr könnt einander verletzen, aber nicht töten. Ein Befehl kann nur einen von euch angreifen. Wer angegriffen wird, sagt vor dem Wurf, wie er sich wehrt. Das macht es um 0 bis 2 schwerer. Geht es knapp aus, geschieht nichts.
+
+Jeder setzt sich ein heimliches Ziel, das nur er kennt. Am Ende des Kapitels kommt es ans Licht.
+
+## 15. Wer was entscheidet
+
+Claude spielt die Welt und alle, die darin leben. Jede fremde Macht spielt ein eigener Claude, der nur weiß, was sie weiß. Claude sagt, welche Setzungen zählen und wie schwer etwas ist. Das Programm rechnet, merkt sich alles und lässt nichts verschwinden. Ob ein Urteil gerecht ist, siehst du vor dem Wurf.

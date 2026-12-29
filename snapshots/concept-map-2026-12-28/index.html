@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RealmCraft, Entwurf der Karte</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="map.css"><script type="module" src="js/map.js"></script>
+</head>
+<body>
+<div id="map"></div>
+<header><h1 id="title"></h1><ul id="stores" role="list" aria-label="Was ihr habt"></ul><div id="aim"></div></header>
+<aside id="powers" aria-label="Fremde Mächte"></aside>
+<nav id="view" aria-label="Karte bewegen"></nav>
+<section id="card" aria-live="polite" hidden></section>
+<form id="orders"><ol id="queue" role="list" aria-label="Befehle dieser Runde"></ol><div id="entry"><span aria-hidden="true">&gt;</span><span id="chips"></span><input id="say" autocomplete="off" aria-label="Befehl"></div></form>
+<button id="run" type="button"></button>
+</body>
+</html>

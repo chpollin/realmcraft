@@ -1,10 +1,7 @@
 name: Deploy Pages
 
-# Publishes only the reader-facing files from an explicit list. Agent
-# instructions (.claude/, CLAUDE.md), knowledge/, snapshots/, research
-# artefacts, design screenshots, tests, tools and the local server stay in the
-# repository. A new folder the page loads at runtime has to be added to the
-# list. Requires the Pages source "GitHub Actions".
+# Publishes the folder site/ and the licence, nothing else of the repository.
+# Requires the Pages source "GitHub Actions".
 
 on:
   push:
@@ -27,14 +24,11 @@ jobs:
       - uses: actions/checkout@v4
       - name: Assemble the published tree
         run: |
-          mkdir _site
-          cp --parents -t _site index.html LICENSE \
-            fonts/space-grotesk-latin.woff2 fonts/OFL-SpaceGrotesk.txt \
-            spielbrett/portale/{index.html,portal.css,portal.js,gallery.js,opening-reader.js,visits.js,instruments.js,founding.js,start-prompt.js,scene-document.js,riverferry.webp,stories.js,playstyles.js,lab2027.webp,worlds.webp,city-fork.webp,swarm.webp,mond.webp,flut.webp,studio.webp,archiv.webp,nebel.webp,zug.webp,saat.webp,buehne.webp,ballon.webp,broadcast.webp,orchard.webp,ninthbell.webp}
-          sed -i 's/<html lang="en">/<html lang="en" data-static>/' _site/spielbrett/portale/index.html
-          sed -i 's|<head>|<head><link rel="icon" href="data:,">|' _site/index.html _site/spielbrett/portale/index.html
-          grep -q 'data-static' _site/spielbrett/portale/index.html
-          sed 's|spielbrett/portale/|portale/|g' _site/index.html > _site/spielbrett/index.html
+          mkdir -p _site/spielbrett/portale
+          cp site/* LICENSE _site/
+          # Links to the portals that stood here until December 2026 lead to the new page.
+          echo '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=../../"><title>RealmCraft</title><a href="../../">RealmCraft</a>' > _site/spielbrett/portale/index.html
+          sed 's|\.\./\.\./|../|g' _site/spielbrett/portale/index.html > _site/spielbrett/index.html
           touch _site/.nojekyll
       - uses: actions/upload-pages-artifact@v3
         with:

@@ -1,0 +1,50 @@
+// What an order is worth, before and after the roll: what counts, which number means what, and what is at stake.
+
+import { el } from './dom.js';
+import { row } from './lines.js';
+import { icon } from './icon.js';
+import * as sound from './sound.js';
+import { bandWord } from './leaf.js';
+
+const ZONE = { eins: 'misslingt', misslungen: 'misslingt', knapp: 'knapp', gelungen: 'gelingt', glanz: 'glänzt' };
+export const bandOf = (n, need) => (n === 1 ? 'eins' : n === 10 || n >= need + 4 ? 'glanz' : n >= need ? 'gelungen' : n >= need - 2 ? 'knapp' : 'misslungen');
+
+/** Ten cells, one for each number of the die. */
+export const ruler = (need, roll) => el('div.ruler', { role: 'img', 'aria-label': `Zehnseitiger Würfel. Es gelingt ab ${need}.${roll ? ` Gewürfelt: ${roll}.` : ''}` },
+  el('ol', { role: 'list' }, Array.from({ length: 10 }, (_, i) => el(`li.${ZONE[bandOf(i + 1, need)]}${roll === i + 1 ? '.here' : ''}`, String(i + 1)))));
+
+/** The mark runs along the cells and stops at the number that was rolled. */
+export async function run(roll) {
+  const cells = [...document.querySelectorAll('.ruler li')];
+  if (!cells.length || !roll) return;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  for (let i = 0; !calm && i < 10 + roll; i++) {
+    for (const [j, c] of cells.entries()) c.classList.toggle('run', j === i % 10);
+    sound.tick();
+    await new Promise((r) => { setTimeout(r, 30 + (i * i) / 2.5); });
+  }
+  for (const [j, c] of cells.entries()) { c.classList.remove('run'); c.classList.toggle('here', j === roll - 1); }
+  sound.landed(['misslingt', 'knapp', 'gelingt', 'glänzt'].find((z) => cells[roll - 1].classList.contains(z)));
+  await new Promise((r) => { setTimeout(r, calm ? 0 : 350); });
+}
+
+/** What a change is, as a sign. */
+const SIGN = { crack: 'crack', end: 'gone', step: 'power', aim: 'goal', new: 'leaf', change: 'leaf', turn: 'people', learn: 'knowing', settle: 'settle', notch: 'deeds', take: 'place', move: 'place', store: 'store' };
+const turned = (c, k) => row({ k, sign: SIGN[c.op], text: c.says });
+/** What was decided, in rows. */
+export const changes = (list) => list.map((c) => turned(c, c.op === 'notch' || c.idle ? '' : c.op === 'learn' ? '?' : c.bad ? '-' : '+'));
+export const outcome = (d) => el('p.outcome', d.roll ? el('span.number', String(d.roll)) : null, el('b', bandWord(d)));
+
+const rowsOf = (g, k) => g.says.map((x) => turned(x, x.idle ? '' : x.op === 'learn' ? '?' : x.bad ? '-' : k === '-' && !['new', 'change', 'turn'].includes(x.op) ? '+' : k));
+const side = (cls, sign, title, g, k) => el(`section.side.${cls}`, el('h3', icon(sign), title), g.text ? el('p', g.text) : null, rowsOf(g, k));
+/** The chance and what it is made of, then what the order can bring and what it can cost. */
+export function judged(w, between = null) {
+  const reason = (name, by, why) => el(`li${by < 0 ? '.less' : ''}`, el('b', `${by < 0 ? '−' : '+'}${Math.abs(by)}`), el('span', name, why ? el('small', why) : null));
+  return [
+    w.certain ? el('p.sure', icon('yes'), 'Das gelingt sicher und kostet seinen Preis.') : [el('p.chance', el('b', `${w.chance} von 10`), ` gelingt ab ${w.need}`), ruler(w.need, w.roll), w.need > 2 ? el('p.soft', `Bei ${w.need === 3 ? '2' : `${w.need - 2} und ${w.need - 1}`} ${w.hits || w.guard !== undefined ? 'geschieht nichts' : 'entscheidest du'}.`) : null], between,
+    side('win', 'yes', w.certain ? 'Es bringt' : 'Gelingt es', w.gain, '+'), side('lose', w.certain ? 'store' : 'gone', w.certain ? 'Es kostet' : 'Misslingt es', w.loss, '-'),
+    w.certain ? null : el('ul.reasons', { role: 'list', 'aria-label': 'Was zählt' }, el('li', el('b', String(w.target)), el('span', 'So schwer ist es', w.why ? el('small', w.why) : null)), w.helps.map((x) => reason(x.name, x.by, x.why)), w.against.map((x) => reason(x.name, -x.by, x.why)), w.far ? reason('Der Weg', -w.far, 'Es liegt nicht nebenan.') : null, w.guard ? reason('Die Abwehr', -w.guard, w.guarded) : null, w.stake ? reason('Was ihr dazugebt', w.stake, '') : null),
+    w.hits ? el('p.loud', `${w.hits} sagt vor dem Wurf, wie er oder sie sich wehrt. Das macht es um 0 bis 2 schwerer.`) : null,
+    w.owed ? el('p.loud', w.owed) : null,
+    w.rule ? el('p.loud', icon('law'), ' ', w.rule === 'habit' ? `Zum dritten Mal „${w.way}“. Daraus wird eine Regel, die auch dich bindet.` : 'Davon wird jeder hören. Daraus wird eine Regel, die auch dich bindet.') : null];
+}

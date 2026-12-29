@@ -1,4 +1,4 @@
-// PreToolUse guard of the game harness (knowledge/agents-harness.md
+// PreToolUse guard of the game harness (knowledge/previous-game/agents-harness.md
 // section Hooks). Only the kernel writes a campaign folder; agents write
 // exactly their proposal file agents/proposals/<proposalId>.json.
 //

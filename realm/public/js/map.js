@@ -1,0 +1,246 @@
+// The map of a game: land, borders, plans, orders and people. It draws what it is given and says what was clicked.
+
+import { svg } from './dom.js';
+import { atlas, path, scatter } from './land.js';
+import { GLYPH, GROUND } from './glyphs.js';
+import { colours, readable } from './look.js';
+import { icon } from './icon.js';
+import { token } from './tokens.js';
+
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const rgb = (c) => `rgb(${c.map((v) => Math.round(v * 255)).join(' ')})`;
+const g = (cls, ...c) => svg('g', { class: cls }, ...c);
+const words = (cls, x, y, t, more = {}) => { const n = svg('text', { class: cls, x, y, ...more }); n.textContent = t; return n; };
+/** Only for the drawings of glyphs.js, never for a text of the game. */
+const drawn = (cls, markup, at) => { const n = svg('g', { class: cls, transform: at }); n.innerHTML = markup; return n; };
+
+const POWERS = [[.2, .34, .6], [.6, .43, .08], [.16, .47, .33], [.5, .24, .52], [.1, .45, .52], [.68, .2, .3]];
+const given = new Map(); // a power keeps its colour when another one is gone
+/** Where a colour lies on the wheel, in degrees. */
+const hue = ([r, g, b]) => (Math.atan2(Math.sqrt(3) * (g - b), 2 * r - g - b) * 180) / Math.PI;
+/** Each side has a colour that can be read on the paper of this world. No power gets one that could be taken for that of the players. */
+export function sidesOf(view) {
+  const { paper, ink } = colours(view.style), own = view.style.accent ?? [.7, .17, .1], away = (c) => 180 - Math.abs(180 - Math.abs(hue(c) - hue(own)) % 360);
+  const free = POWERS.filter((c) => away(c) > 38), out = { wir: rgb(readable(own, paper, 4.5)), '': rgb(ink) };
+  for (const p of view.board.powers) { if (!given.has(p.id)) given.set(p.id, given.size); out[p.id] = rgb(readable(free[given.get(p.id) % free.length], paper, 4.5)); }
+  return out;
+}
+const curve = (pts) => pts.map((p, i) => { if (!i) return `M${p.x} ${p.y}`; const q = pts[i - 1], dx = p.x - q.x, dy = p.y - q.y; return `Q${(q.x + p.x) / 2 - dy * .14} ${(q.y + p.y) / 2 + dx * .14} ${p.x} ${p.y}`; }).join('');
+const head = (p, q, cls, s = 9) => svg('path', { class: cls, d: `M${-s} ${-s * .8}L${s * .6} 0L${-s} ${s * .8}`, transform: `translate(${p.x} ${p.y}) rotate(${Math.atan2(p.y - q.y, p.x - q.x) * 180 / Math.PI})` });
+/** How much a sign at q would cover of what is there already. */
+const covers = (q, w, all, h) => all.reduce((n, o) => n + Math.max(0, w + o.w - Math.abs(q.x - o.x)) * Math.max(0, h + o.h - Math.abs(q.y - o.y)) / 100, 0);
+/** A report takes a second line before it becomes too wide. */
+const broken = (t, most = 27) => { if (t.length < most) return [t]; const cut = [...t.matchAll(/ /g)].map((m) => m.index).sort((a, b) => Math.abs(a - t.length / 2) - Math.abs(b - t.length / 2))[0]; return cut ? [t.slice(0, cut), t.slice(cut + 1)] : [t]; };
+
+/** A long name stands in two lines over its province. */
+const named = (c) => broken(c.name, 14);
+
+/** onPick(id): a place or somebody was chosen, or nothing. frame(): how much of the window the panels cover, as { l, t, r, b }. */
+export function createMap(host, { onPick, frame }) {
+  const board = svg('svg', { role: 'group' }), under = g('plans'), live = g('live'), signs = g('orders'), notes = g('notes');
+  let now = null, landKey = '', known = [], heard = [], place = {}, k = 1, sides = {};
+  host.replaceChildren(board);
+
+  // The land. It is drawn anew only when there is another place.
+
+  function land({ board: b, about, title }) {
+    const points = [...b.places.map((p) => ({ ...p, know: 2 })), ...b.rumours.map((p) => ({ ...p, know: 1 })), ...b.blank.map((p, i) => ({ ...p, id: `?${i}`, know: 0 }))];
+    const { cells, borders } = atlas(points);
+    place = Object.fromEntries(points.filter((p) => p.know).map((p) => [p.id, p]));
+    known = b.places.map((p) => cells[p.id]); heard = b.rumours.map((p) => cells[p.id]);
+    const defs = svg('defs'), fills = g('fills'), relief = [];
+    defs.innerHTML = '<filter id="by-hand" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="2.6"/></filter>';
+    Object.entries(sides).forEach(([id, ink], i) => defs.append(svg('pattern', { id: `hatch-${i}`, 'data-side': id, width: 7, height: 7, patternUnits: 'userSpaceOnUse', patternTransform: `rotate(${[45, 0, -40, 12, 80, -65][i % 6]})` }, svg('path', { d: 'M0 3.5H7', stroke: ink, 'stroke-width': 1.1, opacity: id ? .5 : 0 }))));
+    // Beyond the land there are only words. Every line of the tile is the same sentence begun at another letter, so it has no seam.
+    const text = `${about || title} `.slice(0, 300), long = text.length * 5.9, rows = 30;
+    defs.append(svg('pattern', { id: 'beyond', width: long, height: rows * 14.5, patternUnits: 'userSpaceOnUse' }, ...Array.from({ length: rows }, (_, i) => { const n = (i * 53) % text.length; return words('', 0, 11 + i * 14.5, (text.slice(n) + text.slice(0, n)).replaceAll(' ', '\u00a0'), { textLength: long }); })));
+    fills.append(g('halo', ...known.flatMap((c) => [64, 40, 20].map((w) => svg('path', { d: path(c.outline), 'stroke-width': w })))));
+    for (const c of heard) fills.append(svg('g', { class: 'province heard', 'data-id': c.id }, svg('path', { class: 'base', d: path(c.outline) })));
+    known.forEach((c, i) => {
+      defs.append(svg('clipPath', { id: `cell-${i}` }, svg('path', { d: path(c.outline) })));
+      fills.append(svg('g', { class: `province${c.waste ? ' waste' : ''}`, 'data-id': c.id, 'clip-path': `url(#cell-${i})` }, svg('path', { class: 'base', d: path(c.outline) }), svg('path', { class: 'hatch', d: path(c.outline) }), svg('path', { class: 'band', d: path(c.outline) })));
+      const [kind, gap] = GROUND[c.waste ? 'tot' : c.ground] ?? GROUND.leer, free = [{ x: c.x, y: c.y + 4, w: Math.max(...named(c).map((t) => t.length)) * 4.9 + 8, h: 15 * named(c).length }, { x: c.x, y: c.y + 48, w: 58, h: 32 }, ...(c.sits ? [{ x: c.x, y: c.y - 38, w: 34, h: 34 }] : [])];
+      for (const p of scatter(c, gap, free, c.ground === 'leer' ? 7 : 60)) relief.push({ y: p.y, node: drawn('glyph', GLYPH[kind](p.n), `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) scale(.86)`) });
+      if (GLYPH[c.sits]) relief.push({ y: c.y - 14, node: drawn('glyph sits', GLYPH[c.sits](.8), `translate(${c.x} ${c.y - 14 - (named(c).length - 1) * 11})`) });
+    });
+    const level = (id) => place[id]?.know ?? 0;
+    const lines = g('borders', ...borders.filter((x) => level(x.a) || level(x.b)).map((x) => svg('path', { d: path(x.line, false), 'data-a': x.a, 'data-b': x.b })));
+    board.replaceChildren(defs, svg('rect', { class: 'beyond', x: -4000, y: -4000, width: 10000, height: 9000, fill: 'url(#beyond)' }), fills, svg('g', { filter: 'url(#by-hand)' }, lines, g('relief', ...relief.sort((a, z) => a.y - z.y).map((r) => r.node))), under,
+      g('names', ...known.map((c) => { const n = svg('text', { x: c.x, y: c.y + 8 }); n.append(...named(c).map((t, i, all) => { const row = svg('tspan', { x: c.x, dy: i ? '.98em' : `${(all.length - 1) * -.55}em` }); row.textContent = t; return row; })); return n; }), ...heard.map((c) => words('guess', c.x, c.y + 4, `${c.as}?`))), live);
+  }
+
+  // What changes in a round.
+
+  const at = (id) => now.board.units.filter((u) => u.at === id && place[id]);
+  /** Where somebody stands in a province: in a row under its name. */
+  function spot(u, to = u.at) { const here = at(to), row = here.includes(u) ? here : [...here, u], i = row.indexOf(u), gap = row.length > 3 ? 40 : row.length > 2 ? 48 : 62; return { x: place[to].x + (i - (row.length - 1) / 2) * gap, y: place[to].y + 40 }; }
+  /** The plan of a power as a way over the land. What it has done is a line, the rest are dots. */
+  const ways = () => now.board.powers.map((p) => {
+    const pts = p.way.map((id) => place[id]).filter(Boolean).map((q) => ({ x: q.x + 6, y: q.y - 20 }));
+    if (pts.length < 2) return '';
+    const d = curve(pts), whole = svg('path', { d, class: 'todo' }), layer = g('way', whole), long = whole.getTotalLength(), on = (t) => whole.getPointAtLength(long * t);
+    layer.style.setProperty('--side', sides[p.id]); layer.dataset.side = p.id;
+    if (p.at) layer.append(svg('path', { d, class: 'done', 'stroke-dasharray': `${long * p.at / p.of} ${long}` }), head(on(p.at / p.of), on(p.at / p.of - .03), 'tip'));
+    for (let i = 1; i <= p.of; i++) if (i !== p.at) { const q = on(i / p.of); layer.append(svg('circle', { cx: q.x, cy: q.y, r: i === p.of ? 7 : 3.6, class: i < p.at ? 'station past' : 'station' })); }
+    return layer;
+  }).filter(Boolean);
+  const boxes = () => [...known.map((c) => ({ x: c.x, y: c.y + 2, w: Math.max(...named(c).map((t) => t.length)) * 5.2 * k, h: 11 * named(c).length * k })), ...heard.map((c) => ({ x: c.x, y: c.y, w: c.as.length * 4.4 * k, h: 10 * k })), ...now.board.units.filter((u) => place[u.at]).map((u) => ({ x: spot(u).x, y: spot(u).y + 8, w: 28, h: 38 })), ...known.filter((c) => c.sits).map((c) => ({ x: c.x, y: c.y - 34, w: 22, h: 22 }))];
+  function arrows(taken) {
+    return now.orders.map((o) => {
+      const u = now.board.units.find((x) => x.id === o.unit), goal = place[o.to];
+      if (!u || !place[u.at] || !goal) return '';
+      const a = spot(u), same = now.orders.filter((x) => x.to === o.to), says = o.pending ? 'wird gewogen' : o.chance >= 10 ? 'sicher' : `${o.chance} von 10`, w = says.length * 7.6 + 18;
+      const label = (x, y) => { taken.push({ x, y, w: w / 2 * k, h: 12 * k }); return svg('g', { class: 'label' }, svg('rect', { x: x - w / 2, y: y - 12, width: w, height: 24, rx: 12 }), words('', x, y + 4.6, says)); };
+      // What somebody does where they stand needs no arrow.
+      if (u.at === o.to) return svg('g', { class: `order${o.unit === now.about ? ' on' : ''}`, 'data-order': o.unit }, svg('circle', { class: 'here', cx: a.x, cy: a.y, r: 28 }), label(a.x, a.y - 38));
+      const crowd = at(o.to).length, c = { x: goal.x, y: goal.y + 40 + (same.indexOf(o) - (same.length - 1) / 2) * 22 }, away = Math.atan2(a.y - c.y, a.x - c.x), b = { x: c.x + Math.cos(away) * (crowd ? 8 + crowd * 25 : 6), y: c.y + Math.sin(away) * (crowd ? 33 : 6) }, len = Math.hypot(b.x - a.x, b.y - a.y) || 1, v = { x: (b.x - a.x) / len, y: (b.y - a.y) / len };
+      const from = { x: a.x + v.x * 27, y: a.y + v.y * 27 };
+      // The way bends to the side where its label covers no name and nobody.
+      const { m, mid } = [.16, -.16, .3, -.3, .5, -.5].flatMap((bow) => [.5, .4, .6].map((t) => { const q = { x: (from.x + b.x) / 2 + v.y * len * bow, y: (from.y + b.y) / 2 - v.x * len * bow }, s = 1 - t, z = { x: s * s * from.x + 2 * s * t * q.x + t * t * b.x, y: s * s * from.y + 2 * s * t * q.y + t * t * b.y }; return { m: q, mid: z, cost: covers(z, w / 2 * k, taken, 12 * k) + Math.abs(bow) * .1 }; })).sort((x, y) => x.cost - y.cost)[0];
+      const d = `M${from.x} ${from.y}Q${m.x} ${m.y} ${b.x} ${b.y}`;
+      return svg('g', { class: `order${o.unit === now.about ? ' on' : ''}`, 'data-order': o.unit }, svg('path', { class: 'under', d }), svg('path', { class: 'shaft', d }), head(b, m, 'point', 12), label(mid.x, mid.y));
+    }).filter(Boolean);
+  }
+  const BESIDE = [[0, -44], [0, -84], [40, -52], [-40, -52], [0, 96], [90, 20], [-90, 20], [0, -110], [150, 40], [-150, 40], [120, 96], [-120, 96], [0, 130], [0, -140], [170, -30], [-170, -30], [190, 80], [-190, 80], [-230, 30], [230, 30]];
+  const reports = (taken) => now.news.filter((n) => place[n.at]).map((n) => {
+    const rows = broken(n.text), w = Math.max(...rows.map((r) => r.length)) * 7.25 + 36, h = rows.length * 16 + 9, p = place[n.at];
+    const q = BESIDE.map(([dx, dy]) => ({ x: p.x + dx * Math.max(1, k), y: p.y + dy * Math.max(1, k) })).map((z) => ({ ...z, cost: covers(z, w / 2 * k, taken, (h / 2 + 2) * k) * 3 + Math.hypot(z.x - p.x, z.y - p.y) / 60 })).sort((a, b) => a.cost - b.cost)[0];
+    taken.push({ x: q.x, y: q.y, w: w / 2 * k + 6, h: (h / 2 + 3) * k });
+    const label = g('label', svg('rect', { x: -w / 2, y: -h / 2, width: w, height: h, rx: 2 }), svg('circle', { cx: -w / 2 + 13, r: 4.5 }), ...rows.map((r, i) => words('', -w / 2 + 25, (i - (rows.length - 1) / 2) * 16 + 4.4, r))), node = svg('g', { class: `news${n.good ? ' good' : ''}`, transform: `translate(${q.x} ${q.y})` }, label);
+    node.style.setProperty('--side', sides[n.power ?? 'wir'] ?? sides['']);
+    return node;
+  });
+  /** Names of people and groups. One stands below its figure or above it, and one that would hide the name of a place is left out unless it is their own. */
+  function tags() {
+    const taken = known.map((c) => ({ x: c.x, y: c.y + 2, w: Math.max(...named(c).map((t) => t.length)) * 5.6 * k, h: 10 * named(c).length * k })), out = {}, own = (u) => now.sends.includes(u.id) || u.id === now.you;
+    for (const u of now.board.units.filter((x) => place[x.at]).sort((a, b) => own(b) - own(a))) {
+      if (at(u.at).length > 2 && !own(u)) continue;
+      const s = spot(u), says = u.id === now.you ? `${short(u)}, du` : short(u), low = (u.kind === 'mensch' ? 34 : u.power ? 36 : 29) + (at(u.at).indexOf(u) % 2 ? 13 * k : 0), w = says.length * 3.6 * k;
+      const best = [low, low + 13 * k, -27].map((dy, i) => ({ dy, cost: covers({ x: s.x, y: s.y + dy - 4 * k }, w, taken, 6 * k) + i * .1 })).sort((a, b) => a.cost - b.cost)[0];
+      if (best.cost > 1 && !own(u)) continue;
+      taken.push({ x: s.x, y: s.y + best.dy - 4 * k, w, h: 6 * k }); out[u.id] = { dy: best.dy, says };
+    }
+    return out;
+  }
+  const figures = (tag = tags()) => now.board.units.filter((u) => place[u.at]).map((u) => {
+    const s = spot(u), side = u.power ? u.id : u.side, own = now.sends.includes(u.id), you = u.id === now.you, n = svg('g', { class: `figure${you ? ' you' : ''}${own ? ' ours' : ''}${now.picked.unit === u.id || now.picked.to === u.id ? ' on' : ''}${own && now.orders.some((o) => o.unit === u.id) ? ' sent' : ''}`, 'data-id': u.id, transform: `translate(${s.x} ${s.y})`, tabindex: 0, role: 'button', 'aria-label': `${u.name}, ${place[u.at].name}${u.state ? `, ${u.state}` : ''}` });
+    n.style.setProperty('--side', sides[side] ?? sides['']);
+    if (u.kind === 'mensch') {
+      const face = token(now.view, u.id, 'face', () => paint());
+      n.append(svg('circle', { r: 21, class: 'plate' }), face ? svg('image', { href: face, x: -20, y: -20, width: 40, height: 40, 'clip-path': 'circle(19px at 20px 20px)' }) : words('letter', 0, 7, u.name[0]), svg('circle', { r: 20.5, class: 'ring' }));
+    } else if (u.power) { const flag = icon('power'); for (const [a, v] of Object.entries({ x: -12, y: -12, width: 24, height: 24 })) flag.setAttribute(a, v); n.append(svg('path', { class: 'plate ring', d: 'M0-23L21-9V13L0 23L-21 13V-9Z' }), flag); } else n.append(svg('rect', { x: -19, y: -15, width: 38, height: 30, rx: 2, class: 'plate ring' }), svg('path', { class: 'cross', d: 'M-19-15L19 5M19-15L-19 5' }), svg('rect', { x: -19, y: 4, width: 38, height: 11, class: 'foot' }));
+    if (u.state) n.append(svg('path', { class: 'hurt', d: 'M12-21l-4 7l6 3l-4 8' }));
+    if (tag[u.id]) n.append(words('tag', 0, tag[u.id].dy, tag[u.id].says)); else { const t = svg('title'); t.textContent = u.name; n.append(t); }
+    return n;
+  });
+  const short = ({ name, kind }) => { const t = name.replace(/^(?:Der|Die|Das|Dr\.|Frau|Herr) /, ''); return kind === 'mensch' ? t.split(' ')[0] : t.length > 14 ? `${t.slice(0, 12).replace(/[\s-]\S{0,3}$/, '')}…` : t; };
+
+  const label = () => { const taken = boxes(); signs.replaceChildren(...arrows(taken)); notes.replaceChildren(...reports(taken)); };
+  function paint() {
+    if (!now) return;
+    const hatch = Object.fromEntries([...board.querySelectorAll('pattern[data-side]')].map((p) => [p.dataset.side, p.id]));
+    const owner = Object.fromEntries(now.board.places.map((p) => [p.id, sides[p.owner] ? p.owner : '']));
+    for (const n of board.querySelectorAll('.province')) {
+      const { id } = n.dataset;
+      n.classList.toggle('on', now.picked.to === id || now.card === id);
+      if (place[id].know < 2) continue;
+      n.style.setProperty('--side', sides[owner[id]]); n.querySelector('.hatch').setAttribute('fill', `url(#${hatch[owner[id]]})`); n.classList.toggle('free', !owner[id]);
+    }
+    for (const n of board.querySelectorAll('.borders path')) { const [a, b] = [n.dataset.a, n.dataset.b], la = place[a]?.know ?? 0, lb = place[b]?.know ?? 0; n.setAttribute('class', Math.max(la, lb) < 2 ? 'guess' : Math.min(la, lb) < 2 ? 'coast' : owner[a] === owner[b] ? 'inner' : 'front'); }
+    under.replaceChildren(...ways()); live.replaceChildren(signs, ...figures(), notes); label();
+  }
+  /** state: { view, board, picked: { unit, to }, card, about, orders, news, sends, you } */
+  function show(state) {
+    now = state;
+    const key = JSON.stringify([state.view.style.paper, state.view.style.accent, state.board.places.map((p) => [p.id, p.x, p.y, p.name, p.waste]), state.board.rumours.map((p) => p.id), state.board.blank.length, state.view.board.powers.map((p) => p.id)]);
+    const first = !landKey, before = new Set([...known].map((c) => c.id));
+    if (key !== landKey) { landKey = key; sides = { ...sides, ...sidesOf({ ...state.view, board: state.board }) }; board.setAttribute('aria-label', `Karte: ${state.view.title}`); land({ ...state.view, board: state.board }); if (!first) for (const n of board.querySelectorAll('.province:not(.heard)')) n.classList.toggle('fresh', !before.has(n.dataset.id)); }
+    paint();
+    // On a small window the whole land would be too small to read.
+    if (first) { Object.assign(eye, all(), host.clientWidth < 768 && place[at0()] ? { s: .8, x: place[at0()].x, y: place[at0()].y } : {}); settle(true); }
+  }
+  /** Somebody goes to another place, before the new board is shown. */
+  async function walk(id, to) {
+    const n = live.querySelector(`.figure[data-id="${CSS.escape(id)}"]`), u = now.board.units.find((x) => x.id === id);
+    if (!n || !u || !place[to] || u.at === to || calm) return;
+    const b = spot(u, to);
+    n.style.transition = 'transform .9s ease-in-out'; n.style.transform = `translate(${b.x}px, ${b.y}px)`;
+    await new Promise((r) => { setTimeout(r, 940); });
+  }
+
+  // The view moves over the land like a hand over a table: drag, wheel, two fingers, keys or buttons.
+
+  const eye = { x: 0, y: 0, s: 1 }, MORE = 1.4; // the drawing is larger than the window, so that a short way shows no empty edge
+  const ui = () => Number(getComputedStyle(document.documentElement).getPropertyValue('--ui')) || 1;
+  const edge = (cs) => { const pts = cs.flatMap((c) => c.outline), xs = pts.map((p) => p.x), ys = pts.map((p) => p.y); return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; };
+  let stands = null, rest = 0, trip = 0;
+  // While it moves, the finished picture is only shifted and stretched. It is drawn anew when it rests, because one drawing takes longer than a frame.
+  function settle(rests = false) {
+    if (!known.length) return;
+    const [x0, y0, x1, y1] = edge([...known, ...heard]);
+    eye.s = Math.min(4, Math.max(.35, eye.s)); eye.x = Math.min(x1, Math.max(x0, eye.x)); eye.y = Math.min(y1, Math.max(y0, eye.y));
+    clearTimeout(rest);
+    if (stands && !rests) { board.classList.add('moving'); board.style.transform = `scale(${eye.s / stands.s}) translate(${(stands.x - eye.x) * stands.s}px, ${(stands.y - eye.y) * stands.s}px)`; rest = setTimeout(settle, 140, true); return; }
+    stands = { ...eye }; board.style.transform = ''; board.classList.remove('moving');
+    const [w, h] = [host.clientWidth * MORE / eye.s, host.clientHeight * MORE / eye.s];
+    board.setAttribute('viewBox', `${eye.x - w / 2} ${eye.y - h / 2} ${w} ${h}`);
+    // Names stay readable from far away, and close by they do not grow with the land.
+    const s = eye.s / ui(), was = k;
+    k = Math.min(1.7, Math.max(.62, s < 1 ? 1 / s : 1 / Math.sqrt(s))); board.style.setProperty('--k', k.toFixed(3));
+    if (Math.abs(k - was) > .02 && now) label();
+    board.classList.toggle('afar', s < .45);
+  }
+  /** The middle of what the panels leave free is not the middle of the page. */
+  function fit(cs, most = 2.2, f = frame()) { const [x0, y0, x1, y1] = edge(cs), w = Math.max(200, host.clientWidth - f.l - f.r), h = Math.max(200, host.clientHeight - f.t - f.b), s = Math.min(most, w / (x1 - x0), h / (y1 - y0)); return { s, x: (x0 + x1) / 2 + (f.r - f.l) / 2 / s, y: (y0 + y1) / 2 + (f.b - f.t) / 2 / s }; }
+  // The corners are free of land, so the whole of it may reach below the panels there.
+  const at0 = () => now.board.units.find((u) => u.id === now.you)?.at;
+  const all = () => { const f = frame(); return fit([...known, ...heard], 2.2, { ...f, l: f.l * .5, r: f.r * .5 }); };
+  async function go(to, ms = 450) {
+    const from = { ...eye }, mine = ++trip, start = performance.now();
+    if (calm) ms = 0;
+    for (;;) { const t = ms ? Math.min(1, (performance.now() - start) / ms) : 1, e = 1 - (1 - t) ** 3; if (mine !== trip) return; for (const c of ['x', 'y', 's']) eye[c] = from[c] + ((to[c] ?? from[c]) - from[c]) * e; settle(); if (t === 1) return; await new Promise(requestAnimationFrame); }
+  }
+  /** Moves only as far as is needed for these places to be seen beside the panels. */
+  async function see(...ids) {
+    const cs = [...known, ...heard].filter((c) => ids.includes(c.id));
+    if (!cs.length) return;
+    const [x0, y0, x1, y1] = edge(cs), f = frame(), left = eye.x + (f.l - host.clientWidth / 2) / eye.s, right = eye.x + (host.clientWidth / 2 - f.r) / eye.s, top = eye.y + (f.t - host.clientHeight / 2) / eye.s, low = eye.y + (host.clientHeight / 2 - f.b) / eye.s;
+    if (x0 >= left && x1 <= right && y0 >= top && y1 <= low) return;
+    if (x1 - x0 > right - left || y1 - y0 > low - top) return go({ ...fit(cs, eye.s) });
+    return go({ x: eye.x + (x0 < left ? x0 - left : x1 > right ? x1 - right : 0), y: eye.y + (y0 < top ? y0 - top : y1 > low ? y1 - low : 0) });
+  }
+  /** Zooms so that the point under the pointer stays where it is. */
+  function zoom(by, px = host.clientWidth / 2, py = host.clientHeight / 2) { trip++; const s = Math.min(4, Math.max(.35, eye.s * by)), dx = px - host.clientWidth / 2, dy = py - host.clientHeight / 2; eye.x += dx / eye.s - dx / s; eye.y += dy / eye.s - dy / s; eye.s = s; settle(); }
+
+  board.addEventListener('wheel', (e) => { e.preventDefault(); zoom(Math.exp(-e.deltaY * (e.deltaMode ? .05 : e.ctrlKey ? .01 : .0016)), e.clientX, e.clientY - host.getBoundingClientRect().top); }, { passive: false });
+  const hands = new Map();
+  let dragged = false;
+  board.addEventListener('pointerdown', (e) => { if (e.button) return; if (!hands.size) dragged = false; hands.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY }); });
+  addEventListener('pointermove', (e) => {
+    const h = hands.get(e.pointerId);
+    if (!h) return;
+    const others = [...hands.values()].filter((o) => o !== h), was = others[0] && Math.hypot(h.x - others[0].x, h.y - others[0].y), dx = e.clientX - h.x, dy = e.clientY - h.y;
+    if (!dragged && Math.hypot(e.clientX - h.x0, e.clientY - h.y0) < 6) return;
+    if (!dragged) { dragged = true; board.setPointerCapture(e.pointerId); }
+    h.x = e.clientX; h.y = e.clientY; trip++;
+    const part = 1 / (others.length + 1); eye.x -= dx * part / eye.s; eye.y -= dy * part / eye.s;
+    if (was) zoom(Math.hypot(h.x - others[0].x, h.y - others[0].y) / was, (h.x + others[0].x) / 2, (h.y + others[0].y) / 2 - host.getBoundingClientRect().top); else settle();
+  });
+  for (const kind of ['pointerup', 'pointercancel']) addEventListener(kind, (e) => { hands.delete(e.pointerId); });
+  // A drag ends in a click, which must choose nothing.
+  board.addEventListener('click', (e) => {
+    if (dragged) { dragged = false; return; }
+    const order = e.target.closest('[data-order]'), n = e.target.closest('[data-id]');
+    onPick(n?.dataset.id ?? '', order?.dataset.order ?? '');
+  });
+  board.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset?.id) { e.preventDefault(); e.stopPropagation(); onPick(e.target.dataset.id, ''); } });
+  board.addEventListener('focusin', (e) => { const u = now?.board.units.find((x) => x.id === e.target.dataset?.id); if (u && e.target.matches(':focus-visible')) see(u.at); });
+  addEventListener('resize', () => settle(true));
+
+  return {
+    show, walk, see, zoom, whole: (ms) => go(all(), ms), step: (x, y) => go({ x: eye.x + x * 160 / eye.s, y: eye.y + y * 160 / eye.s }, 180),
+    to: (id) => place[id] && go({ s: Math.max(eye.s, 1.5), x: place[id].x, y: place[id].y }), side: (id) => sides[id] ?? sides[''],
+    /** Only the plan of one power stays clear. */
+    mark: (id) => { board.classList.toggle('seek', Boolean(id)); for (const w of under.querySelectorAll('.way')) w.classList.toggle('on', w.dataset.side === id); },
+  };
+}

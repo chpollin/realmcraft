@@ -24,7 +24,7 @@ Thumbs.db
 # Claude Code runtime lock (machine-local)
 .claude/scheduled_tasks.lock
 
-# Running game campaigns (written only by engine/cli.mjs)
+# Campaigns of the owner in the earlier game (kept on this computer, read with the code of commit 319056a)
 campaigns/
 
 # Agent worktrees (Claude Code isolation)
@@ -32,6 +32,9 @@ campaigns/
 
 # Authored worlds and start receipts are private runtime data.
 /authoring/
-/welten/realm-*/
-/welten/.realm-*/
-/welten/.realm-install.lock
+
+# Games of the player (written only by game/session.js)
+/games/
+
+# Computed drawings (made by npm run draw)
+/shared/public/drawing/cache/

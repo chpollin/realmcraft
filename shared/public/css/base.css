@@ -1,0 +1,48 @@
+@layer reset, base, layout, components, start;
+
+/* The colours belong to the style of the running game. look.js sets the four registered properties. */
+@property --paper { syntax: "<color>"; inherits: true; initial-value: #f4f0e8; }
+@property --ink { syntax: "<color>"; inherits: true; initial-value: #2a2a2e; }
+@property --accent { syntax: "<color>"; inherits: true; initial-value: #a32a18; }
+@property --loss { syntax: "<color>"; inherits: true; initial-value: #a32a18; }
+
+@layer reset {
+  *, ::before, ::after { box-sizing: border-box; margin: 0; padding: 0; }
+  button, input, textarea { font: inherit; color: inherit; background: none; border: 0; border-radius: 0; }
+  button { cursor: pointer; text-align: start; }
+  ul, ol { list-style: none; }
+  fieldset { border: 0; min-inline-size: 0; }
+  dialog { color: inherit; border: 0; }
+}
+
+@layer base {
+  :root {
+    --mono: "Cascadia Mono", Consolas, monospace;
+    --hand: "Bradley Hand ITC", "Segoe Print", cursive;
+    --soft: color-mix(in oklab, var(--ink) 74%, var(--paper));
+    --faint: color-mix(in oklab, var(--ink) 38%, var(--paper));
+    --inset: clamp(1rem, 7.8vw, 14rem);
+    --row: 1.62;
+    /* Grows with the height of the screen and never falls below the size set in the browser. */
+    font-size: clamp(100%, 37.5% + 1.25vh, 175%);
+    transition: --paper 1.4s, --ink 1.4s, --accent 1.4s, --loss 1.4s;
+  }
+  /* Each technique has a hand of its own for headings and laws. --broad is the width of its letters. */
+  [data-medium="pen"] { --hand: "Segoe Script", "Snell Roundhand", cursive; --broad: .72; }
+  [data-medium="woodcut"] { --hand: "Sitka Banner", Rockwell, Georgia, serif; --bold: 700; }
+  [data-medium="wash"] { --hand: "Ink Free", "Bradley Hand", cursive; }
+  [data-medium="charcoal"] { --hand: "Segoe Print", "Marker Felt", cursive; --broad: .68; }
+  [data-medium="print"] { --hand: Impact, "Arial Narrow", sans-serif; }
+  [data-medium="glow"] { --hand: var(--mono); --broad: .62; }
+  [data-medium="plan"] { --hand: Bahnschrift, "DIN Alternate", sans-serif; --broad: .6; }
+  body {
+    font: 1rem/var(--row) var(--mono);
+    font-variant-ligatures: none;
+    color: var(--ink);
+    background: var(--paper);
+    overflow-wrap: break-word;
+  }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  ::selection { background: color-mix(in oklab, var(--accent) 30%, var(--paper)); }
+  .sr { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}

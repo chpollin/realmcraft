@@ -5,262 +5,165 @@ project:
   repository: https://github.com/chpollin/realmcraft
 method:
   name: Promptotyping
-  url: https://lisa.gerda-henkel-stiftung.de/digitale_geschichte_pollin
-status: complete
+  url: https://dhcraft.org/Promptotyping/
+status: draft
 language: en
-created: 2026-10-17
-updated: 2026-11-28
+created: 2026-12-28
+updated: 2026-12-29
+template:
+  name: Design template
+  version: 0.3
+  url: https://dhcraft.org/Promptotyping/templates/design.md
 authors: [Christopher Pollin]
-generated-with: Antigravity
-related: [frontend, game-design, new-game-design, architecture]
+generated-with: Claude Code (Claude Opus 5.6)
+related: [project, hot-seat-concept, specification, journal]
 ---
-
 # Design
 
-The gallery gives each portal its own illustration. The shared frame and the transition into the scene are described under [Entering and leaving a realm](#entering-and-leaving-a-realm).
+What is known about how the game should look and sound. The first section holds for the game in conversation, the second for the browser. Within it the drawing style and the forms, signs and sounds describe `realm/`, and the page in play describes `play/`. The owner's judgements after them concern all versions.
 
-The seasonal simulation inspector follows the Weltenwerkstatt direction, a cartographic command table that pairs an illustrated world map with a dark slate and brass instrument frame. The browser board uses plain ES modules, native HTML5 `<dialog>` elements, SVG diagrams and Canvas 2D without a build step or external framework. While the AI harness chat acts as the conversational control deck for world creation and season planning, the browser surfaces render spatial geography, resource flows, council standing and historical stratigraphy from the player's fog-safe projection and kernel `preview()`.
+## The game in conversation
 
-Authored communities can open at their settlement on the seasonal board. The spring field, summer irrigation and stored harvest use the existing food work area. A free decision keeps the player's wording in the order bar and chronicle. The forecast reports the maximum harvest before storage limits, and the harvest entry reports the quantity actually admitted to stock.
+### Stance
 
-## Token architecture and typography
+The conversation is where the game is played. A deed is spoken, and nothing else is needed to play.
 
-All colors in `spielbrett/css/tokens.css` are defined in perceptual OKLCH space so lightness and chroma steps maintain readable contrast across dark slate panels and warm cartographic pigments. DOM stylesheets reference semantic custom properties, and the Canvas 2D palette reader (`spielbrett/js/map/palette.js`) reads computed `:root` tokens once per theme or resize to derive shaded and translucent stops.
+### Voice
 
-### Surface hierarchy
+The game master speaks briefly and concretely, with dry humour and without pathos. Violence is told factually, with one or two physical details and then what comes after it. The rules for this stand in the [guide](../game/guide.md), which the LLM reads at the start of a game.
 
-| Token | OKLCH value | Role |
+## The browser game
+
+Here the browser is the place of play. The owner has set the direction of the visual style, described next. The voice is open ([concept](hot-seat-concept.md#open)).
+
+### The drawing style
+
+The owner asked for the first three points on 28 December 2026. How they are carried out is the agent's proposal, shown in [concept pictures](../snapshots/concept-pictures-2026-12-28/README.md). The owner approved one of them, the drawn world whose unknown parts are still words, and it is the reference for the others.
+
+- The world is a pencil drawing that is still being made. What is settled has firm strokes. Rumour and the unknown stay a pale outline. What dies or is given up is rubbed out and leaves a trace.
+- Every world has a style of its own from its first page, one of eight techniques (pencil, pen, woodcut, wash, charcoal, print, light on dark, plan) with its own paper, colours and lettering. Claude chooses it with the world. Deeds and laws move it. The technique can change at the end of a chapter, or within one when the LLM asks for it twice, and the place is then drawn anew. This holds for `realm/`. The first browser version keeps its pencil. The style is a set of values, among them pressure, density and unrest of the strokes, paper, colour and signs in the margin. The LLM may propose new values within limits and new signs. It writes no code of the page, because a broken page or a drawing that betrays a secret could follow.
+- The drawing grows out of words. At its edge the strokes dissolve into the text the picture is made from. Below it stands one input line in monospace, and a new or broken law appears as a change with plus or minus. The page keeps its own look and does not imitate the interface of a product.
+- There is one second colour. In `play/` it begins as red chalk for blood and fire and may become another when a game turns that way, as green did for the growth in the ship. In `realm/` each world begins with its own.
+- A hidden change of style would tell everyone at the table something. Style may therefore follow only what is public.
+
+For one day all games began in one common pencil style. The owner then asked why it was always the same style and wanted this much better, and approved an overview of the eight techniques. With this the earlier judgement holds again that each world has a style of its own.
+
+### The page in play
+
+Proposal by the agent on the owner's questions of 28 December 2026 how a sequence is told, how the start looks, where the resources are and how one talks to whom. The [pictures](../snapshots/concept-pictures-2026-12-28/README.md) show one round. It is built in `play/public/`. The owner liked the interface on the same day and rejected the choice among ready worlds.
+
+- A round is a sequence of drawings on the same page. The scene everyone sees, a conversation, the weighing of the deed, each player alone, the night and the changed world follow one another without a menu or a map between them. The owner has since found this too much of a narrative and asked for a map.
+- At the start the world is only faintly there. The players choose their people, and the first sentence they say about the community makes the drawing firmer.
+- One talks by naming a person in the input line. The drawing then moves close to this person, and what both say stands above the line.
+- What belongs to everyone stands in one row below the input line as small drawings with a number, namely stores, mouths and the condition of the place. What belongs to one player, such as strength, stands at the right with the person's name. The world gives these things their form, sacks and a wall in the churchyard, bottles of air and a hull in the ship.
+- The same things can be seen in the drawing itself. Whoever goes down into the crypt sees as many sacks as there are stores.
+- Before a deed counts, a row with minus names what it costs and a dashed row what stays uncertain. The row of resources already shows the loss.
+- When a player is alone, the page says for whom it is and shows only what this person knows.
+
+A world is made on the same page, in this order.
+
+- The first page has one question, what kind of world it is to be, and the input line. Saved games, a talk that was not finished and own worlds stand above the line, each under its own words. In `play/` the ready worlds follow as examples below it.
+- While a world is thought up, the talk stands on the left with one piece, one question and numbered answers, and a leaf on the right holds what is settled. What the last answer changed is marked at the edge, and what is open is a dashed sign with a few words. One button builds the world at any time.
+- Text that people are to read stays until they go on. Nothing moves away by itself.
+- Sentences about a world are spoken by somebody in it. The page does not explain its terms in sentences made from fixed parts.
+- The paper is empty except for the player's own words. While Claude writes, the place, the peoples, the laws, the people and the beliefs appear one after the other as they are written.
+- One part is shown at a time, and the parts are named below the line. A law says when it applies, what it demands, brings and costs.
+- One question of Claude stands above the line. It asks for what would change the world most. In `play/` any words change the built world, and what has changed is marked. In `realm/` a world is changed in the talk before it is built.
+- The drawing of the place appears on the paper when it is computed.
+
+### The map of `realm/`
+
+`realm/public/game.html` is the page of the game since 29 December 2026. The list above describes `play/`, and in `realm/` its part on making a world still holds. Proposal of the agent after the owner's wish for the view of a strategy game, not judged yet.
+
+- The map fills the window. Everything else lies at its edge and has one place, what the players have and want above, the foreign powers at the right, one card at the left, the orders and the input line below. The one button at the lower right always leads on.
+- Colour says whose something is. The players have the accent of the world, and each power gets a hue that is clearly apart from it. The borders between two owners are the strongest lines.
+- A click chooses who, a second click where, and a sentence says what. The chance stands on the arrow and in the row of the order. No move is offered ready-made.
+- One card is shown at a time. It holds the scene, a place, a person, an order or an answer, and it gives way when something else is chosen. A demand folds into one line while another card is read.
+- A round is played step by step, and each step stays until the player goes on. Only what must be answered or read by the right person stands in the middle, namely the signs of an aim, a near miss, an attack by another player, the change to another player, a new rule, a death and the end of a chapter.
+- What happened remains on the map as short labels until the next round. The telling is behind „Was zuletzt geschah“.
+- The aim stands above with a tally, and a click opens its five signs. Before the first order they stand in the middle once, with a field to have them changed. This is the only text of a new game for one player that must be answered, because everything after it is played towards these sentences.
+- Whoever is attacked by another player is asked in the middle. A secret attack first covers the page until the right person sits before it, and then says what they notice and not who it is.
+- A rumour has a dotted outline and a question mark. Its card says who tells it.
+- On a phone the map comes first at the player's own place, with orders and card below it.
+
+A first reader of the finished page understood what the game is, whom they play, what the demand wants and how to act. They could not say what the marks of the plans count, what the dashed numbers of the die mean, and noticed people who stood elsewhere than the scene said. The plans now have words, the near miss is named under the die, and whoever speaks in a scene stands at its place.
+
+The density check of the house rules passes except for the distance of the first text from the top, because the first text inside the map is the name of a place. The start page fails the same measure, since a drawing stands above its question.
+
+### Forms, signs and sounds
+
+The owner found too many levels of text on 28 December 2026, could not tell their own words, the world and the question apart, and asked how the judgement could be made much better. These rules answer that in `realm/`, and in `play/` where it shares the page.
+
+- Three voices have three forms. What a player said stands in a bubble with a person before it. What is told has no frame. What is to be answered stands in the only filled field, with a question mark in a circle and its answers inside, directly above the input line.
+- A sign stands for one thing everywhere (`shared/public/js/icon.js`). It replaces a word where the word would be repeated in every row, and it has a name for whoever cannot see it. The page for a world and the leaf begin with a line that explains the signs.
+- A plus is what helps and a minus what it costs, on the leaf and in the judgement.
+- What is lost is red in every world. The accent of a world can be green, and a green loss read like a gain.
+- The judgement goes from the chance to the die. The chance is a sum of numbers of the die, the deed itself and each thing that counts for or against it, and one reason at a time stands below. The outcomes follow in the order of the numbers, each with the numbers it belongs to. In `realm/` the chance, the outcomes and then the reasons follow one another on the card of the order.
+- The leaf opens over the page and has four parts, what holds in the world, the deeds, what was told and the rulebook. Each entry of the world says where it comes from, a grown rule in the words of the deeds behind it.
+- Sounds are computed in the browser without a file. The die ticks from cell to cell, the way it went can be heard before it is read, and a new rule is rung in. Beneath lies the place, at most two of wind, water, fire, wood and machines, chosen by the words of the scene. There is no music. The switch at the top has three steps, everything, only the short sounds, nothing.
+
+A first reader took a name followed by „−2“ for a disadvantage and saw outcomes under the wrong numbers. Both led to the present form.
+
+The trial games of `play/` led to these additions there. In `realm/` the first, the second and the effort in the third do not hold, and Enter without words does nothing, unless a rumour is chosen, where it sends somebody to look.
+
+- Enter alone goes on or says yes. A deed in the trial, one that ends the game and one that kills somebody played need a written yes.
+- At most six rows stand under a deed. Hunger comes first, then what a law costs, then the rest.
+- What is open in a scene stands under it in plain words, with the effort it needs and what follows if it is not enough. Without this the players could not know what a scene asked of them.
+- A sentence that was refused stays in the line and is selected, so it can be changed or typed over.
+- In a private turn the drawing shows the person one speaks to.
+
+## Operator feedback
+
+Judgements of the owner on the versions so far. The consequences of the rows up to November were drawn for the game in conversation, and „the view“ means a view beside it that was planned and never built. Those of 28 December concern the browser game. Every row is a paraphrase, because this repository is public. Those up to November follow the documents of the earlier game, chiefly [its playtests](../snapshots/playtests-earlier-game.md) and [new-game-design.md](https://github.com/chpollin/realmcraft/tree/319056a/knowledge/new-game-design.md). Those from December follow the conversations about the new game.
+
+| Date | Judgement of the owner | Consequence drawn by the agent |
 |---|---|---|
-| `--bg-abyss` | `oklch(0.14 0.015 160)` | Deepest canvas backdrop behind unexplored fog of war |
-| `--bg-canvas` | `oklch(0.18 0.018 160)` | Explored map margin and vertical stream backdrop |
-| `--bg-panel` | `oklch(0.21 0.016 158 / 0.94)` | Primary HUD bar surface for top bar, bottom turn dock and context drawer |
-| `--bg-elevated` | `oklch(0.25 0.018 158)` | Action slots, council medallions and dialog surfaces |
-| `--bg-interactive` | `oklch(0.29 0.022 158)` | Hover and active state for interactive controls and slot pills |
-| `--bg-glass` | `oklch(0.19 0.016 158 / 0.86)` | Floating map controls, minimap frame and translucent overlays |
+| 2026-10-03 | Praised that consequences are visible before a decision | `weigh` comes before every deed |
+| 2026-10-03 | Too text-heavy, more symbols and consistent colours wanted | the view shows, the chat tells |
+| 2026-10-03 | The dice field is good. Wanted to see whom one sends, what each person adds and where they are | in `realm/` the page shows each number of the die, which the program rolls since the map, and in `play/` the roll is silent |
+| 2026-10-03 | Asked what a destiny is, and found that goals of others looked selectable and that there was too much text | a goal is explained by what fulfils it |
+| 2026-10-03 | Wanted real portraits of the council | portraits are drawn by code in the browser game, not judged yet |
+| 2026-10-15 | Chose a calm, mysterious narrator with some dry humour, and wanted scenes read aloud | the tone stands in the guide, reading aloud is open |
+| 2026-10-15 | Called a relief map too similar to Civilization and a painterly image cold and inauthentic | both are avoided |
+| 2026-10-15 | Wanted questions about a new world to be targeted, easy and enjoyable to answer, and a conversation that helps to understand story and worldbuilding | the talk asks one question at a time and offers three answers |
+| 2026-10-15 | Liked a reference to Dune 2 and did not want it copied | what exactly was liked is unknown |
+| 2026-10-15 | Named working with data and a woman who orchestrates as interests for a world | material for a further world |
+| 2026-10-15 | Asked for three worlds, then questioned their clichés | worlds start from something strange |
+| 2026-10-15 | Rejected a bare opening question for offering too little, according to an agent's note | every world now opens with a scene |
+| 2026-10-15 | Graphics generated by code at runtime, generated images at most for icons or single elements | applies to the view |
+| 2026-10-16 | No background music, useful sounds may stay | applies to the view |
+| 2026-10-16 | Asked whether the interface held redundant and generic AI elements, then approved a compact entry | no standing instructions, no decorative counters |
+| 2026-10-17 | One vertical visualisation without dashboard cards, prose blocks or percentage bars | applies to the view |
+| 2026-10-17 | A round closes a circle whose four quadrants fill clockwise | open whether it returns |
+| 2026-11-28 | Could not imagine anything under the titles of the worlds | a title names something one can encounter |
+| 2026-11-28 | Every portal must have a style entirely of its own | each world has its own style |
+| 2026-11-28 | Rejected clickable moves as a wrong picture of the mechanics, since it is no click game | no clickable moves |
+| 2026-11-28 | Preferred an image with Treebeard, Neo and a people faced with giant locusts, a woodcut, and objected when the same treatment was extended to other worlds | worlds may join things that do not belong together, and no treatment becomes the look of all |
+| 2026-11-28 | Preferred a close character facing a legible object to distant figures | reference for images of worlds |
+| 2026-11-28 | Questioned a control for reading a visible label | what one can see is simply shown |
+| December 2026 | Found a proposed river valley too conventional | worlds start from something strange |
+| 2026-12-28 | The game is to be valuable and not tame, with a certain brutality and historical realism, in adult fantasy, science fiction or real-life settings | violence with consequences in the rules, rule by fear as an ending, a first world in this tone |
+| 2026-12-28 | Wants a proper role-playing game in the browser, clearly more professional than what exists, for several people at one computer | the browser game ([S8](specification.md#s8-a-role-playing-game-for-several-people-at-one-computer)) |
+| 2026-12-28 | Liked an engraving of the churchyard as an idea and wanted it drawn more in pencil, because the game is about building worlds | the drawing style |
+| 2026-12-28 | Wanted a default style of RealmCraft that develops with the rules and the game, because the AI harness can change the page accordingly | the style changes with the game. That every game starts alike was given up on the same day, see the last rows |
+| 2026-12-28 | The medium of this time is tokens, harness and LLM, so sketches in a fine coding variant, lightly in the manner of a harness such as Claude Code and professionally dressed | words at the growing edge of the drawing, a monospace input line, laws as changes with plus and minus |
+| 2026-12-28 | Approved the picture `blatt.webp` without handwritten notes | reference for the look of the browser game |
+| 2026-12-28 | Asked for play scenes as pictures, showing how sequences are told, how the start looks, where the resources are and how one talks to whom | the page in play |
+| 2026-12-28 | Found `schiff-spaeter.webp` the right direction, after asking how it works in another setting and another state of a game | a game may change paper, strokes and the second colour completely |
+| 2026-12-28 | Wants to start an entirely new game and really play it, in order to understand what makes the game excellent | the browser game is built from start to ending before details are refined, and the owner's play decides what comes next |
+| 2026-12-28 | On a first page that offered three worlds to choose from: all universes, worlds, peoples, ethnic groups, cultures, rules and rules of the game are created by the user, and AI agents build them inside the harness | the first page asks for a world in one's own words, and Claude builds it ([S9](specification.md#s9-worlds-come-from-the-players)) |
+| 2026-12-28 | The text on the page where a world is made moved up too fast to be read | every part stays until the reader goes on |
+| 2026-12-28 | Asked how to improve the style of a page that described a world in sentences made from fixed parts, such as how many people live there and what a round is called | Claude writes what is at stake in the voice of the world, and a person of the world asks the question |
+| 2026-12-28 | A better way to create a new world is needed, and the interface has to improve clearly | the talk with the leaf ([S9](specification.md#s9-worlds-come-from-the-players)), titles that never break inside a word, stronger drawings. Not yet judged by the owner |
+| 2026-12-28 | Asked how to load a saved game and where the settings are | saved games stand under „Weiterspielen“ on the first page. There are no settings beyond players and length |
+| 2026-12-28 | Liked the interface apart from these points | the page keeps its form, and the making of a world follows it |
+| 2026-12-28 | Asked why the style is always the same and expected this to be much better | eight techniques, one chosen for each world, and a style that moves visibly |
+| 2026-12-28 | Approved an overview of the eight techniques | all eight stay |
+| 2026-12-28 | Found perhaps too many levels of text, asked to support it by symbols, icons and elements, and how to tell their words, the world and the question apart | three forms for three voices, signs in place of repeated words |
+| 2026-12-28 | Asked how the judgement of a deed can be improved clearly | rebuilt from the chance to the die, losses red in every world |
+| 2026-12-28 | Asked whether audio can improve the game in a sensible way | short sounds and a place that can be heard, both can be switched off, not judged yet |
+| 2026-12-28 | Found the page still too much of a narrative and asked for a view like Hearts of Iron IV, Civilization, Europa Universalis or Crusader Kings with a map, adapted to the harness | a [draft with a map](../snapshots/concept-map-2026-12-28/README.md), and from it the page of `realm/`. It reverses the judgement of 15 October on a relief map |
+| 2026-12-28 | Found the draft with a map fairly close. Missed zoom, movement and new regions to explore, and asked whether one does not have to know something about the levels beforehand. A picture from a very wide screen showed the map cut off | the map fits every window and can be zoomed and moved. Around the known land lie places one has only heard of, with who says it, and going there shows whether it is true. The agent reads the last question as a wish for knowledge before going. Not judged yet |
+| 2026-12-29 | Asked for the next playable version after the drafts with a map | `realm/` is played on the map ([S11](specification.md#s11-the-game-is-played-on-a-map)) |
 
-### Ink and accent hierarchy
-
-| Token | OKLCH value | Role |
-|---|---|---|
-| `--ink-primary` | `oklch(0.93 0.022 85)` | Primary titles, active numbers and selected names |
-| `--ink-secondary` | `oklch(0.77 0.024 85)` | Secondary labels, action descriptions and body copy |
-| `--ink-muted` | `oklch(0.62 0.020 85)` | Metadata, keyboard shortcut hints and empty-slot labels |
-| `--ink-map-label` | `oklch(0.95 0.028 82)` | Cartographic region and settlement labels on canvas |
-| `--ink-map-halo` | `oklch(0.15 0.015 160 / 0.88)` | Outer stroke halo for map typography |
-| `--accent-brass` | `oklch(0.76 0.125 78)` | Primary active decision, selected hex ring and ready end-turn seal |
-| `--accent-brass-dim` | `oklch(0.48 0.075 78 / 0.45)` | Hairline brass bevel border on active panels and medallions |
-| `--accent-sage` | `oklch(0.73 0.110 152)` | Food flows, positive resource delta, high loyalty and safe probe margin |
-| `--accent-river` | `oklch(0.68 0.115 235)` | Research budget, knowledge paths and trade or river highlights |
-| `--accent-amber` | `oklch(0.78 0.145 72)` | Pending world roll, warnings and contested borders |
-| `--accent-ember` | `oklch(0.65 0.185 28)` | Negative delta, blocker issue, threat layer and low loyalty |
-
-### Cartographic biome palette
-
-| Biome id | Token | OKLCH value | Cartographic character |
-|---|---|---|---|
-| `wasser`, `kueste` | `--terrain-wasser` | `oklch(0.32 0.058 232)` | Deep bathymetric slate-blue with lighter coastal shallows |
-| `auen` | `--terrain-auen` | `oklch(0.46 0.068 148)` | Alluvial river-meadow green with warm silt undertone |
-| `grasland` | `--terrain-grasland` | `oklch(0.50 0.072 132)` | Sunlit olive-meadow ochre-green |
-| `wald` | `--terrain-wald` | `oklch(0.39 0.066 152)` | Deep canopy pine and oak forest green |
-| `sumpf` | `--terrain-sumpf` | `oklch(0.38 0.048 168)` | Brackish reed and peat teal-olive |
-| `heide` | `--terrain-heide` | `oklch(0.49 0.064 82)` | Dry gorse, heather and wind-swept ochre |
-| `huegel` | `--terrain-huegel` | `oklch(0.47 0.056 68)` | Warm umber foothills with directional relief shading |
-| `gebirge` | `--terrain-gebirge` | `oklch(0.41 0.026 60)` | Granite ridge grey-brown with high-contrast crest lines |
-| `steppe`, `oedland` | `--terrain-oedland` | `oklch(0.53 0.068 74)` | Sun-baked salt pan and arid sandstone |
-
-### Typographic tiers and frame geometry
-
-| Tier | Token | Stack and usage |
-|---|---|---|
-| Diegetic world | `--font-world` | `'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif` for realm and people names, context headers, dialog headings and italic tracked province labels on the canvas |
-| Tactical UI | `--font-ui` | `'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif` for buttons, order chips, tooltips and council activities |
-| Telemetry numerals | `--font-nums` | `var(--font-ui)` with `font-variant-numeric: tabular-nums` on resource stocks, signed deltas, probe leads, loyalty badges and slot counters so columns stay aligned across preview updates |
-
-Spatial layout follows a `4px` base unit (`--sp-1` through `--sp-5`) with restrained corner radii (`4px` to `6px` on frames, `999px` on pills). Panels use a `1px` outer border paired with an inset top highlight (`inset 0 1px 0 oklch(1 0 0 / 0.06)`) to separate slate and brass instruments without heavy drop shadows.
-
-## Five-pass procedural cartography
-
-The Canvas 2D map (`spielbrett/js/map/renderer.js`, `spielbrett/js/map/terrain.js`, `spielbrett/js/map/palette.js`) renders known tiles through a five-pass off-screen terrain cache (`terrainCanvas`) combined with a per-frame dynamic foreground pass.
-
-```
-+-------------------------------------------------------------------------+
-|                    OFF-SCREEN TERRAIN CACHE (5 PASSES)                  |
-|                                                                         |
-|  Pass 1: Crisp Hex Base Fill + Seeded Per-Tile Micro-Variation          |
-|          (L +/- 0.018, C +/- 0.008 via deterministic tile hash)         |
-|                                  |                                      |
-|  Pass 2: Biome Transition Feathering & Inner Relief Vignette            |
-|          (Linear gradient per hex: sunlit NW rim, shaded SE slope)      |
-|                                  |                                      |
-|  Pass 3: Coastline Double-Ripples & Wetland Water Mirrors               |
-|          (2 concentric shore lines on water-land edges; marsh pools)    |
-|                                  |                                      |
-|  Pass 4: Tapered Hydraulic Rivers & Road Splines                        |
-|          (Outer bank casing + inner water channel scaled by flow rank)  |
-|                                  |                                      |
-|  Pass 5: Multi-Layered Cartographic Relief & Vegetation Marks           |
-|          (Ridge hachures, multi-crown groves, reed clusters, dunes)     |
-+-------------------------------------------------------------------------+
-                                   |
-                                   v
-+-------------------------------------------------------------------------+
-|                    DYNAMIC FOREGROUND PASS (PER FRAME)                  |
-|  - Single-Stroke Province Borders + Asymmetric Inner Realm Tint         |
-|  - Settlements (Camp/Village/City architectural silhouettes + banner)   |
-|  - Units & Foreign Detachments (Framed shield tokens + movement arrows) |
-|  - Serif Cartographic Labels (Collision-checked, tracked italic)        |
-+-------------------------------------------------------------------------+
-```
-
-- Crisp hex fill and directional relief (Passes 1 and 2). Every hex polygon is filled crisply using its biome base color shifted by a deterministic hash `hash2(q, r)`. A northwest-to-southeast linear gradient (`315deg` highlight to `135deg` shadow) and a faint inner rim give each tile physical relief without blurring the canvas.
-- Coastline ripples and marsh water mirrors (Pass 3). Where a `wasser` or `kueste` hex meets land, two concentric shoreline contour lines are inset into the water side with decaying alpha. In `sumpf` and `auen` tiles, horizontal water-mirror ellipses sit beneath the vegetation marks.
-- Tapered hydraulic rivers with bank casings (Pass 4). `drawRivers()` computes a deterministic flow rank from connected river edges, strokes a wider dark alluvial bank casing underneath, and overlays the inner water channel and a central specular thread. Confluences and estuaries receive smooth round caps so segments join without gaps.
-- Hand-inked terrain motifs (Pass 5). `drawTerrainMark()` in `spielbrett/js/map/terrain.js` draws interconnected ridge spines with sunlit northwest facets and southeast slope hachures for `gebirge` and `huegel`, back-to-front clustered tree canopies with ground shadows for `wald`, alluvial channels with `Typha` reed stalks for `auen` and `sumpf`, and multi-plane grass or dune contours for `grasland`, `heide`, `steppe` and `oedland`.
-- Single-stroke province borders and cartographic labels (Foreground). `drawRegionBorders()` deduplicates shared edges between adjacent regions so each boundary is stroked once along the hex edge with an asymmetric inner realm tint. `drawRegionLabels()` renders province names in tracked italic `--font-world` serif with a dark halo and viewport collision checks.
-
-## Instrument HUD and council medallions
-
-```
-+------------------------------------------------------------------------------------+
-| [Volk & Lebensweise] [Season/Year] | [Nahrung] [Material] [Wissen] | [Dest] [Menu] |
-+--------+----------------------------------------------------------+----------------+
-|        |                                                          |                |
-| [MV]   |                                                          |  CONTEXT       |
-| +4  +1 |                                                          |  DRAWER        |
-|        |                                                          |  (360px)       |
-| [JK]   |                   CARTOGRAPHIC CANVAS                    |                |
-| +1  +2 |                   (Full Viewport Canvas)                 |  - Tile/Home   |
-|        |                                                          |  - Labour      |
-| [ST]   |                                                          |    Steppers    |
-| +0  +0 |                                                          |  - Available   |
-|        |                                                          |    Orders      |
-|        |  +---------------+                                       |                |
-|        |  | Minimap &     |                                       |                |
-|        |  | Layer Pills   |                                       |                |
-|        |  +---------------+                                       |                |
-+--------+----------------------------------------------------------+----------------+
-| [Haupt 1/1] [Neben 1/2] [Forschung: Futterpontons +3] | [Order Chips] | [Zug Ende] |
-+------------------------------------------------------------------------------------+
-```
-
-- Scroll-free bottom turn dock (`spielbrett/js/ui/leiste.js`, `spielbrett/css/brett.css`). `.zugleiste` uses a three-zone grid (`#budget`, `#befehle`, `.zug-abschluss`) that fits within the viewport without a horizontal browser scrollbar. When the `#budget` research pill (`[data-forschung]`) is present, the queued `research.assign` order chip in `#befehle` collapses into a compact icon-only badge so the achievement title is never duplicated side by side while `[data-order-id]` remains in the DOM for test queries. Remaining order chips truncate long descriptions with an ellipsis and expose the full text via tooltip.
-- Tactile council medallions (`spielbrett/css/rat-leiste.css`, `spielbrett/js/ui/rat-leiste.js`). Each `.rat-mitglied` in the collapsed left rail renders as a `52px × 64px` medallion tile with a `38px` brass-rimmed circular portrait badge, role-tinted radial backdrop and serif monogram above two non-overlapping micro-pills for probe leadership (`.rat-fuehrung`) and signed loyalty (`.rat-loyalitaet`). Expanding the rail reveals the full name, office and current assignment.
-- Campaign language synchronization (`spielbrett/js/main.js`). When loading a campaign, the board aligns its UI locale (`setLanguage`) with `game.view.settings.language` unless the viewer has recorded an explicit language override in `localStorage`.
-
-## Community diorama and landscape toponyms
-
-- Multi-landscape community diorama (`spielbrett/js/community/scene.js`, `spielbrett/js/community/view.js`). The deterministic Canvas 2D settlement scene is enabled across all three canonical landscapes (`highlands`, `riverlands` and `drylands`, read from `game.pack.welt.creation.world.landscape`). In `riverlands`, `scene.js` renders an alluvial delta horizon, marsh reed beds, wide river channels, timber stilts and sluice weirs. In `drylands`, `scene.js` renders flat-topped sandstone mesas, shimmering salt pans, sunken oasis cisterns with stepped terraces, desert acacia and thorn scrub, and mud-brick wind-tower (`badgir`) dwellings with sun-sail awnings or desert nomad pavilions across all four seasonal lighting palettes (`spring`, `summer`, `autumn`, `winter`) while preserving reduced-motion guarantees.
-- Setting-aware procedural toponyms (`engine/creation/realm.js`). `landscape()` selects German and English region name prefixes and suffixes matched to `draft.landscape`:
-  - `riverlands` uses delta, weir, silt and reed roots (`Schilf`, `Wehr`, `Flut`, `Schlick`, `Auen`, `Fähr`, `Siel`, `Kiel` with `delta`, `werder`, `furt`, `wasser`, `bruch`, `ufer`).
-  - `highlands` uses ridge, stone and valley roots (`Nord`, `Süd`, `Klar`, `Stein`, `Weiden`, `Grat`, `Firn`, `Kamm` with `hain`, `fels`, `grund`, `tal`, `wacht`, `höhe`).
-  - `drylands` uses salt, thorn and basin roots (`Salz`, `Dorn`, `Staub`, `Ocker`, `Glut`, `Wüsten`, `Klippen`, `Wind` with `senke`, `pfanne`, `kamm`, `brunnen`, `öd`, `steppe`).
-
-## Vertical Weltenstrom visualization
-
-Alongside the instrument-framed board at `/spielbrett/`, `spielbrett/strom.html` (`spielbrett/css/strom.css`, `spielbrett/js/strom.js`) provides a self-contained top-to-bottom visual scroll (`Weltenstrom`) reachable from the top bar and community view switch (`board.community.view.strom`). It eliminates dashboard cards, prose paragraphs, modal sheets and percentage bars in favor of seven continuous visual strata that encode game state through position, flow width, discrete unit blocks and topological links.
-
-| Stratum | Visual encoding | Direct manipulation |
-|---|---|---|
-| I. Celestial arc (`#stratum-himmel`) | SVG meridian arc with four seasonal stations (`I · Frühling` to `IV · Winter`), glowing solar marker at the active season and Roman turn numeral | Read-only seasonal and realm header |
-| II. Settlement diorama and Isotype clans (`#stratum-siedlung`) | Full-bleed `1200×640` Canvas 2D landscape diorama (`drawCommunity`) paired with an Isotype clan figure strip along the shoreline | Clicking `+` / `−` on food, knowledge or material stations reallocates clans via `game.setAssign()` and updates the alluvial ribbons below |
-| III. Alluvial resource streams (`#stratum-fluesse`) | SVG Sankey ribbons flowing from the three labour stations into five resource vessels (`Nahrung`, `Volk`, `Wissen`, `Zustimmung`, `Material`), with red outflow branches for consumption and discrete unit blocks or a `-5..+5` balance scale | Live preview of income, upkeep and net delta |
-| IV. Topographic world map (`#stratum-karte`) | Full-width 5-pass cartographic hex canvas (`MapView`) with floating layer sigils (`Gelände`, `Besitz`, `Bedrohung`, `Handel`) and zoom controls | Clicking a hex displays floating action sigils (`#strom-ort-aktionen`) that queue orders via `game.addOption()` |
-| V. Council scales and destiny constellation (`#stratum-rat`) | Left: horizontal `-5..+5` loyalty balance scales for each council member with role emblem and signed value. Right: three triangular destiny milestone rings with discrete `done/total` arc segments | Visual inspection of council standing and destiny progress without percentages |
-| VI. Practice roots and knowledge tree (`#stratum-wissen`) | Organic bottom-to-top SVG graph linking weighted practice roots (`praxis`) at the bottom through two-line known developments (`bekannt`) in the trunk to clickable research candidates (`forschung` / `vorschlaege`) in the crown | Clicking a crown node assigns the active `research.assign` target |
-| VII. Stratigraphic timeline (`#stratum-zeit`) | Vertical turn-by-turn geological timeline (`I`, `II`, `III`, `IV`) with resource stock sparklines on the left, d10 glyphs with the raw face and probe results (`roll+mod ▸ target`) on the right, and the active turn's queued `H`/`N` order seals, open probe dice (`[data-strom-roll-order]`), world-event die (`#strom-weltwurf`) and turn-end seal (`#strom-zug-siegel`) | Clicking an open d10 rolls the order probe (`game.rollOrder()`) or world event (`game.rollWorld()`); clicking a queued `H`/`N` seal withdraws the order; clicking `#strom-zug-siegel` rolls any pending die or seals the season (`game.endTurn()`, with automatic offline demo continuation when enabled) |
-
-Every die on these surfaces is a d10, because probes and world events roll 1d10 in the kernel ([rules-kernel.md](rules-kernel.md), section 6, and [decisions.md](decisions.md), D5). The shared glyph `d10Glyph` in `spielbrett/js/prototypen.js` draws the kite silhouette of a d10 with the raw face value and stays blank while the roll is open.
-
-## Round dial and alternative visualization prototypes
-
-`strom.html` carries a prototype dock (`#proto-dock`) that switches between four renderings of the same live projection, addressable as `?proto=strom|astrolabium|naturgemaelde|webstuhl`. The Weltenstrom remains the default. The three alternatives live in `spielbrett/js/prototypen.js` and use the same game calls as the Weltenstrom (`game.setAssign`, `game.addOption`, `game.removeOrder`, `game.rollOrder`, `game.rollWorld`, `game.endTurn`), so each is playable. Routes, shared-state boundary and seal behaviour are kept in [frontend.md](frontend.md#visualization-prototypes). All four are prototypes awaiting the owner's artistic acceptance.
-
-### Round dial (Astrolabium)
-
-The round dial follows the owner's idea of October 17 that one round closes a circle. The whole state of a season sits on a single disc whose four quadrants fill clockwise as the player decides, so the dial looks different, and fuller, at every point of the round.
-
-The kernel season has three phases (`planning`, `resolving`, `agents`, [rules-kernel.md](rules-kernel.md), section 14). The dial therefore spreads the four decision steps of `planning` over the quadrants and lets the seal at twelve o'clock stand for the step into `resolving`. The quadrant names are display names for these steps and introduce no new game phase.
-
-```
-                       12 o'clock: season seal (#strom-zug-siegel)
-                  IV  rolls and chronicle  |  I  labour and harvest
-                 (turn spokes T1..Tn,      |  (three clan arcs with
-                  open d10, world roll)    |   -/+ and harvest chords)
-          9 ---------------------- [ hub: diorama, five stores ] ---------------------- 3
-                  III council, destiny     |  II space and orders
-                  and knowledge            |  (known tiles on distance
-                 (loyalty pendulums,       |   orbits d=0, d=1, d>=2,
-                  milestones, practices,   |   H and N per tile)
-                  research crown)          |
-                                       6 o'clock
-```
-
-| Quadrant | Planning step | Encoding | Fill measure |
-|---|---|---|---|
-| I (0° to 90°) | Clan labour | Three concentric arcs for food, research and material with Isotype clan figures, `−`/`+` controls and a chord into the matching store of the hub | Assigned clans over `population.core` |
-| II (90° to 180°) | Main and minor orders | Known tiles (`model.known`) placed on three orbits by hex distance to the home, each with `H` and `N` controls, a beam from the hub to every tile with a queued order | Used over available action slots from the preview (`model.slots`) |
-| III (180° to 270°) | Research target, read-only council and destiny | Loyalty pendulums (`-5..+5`), destiny milestones as diamonds, weighted practices, clickable research crown (`done/total`) | Whether a research target is set |
-| IV (270° to 360°) | Probe and world rolls | One radial spoke per played turn with its rolled d10s, the open order probes and the world roll near twelve o'clock | Rolled over required rolls of the turn |
-
-The hub holds the circular community diorama (`drawCommunity`) and the five stores with their net change. The clock hand stands at 90° times the sum of the four fills, so it advances with whichever step the player completes and reaches the seal only when all four are complete. Every fill is a count taken from the projection or the preview, in line with the rule that the board shows only kernel numbers ([decisions.md](decisions.md), D15).
-
-### Elevation section (Naturgemälde) and causal loom (Kräfte-Webstuhl)
-
-The elevation section, after Humboldt's Naturgemälde of the Andes, orders the known tiles by an elevation assigned to their terrain on a landscape profile, places the labour sluices and the knowledge veins below the ground line and stacks every played turn as a sediment layer with its rolls. The causal loom draws the five resources as vertical warp threads, from current stock at the top to projected stock at the bottom, and crosses them with horizontal weft threads for labour, tile orders and research, with a labour marker for assigned food or material workers and a cost marker wherever a queued spatial order reserves a displayed resource. Research controls link to the practice recorded as their origin. A candidate with no recorded practice remains selectable.
-
-### Open questions of the prototypes
-
-- The dial's quadrant III fills by a yes or no, and quadrant IV is already full in a turn without required rolls, so the hand can stand in a quadrant whose own step is still empty.
-- Quadrant labels, the elevation table of terrains and the resource glyphs are hard-coded in German in `prototypen.js` and do not yet pass through the board labels.
-- The dial and the elevation section show at most twelve known tiles, chosen by home, queued orders, available actions and distance.
-- The loom links each tile order to a resource thread by its position in the list, which is a placeholder for a real effect lookup from the preview.
-- The round dial scales its full disc down on a phone, leaving labels too small for comfortable reading. The 19 November screen inspection confirms this remains a layout limitation, separate from corrected controls and state integrity.
-
-### Studio data and control correction
-
-The shared `studioModel` adapter derives display probes without changing the canonical order rows. It reads `target`, `modTotal`, current fingerprints and stale-roll issues from the kernel preview. Every studio view consumes that display copy. Order categories use `art`, target markers resolve `params.tile`, `params.settlement` and `params.unit` across all objects at a tile, and milestones use `erreicht`. Astrolabium also shows an H/N withdrawal seal for orders without a spatial target. SVG controls respond to Enter and Space, retain focus after rolls and withdrawal, and expose interactive roots as groups. These corrections preserve the existing composition and mechanics. They do not establish artistic acceptance.
-
-## Realm portal prototype, 28 November 2026
-
-The entrance at `spielbrett/portale/` explores the player's request for parallel realms. The owner accepted the illustrated selection beside a compact detail area and wanted the portals themselves to be selectable. Their feedback on role clarity, individual art direction and repeated styles is recorded in [playtests.md](playtests.md#realm-selection-28-november-2026).
-
-Each entry establishes a world and an unresolved situation. The template can supply a role or leave it open. A planet, a district, a social position or a moment may provide the entrance. Several roles may belong to one world. The chronology belongs to an individual campaign. The visual and interaction language inside a realm is an open design task, with the shared entrance kept recognizable. The selected print of Fangorn, Neo and the swarm is a reference for those motifs. Repeating its treatment across the library was rejected.
-
-The first visual study used authored branches and browser-local choice memory. The owner rejected that play loop. The directory also links to the server's existing campaign list. A returning local workshop now reads its recorded scene. The static gallery can resume an imported Realm Document. D26 permits tested action conditions in a free scene. Generating new controls remains an open design question. Test it on an unforeseen intention followed by a later decision in both chat and browser. Fictional franchise studies are local prototype material pending any publication decision.
-
-The subsequent English entrance opens encounters directly from the portal art. The first two locally illustrated studies were replaced by original settings: The Root Witness and The City Fork. The latter is a fictional 2027 transit reconstruction made by competing frontier coding models. The owner preferred a close character facing a legible object over distant figures in a tree diagram or overlapping transit plans. The replacement portraits pair the alder with a red oath knot and the transit engineer with a two-channel receiver. The existing board and live campaign management remain available locally. The current static entrance prepares a portable prompt with the setting and the player’s own intention. On the local server the prompt and companion link refer to the same private workshop. The tab remembers the unfinished intention. Copying neither starts a campaign nor enacts a move. Earlier binary choices have no authority over the opening.
-
-
-The realm gallery shows every authored opening together. Each portal pairs its scene art with one sentence. The comparison control changes that sentence across the whole gallery so the player can compare roles, perception, conflicts, mechanics, time, setting, art direction or memory before entering. The moon ferry, flooded staircase, dispatch desk, kiln, reef, night train, seed vault, theatre and postal balloon use individual crops from an original generated scene atlas. The authored profiles describe starting conditions. A local campaign can develop its own profile through the scene protocol in [operations.md](operations.md#running-a-portal-scene).
-
-Create a realm accepts a free world and role premise and prepares it for the existing harness chat. A copied prompt can travel from the static gallery into the local harness. The gallery does not display private campaign changes on GitHub Pages.
-
-In The Dragon Has Your Voice, the company call book follows opening night, the afternoon call and Salt Hall. It marks the current stage and records the preparation and the performed finale as they occur. At Salt Hall the recorded rehearsal permits improvisation, the repaired lift permits an entrance through the floor, and either preparation permits a finale on the boards. The player directs the troupe in the harness. The browser reads the phase and outcome from the bound campaign.
-
-The gallery opens with Ways to play. Its dial cycles through the views offered by the adjacent selector. Opening scene shows the starting situation or the recorded return passage. The other views let players compare activities or a dimension of the realm. Each dimension has editorial groupings drawn from the openings. Selecting a group moves its members to the front in catalogue order, marks their edges and keeps the other realms reachable. Keyboard order follows the visual order, and leaving a story restores focus by realm identity. Portal titles use a compact serif face above the smaller sans-serif scene text.
-
-Realm founding is designed for desktop play in an AI harness with the browser open alongside it as a manuscript. The first sentence opens the document. The primary handoff continues play in the harness. The browser can add an optional world note and display recorded turns from the started local workshop.
-
-In My Brother on Side B, the mixing desk shows how the headphones, cassette and school speakers are connected. The orchard survey describes the banks and the bridge. The waterworks plan shows where the line of the pipe ends. These observations are visible on entry and travel in the opening prompt. On return the companion reads the recorded situation, the latest witness observation and any active instrument in that game.
-
-### Portal stories and the campaign companion
-
-The portal gallery is the regular entrance on the local server and GitHub Pages. A workshop opened from a particular portal returns there after review and explicit start. A workshop opened from the founding manuscript returns to that manuscript. An existing local campaign can open a read-only scene showing its recorded passage and, in a pastoral realm, the camp and condition of the pasture. The local game menu exposes the simulation inspector separately. Historical direct links to the seasonal board continue to work.
-
-A catalogue title names something the character can encounter. Its short caption establishes the player's place in the story. The opening gives another person an independent interest, or leaves physical evidence the player can follow. Story threads supply the game master with relationships and consequences. In While the Clay Is Soft the potter has no seal despite having supplied the well lining. The kiln also holds the rent rolls on which other households depend. The player determines whose account to pursue and what enters the kiln. A later catalogue revision applies to fresh entries. Resuming uses the recorded scene or the player's original manuscript.
-
-### Starting a realm from an open role
-
-A template with an open role establishes a situation shared by several possible roles. At the lab, an engineer can design a replication or a team lead can commission one. Keep the same reports and sealed data in both openings. At the relay towers, someone observing the signal and someone moving the harvest have different access to information. On the moon ferry, radio traffic reaches people with different responsibilities. Accept a role the player supplies in their own words. When the role is still open, ask one question grounded in the scene. A saved campaign resumes with the role and history already established.
-
-In the gallery, a player can bring related activities together while keeping every portal in reach. A world may support several activities. The caption should say what the player could do in that particular scene. Selecting an activity compares worlds; it neither assigns the player a role nor commits a move.
-
-### Entering and leaving a realm
-
-The gallery and the opened scene share the same illustration. Keyboard entry focuses the scene title. Returning restores focus to the selected portal. The transition also works as a direct cut when the player prefers reduced motion. The gallery header, image frames and captions identify RealmCraft across the different art styles.
-
-Write what the character can perceive into the opening. The lab envelope says Site B and the initials cross its sealed flap. The player can ask about its origin, examine the seal or turn to another piece of evidence in the harness. A closer examination reveals its result when the player undertakes it. On return, use the evidence already established in that game.
-
-The opening shows the writing across the sealed envelope. The initial prompt carries that observation into the harness. Reading it advances no turn. Whether the seal is broken later depends on the player’s action.
-
-New game opens the portal gallery. Local world packages are available in the simulation inspector. A player can return to the gallery from the campaign menu or after a campaign ends.
+No art direction was ever accepted as a whole. Acceptance stayed open for most of them, and approval was given to single parts.

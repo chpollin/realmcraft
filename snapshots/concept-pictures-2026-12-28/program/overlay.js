@@ -1,0 +1,40 @@
+// Handwriting, construction lines and margin signs on top of the drawing
+const R = (s) => { let x = s; return () => (x = (x * 16807) % 2147483647) / 2147483647; };
+export function overlay(x, W, H, o = {}, st = {}) {
+  const S = H / 1080, r = R(77), g = `rgba(${(st.graphite ?? [.17, .17, .185]).map((v) => Math.round(v * 255)).join(',')},`; x.lineCap = 'round';
+  const line = (a, b, c, d, w, al, wob = 2) => { for (let k = 0; k < 2; k++) { x.strokeStyle = g + al * (k ? .55 : 1) + ')'; x.lineWidth = w * S; x.beginPath(); const n = 9; for (let i = 0; i <= n; i++) { const t = i / n, X = (a + (c - a) * t) * W + (r() - .5) * wob * S, Y = (b + (d - b) * t) * H + (r() - .5) * wob * S; i ? x.lineTo(X, Y) : x.moveTo(X, Y); } x.stroke(); } };
+  for (const l of o.lines ?? []) line(...l.slice(0, 4), l[4] ?? 1, l[5] ?? .22);
+  for (const t of o.text ?? []) { x.save(); x.translate(t.x * W, t.y * H); x.rotate(t.rot ?? 0); x.font = `${t.bold ? 'bold ' : ''}${(t.size ?? 34) * S}px ${t.font ?? '"Bradley Hand ITC"'}`; x.textAlign = t.align ?? 'left'; x.fillStyle = t.color ?? g + (t.al ?? .82) + ')'; t.t.split('\n').forEach((s, i) => { x.fillText(s, 0, i * (t.size ?? 34) * 1.12 * S); }); x.restore(); }
+  for (const m of o.signs ?? []) { x.save(); x.translate(m.x * W, m.y * H); x.scale(S * (m.k ?? 1), S * (m.k ?? 1)); x.strokeStyle = m.color ?? g + '.8)'; x.fillStyle = x.strokeStyle; x.lineWidth = 3; const P = (...p) => { for (let k = 0; k < 2; k++) { x.beginPath(); p.forEach(([a, b], i) => { const X = a + (r() - .5) * 3, Y = b + (r() - .5) * 3; i ? x.lineTo(X, Y) : x.moveTo(X, Y); }); x.stroke(); } };
+    if (m.s === 'tally') { for (let i = 0; i < m.n; i++) { const j = i % 5, q = Math.floor(i / 5) * 78; j < 4 ? P([q + j * 13, -22], [q + j * 13 + 3, 24]) : P([q - 9, 14], [q + 50, -14]); } }
+    if (m.s === 'funnel') { P([-26, -24], [26, -24], [6, 8], [5, 30], [-5, 30], [-6, 8], [-26, -24]); P([-20, -15], [18, -15]); }
+    if (m.s === 'noose') { P([0, -44], [1, -8]); x.beginPath(); x.ellipse(0, 12, 13, 20, .1, 0, 7); x.stroke(); P([-6, -10], [7, -6]); P([-6, -4], [7, -1]); }
+    if (m.s === 'ear') { P([0, 34], [2, -10]); for (let i = 0; i < 5; i++) { P([1, 4 - i * 8], [-11, -5 - i * 8]); P([1, 4 - i * 8], [13, -6 - i * 8]); } P([2, -34], [3, -48]); }
+    if (m.s === 'bowl') { x.beginPath(); x.arc(0, -4, 25, 0, Math.PI); x.stroke(); P([-30, -4], [30, -4]); P([-7, -13], [-3, -24], [-8, -34]); P([7, -13], [11, -24], [6, -34]); }
+    if (m.s === 'bell') { P([-21, 18], [-14, 8], [-12, -14], [0, -26], [12, -14], [14, 8], [21, 18], [-21, 18]); x.beginPath(); x.arc(0, 24, 5, 0, 7); x.stroke(); }
+    x.restore(); }
+}
+export const MONO = '"Cascadia Mono", Consolas, monospace';
+export function words(W, H, text) { // the description the picture comes from, set as one running text
+  const c = document.createElement('canvas'), S = H / 1080; c.width = W; c.height = H; const x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, W, H); x.fillStyle = '#fff'; x.font = `${15 * S}px ${MONO}`; const cw = x.measureText('m').width, cols = Math.ceil(W / cw) + 1, t = (text + ' ').repeat(Math.ceil(12000 / text.length)); let at = 0;
+  for (let y = 0; y < H / (21 * S) + 1; y++) { x.fillText(t.slice(at, at + cols), 0, y * 21 * S + 14 * S); at += cols; } return c;
+}
+export function interfaceLines(x, W, H, u = {}, st = {}) {
+  const S = H / 1080, ink = (a) => st.negative ? `rgba(226,234,224,${Math.min(1, a * 1.1)})` : `rgba(38,38,42,${a})`, red = st.negative ? 'rgba(126,214,150,.95)' : 'rgba(176,44,26,.95)', L = 150 * S, r = W - 150 * S; const T = (s, X, Y, size, a = .85, o = {}) => { x.font = `${o.w ?? ''} ${size * S}px ${o.f ?? MONO}`; x.textAlign = o.al ?? 'left'; x.fillStyle = o.c ?? ink(a); x.fillText(s, X, Y); return x.measureText(s).width; };
+  T('realmcraft', L, 50 * S, 19, .9, { w: 'bold' }); if (u.head) T(u.head, r, 50 * S, 19, .55, { al: 'right' });
+  let y = H - (u.strip ? 156 : 104) * S; if (u.strip) strip(x, L, r, H - 46 * S, S, u.strip, T, ink, red); const ix = L, iw = r - L, ih = 58 * S; x.strokeStyle = ink(.42); x.lineWidth = 1.5 * S; x.beginPath(); x.roundRect(ix, y, iw, ih, 9 * S); x.stroke();
+  let w = T('>', ix + 22 * S, y + 37 * S, 22, .5); w = T(u.input ?? '', ix + 50 * S, y + 37 * S, 22, .92); x.fillStyle = red; x.fillRect(ix + 53 * S + w, y + 18 * S, 11 * S, 24 * S);
+  if (u.foot) T(u.foot, L, H - 18 * S, 16, .5); if (u.footRight) T(u.footRight, r, H - 18 * S, 16, .5, { al: 'right' });
+  (u.notes ?? []).forEach((s, i) => T(s, L + 42 * S, 415 * S + i * 44 * S, 25, .8));
+  const rows = u.rows ?? []; let Y = y - 26 * S - (rows.length - 1) * 34 * S; for (const q of rows) { if (q.k === '?') { x.setLineDash([7 * S, 6 * S]); x.strokeStyle = ink(.35); x.strokeRect(L, Y - 24 * S, r - L, 32 * S); x.setLineDash([]); T('?', L + 14 * S, Y, 21, .7, { w: 'bold' }); T(q.t, L + 50 * S, Y, 21, .75); } else if (q.k === '+' || q.k === '-') { x.fillStyle = q.k === '+' ? (st.negative ? 'rgba(226,234,224,.13)' : 'rgba(60,60,66,.10)') : st.negative ? 'rgba(126,214,150,.10)' : 'rgba(176,44,26,.09)'; x.fillRect(L, Y - 24 * S, r - L, 32 * S); T(q.k, L + 14 * S, Y, 21, .9, { c: q.k === '-' ? red : ink(.9), w: 'bold' }); const tw = T(q.t, L + 50 * S, Y, 21, q.k === '-' && !q.cost ? .5 : .95); if (q.k === '-' && !q.cost) { x.strokeStyle = ink(.5); x.beginPath(); x.moveTo(L + 50 * S, Y - 7 * S); x.lineTo(L + 50 * S + tw, Y - 8 * S); x.stroke(); } if (q.by) T(q.by, r - 14 * S, Y, 17, .5, { al: 'right' }); } else { let a = 0; if (q.who) a = T(q.who + '  ', L, Y, 21, .95, { w: 'bold' }); T(q.t, L + a, Y, q.big ? 26 : 21, q.a ?? .85); } Y += 34 * S; }
+}
+
+// What the community has, drawn small: full sacks, those just lost, mouths, wall, and the strength of the person at the screen
+function strip(x, L, r, y, S, d, T, ink, red) {
+  const rnd = R(31); let X = L; const P = (pts, c = ink(.8), w = 1.7) => { x.strokeStyle = c; x.lineWidth = w * S; for (let k = 0; k < 2; k++) { x.beginPath(); pts.forEach(([a, b], i) => { const q = X + a * S + (rnd() - .5) * 1.4 * S, z = y + b * S + (rnd() - .5) * 1.4 * S; i ? x.lineTo(q, z) : x.moveTo(q, z); }); x.stroke(); } };
+  const sack = d.air ? [[-4, -19], [4, -19], [4, -13], [9, -8], [9, 14], [-9, 14], [-9, -8], [-4, -13], [-4, -19]] : [[-3, -14], [3, -14], [4, -19], [-4, -19], [-3, -14], [-10, -6], [-12, 6], [-9, 13], [9, 13], [12, 6], [10, -6], [3, -14]], label = (s) => { X += T(s, X, y + 7 * S, 19, .75) + 46 * S; };
+  if (d.sacks !== undefined) { X += 12 * S; for (let i = 0; i < d.sacks + (d.lost ?? 0); i++) { const gone = i >= d.sacks; P(sack, gone ? ink(.28) : ink(.85)); if (gone) P([[-13, 12], [13, -16]], red, 2.4); else for (let j = 0; j < 5; j++) P([[-8 + j * 3.4, 10], [-3 + j * 3, -5]], ink(.45), 1.2); X += 31 * S; } X -= 6 * S; label(d.air ? 'Luft ' + d.sacks : d.sacks + (d.sacks === 1 ? ' Vorrat' : ' Vorräte')); }
+  if (d.mouths) { X += 9 * S; for (const o of [0, 15, 30]) { x.strokeStyle = ink(.8); x.lineWidth = 1.7 * S; x.beginPath(); x.arc(X + o * S, y - 9 * S, 5 * S, 0, 7); x.stroke(); P([[o - 8, 13], [o - 5, -1], [o + 5, -1], [o + 8, 13]]); } X += 52 * S; label(d.mouths + ' Münder'); }
+  if (d.wall && d.place === 'Rumpf') { P([[0, 13], [0, -10], [8, -18], [40, -18], [48, -10], [48, 13], [0, 13]], ink(.8)); P([[24, -18], [24, 13]], ink(.5), 1.2); for (const [a, b] of [[6, 7], [6, -7], [18, 7], [18, -11], [30, 7], [30, -11], [42, 7], [42, -7]]) P([[a - 1, b], [a + 1, b]], ink(.8), 2.4); X += 58 * S; label('Rumpf ' + d.wall); } else if (d.wall) { for (const [a, b, w] of [[0, 4, 15], [16, 4, 15], [32, 4, 13], [0, -6, 8], [9, -6, 15], [25, -6, 15], [4, -16, 13], [18, -16, 14]]) P([[a, b], [a + w, b], [a + w, b + 9], [a, b + 9], [a, b]], ink(.7), 1.4); X += 58 * S; label((d.place ?? 'Mauer') + ' ' + d.wall); }
+  if (d.strength) { const [n, of, who] = d.strength, s = `${who}, Kraft`; X = r - of * 17 * S - 6 * S; T(s, X - 14 * S, y + 7 * S, 19, .75, { al: 'right' }); for (let i = 0; i < of; i++) { P([[6 + i * 17, 13], [9 + i * 17, -17]], i < n ? ink(.9) : ink(.22), i < n ? 3.4 : 1.6); } }
+}

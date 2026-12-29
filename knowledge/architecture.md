@@ -5,115 +5,146 @@ project:
   repository: https://github.com/chpollin/realmcraft
 method:
   name: Promptotyping
-  url: https://lisa.gerda-henkel-stiftung.de/digitale_geschichte_pollin
-status: complete
+  url: https://dhcraft.org/Promptotyping/
+status: draft
 language: en
-created: 2026-10-03
-updated: 2026-12-24
+created: 2026-12-28
+updated: 2026-12-29
+template:
+  name: Architecture template
+  version: 0.4
+  url: https://dhcraft.org/Promptotyping/templates/architecture.md
 authors: [Christopher Pollin]
-generated-with: Claude Code (Claude Opus 5.5)
-related: [rules-kernel, data-contracts, agents-harness, frontend, testing, operations]
+generated-with: Claude Code (Claude Opus 5.6)
+related: [specification, game-rules, testing]
 ---
-
 # Architecture
 
-The static portal gallery prepares a [shared start prompt](operations.md#common-harness-start-prompt) for the player's harness. A portable Realm Document preserves the position across chats. With a local checkout, the CLI can also bind play to a campaign folder. The free scene keeps its own revision there. World packages and the seasonal kernel supply the strategy simulation and its map. Both paths use plain ES modules. The local server runs on Node 21 or later and serves the companion browser. Campaign writes go through `engine/cli.mjs`.
-
-## Components
-
-| Part | Location | Role |
-|---|---|---|
-| World generator | `engine/world/` | Pure hex world from seed and `welt.json` (`createWorld`, `tileAt`, `regionOf`, `regionInfo`, `reveal`, `findPath`, `reachable`, `findStart`, `placePeoples`, hex helpers). Chunks are generated on demand with identical results regardless of order |
-| Rules kernel | `engine/core/` | Turn pipeline (`createCampaign`, `preview`, `seal`, `apply`, `open`, `repin`), orders, probes, economy, research, council, events, destiny, map, military, fog (`projectFor`), log and hashing |
-| Modules | `engine/modules/` | Lebensweise, Handel, Magie and Militär as DOM-free deterministic modules in a fixed registry order |
-| Content | `engine/content/` | Schema interpreter, validator, power budget and append-only campaign library |
-| Schemas | `engine/schemas/` | Data contracts of every file, the primitive set and the budget tables ([data-contracts.md](data-contracts.md)) |
-| Harness IO | `engine/harness/` | Atomic file IO with locks, task building, ingest of proposals, `status.json` (Node only) |
-| Fallback AI | `engine/ai/fallback.js` | Deterministic draft for an AI people without a valid agent draft, computed on its projection |
-| CLI | `engine/cli.mjs` | The only writer of `campaigns/<cid>/`, with journal, campaign lock, replay, named saves and explicit offline library reset |
-| World packages | `welten/<id>/` | Generator, rules, labels, style and content of a world ([world-packages.md](world-packages.md)) |
-| Agent harness | `.claude/agents/`, `.claude/commands/`, `tools/hooks/`, `tools/harness/`, `.claude/settings.json` | Subagents, `/zug` and `/partie`, guard and status hooks, helpers ([agents-harness.md](agents-harness.md)) |
-| Game board | `spielbrett/` | World-map and community surfaces sharing the player projection, draft, kernel preview and order controls ([frontend.md](frontend.md)) |
-| Dev server | `serve.mjs`, `server/` | Static files of the board, fog-safe campaign files, endpoints for new game, draft, seal, save and load, server-sent events. The route table in `serve.mjs` is the endpoint reference |
-| Tests | `tests/` | Unit, acceptance and end-to-end tests ([testing.md](testing.md)) |
-
-The kernel never imports Node modules outside `engine/harness/`, `engine/cli.mjs` and the tools, so `engine/core/`, `engine/modules/`, `engine/content/`, `engine/schemas/` and `engine/world/` load unchanged in the browser. `engine/core/env.js` builds the read-only environment from the pinned package and a content resolver, so the core does not need the library module.
-
-## Data flow of a turn
+How the game is built and where the boundaries lie.
 
 ```
-browser (spielbrett)                 serve.mjs                          engine/cli.mjs                 Claude Code
---------------------                 ---------                          --------------                 -----------
-reads view/<player>.json      <-     GET /campaigns/<cid>/...
-preview() on the projection
-POST /api/draft {draft}        ->    cli preview --draft  ----------->  stores drafts/<player>.json
-POST /api/seal                 ->    cli seal  ---------------------->  planning -> resolving
-                                                                        tasks for the world agent      /zug: rc-world
-                                                                        ingest world proposal    <-    agents/proposals/
-                                                                        apply: resolving -> agents
-SSE view, status, chronik,     <-    watches campaigns/             <-  view, log, status, narrative
-report                                                                  tasks for phase B         ->   rc-research, rc-council,
-                                                                        ingest proposals         <-    rc-rival, rc-chronicler
-                                                                        open: agents -> planning       judges in background
+realm/    the version developed further, after the open rulebook
+play/     the first browser version          -> uses game/
+game/     rules of play/, and the game in conversation
+shared/   what both browser versions need: server, LLM, talk about a world,
+          drawing, style, page helpers, random numbers, place of the games
 ```
 
-The server never computes game logic. A draft change becomes a CLI `preview --draft` call that also stores the draft, and "end turn" becomes `seal`. CLI calls of one campaign are queued in the server and serialised by the campaign lock in the CLI. Browser invalidations pass through one refresh queue. Filesystem notifications accelerate updates, while visible pages periodically recover missed notifications through existing read endpoints. Projection and content are paired by the existing canonical hash function over the public view. This fingerprint checks snapshot agreement and provides no cryptographic security guarantee.
+`realm/` and `play/` import from `shared/` and never from each other, and `shared/` knows neither of them. Either version can therefore be removed without touching the code of the other. `realm/` can also begin with a world made in `play/`, which it reads from the player's `games/worlds/`, and a test in `tests/shared/` uses `realm/`. A version tells `shared/http.mjs` its commands and `shared/llm.mjs` its prompts and tasks.
 
-The community scene under `spielbrett/js/community/` is drawn with Canvas code. Its labour and home controls route to the existing context panel. `data/planning.js` derives concrete main or minor options from known targets in the player projection and passes them through `game.previewOption()`. `ui/planen.js` groups these options and reuses the context order controls. Neither surface creates rules or reveals unknown map data.
+## The game in conversation
 
-The running browser has finite synthesized Web Audio cues for interactions and events, without background music or ambient loops ([decisions.md](decisions.md#d25-audio-feedback-without-background-loops)). The portal opening and published seasonal world description can use a matching local browser voice on request. Conversation runs in the existing AI harness. Further adaptive authoring and an in-game intentions conversation remain requirements in [new-game-design.md](new-game-design.md). The existing harness chat can publish a private versioned workshop that the browser follows and reviews. The browser then starts an independent world package and campaign from the validated supported choices. Direct descriptions remain available as a separate manual draft. Package/template creation remains available ([operations.md](operations.md)).
+```
+player  <->  LLM in the player's harness
+                 |  tools (MCP)            |  shell
+             game/mcp.mjs              game/cli.mjs
+                 \                         /
+                    game/session.js        one set of commands, game files
+                           |
+                      game/core/           rules without files, network or clock
+                           |
+                      game/worlds/         worlds as data
+```
 
-## Trust boundaries
+| Part | Task |
+|---|---|
+| `game/core/game.js` | founding, weighing, acting and the end of a round |
+| `game/core/state.js` | constants and helpers all other parts use |
+| `game/core/deed.js` | what an open deed does and shows |
+| `game/core/scenes.js` | choice and cast of situations, and scenes that return |
+| `game/core/customs.js` | how customs arise, bind and break |
+| `game/core/talk.js`, `views.js` | conversations, and what can be seen |
+| `game/core/ending.js` | outcome, fates and what still comes out |
+| `game/core/seats.js` | what belongs to a single player |
+| `game/core/night.js` | secret deeds and the order in which they are resolved |
+| `game/core/goals.js` | goals the rules can check |
+| `game/core/world.js` | checks a world before it is played |
+| `game/core/traits.js` | what a deed can show, and the effects a custom can have |
+| `game/core/readings.js` | the built-in readings of repeated deeds |
+| `game/core/deck.js` | situations every world can use |
+| `game/core/bot.js` | simulated players for balance tests |
+| `game/session.js` | commands, game files, the rule that weighing precedes acting |
+| `game/guide.md` | instructions for the game master, delivered by both entrances |
+| `play/server.mjs` | the browser game: HTTP on this computer only |
+| `play/table.mjs` | turns words into commands of `game/session.js` and results into views for all and for one player |
+| `play/worlds.mjs` | makes, checks, repairs and keeps the worlds of the players |
+| `play/kit.mjs`, `play/prompts/`, `play/public/` | what this version asks of the LLM, its prompts and its page |
+| `realm/` | see its [README](../realm/README.md) |
+| `shared/http.mjs` | the server of both versions, on this computer only |
+| `shared/llm.mjs` | one warm process of the owner's Claude Code per task, without tools and settings |
+| `shared/talk.mjs`, `shared/prompts/` | the talk in which a world is thought up, and the prompts for it and for the drawings |
+| `shared/artist.mjs`, `shared/draw.mjs` | have a place or face described in building blocks and compute its drawing |
+| `shared/style.mjs` | which style a world begins with, and how far it may move at once |
+| `shared/rng.js`, `shared/games.mjs` | seeded random numbers stored in the game, and the folder of the games |
+| `shared/public/` | helpers of the page, its style sheets and the drawings, the signs (`icon.js`) and the sounds computed in the browser (`sound.js`) |
+| `.claude/commands/spielen.md` | starts a game in Claude Code |
+| `.mcp.json` | registers the server for harnesses that read this file |
 
-- Agents to kernel. Agents write only one proposal file. The validator checks every item against schema, primitive set, budget, grounding and limits, and `ingest` applies only accepted items. Text items carry no values.
-- Agents to files. Hooks deny rc subagents any shell, any write except their own proposal and any read beyond their task, the files it lists, their proposal, `welten/` and `engine/schemas/` ([agents-harness.md](agents-harness.md)). `saves/` and the staging folder `.restore/` stay closed even when a task lists a file in them. The hooks are a guard, the kernel is the proof.
-- Kernel to files on disk. Every transition appends to `log/journal.json`, a hash chain over state, library prefix, drafts and world package. The player's rolls live in the player's draft, and the state pins the hash of every sealed draft, so a draft edited after `seal` is refused as well. A transition on files that do not match the last entry is refused (`tamper`). An interrupted commit is rolled forward by the next transition. `replay` re-runs the campaign from `new` or the latest anchor and compares hashes, which is the full proof.
-- Browser to server. Campaign files are served from a strict whitelist, namely the campaign index, the player's view and events, `status.json` and a player-filtered summary of round reports. Narrative files stay closed, because they include the rivals' stances. Static files come only from the root `index.html` and the folders `spielbrett/`, `engine/`, `welten/` and `fonts/`, decided on the real path, and never from a dotfile or the campaign folder. POST endpoints accept only loopback clients, same-origin requests, `application/json` up to 64 KB (1 KB for save and load) and drafts of the campaign's player people. Save labels and slot ids are checked against the kernel's limits before the CLI runs, and a label is the player's text, which the board shows as text only. The server binds to 127.0.0.1 by default and checks the `Host` header.
-- Secrets. The `.env` key `GEMINI_API_KEY` is read only by the portrait generator `tools/portraits/generate.mjs`, and the server never serves it. It never enters campaign files, knowledge or commits.
+## Boundaries of `game/` and `play/`
 
-## Saves
+- The rules decide, the LLM narrates. No command accepts a value for a stock, a bond or a custom. Two exceptions are checked against limits, namely the start values and laws of an own world and the effects of a proposed reading.
+- Views contain only what the player can know. Secrets of people and hidden sides of a situation leave the core through talking or under torture, or when somebody publishes them. For a world the leading LLM built in conversation this protects nothing. For a world made in the browser it does, because a separate call wrote it and the page shows it without its secrets ([OR-9](specification.md#open-requirements)). The LLM must not read the game files or the worlds during play, which the guide asks for and nothing enforces.
+- Worlds and proposals written by an LLM are untrusted data and are checked field by field before use.
+- Worlds made in the browser lie in `games/worlds/` and are offered by the command line and the MCP server too.
+- Game files lie in `games/`, outside version control, because they are private. A game's name may contain only lower-case letters, digits and hyphens, so it cannot point elsewhere.
+- A game file is written to a temporary file and renamed. A lock keeps two windows from changing one game at the same moment.
+- With several players the private part of each lies in `state.players` and is laid open only by `sit()` in `seats.js`. At rest the state shows the holder's strain and trust and the knowledge everyone shares. `look` without a player is the view for all.
+- With several players `act` only declares the open deed. `secret` ends one player's private moment, and the last one resolves the round. What a player weighed alone is stored apart and appears in no other view.
+- There is no login between players. The file of a game contains all secrets in plain text, and the page covers the screen between two private turns.
+- Games for several players run through `session.js`, the browser game and the command line. The MCP server offers the game for one player.
 
-`save` copies the campaign folder under the campaign lock into a hidden folder below `saves/` and renames it to the slot once the copy and the manifest are complete. `load` stages the slot in `.restore/new` and checks the staged copy with the checks of a transition (journal chain, state hash, library prefix, world drift allowed) and against its manifest. It then writes `autosave-<rev>` of the current files and only after that `.restore/step.json`. The swap moves the current entries into `.restore/old` (step `staged`), rewrites the marker to `swapped` and moves the staged entries in. Every rename is atomic, so the next command of any kind drops a staging without marker and completes one with marker, as an interrupted commit is rolled forward. After the swap the CLI checks the campaign again and rewrites the player views, the index row and `status.json`. The server then pushes `view` and `status` over the event stream, because its watcher reports no event for a renamed folder ([decisions.md](decisions.md), D24).
+## The game after the open rulebook
+
+The world is a list of things with one sentence each, and the rules know only their notches, cracks, sides, plans, places and whether they are known, besides one counted store and the signs of the aim. This makes any world playable, from a village to an empire, because nothing in the code presupposes a certain kind of community. The LLM weighs a deed by naming things from the list, proposes what is gained and lost as operations, and the code counts, limits and applies them. An operation that is not on the list, names something unknown or weighs too much is left out or sent back.
+
+What the LLM may set are the difficulty, up to three things on each side with one or two points, whether a deed is certain, breaks a rule or shakes everyone, and what is gained and at stake. `judge()` in `core/rules.js` holds each of these to its limits, never lets something unknown help, and puts a loss where none was named. The player reads the result before the roll and can object.
+
+A game is one file in `games/realm/` with the world as it was made (`world`), its style (`look`), the drawings that exist (`drawn`) and the game itself (`state`). The state goes through these phases, and a command that does not fit the phase is refused.
+
+```
+aim  ->  open  ->  scene  ->  run  ->  alone  ->  tell  ->  scene
+                   orders     carried   the others   the round is told
+                              out       in secret
+run stops at a near miss until the player has decided
+parry: an attack on another player waits for the defence, during run or after alone
+tell is close when a plan or the aim is complete  ->  years  ->  scene of the next chapter, or over
+```
+
+With one player `alone` is skipped. Several orders can be weighed at once. Everything else happens one at a time in each game, which `table.mjs` keeps in memory, so two servers on one folder would not notice each other. The file is read again before each change, because drawings arrive while people play.
+
+A map is a list of places with a point each. `core/map.js` keeps the points apart and `public/js/land.js` makes provinces and neighbours of them. Both the server and the page use this one file, so what is a neighbour in the rules has a common border on the screen. The LLM names places, owners, ways and rumours (`prompts/chart.md`), and the program repairs what cannot be, such as a way that jumps or an owner who does not exist.
+
+Besides the drawings, five kinds of calls run in the background while people read or think, namely the depths of a world, its map, the signs of an aim, the next moves of the powers and the change of the drawing style. A round waits for the moves for a short time and goes on without them if they fail.
+
+A world is built in two calls. The first gives what players see and is shown while it is written. The second adds what is hidden and runs while people read, and the first telling waits for it. The style is chosen in the first, so the page takes on the colours of the world within the first seconds.
+
+The rulebook is one file, `realm/rules.md`. The page shows it, and the prompts contain it, so the player and the LLM read the same words. The program is stricter than the text in some points, which the [journal](journal.md#open) lists.
+
+The LLM that weighs and tells receives everything on the list of things when it weighs a deed, hidden ones included, among them what one player made in secret. They are marked as unknown, and only its prompt keeps it from naming them. The program removes them from the judgement a player reads, and what one player did in secret from the telling. This differs from `play/`, where each call receives only what the table or the one person may know.
+
+`REALMCRAFT_PLAY_PORT` sets the port of a server for both browser versions, `REALMCRAFT_GAMES` the folder of the games and `REALMCRAFT_LLM=fake` the fixed answers. Work on the code uses all three, so that it never meets the owner's games.
+
+## The first browser version
+
+[play/README.md](../play/README.md) is the contract between server and page and the document of record for its commands and views. Four decisions shape it. The first and the third hold for `realm/` too.
+
+- The page talks to a server on the same computer, and the server starts the owner's own Claude Code. No key exists in the page or the repository. The model is set by `REALMCRAFT_MODEL`, and one model serves all tasks.
+- Each task of the LLM has a system prompt of its own and receives only what the table or the one person may know. Its answer is checked as data. Moves the rules refuse go back to it once with the reason, and after that the player reads a sentence saying what does not work.
+- No session of the LLM stays open through a game. In a small comparison on one computer an open session answered no sooner than a process that waited ready, and an LLM has no memory beyond the text it is given in either case. The server therefore gives each call what everybody has been told so far. An open session would also have heard the secrets of all players, and with this arrangement none can slip from one player's talk into another's.
+- Facts of a round are shown at once and the telling follows as it is written, so a slow or failing LLM never stops a game. Without an LLM the page tells the facts themselves.
+
+A world of the players begins as a talk (`shared/public/js/invent.js`, prompt `talk`), in both versions. The page keeps the talk and sends all of it with each turn, so the server stores nothing before a world is built, a step can be taken back, and a reload loses nothing. The building then happens in the background. How `play/` builds a world stands in its [README](../play/README.md#how-a-world-is-built).
+
+For its drawings the LLM never writes code. It describes a place or a face in building blocks, `geometry/own.js` checks every value, and `shared/draw.mjs` computes the scene in a browser without a window.
+
+The geometry of the bundled drawings is computed once by `npm run draw` into a folder that is not versioned. A fresh clone has to run it before a ready world is played in `play/`. The drawings of invented worlds are computed when the world is made.
 
 ## Determinism
 
-The kernel uses integer arithmetic only, the sfc32 generator in `state.rng`, canonical JSON with sorted keys for hashing (`engine/core/canon.js`) and a synchronous 64-bit FNV-based hash (`engine/core/hash.js`) that is identical in Node and browser. The same seed, drafts, rolls and proposals produce the same state hash, which `replay` and the determinism tests check.
+The rules use integers and a random generator whose state is part of the game. In `game/` and `play/` the same seed and the same deeds yield the same game, whatever the order in which players finish. In `realm/` the same holds for the dice alone, because the LLM judges each deed anew. A game records the version of the rules it was started with, and in `game/` and `play/` a game of another version is refused instead of being continued wrongly. In `realm/` such a game is not changed either, and `carry` in `realm/table.mjs` makes a copy that follows the present rules.
 
-## Campaign folder
+## The website
 
-```
-campaigns/
-  index.json                         campaign list
-  <cid>/
-    state.json                       state, kernel only
-    world.lock.json                  pinned world package (id, version, hash, folder), seed, player, rules version
-    library.json                     append-only content library
-    status.json                      agent round for the board
-    run.json                         run marker of a /zug execution
-    .campaign.lock                   campaign lock of transitions
-    drafts/<people>.json             drafts
-    view/<people>.json               projection per people
-    view/<people>/events/T0006.json  projected log of a turn
-    log/T0006.json                   round report with full log and state hash
-    log/journal.json                 hash chain of transitions
-    anchors/                         anchor states of repin and chain start
-    agents/tasks/T0006/<agent>-<people|all>.json
-    agents/proposals/<proposalId>.json
-    agents/ingested/, agents/rejected/  proposal files after ingest
-    agents/verdicts/                 ingest verdict per proposal
-    narrative/chronik/T0006.md       chronicle per turn
-    narrative/images/                images
-    saves/<slot>/manifest.json       manifest of a named save or an autosave
-    saves/<slot>/campaign/           copy of the folder without saves/, lock files and run.json
-    .restore/                        staging of a load (new/, old/, step.json), removed when it ends
-```
+The folder `site/` is one static page about the current game, with drawings from trial worlds. `.github/workflows/pages.yml` publishes this folder and the licence, and nothing else of the repository. It also writes two small pages that lead from the addresses of the former portal gallery to the new page. The gallery itself is kept in the history ([project.md](project.md#given-up)).
 
-The formats are described in [data-contracts.md](data-contracts.md).
-
-## Mechanics introduced during a campaign
-
-The harness reads the player's intention and the current realm. Seasonal modules own resources, orders and the seasonal clock. The free-scene kernel owns scene facts, action conditions, limited uses and revision history. An utterance can concern both clocks. For example, a merchant may promise grain during a conversation. Settlement belongs to the seasonal trade module once the parties have made and accepted an eligible offer. An explicit offer recorded in the current season can enter the seasonal draft through the trade handoff. The player may edit or withdraw it before sealing.
-
-The companion browser reads the result. A scene can expose its recorded rules, a witness observation and the player's free text entry. An authored instrument can present the same information in the form familiar to that character. The Realm Document preserves what the player can take to another harness. A named save additionally preserves the exact local kernel state. The procedure for selecting an executor, testing a rule and restoring the view is in [operations.md](operations.md#growing-a-mechanic-during-play).
-
-Local portal reads project the current action previews as evidence requirements and remaining uses. The browser selects an instrument by the projected kind across portal settings. Authored instruments supply the local objects a character can inspect. Seasonal panels use module projections. A verified trade handoff enters the ordinary seasonal order path, including separate acceptance and subsequent settlement.
+`.claude/settings.json` still starts the scripts in `tools/hooks/`, which use `tools/harness/`. `guard-state.mjs` keeps agents from writing into the owner's `campaigns/`, which lie on the owner's computer outside version control. The other two served the agents of the earlier game, whose engine is gone.

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RealmCraft</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/game.css">
+<link rel="stylesheet" href="css/start.css">
+<script type="module" src="js/main.js"></script>
+</head>
+<body data-mode="wait">
+<div id="drawing" aria-hidden="true"><canvas></canvas><canvas></canvas></div>
+<ul id="signs" role="list" aria-label="Zeichen der Gesetze"></ul>
+<header>
+  <a id="brand" href="/">realmcraft</a>
+  <p id="where"></p>
+</header>
+<main>
+  <h1 id="title" tabindex="-1"></h1>
+  <div id="words"><div id="lines" role="log" aria-live="polite" aria-relevant="additions text"></div></div>
+</main>
+<div id="notice" role="alert"></div>
+<div id="line"></div>
+<div id="strip"></div>
+<footer id="foot"></footer>
+<dialog id="book" aria-label="Gesetze, Leute und was alle wissen"></dialog>
+<noscript>RealmCraft braucht JavaScript.</noscript>
+</body>
+</html>

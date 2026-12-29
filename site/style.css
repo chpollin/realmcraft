@@ -1,0 +1,25 @@
+/* The page wears the paper, ink and lettering of the game. */
+:root {
+  --paper: #f4f0e8;
+  --ink: #2a2a2e;
+  --soft: #55534f;
+  font: 100%/1.6 "Cascadia Mono", Consolas, ui-monospace, monospace;
+}
+*, ::before, ::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--paper); color: var(--ink); padding: clamp(1.25rem, 3vw, 2.5rem) clamp(1rem, 7vw, 8rem); }
+main, footer { max-inline-size: 72rem; margin-inline: auto; }
+h1 { font-size: 1rem; }
+h2 { font-size: 1.2rem; line-height: 1.35; margin-block-end: .75rem; }
+p { max-inline-size: 72ch; text-wrap: pretty; }
+a { color: inherit; text-underline-offset: .2em; }
+a:hover { text-decoration-thickness: .15em; }
+:focus-visible { outline: .15rem solid var(--ink); outline-offset: .2rem; }
+img { display: block; inline-size: 100%; block-size: auto; border-radius: .3rem; }
+.lead { font-size: clamp(1.1rem, 1.6vw, 1.35rem); line-height: 1.5; margin-block: .75rem 1.5rem; max-inline-size: 62ch; }
+.worlds { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 1.25rem 1rem; }
+.worlds p { font-size: .9rem; line-height: 1.45; color: var(--soft); margin-block-start: .4rem; }
+section { margin-block-start: 3.5rem; }
+.deed img { margin-block: 1.25rem; max-inline-size: 60rem; }
+pre { font: inherit; font-size: .95rem; margin-block: 1rem; padding: 1rem 1.25rem; border: 1px solid var(--ink); border-radius: .4rem; max-inline-size: 72ch; overflow-x: auto; }
+code { font: inherit; }
+footer { margin-block-start: 4rem; font-size: .85rem; color: var(--soft); }

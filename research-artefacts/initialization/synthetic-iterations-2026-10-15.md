@@ -230,4 +230,4 @@ The unlimited-power option also leaves a worldbuilding gap. Distinguishing the p
 - Narrated consequences should follow the chosen action and report requested comparisons. Iteration 3 omits the control result and individual observations. The simulation must also leave the next policy choice with the player.
 - Comprehension, reading burden, enjoyment, narrative authenticity and actual accessibility remain questions for human and browser tests.
 
-The proposed authoring method is maintained in [new-game-design.md](../../knowledge/new-game-design.md). No result in this file accepts the proposed fiction or upgrades a simulated response into owner evidence.
+The proposed authoring method is maintained in [new-game-design.md](https://github.com/chpollin/realmcraft/tree/319056a/knowledge/new-game-design.md). No result in this file accepts the proposed fiction or upgrades a simulated response into owner evidence.

@@ -1,59 +1,72 @@
 # RealmCraft
 
-RealmCraft is a turn-based narrative simulation played in your AI harness. A *realm* is the world of one game. A *portal* gives you a situation in which to begin. You decide what to do in your own words. In the travelling theatre, for example, you have one afternoon before the guest show. Rehearse a cue and the dragon can improvise with the lead. Spend the afternoon repairing the lift and the troupe can stage an entrance through the floor.
+> At Easter the Croats came through the Werra valley, and since then there has been no village. There is the church, the wall around it and fourteen people who sleep among the graves, because the wall is highest there. The grain lies in the crypt. It is stretched with acorns and will not last until March. In autumn you buried the small bell so that nobody could turn it into money, four ells deep, wrapped in straw. It has rung three times since. Each time somebody was dead in the morning.
+>
+> Tonight it rang again, and nobody has died yet. In the charnel house lies a rider they pulled off his horse yesterday. His leg is open to the bone, and he is wearing the old pastor's coat. Velten has laid out a rope and a funnel, neatly side by side. He says the man knows where the others keep their grain. Kuna sits next to him and has given the rider water. Gela comes with the key, but draws it back when you reach for it. “First you tell me one thing,” she says. “What is this going to be, if you are the one who decides?”
 
-## Start a game
+This is how „Die Glocke unter der Erde“ begins, an example world set in Hesse in the winter of 1637. You answer in your own words, and the game will remind you of your answer at the end.
 
-Open the [portal gallery](https://chpollin.github.io/realmcraft/spielbrett/portale/#realms) and choose a situation, or select **Create a realm** to start with a sentence of your own. Copy the opening prompt into your AI harness. The browser shows the scene and the chat runs the game.
+RealmCraft is a game led by an LLM. You invent a world in a talk with the LLM. You say where it is, who lives there, what they believe and which laws they have, the LLM adds to it and asks back, and when you say so it builds the world. In this world you say what you do in your own words. Whatever you do repeatedly becomes a rule there, and it binds you too. In a trial game of the first version, played by an LLM, the player kept taking what others had, first the grain on a passing cart and later the stores of a camp. One morning a sentence was nailed to the church door, “What is outside belongs to whoever fetches it”, and from then on it held for the player as well.
 
-Your Realm Document records your decisions, their consequences and what remains open. To continue a portable game, choose **Game menu**, then **Open a Realm Document**, and copy the continuation prompt into your chat. GitHub Pages supports this handoff. A locally connected campaign can also show confirmed moves and mechanics in the browser.
+The LLM leads the game and gives the people their voices, while a small program computes what happens, so every development can be traced to your deeds. The first versions end after a fixed number of rounds with a trial, and the one developed further goes on over chapters for as long as you like. A few finished worlds in German are included as examples for the first versions. The game does not soften violence, and the world with the bell is especially harsh.
 
-## Run the local companion
+## State
 
-Use Node 21 or later. From the repository root, run
+There are three ways to play. In conversation the game is for one player. In the browser one to four people share a computer, and there are two versions. In the first they shape a community that has to survive. In the second, which is developed further, they play in a world of any size after an open rulebook, set their own aims and go on over several chapters. LLMs have played all three. The owner has tried the version developed further before it had its map, and no complete game by a person is recorded.
+
+## Play
+
+You need [Node](https://nodejs.org) 21 or later and an AI harness that can connect MCP tools or run shell commands.
 
 ```sh
+git clone https://github.com/chpollin/realmcraft
+cd realmcraft
 npm install
-npm run serve
 ```
 
-Open [the local gallery](http://localhost:4173/). For the seasonal strategy campaign, open **Game menu** and choose **Simulation inspector**.
+### In the browser
 
-## Play a seasonal campaign with Claude Code
-
-In a seasonal campaign you lead a people through a generated hex world. You assign labour, explore, research and negotiate. The rules kernel calculates costs and consequences. Agents propose achievements, events and rival actions, and the kernel validates them before they enter the campaign.
-
-1. Start Claude Code in the repository.
-2. Open New game, copy its starting prompt into the existing harness chat, develop and review the shared draft, then explicitly start it on the board. Alternatively use the separate manual/template start, `/partie neu hochland 48213 bergnomaden hochland-1`, or in the terminal with `node engine/cli.mjs new hochland --seed 48213 --as bergnomaden --id hochland-1`.
-3. A freely authored realm opens planning directly with validated pool content. A package/template or CLI start first needs `/zug` to run the initial agent round.
-4. Roll your probes on the board, end the turn on the board and type `/zug`. The game master resolves the season and the agents work while you plan the next one.
-
-Use Save or Load in the game menu, or Saved games beside a campaign on the start screen. Pending orders and labour changes are flushed before saving or loading. Loading asks for confirmation and first retains the current plan as an automatic backup. A completed game can also load an earlier save. The same commands remain available in the planning phase (`node engine/cli.mjs save --name <label> --campaign <cid>`, `saves`, `load --slot <slot>`); loading first saves the current state automatically. Without agents a campaign also runs from the CLI alone, with pool content and a fallback policy for the rivals. The runbook is [knowledge/operations.md](knowledge/operations.md).
-
-## Tests
+This needs [Claude Code](https://claude.com/claude-code), installed and signed in on the same computer. The drawings are computed in an installed Chrome.
 
 ```sh
-npm test                                   # static check, unit and acceptance tests
-PLAYWRIGHT_CHANNEL=chrome npm run test:e2e # browser tests in the installed Chrome
-npm run test:fuzz                          # seeded fuzzing of validator, kernel and ingest
-npm run sim:balance                        # headless balance simulation over many seeds
+npm run realm       # then open http://127.0.0.1:4322/
 ```
 
-Details in [knowledge/testing.md](knowledge/testing.md).
+This is the game after the [open rulebook](realm/rules.md). It is played on a map. You tell your people in your own words what to do, Claude says what helps and what is at stake, the dice decide, and foreign powers, each led by a Claude of its own, follow their plans. The first version, in which the players keep a small community alive, stays playable.
 
-## Structure
+```sh
+npm run draw        # once, draws the ready worlds
+npm run play        # then open http://127.0.0.1:4321/
+```
 
-- `engine/` rules kernel, modules, content validator, schemas, world generator, fallback AI, harness IO and CLI.
-- `welten/` world packages.
-- `spielbrett/` game board.
-- `serve.mjs`, `server/` development server with the campaign bridge.
-- `.claude/` subagents, the commands `/zug` and `/partie`, hook settings.
-- `tools/hooks/`, `tools/harness/` hooks and helpers of the agent harness. `tools/sim/` balance simulation and fuzzing, `tools/portraits/` portrait generation.
-- `tests/` unit, acceptance and end-to-end tests.
-- `knowledge/` specification, architecture, decisions, playtests and journal.
-- `campaigns/` running campaigns, private and ignored by git. Authored packages under `welten/realm-*/` and start receipts under `authoring/` are private runtime data too. Back up the campaign together with its package.
+### In conversation
 
-The earlier games and the old savegame dashboard are preserved in the git history and the local branch `archiv/vor-neuaufbau`.
+Connect your LLM in one of these ways.
+
+- In Claude Code, start a session in this folder, allow the project's `realmcraft` server and type `/spielen`.
+- In another harness, register `node game/mcp.mjs` as an MCP server and ask the LLM to start RealmCraft.
+- Without MCP, let the LLM run `node game/cli.mjs guide` and follow what it prints.
+
+Your games are files in `games/` and stay on your machine. The conversation itself goes to the provider of your LLM.
+
+## Development
+
+```sh
+npm run test:game            # rules and commands of the game
+npm run test:realm           # the game after the open rulebook, without an LLM
+npm run test:play            # the first browser version, without an LLM
+npm run test:shared          # the drawings, signs and sounds
+node tools/game-balance.mjs  # how simulated attitudes fare
+npm run test:unit            # the hooks that guard older campaigns
+npm run check                # syntax of every module
+npm test                     # all of these tests and the check
+```
+
+What the game is meant to be, its rules and its architecture are documented in [knowledge](knowledge/INDEX.md).
+
+## The earlier game
+
+Until December 2026 RealmCraft was a portal game with a seasonal strategy campaign on a hexagonal map. Its code and documentation, the gallery of its portals included, end at [this commit](https://github.com/chpollin/realmcraft/tree/319056a). The [website](https://chpollin.github.io/realmcraft/) shows the current game.
 
 ## Promptotyping
 
@@ -61,4 +74,4 @@ RealmCraft is a [Promptotyping](https://dhcraft.org/Promptotyping/) project by [
 
 ## License
 
-Code is released under the MIT License (see `LICENSE`). Documentation, knowledge documents and other text are licensed under CC BY 4.0. Third-party material keeps the rights of its holders.
+Code is released under the MIT License (see `LICENSE`). Documentation, knowledge documents, worlds and other text are licensed under CC BY 4.0. Third-party material keeps the rights of its holders.

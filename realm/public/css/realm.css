@@ -1,0 +1,40 @@
+@layer start {
+  /* A tally: strokes for steps and notches */
+  .tally { display: inline-flex; gap: .26rem; align-items: center; margin-inline: .1rem .5rem; vertical-align: -.12em; i { inline-size: 2.5px; block-size: 1.05rem; rotate: 9deg; background: var(--faint); opacity: .75; } .on { inline-size: 3.5px; background: var(--ink); opacity: 1; } }
+  .tally.bad .on { background: var(--loss); }
+  .tally.notches { margin-inline: .5rem 0; i { block-size: .85rem; } .on { background: var(--loss); } }
+
+  #strip { justify-content: space-between; flex-wrap: nowrap; align-items: start; }
+  #strip .icon { align-self: center; inline-size: 1.3em; block-size: 1.3em; }
+
+  /* The page of a world and the leaf */
+  .entries { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 29rem), 1fr)); gap: .75rem 2.6rem; max-inline-size: none !important; }
+  .legend { display: flex; flex-wrap: wrap; gap: .2rem 1.8rem; font-size: .86rem; color: var(--soft); b { color: var(--ink); } .minus, .icon { color: var(--loss); } }
+  .entry { position: relative; padding-inline-start: 2.6rem; border-inline-start: 3px solid var(--faint); line-height: 1.45; font-size: .93rem;
+    > .icon { position: absolute; inset: .05rem auto auto .7rem; inline-size: 1.35rem; block-size: 1.35rem; color: var(--soft); }
+    &.wir > .icon { color: var(--ink); } &.sie > .icon { color: var(--loss); }
+    .sub:has(.mark) { display: grid; grid-template-columns: 1.5rem minmax(0, 1fr); } .mark { font-weight: 700; } .sign-price .mark, .threat .mark { color: var(--loss); }
+    &.wir { border-color: var(--ink); } &.sie { border-color: var(--loss); }
+    .sub { font-size: .9em; } .lead { color: var(--soft); } .hurt { color: var(--loss); }
+    &.gone { opacity: .8; b { text-decoration: line-through; } }
+    &.found { background: color-mix(in srgb, var(--accent) 10%, transparent); } }
+  [data-mode="build"] #lines { padding-block-end: 1rem; }
+  .ways { max-inline-size: 100ch; }
+  #book { padding-block-start: 0;
+    .tabs { position: sticky; inset-block-start: 0; z-index: 1; display: flex; gap: 1.4rem; padding-block: 1.1rem .7rem; background: var(--paper); .here { font-weight: 700; text-decoration-color: var(--accent); } .close { position: static; margin-inline-start: auto; } }
+    .page { display: grid; gap: .9rem; } .page > section { margin: 0; } h1 { font: var(--bold, 400) calc(2.2rem * .54 / var(--broad, .54))/1.2 var(--hand); }
+    li + li { margin: 0; } .deeds { display: grid; gap: .5rem; } .bullets { display: grid; gap: .35rem; padding-inline-start: 1.2rem; list-style: "– "; }
+    [data-page="rules"], [data-page="story"] { max-inline-size: 84ch; } }
+
+  /* The numbers of the die */
+  .ruler { ol { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; }
+    li { padding-block: .3rem; text-align: center; font-size: 1.2rem; font-weight: 700; border: 1.5px solid var(--faint); border-radius: .2rem; background: var(--paper); }
+    li.misslingt { color: var(--loss); border-color: var(--loss); background: color-mix(in srgb, var(--loss) 16%, var(--paper)); } li.knapp { border-style: dashed; border-color: var(--soft); color: var(--soft); }
+    li.gelingt { background: color-mix(in srgb, var(--ink) 18%, var(--paper)); } li.glänzt { background: color-mix(in srgb, var(--ink) 36%, var(--paper)); }
+    li.run { outline: 3px solid var(--ink); } li.here { color: var(--paper); background: var(--ink); outline: 3px solid var(--ink); &.misslingt { background: var(--loss); outline-color: var(--loss); } } }
+  .row .icon { vertical-align: -.25em; inline-size: 1.3em; block-size: 1.3em; }
+  .outcome { display: flex; align-items: center; gap: .7rem; margin-block-end: .3rem; }
+  .number { display: inline-grid; place-items: center; inline-size: 2.3rem; block-size: 2.3rem; font-size: 1.25rem; font-weight: 700; border: 2px solid var(--ink); border-radius: .3rem; }
+
+  @media (width < 48rem) { #strip { flex-wrap: wrap; } }
+}

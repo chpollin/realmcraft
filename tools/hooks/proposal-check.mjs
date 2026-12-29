@@ -1,4 +1,4 @@
-// PostToolUse check of the game harness (knowledge/agents-harness.md). When a tool has
+// PostToolUse check of the game harness (knowledge/previous-game/agents-harness.md). When a tool has
 // written campaigns/<cid>/agents/proposals/<proposalId>.json, the proposal is
 // validated with validateProposal against its task, the campaign state and
 // the world package, the same function ingest uses. On failure the hook exits
@@ -84,7 +84,7 @@ try {
 
 // Agent duties the kernel does not enforce at ingest, held here so the agent
 // corrects them while it still runs: a research proposal names the path of
-// every achievement (knowledge/plan-m1.md, "Path of an achievement"), and the
+// every achievement (knowledge/previous-game/plan-m1.md, "Path of an achievement"), and the
 // refs of a chronicle, a voice or a stance name entries the kernel resolved
 // and the people saw, so prose cannot rest on an event that did not happen.
 const REF_ITEMS = new Set(['narrative', 'voice', 'stance']);

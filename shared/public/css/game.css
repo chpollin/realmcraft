@@ -1,0 +1,185 @@
+@layer layout {
+  body {
+    display: grid;
+    grid-template: auto minmax(0, 1fr) auto auto auto auto / minmax(0, 1fr);
+    block-size: 100dvh;
+    padding-inline: var(--inset);
+    position: relative; overflow: clip;
+  }
+  #drawing { position: fixed; inset: 0; z-index: -2; }
+  #drawing canvas { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; opacity: 0; transition: opacity 1.5s ease-in-out; }
+  #drawing canvas.front { opacity: 1; }
+  /* A portrait makes room for what is told beside it. */
+  #drawing canvas.aside { translate: 11% 0; }
+  /* The names at the top stay readable above the words of the drawing. */
+  header::before { content: ""; position: fixed; inset: 0 0 auto; block-size: 4.6rem; z-index: -1; background: linear-gradient(color-mix(in srgb, var(--paper) 88%, transparent) 55%, transparent); pointer-events: none; }
+  header { display: flex; justify-content: space-between; gap: 2rem; padding-block: 1.1rem .4rem; font-size: .9rem; }
+  main { position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-block-size: 0; }
+  #words { position: relative; display: flex; min-block-size: 0; }
+  /* Paper under the words, so that they stay readable whatever is drawn there. */
+  #words::before {
+    content: ""; position: absolute; z-index: -1; inset: -3.5rem calc(-1 * var(--inset)) -12rem; pointer-events: none;
+    background: linear-gradient(transparent, color-mix(in srgb, var(--paper) 90%, transparent) 3.6rem, var(--paper) 7rem);
+  }
+  #lines { flex: 1; min-inline-size: 0; overflow: hidden auto; scrollbar-width: thin; scrollbar-color: var(--faint) transparent; padding-block-end: .7rem; }
+  #strip { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 2.4rem; min-block-size: 3rem; padding-block-start: .55rem; font-size: .92rem; }
+  #strip:empty { min-block-size: 0; padding: 0; }
+  #foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .2rem 2rem; min-block-size: 2.5rem; padding-block: .3rem .6rem; font-size: .86rem; color: var(--soft); }
+}
+
+@layer components {
+  #brand { font-weight: 700; color: inherit; text-decoration: none; &:hover { text-decoration: underline; } }
+  #where { color: var(--soft); text-align: end; margin-inline-start: auto; }
+  .sound { margin-inline: -.8rem -.3rem; padding: 0 .3rem; color: var(--soft); font-size: 1.1rem; &:hover { color: var(--ink); } }
+
+  #title {
+    position: absolute; inset: 14% calc(-.6 * var(--inset)) auto auto; --wide: min(33vw, 31rem); inline-size: var(--wide);
+    font: var(--bold, 400) min(3.9rem, calc(var(--wide) / (var(--longest, 7) * var(--broad, .54))))/1.12 var(--hand); text-wrap: balance; outline: none;
+    text-shadow: 0 0 1.2rem var(--paper), 0 0 .5rem var(--paper), 0 0 .2rem var(--paper);
+    &:empty { display: none; }
+  }
+
+  /* Lines of the scene */
+  #lines {
+    > * { max-inline-size: 96ch; animation: come .5s ease-out both; }
+    > .row, > .wide, > .law { max-inline-size: none; }
+    > .still { animation: none; }
+    > * + p:not(.row) { margin-block-start: .35rem; }
+    > p:not(.row) + .row, > .prose + .row { margin-block-start: .55rem; }
+  }
+  .who { font-weight: 700; margin-inline-end: .8em; }
+  .icon { flex: none; inline-size: 1.15em; block-size: 1.15em; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; vertical-align: -.2em; &.is-play { fill: currentColor; } &.is-die { inline-size: 1.35em; block-size: 1.35em; stroke-width: 2.1; } }
+  .mine { display: flex; gap: .6rem; align-items: center; > .icon { inline-size: 1.4rem; block-size: 1.4rem; color: var(--soft); } }
+  .bubble { padding: .25rem .8rem; line-height: 1.45; border: 1.5px solid var(--faint); border-radius: .15rem .9rem .9rem .9rem; background: color-mix(in srgb, var(--paper) 88%, transparent); }
+  .soft { color: var(--soft); }
+  .loud { font-weight: 700; }
+  .told { font-size: 1.12rem; }
+  .prose { white-space: pre-line; }
+
+  .row {
+    display: grid; grid-template-columns: 2.2em minmax(0, 1fr) auto; align-items: baseline;
+    padding: .12em .8em; line-height: 1.5; border: 1.5px solid transparent;
+    + .row { margin-block-start: 2px; }
+    .mark { font-weight: 700; }
+    .note { font-size: .84em; color: var(--soft); padding-inline-start: 1.5em; }
+    &.below .note { grid-column: 2; padding: 0; }
+    &.plus { background: color-mix(in srgb, var(--ink) 11%, var(--paper)); }
+    &.minus { background: color-mix(in srgb, var(--loss) 14%, var(--paper)); .mark { color: var(--loss); } }
+    &.open { border: 1.5px dashed var(--faint); background: color-mix(in srgb, var(--paper) 80%, transparent); }
+    &.broken .what { text-decoration: line-through; color: var(--soft); }
+  }
+  .again { text-decoration: underline; text-underline-offset: .25em; }
+
+  /* The input line */
+  #line > * {
+    display: flex; gap: .7em; align-items: baseline; inline-size: 100%;
+    padding: .62rem 1rem; font-size: 1.05rem; line-height: 1.5;
+    border: 1.5px solid color-mix(in oklab, var(--ink) 58%, var(--paper)); border-radius: .4rem;
+    background: color-mix(in srgb, var(--paper) 92%, transparent);
+  }
+  #line > *:focus-within, #line > button:focus-visible { border-color: var(--ink); outline: none; }
+  .prompt { flex: none; color: var(--soft); b { color: var(--ink); } }
+  .field { position: relative; flex: 1; min-inline-size: 0; }
+  .field textarea, .mirror { display: block; inline-size: 100%; font: inherit; letter-spacing: inherit; white-space: pre-wrap; overflow-wrap: break-word; padding: 0; }
+  .field textarea {
+    position: relative; resize: none; outline: none; caret-color: transparent; overflow-y: auto; max-block-size: 6em; scrollbar-width: none;
+    &::placeholder { color: var(--soft); opacity: 1; padding-inline-start: 1.3ch; }
+  }
+  .mirror { position: absolute; inset: 0 0 auto; pointer-events: none; color: transparent; user-select: none; }
+  .caret { display: inline-block; inline-size: .62em; block-size: 1.2em; margin-inline-end: -.62em; vertical-align: -.24em; background: var(--accent); animation: blink 1.15s steps(1) infinite; }
+  .field:not(:focus-within) .mirror .caret { background: none; box-shadow: inset 0 0 0 1.5px var(--accent); animation: none; }
+  .go .caret { margin-inline-end: 0; align-self: center; }
+  .go .key { margin-inline-start: auto; color: var(--soft); font-size: .86em; }
+  .pencil { flex: none; inline-size: 5.4em; block-size: 1.3em; align-self: center; display: none; overflow: visible; }
+  .busy .pencil { display: block; }
+  .busy .mirror { visibility: hidden; }
+  .pencil path { fill: none; stroke: var(--accent); stroke-width: 1.7; stroke-linecap: round; stroke-dasharray: 100; animation: hatch 2.6s ease-in-out infinite; }
+  .pencil.inline { display: inline-block; vertical-align: -.25em; }
+
+  #notice { color: var(--accent); font-weight: 700; padding-block-end: .5rem; &:empty { display: none; } }
+
+  /* What the community has */
+  .thing { display: flex; align-items: center; gap: .6rem; white-space: nowrap; }
+  .thing svg { block-size: 2.1rem; overflow: visible; fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .thing .pale { stroke: var(--faint); }
+  .thing .lost { stroke: var(--accent); stroke-width: 2.2; }
+  .thing .fine { stroke-width: 1.05; opacity: .65; }
+  .thing.force { margin-inline-start: auto; }
+
+  .quiet { display: inline-block; min-block-size: 1.75rem; padding-inline: .35em; border-radius: .2rem; color: var(--ink); text-decoration: underline; text-decoration-color: var(--faint); text-underline-offset: .3em; &:hover { text-decoration-color: currentColor; } }
+  .signed { display: inline-flex; align-items: center; gap: .4em; text-decoration: none; &:hover span { text-decoration: underline; } }
+  .choice { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 0 .35rem; }
+  .choice label, .choice legend { float: none; }
+  .pick { position: relative; display: inline-flex; align-items: center; min-block-size: 1.75rem; padding-inline: .55em; cursor: pointer; border-radius: .2rem; }
+  .pick input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .pick:has(:checked) { font-weight: 700; color: var(--ink); box-shadow: inset 0 -2.5px var(--accent); }
+  .pick:hover { box-shadow: inset 0 -2.5px var(--faint); &:has(:checked) { box-shadow: inset 0 -2.5px var(--accent); } }
+  .pick:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+  #signs { position: fixed; inset: 16% auto auto 0; inline-size: var(--inset); display: grid; justify-items: center; gap: 1rem; z-index: -1; canvas { inline-size: min(4.4rem, 70%); aspect-ratio: 1; } }
+
+  /* One person alone at the screen */
+  [data-mode="private"], [data-mode="cover"] {
+    main { justify-content: flex-start; padding-block-start: min(9vh, 5rem); }
+    #title { position: static; font-size: 4.2rem; inline-size: auto; }
+    #words { inline-size: min(100%, 45%); margin-block-start: .8rem; min-inline-size: min(100%, 31rem); }
+    #words::before { position: fixed; inset: 0; background: linear-gradient(0deg, var(--paper) 9rem, transparent 14rem), linear-gradient(90deg, var(--paper) 40%, transparent 56%); }
+    #lines > * + p:not(.row) { margin-block-start: .6rem; }
+    .row .note { grid-column: 2; padding: 0; }
+  }
+  .label { display: block; font-size: .86rem; color: var(--soft); }
+  .own svg { block-size: 1.5rem; inline-size: auto; vertical-align: -.35em; margin-inline-end: .4em; overflow: visible; fill: none; stroke: var(--ink); stroke-width: 1.5; }
+
+  /* A law comes into being */
+  [data-mode="law"] {
+    .law { display: grid; justify-items: center; gap: .5rem; text-align: center; padding-block-end: 1.2rem; }
+    .law canvas { inline-size: 7.5rem; block-size: 7.5rem; }
+    .law .text { font: var(--bold, 400) calc(3.3rem * .54 / var(--broad, .54))/1.2 var(--hand); max-inline-size: 26ch; text-wrap: balance; }
+  }
+
+  [data-mode="end"], [data-mode="takeover"] {
+    #title { position: static; inline-size: auto; padding-block-end: .5rem; font-size: 3.4rem; }
+    #title:not(:empty) + #words::before { inset-block-start: -8.5rem; }
+  }
+  .origin { white-space: pre-line; }
+
+  /* What happened: the telling and beside it what it changed */
+  .facts { display: grid; gap: 2px; font-size: .92rem; .row { padding-block: 0; margin: 0; } .plain { background: none; } }
+  .both { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 0 3rem; align-items: end; }
+  .both > div:not(.facts) > * + p:not(.row) { margin-block-start: .35rem; }
+
+  #book {
+    inline-size: min(100vw - 2rem, 78rem); max-block-size: 88dvh; margin: auto; padding: 1.6rem 2.2rem 2rem; overflow-y: auto;
+    background: var(--paper); border: 1.5px solid var(--soft); border-radius: .4rem;
+    &::backdrop { background: color-mix(in srgb, var(--paper) 72%, transparent); }
+    h2 { font-size: 1rem; margin-block: 0 .4rem; }
+    .pages { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 30rem), 1fr)); gap: 1.6rem 3.2rem; font-size: .92rem; line-height: 1.5; }
+    section + section { margin-block-start: 1.4rem; }
+    li + li { margin-block-start: .5rem; }
+    .law { display: grid; grid-template-columns: 3.4rem minmax(0, 1fr); gap: .8rem; canvas { inline-size: 3.4rem; block-size: 3.4rem; } }
+    .close { position: sticky; inset-block-start: 0; float: inline-end; background: var(--paper); }
+  }
+
+  @keyframes come { from { opacity: 0; } }
+  @keyframes blink { 50% { opacity: 0; } }
+  @keyframes hatch { 0% { stroke-dashoffset: 100; } 60%, 75% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, ::before, ::after { animation: none !important; transition: none !important; }
+  }
+
+  /* A phone only has to be readable. */
+  @media (width < 48rem) {
+    body { block-size: auto; min-block-size: 100dvh; overflow: auto; }
+    #drawing { position: absolute; block-size: 100dvh; inset-block-end: auto; }
+    main { min-block-size: 55dvh; padding-block-start: 26dvh; }
+    #strip, #foot { background: var(--paper); box-shadow: 0 0 0 100vmax var(--paper); clip-path: inset(0 -100vmax); }
+    #title { font-size: 2.6rem; inset: 8% 0 auto auto; inline-size: auto; }
+    .both { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+    .row { grid-template-columns: 1.6em minmax(0, 1fr); .note { grid-column: 2; padding: 0; } }
+    .thing { white-space: normal; }
+    .thing.force { margin: 0; }
+    [data-mode="private"], [data-mode="cover"] { #words { inline-size: 100%; min-inline-size: 0; } #words::before { background: color-mix(in srgb, var(--paper) 88%, transparent); } }
+    #signs { display: none; }
+  }
+}

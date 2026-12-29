@@ -1,0 +1,61 @@
+@layer start {
+  .worlds { display: grid; gap: .15rem; max-inline-size: none; }
+  .world { display: grid; grid-template-columns: 30ch minmax(0, 1fr); gap: 0 1.5rem; inline-size: 100%; padding: .28rem .8rem; margin-inline-start: -.8rem; border-radius: .2rem; }
+  .world b { padding-inline-start: 2ch; text-indent: -2ch; &::before { content: ">"; display: inline-block; inline-size: 2ch; text-indent: 0; font-weight: 400; color: transparent; } }
+  .world:is(:hover, :focus-visible) { background: color-mix(in srgb, var(--ink) 9%, transparent); outline: none; b::before { color: var(--accent); font-weight: 700; } }
+  .world .soft { font-size: .92rem; line-height: 1.55; }
+  .games { margin-block-start: .9rem; max-block-size: 9.5rem; overflow-y: auto; scrollbar-width: thin; .world { padding-block: .1rem; } }
+  .setup { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .3rem 1.6rem; align-items: baseline; max-inline-size: none; }
+  .setup .name { color: var(--soft); }
+  .setup .choice { gap: 0 .6rem; }
+  .people { display: grid; }
+  .people .pick { display: grid; grid-template-columns: 1.5em 9.5em minmax(0, 1fr); align-items: baseline; padding: .1rem .55em; min-block-size: 1.6rem; line-height: 1.45; box-shadow: none; }
+  .people .pick:hover { background: color-mix(in srgb, var(--ink) 9%, transparent); }
+  .people .pick .soft { font-weight: 400; font-size: .92rem; }
+  .people .box { inline-size: 1em; block-size: 1em; align-self: center; border: 1.5px solid var(--soft); }
+  .people .pick:has(:checked) .box { border-color: var(--accent); background: linear-gradient(to top right, transparent 42%, var(--accent) 43% 57%, transparent 58%), linear-gradient(to top left, transparent 42%, var(--accent) 43% 57%, transparent 58%); }
+  @media (width < 48rem) { .world, .setup { grid-template-columns: minmax(0, 1fr); } .people .pick { grid-template-columns: 1.5em minmax(0, 1fr); .soft { grid-column: 2; } } }
+  .sheet { display: grid; gap: .45rem 2.4rem; max-inline-size: 110ch; li { line-height: 1.5; } }
+  .sheet.two { grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); max-inline-size: none; }
+  /* A world is thought up: what is told and asked on the left, what is settled on a leaf beside it. */
+  [data-mode="talk"] {
+    main { justify-content: flex-start; padding-block-start: 1.2rem; }
+    #words { flex: 1; }
+    #words::before { inset-block: -1rem -12rem; background: color-mix(in srgb, var(--paper) 90%, transparent); }
+    #lines > * { max-inline-size: none; }
+    #strip { gap: .4rem 1.2rem; align-items: center; min-block-size: 3.6rem; }
+    #foot { min-block-size: .9rem; padding: 0; }
+    .bubble { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    .mine { min-inline-size: 0; }
+  }
+  .talk { display: grid; grid-template-columns: minmax(0, 1fr) minmax(17rem, 27%); gap: 1rem clamp(1.5rem, 4vw, 4rem); min-block-size: 100%; padding: .3rem .5rem 0 0; }
+  /* What is told stands above, what is to be answered below at the input line. */
+  .talk .now { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; align-content: space-between; }
+  .talk .told { font-size: clamp(1.1rem, .55rem + .9vw, 1.35rem); line-height: 1.6; margin-block-start: .8rem; max-inline-size: 72ch; }
+  .talk .leaf { align-self: start; }
+  /* The question: the only filled field on the page, with a sign that is seen before it is read. */
+  .asks { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 1rem; padding: .6rem .9rem .7rem; border-radius: .5rem; background: color-mix(in srgb, var(--ink) 10%, var(--paper));
+    .sign { display: grid; place-items: center; inline-size: 2.3rem; block-size: 2.3rem; font-size: 1.4rem; font-weight: 700; border-radius: 50%; color: var(--paper); background: var(--accent); }
+    .asked { margin: .3rem 0 .5rem !important; font-size: 1.1rem; line-height: 1.45; } .ways { max-inline-size: none; } }
+  .ways { display: grid; gap: .3rem; button { display: flex; gap: 1rem; align-items: baseline; inline-size: 100%; padding: .3rem .8rem; text-align: start; line-height: 1.42; border: 1.5px solid transparent; border-radius: .4rem; background: var(--paper); &:hover, &:focus-visible { border-color: var(--ink); outline: none; } .icon { margin-inline-start: auto; align-self: center; } } .key { color: var(--accent); font-weight: 700; } }
+  .leaf {
+    padding: 1.1rem 1.4rem 1.2rem; rotate: .5deg; background: color-mix(in oklab, var(--paper), #fff 45%);
+    border: 1.5px solid var(--soft); border-radius: 14rem .9rem 12rem .8rem / .9rem 11rem .8rem 13rem;
+    h2 { font: var(--bold, 400) calc(2.1rem * .54 / var(--broad, .54))/1.15 var(--hand); text-wrap: balance; overflow-wrap: break-word; hyphens: auto; margin-block-end: .5rem; }
+    dl > div { position: relative; display: grid; grid-template-columns: 1.5rem minmax(0, 1fr); gap: .7rem; padding-block: .28rem; line-height: 1.36; font-size: .9rem; }
+    dt .icon { inline-size: 1.4rem; block-size: 1.4rem; color: var(--soft); }
+    dd button { text-align: start; line-height: inherit; &:hover { text-decoration: underline; text-underline-offset: .25em; } }
+    /* What this turn has brought is marked at the edge. */
+    .new::before { content: ""; position: absolute; inset: .35rem auto .35rem -.75rem; inline-size: 3px; border-radius: 2px; background: var(--accent); }
+    .new .icon { color: var(--accent); }
+    .missing { display: flex; flex-wrap: wrap; gap: .35rem .5rem; margin-block-start: .7rem; font-size: .82rem; &:empty { display: none; }
+      button { display: flex; gap: .35rem; align-items: center; padding: .1rem .55rem .1rem .4rem; color: var(--soft); border: 1.5px dashed var(--faint); border-radius: 1rem; &:hover, &:focus-visible { color: var(--ink); border-color: var(--ink); } } }
+  }
+  #line .make { align-self: center; margin-block: -.25rem; } .worded .make, .busy .make { visibility: hidden; }
+  .steps { margin-inline-start: auto; }
+  .make { display: inline-flex; align-items: center; gap: .55rem; padding: .45rem 1.1rem; border-radius: .4rem; font-weight: 700; color: var(--paper); background: var(--ink); &:hover { background: var(--accent); } }
+  @media (width < 60rem) { .talk { grid-template-columns: minmax(0, 1fr); } }
+  .fresh { box-shadow: -.7rem 0 0 -.45rem var(--accent); padding-inline-start: .1rem; }
+  .asked { margin-block-start: .9rem !important; font-weight: 700; }
+  .parts { display: flex; flex-wrap: wrap; gap: .2rem 1.6rem; .here { font-weight: 700; color: var(--ink); text-decoration: underline; text-underline-offset: .35em; } }
+}

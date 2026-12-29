@@ -2,28 +2,29 @@
   "name": "realmcraft",
   "version": "0.2.0",
   "private": true,
-  "description": "A turn-based narrative simulation played in an AI harness with a browser companion and a local campaign rules kernel.",
+  "description": "A game led by an LLM, in which players invent a world and their repeated deeds become rules that bind them too.",
   "type": "module",
   "scripts": {
-    "serve": "node serve.mjs",
+    "play": "node play/server.mjs",
+    "realm": "node realm/server.mjs",
+    "draw": "node shared/draw.mjs",
     "check": "node tools/check.mjs",
-    "test": "npm run check && npm run test:unit && npm run test:acceptance",
-    "test:unit": "node --test \"tests/unit/**/*.test.js\"",
-    "test:e2e": "playwright test --project=e2e",
-    "portraits": "node tools/portraits/generate.mjs",
-    "report": "playwright show-report",
-    "test:acceptance": "node --test \"tests/acceptance/**/*.test.js\"",
-    "sim": "node tools/sim/run.mjs",
-    "sim:balance": "node tools/sim/run.mjs --seeds 24 --seasons 40 --out tools/sim/out/balance-report.json",
-    "test:fuzz": "node tools/sim/fuzz.mjs --runs 20 --seeds 1,2,3"
+    "test": "npm run check && npm run test:game && npm run test:play && npm run test:realm && npm run test:shared && npm run test:unit",
+    "test:game": "node --test \"tests/game/*.test.js\"",
+    "test:play": "node --test \"tests/play/*.test.js\"",
+    "test:realm": "node --test \"tests/realm/*.test.js\"",
+    "test:shared": "node --test \"tests/shared/*.test.js\"",
+    "test:unit": "node --test \"tests/unit/*.test.js\""
   },
   "engines": {
     "node": ">=21"
   },
   "devDependencies": {
-    "@playwright/test": "^1.50.1",
-    "ajv": "^8.17.1",
-    "sharp": "^0.34.5"
+    "@playwright/test": "^1.50.1"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "dependencies": {
+    "@modelcontextprotocol/server": "2.6.0",
+    "zod": "4.6.7"
+  }
 }
