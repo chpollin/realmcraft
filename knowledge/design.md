@@ -20,7 +20,7 @@ related: [project, hot-seat-concept, specification, journal]
 ---
 # Design
 
-What is known about how the game should look and sound. The first section holds for the game in conversation, the second for the browser. Within it the drawing style and the forms, signs and sounds describe `realm/`, and the page in play describes `play/`. The owner's judgements after them concern all versions.
+What is known about how the game should look and sound. [What every page follows](#what-every-page-follows) is the measure for new work. The first section holds for the game in conversation, the second for the browser. Within it the drawing style, the map and the forms, signs and sounds describe `realm/`, and the page in play describes `play/`. The owner's judgements at the end concern all versions.
 
 ## The game in conversation
 
@@ -41,7 +41,7 @@ Here the browser is the place of play. The owner has set the direction of the vi
 The owner asked for the first three points on 28 December 2026. How they are carried out is the agent's proposal, shown in [concept pictures](../snapshots/concept-pictures-2026-12-28/README.md). The owner approved one of them, the drawn world whose unknown parts are still words, and it is the reference for the others.
 
 - The world is a pencil drawing that is still being made. What is settled has firm strokes. Rumour and the unknown stay a pale outline. What dies or is given up is rubbed out and leaves a trace.
-- Every world has a style of its own from its first page, one of eight techniques (pencil, pen, woodcut, wash, charcoal, print, light on dark, plan) with its own paper, colours and lettering. Claude chooses it with the world. Deeds and laws move it. The technique can change at the end of a chapter, or within one when the LLM asks for it twice, and the place is then drawn anew. This holds for `realm/`. The first browser version keeps its pencil. The style is a set of values, among them pressure, density and unrest of the strokes, paper, colour and signs in the margin. The LLM may propose new values within limits and new signs. It writes no code of the page, because a broken page or a drawing that betrays a secret could follow.
+- Every world has a style of its own from its first page, one of eight techniques (pencil, pen, woodcut, wash, charcoal, print, light on dark, plan) with its own paper, colours and lettering. The LLM chooses it with the world. Deeds and laws move it. The technique can change at the end of a chapter, or within one when the LLM asks for it twice, and the place is then drawn anew. This holds for `realm/`. The first browser version keeps its pencil. The style is a set of values, among them pressure, density and unrest of the strokes, paper, colour and signs in the margin. The LLM may propose new values within limits and new signs. It writes no code of the page, because a broken page or a drawing that betrays a secret could follow.
 - The drawing grows out of words. At its edge the strokes dissolve into the text the picture is made from. Below it stands one input line in monospace, and a new or broken law appears as a change with plus or minus. The page keeps its own look and does not imitate the interface of a product.
 - There is one second colour. In `play/` it begins as red chalk for blood and fire and may become another when a game turns that way, as green did for the growth in the ship. In `realm/` each world begins with its own.
 - A hidden change of style would tell everyone at the table something. Style may therefore follow only what is public.
@@ -66,9 +66,9 @@ A world is made on the same page, in this order.
 - While a world is thought up, the talk stands on the left with one piece, one question and numbered answers, and a leaf on the right holds what is settled. What the last answer changed is marked at the edge, and what is open is a dashed sign with a few words. One button builds the world at any time.
 - Text that people are to read stays until they go on. Nothing moves away by itself.
 - Sentences about a world are spoken by somebody in it. The page does not explain its terms in sentences made from fixed parts.
-- The paper is empty except for the player's own words. While Claude writes, the place, the peoples, the laws, the people and the beliefs appear one after the other as they are written.
+- The paper is empty except for the player's own words. While the LLM writes, the place, the peoples, the laws, the people and the beliefs appear one after the other as they are written.
 - One part is shown at a time, and the parts are named below the line. A law says when it applies, what it demands, brings and costs.
-- One question of Claude stands above the line. It asks for what would change the world most. In `play/` any words change the built world, and what has changed is marked. In `realm/` a world is changed in the talk before it is built.
+- One question of the game master stands above the line. It asks for what would change the world most. In `play/` any words change the built world, and what has changed is marked. In `realm/` a world is changed in the talk before it is built.
 - The drawing of the place appears on the paper when it is computed.
 
 ### The map of `realm/`
@@ -88,7 +88,7 @@ A world is made on the same page, in this order.
 
 A first reader of the finished page understood what the game is, whom they play, what the demand wants and how to act. They could not say what the marks of the plans count, what the dashed numbers of the die mean, and noticed people who stood elsewhere than the scene said. The plans now have words, the near miss is named under the die, and whoever speaks in a scene stands at its place.
 
-The density check of the house rules passes except for the distance of the first text from the top, because the first text inside the map is the name of a place. The start page fails the same measure, since a drawing stands above its question.
+The density check of the house rules passes except for the distance of the first text from the top, because the first text inside the map is the name of a place. The first page of `realm/`, measured on 29 December 2026 with two saved worlds, exceeds it in the number of text styles and of framed parts, since each picture of a world counts as a frame.
 
 ### Forms, signs and sounds
 
@@ -114,7 +114,7 @@ The trial games of `play/` led to these additions there. In `realm/` the first, 
 
 ## What every page follows
 
-The owner approved the website on 29 December 2026 with emphasis, and it is the measure for the other pages.
+The owner approved the website on 29 December 2026 with emphasis. The agent takes it as the measure for the other pages and worded the points below.
 
 - A world comes into being before the eyes of whoever is there, out of words and in the technique and colours of this world. A page without a world is the exception.
 - What happened shows in the drawing. A law changes how everything looks.
@@ -131,7 +131,7 @@ The page answers what the game is, who does what in it and how one begins. A fir
 - An event and the law that follows from it stand below the start prompt, the law marked with a plus as in a diff. Each law changes the technique and the colours of the whole page, so that the consequence of a law can be seen before the game is known.
 - The colours are drawn by lot within limits of lightness that keep the text readable, in a light and a dark form.
 - Visitors can write the sentence. Their world stays and stands in the start prompt.
-- There is one size of text besides the name. Colour is left to what can be pressed. Below the first screen stand the map with one sentence and pictures from worlds without text.
+- The first screen has one size of text besides the name. The second colour marks the button, the input line and a new law. Below the first screen stand the map with a caption and pictures from worlds without text.
 - The worlds can be paused. With reduced motion one finished world stands still. Without WebGL 2 there is a finished drawing and no input line.
 
 ## Operator feedback
@@ -177,7 +177,7 @@ Judgements of the owner on the versions so far. The consequences of the rows up 
 | 2026-12-28 | The text on the page where a world is made moved up too fast to be read | every part stays until the reader goes on |
 | 2026-12-28 | Asked how to improve the style of a page that described a world in sentences made from fixed parts, such as how many people live there and what a round is called | Claude writes what is at stake in the voice of the world, and a person of the world asks the question |
 | 2026-12-28 | A better way to create a new world is needed, and the interface has to improve clearly | the talk with the leaf ([S9](specification.md#s9-worlds-come-from-the-players)), titles that never break inside a word, stronger drawings. Not yet judged by the owner |
-| 2026-12-28 | Asked how to load a saved game and where the settings are | saved games stand under „Weiterspielen“ on the first page. There are no settings beyond players and length |
+| 2026-12-28 | Asked how to load a saved game and where the settings are | saved games stood under „Weiterspielen“ on the first page and are pictures there since 29 December. There are no settings beyond players and length |
 | 2026-12-28 | Liked the interface apart from these points | the page keeps its form, and the making of a world follows it |
 | 2026-12-28 | Asked why the style is always the same and expected this to be much better | eight techniques, one chosen for each world, and a style that moves visibly |
 | 2026-12-28 | Approved an overview of the eight techniques | all eight stay |
@@ -193,4 +193,4 @@ Judgements of the owner on the versions so far. The consequences of the rows up 
 | 2026-12-29 | On finished pictures that took turns: the page has to form anew and develop all the time, because worlds come into being in this game | [The website](#the-website), approved with emphasis on the same day |
 | 2026-12-29 | On the first page of the game, a list of saved games in lines of text: not good | the page stands on the living world, and the list became pictures, not judged yet |
 
-No art direction was ever accepted as a whole. Acceptance stayed open for most of them, and approval was given to single parts.
+The website is the first page the owner accepted as a whole. For the game itself approval was given to single parts, and its acceptance is open.

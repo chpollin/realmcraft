@@ -25,7 +25,7 @@ npm install
 npm run realm       # then open http://127.0.0.1:4322/
 ```
 
-The game uses Claude Code or Codex, whichever it finds first, and `REALMCRAFT_HARNESS=codex` chooses. `REALMCRAFT_COMMAND` names any other program that reads a text and writes an answer, as a JSON list, for instance `["ollama","run","<model>"]` for a local LLM. A full round was played with Claude Code and with Codex. Small LLMs do not keep the form of the answers. Playing uses the account of the harness.
+The game uses Claude Code or Codex, whichever it finds first, and `REALMCRAFT_HARNESS=codex` chooses. `REALMCRAFT_COMMAND` names any other program that reads a text and writes an answer, as a JSON list, for instance `["ollama","run","<model>"]` for a local LLM. A full round was played with Claude Code and with Codex. No local LLM has been tried, and small ones are expected to break the form of the answers. Playing uses the account of the harness.
 
 ## Make it yours
 

@@ -34,7 +34,7 @@ Du siehst vor dem Wurf, was hilft, was schadet, was du gewinnst und was du verli
 
 - Er erreicht die Zahl. Es gelingt.
 - Er liegt 4 darüber oder zeigt eine 10. Es gelingt glänzend. Niemand bekommt eine Kerbe, und eine Macht, die der Befehl zurückwirft, fällt einen Schritt weiter zurück, höchstens zwei.
-- Er liegt 1 oder 2 darunter. Du entscheidest, ob du Gewinn und Verlust zusammen nimmst oder keines von beiden.
+- Er liegt 1 oder 2 darunter. Du entscheidest, ob du Gewinn und Verlust zusammen nimmst oder keines von beiden. Die Kerben und der Riss einer gebrochenen Regel bleiben in jedem Fall.
 - Er liegt weiter darunter. Du verlierst, was auf dem Spiel stand.
 - Er zeigt eine 1. Es misslingt immer, und die Macht, die am weitesten ist, kommt einen Schritt voran.
 
@@ -54,7 +54,7 @@ Jede Setzung, die dir geholfen hat, bekommt eine Kerbe. Bei zwei Kerben ist ihr 
 
 Ein Riss heißt verwundet, angeschlagen oder einmal gebrochen. Eine Setzung mit einem Riss hilft nur noch um 1. Der zweite Riss ist das Ende. Ein Mensch ist tot oder fort, eine Gruppe zerstreut, ein Gesetz gilt nicht mehr. Ein Befehl kann einen Riss heilen.
 
-Ein Leben kann auch auf einmal enden, ohne ersten Riss. Das geschieht nur, wenn es vor dem Wurf so dastand.
+Ein Leben kann auch auf einmal enden, ohne ersten Riss. Das geschieht nur, wenn es vor dem Wurf so dastand. Vergehen zwischen zwei Kapiteln Jahre, können Menschen ohne Wurf sterben oder die Seite wechseln, nur ihr selbst nicht.
 
 ## 9. Taten werden Regeln
 
@@ -70,9 +70,9 @@ Erfundenes kommt mit einem Preis und mit der ersten Kerbe. Behaupten kannst du n
 
 ## 11. Die Mächte ziehen auch
 
-Am Anfang gibt es mindestens zwei fremde Mächte. Jede hat einen Plan aus sechs Schritten, und er liegt als Weg auf der Karte. Du siehst, wie weit sie sind und wohin sie wollen. Was sie in dieser Runde tun, haben sie entschieden, bevor du befiehlst. Du siehst es erst, wenn eure Befehle ausgeführt sind.
+Am Anfang gibt es mindestens eine fremde Macht, meistens sind es mehrere. Jede hat einen Plan aus sechs Schritten, und er liegt als Weg auf der Karte. Du siehst, wie weit sie sind und wohin sie wollen. Was sie in dieser Runde tun, haben sie entschieden, bevor du befiehlst. Du siehst es erst, wenn eure Befehle ausgeführt sind.
 
-In jeder Runde versucht jede Macht den nächsten Schritt ihres Weges. Liegt er offen, gelingt er. Gehört der Ort euch, braucht sie eine 4. Für jeden von euch, der dort steht, braucht sie 2 mehr, höchstens eine 9. Schafft sie es nicht, bleibt ihr Plan stehen. Nimmt sie einen Ort, an dem jemand von euch steht, bekommt einer von ihnen einen Riss.
+In jeder Runde versucht jede Macht den nächsten Schritt ihres Weges. Liegt er offen, gelingt er. Gehört der Ort euch oder steht jemand von euch dort, braucht sie eine 4. Für jeden von euch, der dort steht, braucht sie 2 mehr, höchstens eine 9. Schafft sie es nicht, bleibt ihr Plan stehen. Nimmt sie einen Ort, an dem jemand von euch steht, bekommt einer von ihnen einen Riss.
 
 Statt des Schrittes kann eine Macht nach einem Nachbarort greifen oder einen von euch angreifen. Sie braucht dafür eine 6, gegen Orte und Leute von euch so viel wie oben und mindestens eine 6. Sie kann auch nur dorthin ziehen, und das gelingt immer. Ihr Plan kommt in dieser Runde dann nicht voran. Niemand von euch wird in einer Runde zweimal von Mächten getroffen.
 
@@ -90,7 +90,7 @@ Ein Kapitel ist gewonnen, wenn alle fünf Zeichen da sind, frühestens in seiner
 
 ## 13. Über dich entscheidest nur du
 
-Niemand sagt, was du tust, denkst oder fühlst. Hast du zwei Risse, bist du tot. Dann spielst du als jemand anderes weiter, der noch lebt. Das Spiel ist zu Ende, wenn niemand mehr da ist oder wenn du es sagst.
+Niemand sagt, was du tust, denkst oder fühlst. Hast du zwei Risse, bist du tot. Dann spielst du als jemand anderes weiter, der noch lebt. Das Spiel ist zu Ende, wenn niemand mehr da ist oder wenn du es zwischen zwei Kapiteln sagst.
 
 ## 14. Mehrere an einem Tisch
 

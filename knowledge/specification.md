@@ -20,7 +20,7 @@ related: [project, hot-seat-concept, game-rules, architecture, testing]
 ---
 # Specification
 
-What the game has to do, for whom, and which decisions shaped it. What is built next concerns `realm/`, whose requirements are [RB-1 to RB-9](#requirements-of-the-open-rulebook). FR, NFR and HS describe `game/` and `play/`, whose rules stand in [game-rules.md](game-rules.md).
+What the game has to do, for whom, and which decisions shaped it. What is built next concerns `realm/`, whose requirements are [RB-1 to RB-12](#requirements-of-the-open-rulebook). FR, NFR and HS describe `game/` and `play/`, whose rules stand in [game-rules.md](game-rules.md).
 
 ## Requirements
 
@@ -84,21 +84,24 @@ FR-2 needs the owner's judgement. In November the owner rejected a scene with tw
 
 ### Requirements of the open rulebook
 
-What the game does stands in the [rulebook](../realm/rules.md). These requirements say what it has to achieve. All are built. Their rules and commands are tested with fixed answers, the page is not, and none is accepted, because the owner has not played on the map yet.
+What the game does stands in the [rulebook](../realm/rules.md). These requirements say what it has to achieve. All are built except RB-12, which holds on the first page and not yet in the talk. Their rules and commands are tested with fixed answers, the page is not, and none is accepted, because the owner has not played on the map yet.
 
 | No | Requirement | Decided by | Accepted when |
 |---|---|---|---|
-| RB-1 | Anything may be tried, in a world of any size. | owner | a deed outside every list is weighed fittingly, and a war, a marriage and a miracle are played with the same rules |
+| RB-1 | Anything may be tried, in a world of any size. | owner | the players find a deed outside every list weighed fittingly, and a war, a marriage and a miracle are played with the same rules |
 | RB-2 | The rulebook is explicit and the same for player and LLM. | owner | one text is read by both, and every outcome can be derived from it |
-| RB-3 | Before a roll the player knows what helps, hinders, is gained and is at stake, and may object. | owner for visible consequences, agent for the objection | no consequence follows that was not shown |
+| RB-3 | Before a roll the player knows what helps, hinders, is gained and is at stake, and may object. | owner for visible consequences, agent for the objection | no consequence follows that was not shown before the roll or stated in the rulebook |
 | RB-4 | A ten-sided die decides what is open. Until the map the player rolled and could enter their own number. With up to three orders a round the program rolls them in turn, and the page shows each number. | owner for dice, agent for the change | every number can be read before the outcome |
 | RB-5 | Everything that helps has a price. | agent | the second notch makes it due, and another price of the same weight counts |
 | RB-6 | The world acts without the players, and deeds become rules. | owner for the rules from deeds, agent for the powers | a power completes its plan if nobody hinders it, and a third deed of a kind binds the player |
 | RB-7 | A game goes on over chapters. | agent, from the wish for a game worth returning to | after years the leaf, the rules and the dead are still there |
 | RB-8 | Each world looks different from its first page and changes visibly during play. | owner | two worlds side by side are told apart without reading, and so are the first and last chapter of one |
 | RB-9 | The world is seen and played on a map, adapted to the harness. | owner for the wish, agent for the way | the owner can tell from the map alone who holds what, where the powers want to go and what their own people do, and can give an order from it in their own words (built, [S11](#s11-the-game-is-played-on-a-map), not judged) |
+| RB-10 | The game speaks the language of whoever plays. | owner | a person who speaks neither German nor English plays a round in their own language, apart from single sentences the translation left out ([S13](#s13-the-game-speaks-the-language-of-its-players)) |
+| RB-11 | Any frontier LLM in an AI harness can lead it, and one start prompt sets everything up. | owner | the start prompt alone leads to a running game in two different harnesses, and each leads a whole chapter ([S14](#s14-any-frontier-llm-in-an-ai-harness-can-lead-the-game)) |
+| RB-12 | A world is seen coming into being from the first word on, and what happens changes the drawing. | owner for the website, agent for the pages of the game | whoever watches can point to what an answer in the talk, and later a new rule in play, changed in the drawing ([S15](#s15-a-world-comes-into-being-before-ones-eyes)) |
 
-RB-2 is met except in two points. They are listed in the [journal](journal.md#open) and wait for the owner.
+Where rulebook and program were known to differ, the text was brought into line with the program on 29 December 2026.
 
 ## Decisions
 
@@ -166,12 +169,11 @@ Reason. A map that shows nothing the rules know would be decoration. Each new ru
 
 Effect. Each foreign power is a call of its own that knows only what it could know, and it decides before the players do. An order can be given with two clicks and a sentence, and there are still no ready moves to click. Whether the distances, the store and the pace of the powers are balanced is not known. Games from before the map go on as a copy, and their files stay as they were. A power that comes over to the players rests its plan and brings what it holds, which the agent decided on 29 December 2026 because it had gone on fighting them. Whether that is too much for one deed is for play to show.
 
-
 ### S12 An aim has signs, and every power acts
 
 Context. In games played by agents on 29 December 2026 the aim moved whenever Claude had marked an order as serving it, once in a round at most, so reaching a place nobody had entered counted and finding what the aim spoke of did not. Only one power took a step in a round, and each brilliant success threw the foremost one back, so no power came near its end. With two players a secret stood openly on the leaf, and one player killed the other with a roll they could not answer ([play-evidence.md](play-evidence.md#the-game-after-the-open-rulebook)). The agent proposed three changes. Through another session the owner asked for the game to be finished in a stable version, which that session understood as consent to them.
 
-Decision. An aim has five signs, reached in any order, and a chapter can be won in its third round at the earliest, so signs that are there sooner have to be held. Claude proposes them, the player has them changed until the first order, and what is hidden about them is written out before the game begins. The program counts a sign wherever it is a place, an ally, a death or a piece of knowledge. Every power takes a step of its plan in every round or takes, strikes or moves instead, and only an order aimed at it throws it back. Players can wound each other and not kill, whoever is attacked answers before the roll, and what was changed in secret stays hidden until somebody needs it.
+Decision. An aim has five signs, reached in any order, and a chapter can be won in its third round at the earliest, so signs that are there sooner have to be held. The LLM proposes them, the player has them changed until the first order, and what is hidden about them is written out before the game begins. The program counts a sign wherever it is a place, an ally, a death or a piece of knowledge. Every power takes a step of its plan in every round or takes, strikes or moves instead, and only an order aimed at it throws it back. Players can wound each other and not kill, whoever is attacked answers before the roll, and what was changed in secret stays hidden until somebody needs it.
 
 Reason. A counter told the players how far they were and not what was missing. A plan that stands still is no threat. A secret that everybody reads is none, and a loss nobody could answer ends the evening for the person who suffers it.
 
@@ -193,6 +195,16 @@ Context. The version on the map started Claude Code and named Claude in its text
 
 Decision. Claude Code and Codex are built in, any other program is named by a command. The texts of the game speak of the game master (Spielleitung), and the rulebook says that it is an LLM.
 
-Reason. All a harness has to do is to answer one text with another. Without tools, settings and memory each of them does the same work, and the rules do not depend on who answers.
+Reason. All a harness has to do is to answer one text with another. Without tools, settings and memory each of them does the same work, and the rules do not depend on who answers. The game switches these off for Claude Code and Codex. For a program named by a command whoever names it has to do so.
 
-Effect. The prompts were tuned with Claude and have been tried with Codex for a few rounds. How weakly an LLM may answer before the game suffers is unknown.
+Effect. The prompts were tuned with Claude and have been tried with Codex for a world and a round. How weakly an LLM may answer before the game suffers is unknown.
+
+### S15 A world comes into being before one's eyes
+
+Context. The website was first a page of text and then a page with finished pictures that took turns. The owner found on 29 December 2026 that a page about this game has to form anew and develop all the time, because worlds come into being in it. The first page of the game was a list of saved games in lines of text, which the owner did not like either.
+
+Decision. Both pages stand on one [living world](architecture.md#the-living-world), which the browser computes from a sentence. The sentence the player writes becomes the world beside it while they write. Saved games are pictures.
+
+Reason. The page then does what the game is about, and nobody has to describe it. A sketch without an LLM costs nothing and appears at once. The same sentence gives the same land and town, and only technique and colours differ.
+
+Effect. The owner approved the website with emphasis and the agent takes it as the measure for the look of the game ([What every page follows](design.md#what-every-page-follows)). The sketch promises something the next pages do not keep yet, because the talk about a world shows only its colours. Growing the world through the talk with each answer is a later step.

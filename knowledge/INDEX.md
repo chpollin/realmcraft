@@ -41,7 +41,7 @@ The documents speak of four versions.
 | [llm-game-research.md](llm-game-research.md) | a decision about the role of the LLM or about MCP is to be justified |
 | [lessons.md](lessons.md) | a rule, a prompt or a safeguard is designed, so that known mistakes stay known |
 | [historical-setting.md](historical-setting.md) | the world „Die Glocke unter der Erde“ is changed, or another historical world is written |
-| [design.md](design.md) | anything the player sees or hears is planned |
+| [design.md](design.md) | anything the player sees or hears is planned, the website included |
 | [architecture.md](architecture.md) | code is changed or a harness is connected |
 | [testing.md](testing.md) | a change is to be checked |
 | [journal.md](journal.md) | work is resumed. The section Open comes first |
@@ -70,9 +70,11 @@ The code and the prompts name things in German, so the terms are given with thei
 
 **Deed (Tat).** What the player does in one round, translated into at most four moves.
 
-**Game master (Spielleiter).** The LLM that translates, narrates and voices the people. It computes nothing.
+**Game master (Spielleitung, in `game/` Spielleiter).** The LLM that leads the game, whichever it is. It translates or weighs deeds, narrates and voices the people. It computes nothing.
 
 **Keeper (Hüter).** A person who defends a rooted custom, also against the player.
+
+**Living world.** The drawn world on the website and on the first page of `realm/`. It is computed in the browser from a sentence, without an LLM, and lives through a hundred years. It is a sketch and not a world one can play.
 
 **Law of the world (Gesetz).** A custom that is in force from the first day because the players invented it with the world. The browser page calls every custom a law.
 

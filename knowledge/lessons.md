@@ -93,6 +93,18 @@ These come from the earlier game, whose code left the repository on 28 December 
 | Talking commits to nothing | in written walkthroughs it had to be clear when a talk became an order | only `act` carries out a deed. A talk uses up time and can open knowledge |
 | Fresh readers find what authors miss | labels and symbols were misread | a view is shown to a reader without context before the owner sees it |
 
+## What the languages, the start prompt and the website taught
+
+These come from work on `realm/` and the website on 29 December 2026.
+
+| Lesson | Where it showed | What was done |
+|---|---|---|
+| A page about a game has to do what the game does | a page of text and one with finished pictures were rejected, and one on which worlds arise was approved at once | the first page of the game stands on the same world. [S15](specification.md#s15-a-world-comes-into-being-before-ones-eyes) |
+| A list of one's own sentences is no picture of a world | saved games stood in the list with the sentence they began with, as it had been typed | a picture, the name and the round |
+| An instruction at the end does not outweigh the prompt | an English world was told in German, because the prompts themselves said „auf Deutsch“ | the prompts name the language of the players where it matters |
+| A set-up text is tried by somebody who knows nothing else | an agent with the start prompt alone met a page in the wrong language and did not learn how to stop the game | `START.md` hands over the language and says how to stop and start again |
+| What a page begins, the next page has to go on with | after a coloured world the talk fell back to beige paper | the colours go along. The world itself does not yet |
+
 ## For a view beside the conversation
 
 - Hidden knowledge once reached the player through a status panel while the main view was clean. Every part of a view is checked for it.

@@ -34,7 +34,7 @@ Before the roll you see what helps, what harms, what you gain and what you lose.
 
 - It reaches the number. You succeed.
 - It is 4 above the number or shows a 10. You succeed brilliantly. Nobody gets a notch, and a power that the order throws back falls one step farther, two at most.
-- It is 1 or 2 below. You decide whether to take gain and loss together or neither of them.
+- It is 1 or 2 below. You decide whether to take gain and loss together or neither of them. The notches and the crack in a broken rule stay in either case.
 - It is farther below. You lose what was at stake.
 - It shows a 1. You always fail, and the power that is farthest along takes a step forward.
 
@@ -54,7 +54,7 @@ Every truth that has helped you gets a notch. At two notches its price is due. Y
 
 A crack means wounded, damaged or broken once. A truth with a crack helps by 1 only. The second crack is the end. A person is dead or gone, a group is scattered, a law no longer holds. An order can heal a crack.
 
-A life can also end at once, without a first crack. That happens only if it was written there before the roll.
+A life can also end at once, without a first crack. That happens only if it was written there before the roll. When years pass between two chapters, people can die or change sides without a roll, but never you yourselves.
 
 ## 9. Deeds become rules
 
@@ -70,9 +70,9 @@ What is invented comes with a price and with its first notch. You cannot claim w
 
 ## 11. The powers move too
 
-At the beginning there are at least two foreign powers. Each has a plan of six steps, and it lies on the map as a path. You see how far they are and where they want to go. What they do in this round they have decided before you give orders. You see it only when your orders have been carried out.
+At the beginning there is at least one foreign power, mostly there are several. Each has a plan of six steps, and it lies on the map as a path. You see how far they are and where they want to go. What they do in this round they have decided before you give orders. You see it only when your orders have been carried out.
 
-In every round each power tries the next step of its path. If the place lies open, the step succeeds. If the place is yours, the power needs a 4. For each of you who stands there it needs 2 more, 9 at most. If it does not manage, its plan stands still. If it takes a place where one of you stands, one of those there gets a crack.
+In every round each power tries the next step of its path. If the place lies open, the step succeeds. If the place is yours or one of you stands there, the power needs a 4. For each of you who stands there it needs 2 more, 9 at most. If it does not manage, its plan stands still. If it takes a place where one of you stands, one of those there gets a crack.
 
 Instead of the step a power can reach for a neighbouring place or attack one of you. For that it needs a 6, against places and people of yours as much as above and at least a 6. It can also just move there, and that always succeeds. Its plan then does not advance in this round. None of you is hit twice by powers in one round.
 
@@ -90,7 +90,7 @@ A chapter is won when all five signs are there, in its third round at the earlie
 
 ## 13. Only you decide about yourself
 
-Nobody says what you do, think or feel. If you have two cracks, you are dead. Then you play on as somebody else who is still alive. The game is over when nobody is left or when you say so.
+Nobody says what you do, think or feel. If you have two cracks, you are dead. Then you play on as somebody else who is still alive. The game is over when nobody is left or when you say so between two chapters.
 
 ## 14. Several at one table
 

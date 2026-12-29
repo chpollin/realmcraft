@@ -27,30 +27,32 @@ The game is played on its map since 29 December 2026. The next step is the owner
 1. May players kill each other? They can wound each other since 29 December and not kill, as the agent recommends.
 2. Do `play/` and `game/` leave after that? They stay until the owner has played on the map.
 
-What comes next is a draft to look at, in which the world is a small drawn planet that can be turned, an idea of the owner. The land of the players faces the viewer at the beginning, and rumours and foreign powers lie towards the horizon. While a round is played the planet turns to each event, and a sign at its edge names what happens behind it. A world under the ground is the same planet with its lid taken off. Neighbours and rules stay as they are.
+The agent proposed on 29 December that the world grows through the talk with each answer of the player, and that the map is then held against [what every page follows](design.md#what-every-page-follows). The owner has not answered yet, nor judged the new first page of the game.
+
+Also waiting is a draft to look at, in which the world is a small drawn planet that can be turned, an idea of the owner. The land of the players faces the viewer at the beginning, and rumours and foreign powers lie towards the horizon. While a round is played the planet turns to each event, and a sign at its edge names what happens behind it. A world under the ground is the same planet with its lid taken off. Neighbours and rules stay as they are.
 
 To start again: `npm run realm` serves the game at `http://127.0.0.1:4322/`, `npm run play` the first version at `http://127.0.0.1:4321/`, and `node snapshots/concept-map-2026-12-28/serve.mjs` the draft of the map at `http://127.0.0.1:4338/`. The draft in the repository holds the dome on Mars only. The one with the owner's own world was a temporary copy and is not kept here, because that game is private.
 
 The version developed further is the game after the open rulebook in `realm/`. It starts with `npm run realm`. The owner has agreed to it as a second version and has played it only as a trial, so nothing said about it so far is an acceptance. What they judge first is whether the map is the view they wanted, whether orders are weighed fairly, whether the price of things makes play tense, and whether worlds look different enough. Their play decides which version stays. If it is this one, `play/` can be removed whole. `game/` then remains only for the game in conversation.
 
-- Do `play/` and `game/` leave the repository once `realm/` is settled? Before that, [S4, S7 and S9](specification.md), the owner's decisions in [hot-seat-concept.md](hot-seat-concept.md), the rules for new content in [game-rules.md](game-rules.md) and the tests of the server that only `tests/play/` has must move.
+- Before `play/` and `game/` leave the repository, the description of `talk` and of the drawings in `play/README.md`, which `realm/` uses too, [S4, S7 and S9](specification.md), the owner's decisions in [hot-seat-concept.md](hot-seat-concept.md), the rules for new content in [game-rules.md](game-rules.md) and the tests of the server that only `tests/play/` has must move.
 
 Decisions of the owner that are not about play:
 
-- Does the chronicle of „Die Mehrung“ stay public? It names a sum of money, a broker and a second person by first name. The branch that showed it is deleted, but its commits are part of the history of `main`. Only a rewritten history would remove it.
+- One decision about older history is open. It is kept outside this repository.
 - Does the scene `g_pot` with cannibalism return to „Die Glocke unter der Erde“, perhaps as a suspicion? Nothing was found on it for Hesse. Its text is in `game/worlds/glocke.json` at commit `d7ec031`.
 - The owner has not judged four departures from earlier wishes, namely one LLM for all people instead of agents in every turn, no dice in the player's hand (in `realm/` the program rolls since the map), no reading aloud, and no offered ways when a player is stuck.
 
 Known in the open rulebook:
 
-- In two points the program does what `realm/rules.md` does not say, and the owner decides which is right. After a near miss „keines von beiden“ still leaves a notch on what helped and a crack in a broken rule. A game can be ended only between two chapters.
-- A world with one foreign power is accepted when the correction brings no second. People can die or change sides while years pass, without a roll.
 - May Claude know all secrets while it leads the game, those between players included? It does at present, and only its prompt keeps it silent.
 - Whether Claude weighs the same deed alike twice was never measured ([testing.md](testing.md#the-open-rulebook)).
 - The sounds of a place follow single words of the scene, so a mere comparison can mislead them. They were measured and not judged by ear.
 - Whoever plays on as somebody else after a death inherits the aim of the dead in its old words, „meinen Vater“ included. The aim can be set anew by hand, and nothing suggests it.
 - An answer to an order takes about five to fifteen seconds.
 - No person has played a chapter on the map, and no two people have played at one table. Agents have done both.
+- The first page exceeds the density check of the house rules in text styles and frames ([design.md](design.md#the-map-of-realm)).
+- What a player sees when a provider refuses a violent deed, and how much of an account a round uses, were never looked at.
 - Claude tells the same demand in several scenes in a row, although its prompt forbids it.
 - Claude sometimes tells of the players' own people at another place than the map shows.
 
@@ -67,8 +69,18 @@ Not tried:
 - A complete game by people, taking over somebody after a death, and more than three rounds in the browser with Claude.
 - Whether ten rounds are too hard. With simulated players most communities break, in invented worlds somewhat more often than in „Die Mitschrift“ and „Die zweite Luft“.
 - A whole chapter led by Codex, and any LLM on the own computer.
+- The start prompt from the published website on a computer that is not the owner's, languages written from right to left, and the first page read by somebody who does not know the game.
 
 ## Entries
+
+### 2026-12-29 What the website taught becomes knowledge
+
+- Trigger: the owner asked to curate and distill after the website was approved and published.
+- Kinds of curation: against the project by the main agent and a review by an agent with a fresh context. Nothing was grounded against outside sources.
+- Found: the language of the game was still called open, the glossary knew the game master only by its older German name, the start page was said to fail a measure for a reason that no longer holds, and rules for every LLM spoke of Claude.
+- Corrected: these statements. Where a trial was made with Claude, the name stays.
+- Distilled: [S15](specification.md#s15-a-world-comes-into-being-before-ones-eyes), RB-10 to RB-12, two principles in [project.md](project.md#principles), the [living world](architecture.md#the-living-world) and the [lessons of the day](lessons.md#what-the-languages-the-start-prompt-and-the-website-taught). The criteria of RB-10 to RB-12 are proposals of the agent.
+- Evidence: the statements were compared with `realm/table.mjs`, `realm/public/js/begin.js` and `shared/public/drawing/`, and every link between the documents resolves.
 
 ### 2026-12-29 Any LLM can lead, and the page is a world itself
 

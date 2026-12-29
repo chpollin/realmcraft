@@ -2,7 +2,7 @@
 
 The version after the open rulebook lies in [realm](../realm/README.md). Both can be played.
 
-`npm run play` starts a server on this computer and serves the game at `http://127.0.0.1:4321/`. One to four people play at one screen. The rules are those of `game/`. The LLM is the Claude Code of the person who starts the server, so no key exists in the page or in the repository.
+`npm run play` starts a server on this computer and serves the game at `http://127.0.0.1:4321/`. One to four people play at one screen. The rules are those of `game/`. The LLM is that of the harness of the person who starts the server, so no key exists in the page or in the repository.
 
 ## Parts
 
@@ -13,7 +13,7 @@ The version after the open rulebook lies in [realm](../realm/README.md). Both ca
 | `play/worlds.mjs` | makes worlds from the player's words, checks and repairs them, keeps them in `games/worlds/` |
 | `play/kit.mjs` | what this version asks of the LLM |
 | `shared/artist.mjs`, `shared/draw.mjs` | have a place or a face described in building blocks and compute its drawing |
-| `shared/llm.mjs` | starts `claude -p` without tools and settings, keeps processes warm, streams text, checks JSON. `REALMCRAFT_LLM=fake` replaces it by fixed answers for tests |
+| `shared/llm.mjs` | starts the [harness](../knowledge/architecture.md#the-first-browser-version), keeps processes warm, streams text, checks JSON. `REALMCRAFT_LLM=fake` replaces it by fixed answers for tests |
 | `play/prompts/`, `shared/prompts/` | one system prompt per task of the LLM |
 | `play/public/`, `shared/public/` | the page. A file is looked for in the first folder and then in the second |
 | `shared/public/drawing/` | the drawings |

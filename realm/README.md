@@ -13,7 +13,7 @@
 | `core/rules.js` | weighing, rolling, the store, prices, inventing, the signs of the aim, attacks between players, the moves of foreign powers, chapters and death, without files, network or clock |
 | `table.mjs` | the course of a game: asks the LLM, lets the rules decide, stores the game, and shows each player what they may know |
 | `prompts/` | one system prompt per task. `fake.mjs` answers in tests |
-| `public/` | two pages. `index.html` leads into a game and `game.html` is the game on its map. What both versions share comes from [`shared/`](../shared/) |
+| `public/` | two pages. `index.html` leads into a game, with a [living world](../knowledge/architecture.md#the-living-world) on its first page, and `game.html` is the game on its map. What both versions share comes from [`shared/`](../shared/) |
 | `server.mjs` | names the commands |
 
 ## Course
@@ -22,17 +22,17 @@
 2. The player says an aim. The first scene is told, and meanwhile the LLM proposes five signs by which one will know that the aim is reached. Until the first order the player can have them changed.
 3. In a round people ask, talk and may invent one thing. They give up to three orders, each to one of their own people or groups, on the map and in their own words. The LLM names what helps, what is in the way, what is gained and what is at stake, and the player may object or add from the store.
 4. The round is carried out step by step. A near miss stops it until the player has decided. Whoever at the table is attacked says before the die falls how they defend themselves. With several players everybody else is alone at the screen once and may do one thing in secret. A secret attack is asked and rolled after everybody was alone, without a word on who it comes from. Then every power acts, as it had decided before the orders were given.
-5. The round is told, and the next scene may demand a price. Every second round, and when something decisive happens, the drawing style moves.
+5. The round is told, and the next scene may demand a price. Every second round, and when a rule arises, the drawing style moves.
 6. A chapter ends when all five signs are there or a power completes its plan. The player says how much time passes and sets a new aim. The place is drawn anew, and leaf and map stay.
 
 A game that began with earlier rules has another `RULES` number. It is never changed. `carry` makes a copy that follows the present rules, draws a map for it if it had none, and turns the steps its aim had into signs. The copy names its origin in `from`, and the first page shows only the copy from then on. The old file stays in its folder.
 
 ## Commands
 
-Commands marked with * answer line by line in JSON, `{ "part": … }` while the text is written and at the end `{ "view", "done" }` or `{ "error" }`. `talk` streams the text of its answer. The others answer once. A no of the rules is `{ "refused": "sentence" }`, also from a streaming command before its first line. After that it is a line `{ "error" }`.
+Commands marked with * answer line by line in JSON, `{ "part": … }` while the text is written and at the end `{ "view", "done" }` or `{ "error" }`. `talk` streams the text of its answer. The others answer once. A no of the rules is `{ "refused": "sentence" }`, also from a streaming command before its first line. After that it is a line `{ "error" }`, also for a no found only then. What a view holds is defined by `view` and `weighedFor` in `table.mjs`. A drawing is `GET /drawings/<world>/<name>.a.bin`.
 
 ```
-GET  /api/start                    saved games and what is needed to begin. A game with `flat` has no map yet, one with `older` has a map and earlier rules
+GET  /api/start                    saved games, worlds and languages. Each game and world comes with its style and the drawings it has, for the pictures of the first page. A game with `flat` has no map yet, one with `older` has a map and earlier rules
 POST /api/talk    { turns, notes } the next piece of a world, as in play/README.md
 POST /api/build   { words, talk? } begins to build a world -> { key }, or { old } for a world from play/
 GET  /api/made    ?key= or ?id=    the world as far as it is written, or a finished one
@@ -60,7 +60,6 @@ POST /api/speak   { language }     chooses a language. One nobody has used is tr
 ```
 
 The header `x-language` names the language of the page.
-```
 
 ## Boundaries
 

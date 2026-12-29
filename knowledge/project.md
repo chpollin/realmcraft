@@ -32,7 +32,7 @@ The conversation of December 2026 is paraphrased in this folder and not kept in 
 
 ## Principles
 
-Two principles were confirmed for play in the browser and are marked so. The others hold for all versions, as the agent reads the confirmed direction.
+Some principles were confirmed for one version or page only and are marked so. The others hold for all versions, as the agent reads the confirmed direction.
 
 | Principle | What it means in play | Decided by |
 |---|---|---|
@@ -43,6 +43,8 @@ Two principles were confirmed for play in the browser and are marked so. The oth
 | Not tame | Violence is possible and has consequences, and historical settings are realistic. | owner, 28 December |
 | Surviving together with secrets from each other | The players need the same community to last, and each knows something the others do not. | proposed by the agent, agreed to by the owner on 28 December, for the browser game |
 | The world changes while people play | The LLM adds to the world what follows from the events. In `realm/` new people, places and rules arise this way. In `play/` it can propose the meaning of a deed only. The limits are a proposal. | owner, 28 December, for the browser game |
+| The game belongs to no LLM and no language | Whoever has an AI harness plays with the LLM behind it and in their own language, and can adapt the game ([S13](specification.md#s13-the-game-speaks-the-language-of-its-players), [S14](specification.md#s14-any-frontier-llm-in-an-ai-harness-can-lead-the-game)). Built for `realm/` and tried with two harnesses and a few languages. | owner, 29 December |
+| A world is seen coming into being | The pages show worlds that form and change, because this is what the game is about ([S15](specification.md#s15-a-world-comes-into-being-before-ones-eyes)). Holds for the website and the first page of `realm/` so far. | owner, 29 December, for the website |
 | Everything has a price | What helps costs something, and a rule binds the player too. | agent, from the earlier game |
 | The LLM proposes, the rules decide | The LLM narrates, voices people and proposes. In `game/` and `play/` every value comes from the rules, which limits what players can invent. In `realm/` the LLM also proposes difficulty, help and stakes within limits, and the program counts, rolls and keeps. The owner has not weighed fairness by computation against free invention. | agent, from the earlier game |
 | Others have their own will and knowledge | People like and despise certain conduct, refuse, conceal, leave and defend customs against the player. | agent |
@@ -54,7 +56,7 @@ The rebuild dropped the hexagonal map and its seasons, main and minor actions, r
 
 The browser itself was never given up. The browser game is played there, and the owner's rejection of a click game in November concerns how a player acts, which the agent reads as still valid in a browser.
 
-The dice in the player's hand were dropped without asking the owner and came back with the open rulebook. Since it is played on a map the program rolls there too, because up to three orders follow one another, and the page shows each number (RB-4 in the [specification](specification.md#requirements-of-the-open-rulebook)). English as the default language was dropped too and is open.
+The dice in the player's hand were dropped without asking the owner and came back with the open rulebook. Since it is played on a map the program rolls there too, because up to three orders follow one another, and the page shows each number (RB-4 in the [specification](specification.md#requirements-of-the-open-rulebook)). English as the default language was dropped too. Since 29 December 2026 the version on the map follows the language of whoever plays ([S13](specification.md#s13-the-game-speaks-the-language-of-its-players)), and the website is in English.
 
 The earlier strategy game left the repository on 28 December 2026 after the owner's consent. Its last state with all documents is commit [`319056a`](https://github.com/chpollin/realmcraft/tree/319056a/knowledge). What was worth keeping stands in [lessons.md](lessons.md), [play-evidence.md](play-evidence.md) and the [playtests](../snapshots/playtests-earlier-game.md). The portal gallery followed on the same day, and the website shows the current game instead. No decision on publishing the fictional franchise studies among the early portals is recorded, and they remain in the history.
 
