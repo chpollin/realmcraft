@@ -118,11 +118,19 @@ Besides the drawings, five kinds of calls run in the background while people rea
 
 A world is built in two calls. The first gives what players see and is shown while it is written. The second adds what is hidden and runs while people read, and the first telling waits for it. The style is chosen in the first, so the page takes on the colours of the world within the first seconds.
 
-The rulebook is one file, `realm/rules.md`. The page shows it, and the prompts contain it, so the player and the LLM read the same words. The program is stricter than the text in some points, which the [journal](journal.md#open) lists.
+The rulebook is one file, `realm/rules.md`. The page shows it, and the prompts contain it, so the player and the LLM read the same words. Its English form lies in `realm/languages/en.md`, and a test holds chapters and numbers of both against each other. In two points the program does what the text does not say, which the [journal](journal.md#open) lists.
 
 The LLM that weighs and tells receives everything on the list of things when it weighs a deed, hidden ones included, among them what one player made in secret. They are marked as unknown, and only its prompt keeps it from naming them. The program removes them from the judgement a player reads, and what one player did in secret from the telling. This differs from `play/`, where each call receives only what the table or the one person may know.
 
 `REALMCRAFT_PLAY_PORT` sets the port of a server for both browser versions, `REALMCRAFT_GAMES` the folder of the games and `REALMCRAFT_LLM=fake` the fixed answers. Work on the code uses all three, so that it never meets the owner's games.
+
+### Languages
+
+Every sentence of the program stands in the code in German and is marked with the tag `tr` from `shared/public/js/say.js`. The German text with `{0}` for what is put in is its key in a book. `shared/languages.mjs` collects the keys from the sources, finds the book of a language, and has Claude write one that is missing (`shared/prompts/translate.md`), first the terms of the rules and then all sentences and chapters at once. A translation that loses a place for a name is asked for once more and then said in English. The books that come with the game lie in `realm/languages/`, the others in `games/languages/`.
+
+A world records the language it was invented in, and its games stay in it. The server sets the language for each request, and work that goes on in the background inherits it. The prompts are German in every case. `inTheirs` names the language of the players in them, while keys and fixed values such as „wir“ stay. Two checks read words and therefore know German and English only, namely whether a sign says what the program counts for it, and which sounds a place has. For other languages the first trusts Claude, and the second falls back to wind.
+
+A new sentence in `realm/` or `shared/` gets the tag and a line in `realm/languages/en.json`. A test names what is missing. A changed rule is changed in both rulebooks. Books that Claude has written on somebody's computer are completed when the language is chosen again, but their rulebook is not renewed (upgrade: keep a mark of the German text beside it).
 
 ## The first browser version
 
@@ -145,6 +153,6 @@ The rules use integers and a random generator whose state is part of the game. I
 
 ## The website
 
-The folder `site/` is one static page about the current game, with drawings from trial worlds. `.github/workflows/pages.yml` publishes this folder and the licence, and nothing else of the repository. It also writes two small pages that lead from the addresses of the former portal gallery to the new page. The gallery itself is kept in the history ([project.md](project.md#given-up)).
+The folder `site/` is one static page in English. It says what the game is, what one can adapt and how one starts it, with drawings and two maps from trial worlds. The game itself cannot run there, because it starts Claude Code on the computer of whoever plays. `.github/workflows/pages.yml` publishes this folder and the licence, and nothing else of the repository. It also writes two small pages that lead from the addresses of the former portal gallery to the new page. The gallery itself is kept in the history ([project.md](project.md#given-up)).
 
 `.claude/settings.json` still starts the scripts in `tools/hooks/`, which use `tools/harness/`. `guard-state.mjs` keeps agents from writing into the owner's `campaigns/`, which lie on the owner's computer outside version control. The other two served the agents of the earlier game, whose engine is gone.

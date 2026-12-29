@@ -351,7 +351,7 @@ export function placeScene(spec) {
       b.at = [x, Math.max(lowest, top - 0.4 * b.size[1]) + b.lift, z];
       if (b.to) b.to = [b.to[0] + dx, b.to[1] + top, b.to[2] + dz];
     } else {
-      const g = height(b.at[0], b.at[2]), sink = place.ground === 'water' ? (KIT[b.shape].sink ?? 0) * b.size[1] : wavy ? 0.03 * b.size[1] : 0;
+      const g = height(b.at[0], b.at[2]), sink = place.ground === 'water' ? (KIT[b.shape]?.sink ?? 0) * b.size[1] : wavy ? 0.03 * b.size[1] : 0;
       b.at = [b.at[0], g + y + b.lift - sink, b.at[2]];
       if (b.to) b.to = [b.to[0], b.to[1] + g, b.to[2]];
     }

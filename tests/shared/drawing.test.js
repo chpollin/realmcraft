@@ -46,6 +46,7 @@ test('sample worlds pass and become scenes', () => {
   for (const spec of [TORTOISE, ROOM]) { assert.deepEqual(checkPlace(spec), []); sound(placeScene(spec)); }
   for (const look of LOOKS) { assert.deepEqual(checkLook(look), []); sound(portraitScene(look)); }
   assert.equal(placeScene(ROOM).people.length, 2);
+  assert.equal(placeScene({ ...ROOM, ground: 'water' }).people.length, 2, 'people can also stand in water');
 });
 
 test('what stands on something stands above the ground', () => {

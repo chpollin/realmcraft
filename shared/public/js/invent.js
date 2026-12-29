@@ -9,9 +9,10 @@ import { icon } from './icon.js';
 import { start } from './text.js';
 import { readable } from './readable.js';
 import { show } from './picture.js';
+import { tr } from './say.js';
 
-const SHEET = [['ort', 'Ort', 'place', 'wo es ist'], ['du', 'Du', 'you', 'wer du bist'], ['voelker', 'Völker', 'people', 'wer hier lebt'], ['knapp', 'Knapp', 'scarce', 'was knapp ist'], ['regeln', 'Regeln', 'law', 'was hier gilt'], ['glaube', 'Glaube', 'faith', 'woran man glaubt'], ['ton', 'Ton', 'tone', 'wie hart, wie heiter']];
-const YOURS = 'Entscheide du.';
+const SHEET = [['ort', tr`Ort`, 'place', tr`wo es ist`], ['du', tr`Du`, 'you', tr`wer du bist`], ['voelker', tr`Völker`, 'people', tr`wer hier lebt`], ['knapp', tr`Knapp`, 'scarce', tr`was knapp ist`], ['regeln', tr`Regeln`, 'law', tr`was hier gilt`], ['glaube', tr`Glaube`, 'faith', tr`woran man glaubt`], ['ton', tr`Ton`, 'tone', tr`wie hart, wie heiter`]];
+const YOURS = tr`Entscheide du.`;
 const KEPT = 'realmcraft.talk';
 
 /** A talk survives a closed page, because it may have taken a while. */
@@ -28,23 +29,23 @@ export async function converse({ turns, notice = '' }) {
   let draft = '';
   stage.clear();
   stage.mode('talk');
-  stage.where('eine neue Welt');
+  stage.where(tr`eine neue Welt`);
   const said = el('div'), piece = el('p.told'), open = el('div');
   const name = el('h2'), sheet = el('dl'), missing = el('ul.missing', { role: 'list' });
-  stage.lines(el('div.talk', el('div.now', el('div', said, piece), open), el('aside.leaf', { 'aria-label': 'Was schon feststeht' }, name, sheet, missing)));
+  stage.lines(el('div.talk', el('div.now', el('div', said, piece), open), el('aside.leaf', { 'aria-label': tr`Was schon feststeht` }, name, sheet, missing)));
 
   const fill = (t, notes, fresh = {}) => {
     said.replaceChildren(el('div', { title: t.said }, bubble('Du', start(t.said, 140))));
     piece.textContent = string(t.piece);
-    name.textContent = string(notes.name) || 'noch ohne Namen';
+    name.textContent = string(notes.name) || tr`noch ohne Namen`;
     name.classList.toggle('soft', !notes.name);
     sheet.replaceChildren(...SHEET.filter(([key]) => notes[key]).map(([key, label, sign]) => el(fresh[key] ? 'div.new' : 'div', el('dt', icon(sign, label)),
-      el('dd', el('button', { type: 'button', title: `${label} ändern`, onclick: () => stage.write(`${label}: ${notes[key]}`) }, notes[key])))));
+      el('dd', el('button', { type: 'button', title: tr`${label} ändern`, onclick: () => stage.write(`${label}: ${notes[key]}`) }, notes[key])))));
     // What is still open is only a sign with a few words. A click begins the sentence.
-    missing.replaceChildren(...SHEET.filter(([key]) => !notes[key]).map(([, label, sign, open]) => el('li', el('button', { type: 'button', title: 'noch offen, selbst bestimmen', onclick: () => stage.write(`${label}: `) }, icon(sign), open))));
+    missing.replaceChildren(...SHEET.filter(([key]) => !notes[key]).map(([, label, sign, open]) => el('li', el('button', { type: 'button', title: tr`noch offen, selbst bestimmen`, onclick: () => stage.write(`${label}: `) }, icon(sign), open))));
   };
   // The question comes together with its answers, so that nothing moves while it is read.
-  const choices = (question, list) => open.replaceChildren(asks(question, [...list.map((w) => ({ text: w, value: { text: w } })), { text: 'Claude entscheidet', sign: 'die', value: { text: YOURS } }], stage.reply));
+  const choices = (question, list) => open.replaceChildren(asks(question, [...list.map((w) => ({ text: w, value: { text: w } })), { text: tr`Claude entscheidet`, sign: 'die', value: { text: YOURS } }], stage.reply));
   const paper = () => show({ world: '', blank: true, situation: '', step: 'start', person: '', phase: 'start', round: 0, pale: .3, words: `${turns.map((t) => `${t.said} ${t.piece ?? ''}`).join(' ')} ` });
 
   for (;;) {
@@ -56,7 +57,7 @@ export async function converse({ turns, notice = '' }) {
       fill(last, before);
       paper();
       stage.notice(); stage.strip(); stage.foot();
-      stage.hold(turns.length > 1 ? 'Claude denkt weiter' : 'Claude denkt sich hinein');
+      stage.hold(turns.length > 1 ? tr`Claude denkt weiter` : tr`Claude denkt sich hinein`);
       stage.writing(true);
       try {
         await talk({ turns: turns.map((t) => ({ said: t.said, piece: t.piece, ask: t.ask })), notes: before }, (part) => {
@@ -65,7 +66,7 @@ export async function converse({ turns, notice = '' }) {
           const notes = got.notes && typeof got.notes === 'object' ? got.notes : {};
           fill({ ...last, piece: got.piece }, { ...before, ...notes }, notes);
         });
-        if (!string(got.piece)) throw new Failed('Claude hat nicht zu Ende gesprochen. Versuch es noch einmal.');
+        if (!string(got.piece)) throw new Failed(tr`Claude hat nicht zu Ende gesprochen. Versuch es noch einmal.`);
       } catch (e) {
         stage.writing(false);
         notice = e.message;
@@ -84,10 +85,10 @@ export async function converse({ turns, notice = '' }) {
     fill(last, notes, last.notes);
     choices(string(last.ask), last.ways ?? []);
     stage.notice(notice); notice = '';
-    stage.strip(stage.make('Welt bauen und spielen', { make: true }), el('span.soft', SHEET.some(([k]) => !notes[k]) ? 'Geht jederzeit, den Rest erfindet Claude.' : ''),
-      el('span.steps', turns.length > 1 ? stage.quiet('zurück', { undo: true }, { sign: 'back' }) : null, stage.quiet('neu anfangen', { back: true }, { sign: 'again' })));
+    stage.strip(stage.make(tr`Welt bauen und spielen`, { make: true }), el('span.soft', SHEET.some(([k]) => !notes[k]) ? tr`Geht jederzeit, den Rest erfindet Claude.` : ''),
+      el('span.steps', turns.length > 1 ? stage.quiet(tr`zurück`, { undo: true }, { sign: 'back' }) : null, stage.quiet(tr`neu anfangen`, { back: true }, { sign: 'again' })));
     stage.foot();
-    const a = await stage.ask({ draft, hint: `1 bis ${(last.ways ?? []).length + 1} oder eigene Worte`, label: last.ask || 'Wie geht es weiter?', most: 4000 });
+    const a = await stage.ask({ draft, hint: tr`1 bis ${(last.ways ?? []).length + 1} oder eigene Worte`, label: last.ask || tr`Wie geht es weiter?`, most: 4000 });
     draft = '';
     if (a.back) { forget(); return {}; }
     if (a.make) return { talk: { turns: turns.map((t) => ({ said: t.said, piece: t.piece, ask: t.ask })), notes }, turns };

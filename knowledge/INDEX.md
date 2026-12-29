@@ -35,7 +35,7 @@ The documents speak of four versions.
 | [project.md](project.md) | the aim, the confirmed principles or the scope matter |
 | [hot-seat-concept.md](hot-seat-concept.md) | the owner's decisions of 28 December 2026 matter, or it matters what the first browser version makes of an invention |
 | [specification.md](specification.md) | something is to be built, for any version, or a decision is to be understood |
-| [rulebook](../realm/rules.md), in German | anything about the rules of the version developed further is asked |
+| rulebook, [in German](../realm/rules.md) and [in English](../realm/languages/en.md) | anything about the rules of the version developed further is asked |
 | [game-rules.md](game-rules.md) | rules, customs, people or worlds of `game/` and `play/` are to be changed or written |
 | [play-evidence.md](play-evidence.md) | a mechanic is weighed against what happened in actual games, by people and by LLMs |
 | [llm-game-research.md](llm-game-research.md) | a decision about the role of the LLM or about MCP is to be justified |
@@ -56,7 +56,7 @@ The instructions for the game master are part of the game and lie in [game/guide
 
 ## Glossary
 
-The game speaks German to a German player, so the terms are given with their German form.
+The code and the prompts name things in German, so the terms are given with their German form. The English page says truth for thing and sheet for leaf.
 
 **Belief (Glaube).** A sentence that is true in an invented world and that the LLM has to keep to when it tells. The rules compute nothing from it. In the files it is called `lore`.
 

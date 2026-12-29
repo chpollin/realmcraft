@@ -9,8 +9,8 @@ const GAME = {
   kit: KIT, worlds: FOLDER, Refused: No,
   pages: [new URL('./public', import.meta.url), new URL('../shared/public', import.meta.url)],
   text: ['talk', 'hear', 'tell', 'years'],
-  post: ['build', 'begin', 'carry', 'run', 'stake', 'choose', 'parry', 'drop', 'pass', 'secret', 'aim', 'signs', 'demand', 'takeover', 'end'],
-  get: Object.fromEntries(['start', 'made', 'view', 'rules'].map((c) => [c, (q, table) => table[c](q)])),
+  post: ['build', 'begin', 'carry', 'run', 'stake', 'choose', 'parry', 'drop', 'pass', 'secret', 'aim', 'signs', 'demand', 'takeover', 'end', 'speak'],
+  get: Object.fromEntries(['start', 'made', 'view', 'rules', 'words'].map((c) => [c, (q, table) => table[c](q)])),
 };
 
 /** seed: tests roll the same dice each time. die: they say what the players roll. */

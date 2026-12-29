@@ -2,11 +2,12 @@
 
 import { el } from './dom.js';
 import { icon } from './icon.js';
+import { tr } from './say.js';
 
 const KEPT = 'realmcraft.sound';
 const LOUD = .5, ROOM = .3; // the whole, and the place beneath the short sounds
 // What is heard: the place and the short sounds, only the short ones, or nothing. There is no music, which the owner does not want.
-const STEPS = [['all', 'sound', 'Alles ist zu hören'], ['short', 'short', 'Nur Würfel und neue Regeln sind zu hören'], ['off', 'silent', 'Der Ton ist aus']];
+const STEPS = [['all', 'sound', tr`Alles ist zu hören`], ['short', 'short', tr`Nur Würfel und neue Regeln sind zu hören`], ['off', 'silent', tr`Der Ton ist aus`]];
 let step = 0, ctx = null, out = null, room = null, here = '';
 try { step = Math.max(0, STEPS.findIndex(([k]) => k === localStorage.getItem(KEPT))); } catch { /* everything is heard */ }
 const on = () => step < 2;
@@ -14,11 +15,11 @@ const on = () => step < 2;
 /** Which layers a place has, read from the words of the scene. The first two that fit are heard.
  *  A shortcut without the LLM: a word that is only a comparison can mislead it. If that disturbs, the telling should name the layers. */
 const PLACES = [
-  ['hum', /kuppel|raumstation|raumschiff|reaktor|generator|maschine|luftschleuse|schleuse|turbine|serverraum/i],
-  ['water', /moor|sumpf|wasser|meer|fluss|hafen|regen|see\b|ufer|strand|brunnen|zistern|kanal/i],
-  ['fire', /feuer|ofen|kamin|stube|küche|kerze|herd|schmiede|glut/i],
-  ['wood', /wald|wälder|baum|bäume|äste|wurzel|steg|deck|balken|mast/i],
-  ['wind', /wind|sturm|schnee|wüste|sand|gebirge|berg|düne|himmel|turm|frost|feld|dach/i],
+  ['hum', /kuppel|raumstation|raumschiff|reaktor|generator|maschine|luftschleuse|schleuse|turbine|serverraum|\bdome|space ?ship|space station|reactor|machine|airlock|server room|engine/i],
+  ['water', /moor|sumpf|wasser|meer|fluss|hafen|regen|see\b|ufer|strand|brunnen|zistern|kanal|swamp|\bbog\b|water|\bsea\b|river|harbou?r|\brain|\blake|shore|beach|\bwell\b|cistern|canal/i],
+  ['fire', /feuer|ofen|kamin|stube|küche|kerze|herd|schmiede|glut|\bfire|\boven|stove|hearth|kitchen|candle|forge|embers/i],
+  ['wood', /wald|wälder|baum|bäume|äste|wurzel|steg|deck|balken|mast|wood|forest|\btrees?\b|branch|\broots?\b|jetty|beam/i],
+  ['wind', /wind|sturm|schnee|wüste|sand|gebirge|berg|düne|himmel|turm|frost|feld|dach|storm|snow|desert|mountain|\bhill|dune|\bsky\b|tower|\bfields?\b|roof/i],
 ];
 export const layersFor = (words) => { const found = PLACES.map(([name, is]) => [name, words.match(new RegExp(is.source, 'gi'))?.length ?? 0]).filter(([, n]) => n).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([name]) => name); return found.length ? found : ['wind']; };
 
@@ -104,7 +105,7 @@ export const bell = short(() => { for (const [k, loud, long] of [[1, .3, 4], [2,
 /** The one switch, at the top of every page. */
 export function button() {
   const b = el('button.sound', { type: 'button' });
-  const draw = () => { const [, sign, says] = STEPS[step]; b.replaceChildren(icon(sign)); b.title = `${says}. Klick ändert es.`; b.setAttribute('aria-label', b.title); };
+  const draw = () => { const [, sign, says] = STEPS[step]; b.replaceChildren(icon(sign)); b.title = tr`${says}. Klick ändert es.`; b.setAttribute('aria-label', b.title); };
   b.addEventListener('click', () => {
     step = (step + 1) % STEPS.length;
     try { localStorage.setItem(KEPT, STEPS[step][0]); } catch { /* it lives as long as the page */ }

@@ -5,12 +5,13 @@ import { row } from './lines.js';
 import { icon } from './icon.js';
 import * as sound from './sound.js';
 import { bandWord } from './leaf.js';
+import { tr } from './say.js';
 
 const ZONE = { eins: 'misslingt', misslungen: 'misslingt', knapp: 'knapp', gelungen: 'gelingt', glanz: 'glänzt' };
 export const bandOf = (n, need) => (n === 1 ? 'eins' : n === 10 || n >= need + 4 ? 'glanz' : n >= need ? 'gelungen' : n >= need - 2 ? 'knapp' : 'misslungen');
 
 /** Ten cells, one for each number of the die. */
-export const ruler = (need, roll) => el('div.ruler', { role: 'img', 'aria-label': `Zehnseitiger Würfel. Es gelingt ab ${need}.${roll ? ` Gewürfelt: ${roll}.` : ''}` },
+export const ruler = (need, roll) => el('div.ruler', { role: 'img', 'aria-label': tr`Zehnseitiger Würfel. Es gelingt ab ${need}.${roll ? tr` Gewürfelt: ${roll}.` : ''}` },
   el('ol', { role: 'list' }, Array.from({ length: 10 }, (_, i) => el(`li.${ZONE[bandOf(i + 1, need)]}${roll === i + 1 ? '.here' : ''}`, String(i + 1)))));
 
 /** The mark runs along the cells and stops at the number that was rolled. */
@@ -41,10 +42,10 @@ const side = (cls, sign, title, g, k) => el(`section.side.${cls}`, el('h3', icon
 export function judged(w, between = null) {
   const reason = (name, by, why) => el(`li${by < 0 ? '.less' : ''}`, el('b', `${by < 0 ? '−' : '+'}${Math.abs(by)}`), el('span', name, why ? el('small', why) : null));
   return [
-    w.certain ? el('p.sure', icon('yes'), 'Das gelingt sicher und kostet seinen Preis.') : [el('p.chance', el('b', `${w.chance} von 10`), ` gelingt ab ${w.need}`), ruler(w.need, w.roll), w.need > 2 ? el('p.soft', `Bei ${w.need === 3 ? '2' : `${w.need - 2} und ${w.need - 1}`} ${w.hits || w.guard !== undefined ? 'geschieht nichts' : 'entscheidest du'}.`) : null], between,
-    side('win', 'yes', w.certain ? 'Es bringt' : 'Gelingt es', w.gain, '+'), side('lose', w.certain ? 'store' : 'gone', w.certain ? 'Es kostet' : 'Misslingt es', w.loss, '-'),
-    w.certain ? null : el('ul.reasons', { role: 'list', 'aria-label': 'Was zählt' }, el('li', el('b', String(w.target)), el('span', 'So schwer ist es', w.why ? el('small', w.why) : null)), w.helps.map((x) => reason(x.name, x.by, x.why)), w.against.map((x) => reason(x.name, -x.by, x.why)), w.far ? reason('Der Weg', -w.far, 'Es liegt nicht nebenan.') : null, w.guard ? reason('Die Abwehr', -w.guard, w.guarded) : null, w.stake ? reason('Was ihr dazugebt', w.stake, '') : null),
-    w.hits ? el('p.loud', `${w.hits} sagt vor dem Wurf, wie er oder sie sich wehrt. Das macht es um 0 bis 2 schwerer.`) : null,
+    w.certain ? el('p.sure', icon('yes'), tr`Das gelingt sicher und kostet seinen Preis.`) : [el('p.chance', el('b', tr`${w.chance} von 10`), tr` gelingt ab ${w.need}`), ruler(w.need, w.roll), w.need > 2 ? el('p.soft', tr`Bei ${w.need === 3 ? '2' : tr`${w.need - 2} und ${w.need - 1}`} ${w.hits || w.guard !== undefined ? tr`geschieht nichts` : tr`entscheidest du`}.`) : null], between,
+    side('win', 'yes', w.certain ? tr`Es bringt` : tr`Gelingt es`, w.gain, '+'), side('lose', w.certain ? 'store' : 'gone', w.certain ? tr`Es kostet` : tr`Misslingt es`, w.loss, '-'),
+    w.certain ? null : el('ul.reasons', { role: 'list', 'aria-label': tr`Was zählt` }, el('li', el('b', String(w.target)), el('span', tr`So schwer ist es`, w.why ? el('small', w.why) : null)), w.helps.map((x) => reason(x.name, x.by, x.why)), w.against.map((x) => reason(x.name, -x.by, x.why)), w.far ? reason(tr`Der Weg`, -w.far, tr`Es liegt nicht nebenan.`) : null, w.guard ? reason(tr`Die Abwehr`, -w.guard, w.guarded) : null, w.stake ? reason(tr`Was ihr dazugebt`, w.stake, '') : null),
+    w.hits ? el('p.loud', tr`${w.hits} sagt vor dem Wurf, wie er oder sie sich wehrt. Das macht es um 0 bis 2 schwerer.`) : null,
     w.owed ? el('p.loud', w.owed) : null,
-    w.rule ? el('p.loud', icon('law'), ' ', w.rule === 'habit' ? `Zum dritten Mal „${w.way}“. Daraus wird eine Regel, die auch dich bindet.` : 'Davon wird jeder hören. Daraus wird eine Regel, die auch dich bindet.') : null];
+    w.rule ? el('p.loud', icon('law'), ' ', w.rule === 'habit' ? tr`Zum dritten Mal „${w.way}“. Daraus wird eine Regel, die auch dich bindet.` : tr`Davon wird jeder hören. Daraus wird eine Regel, die auch dich bindet.`) : null];
 }

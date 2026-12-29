@@ -3,44 +3,74 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>RealmCraft, a role-playing game led by an LLM</title>
-<meta name="description" content="You invent a world, say what you want in it and may try anything. Claude leads the game on your own computer, and an open rulebook decides.">
+<title>RealmCraft, a role-playing game on a map, led by Claude</title>
+<meta name="description" content="Invent a world, choose a goal and write in any language what your people should do. Claude plays everyone else, and a small program rolls the die and applies the rules.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://chpollin.github.io/realmcraft/">
+<meta property="og:title" content="RealmCraft, a role-playing game on a map, led by Claude">
+<meta property="og:description" content="Invent a world, choose a goal and write in any language what your people should do. Open source, on your own computer.">
+<meta property="og:image" content="https://chpollin.github.io/realmcraft/preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<header>
+  <p class="brand">realmcraft</p>
+  <nav aria-label="On this page"><a href="#own">Make it yours</a> <a href="#play">Play</a> <a href="https://github.com/chpollin/realmcraft">Source</a></nav>
+</header>
 <main>
-  <h1>realmcraft</h1>
-  <p class="lead">A role-playing game in German for one to four people at one computer. You invent the world, set yourself an aim and may try anything. Claude, the LLM of Anthropic, tells what happens, and a die decides.</p>
+  <h1>A role-playing game on a map, in a world you invent</h1>
+  <p class="lead">RealmCraft is an open-source game that you run on your own computer with your own Claude account. You choose a goal and write, in whatever language you speak, what your people should do. Claude, an AI by Anthropic, plays everyone else in your world, while a small program rolls the die and applies the rules. One to four people take turns at one screen.</p>
+  <figure>
+    <img src="map.webp" width="1600" height="1000" alt="The page of the game. A dark map of a harbor town with places in orange, green and blue, and dotted outlines of places known only by rumour. An orange arrow leads across the water to a drowned chapel with the chance 4 in 10. At the left stands what happens if it succeeds or fails, at the right how far two foreign powers are with their plans.">
+    <figcaption>A lighthouse town whose lamp keeps something in the sea asleep, and the oil is running out. The player sends Tamsin to row out at low tide and take the oil hidden under the altar of a drowned chapel. The chance is 4 in 10.</figcaption>
+  </figure>
 
-  <ul class="worlds" role="list" aria-label="Six drawings from worlds invented in trial games">
-    <li><img src="whale.webp" width="1200" height="750" alt="A pencil drawing of a town on the back of a whale in a sea of sand."><p>A town on a whale that crawls a mile a day.</p></li>
-    <li><img src="airlock.webp" width="960" height="600" alt="Bright lines on black. Three people wait at a round airlock door."><p>A dome on Mars where people pay with air.</p></li>
-    <li><img src="chain.webp" width="1200" height="750" alt="A wash drawing of a small town hanging from an anchor chain over a dry sea floor."><p>A town that hangs from ships nobody sees.</p></li>
-    <li><img src="office.webp" width="960" height="600" alt="A pen drawing of three people in an office with a stove, a table and shelves."><p>The silver town of Schwaz in January 1525.</p></li>
-    <li><img src="bog.webp" width="1200" height="750" alt="A charcoal drawing of a village on an island in a bog."><p>A bog where whoever buries the dead inherits their debts.</p></li>
-    <li><img src="dome.webp" width="960" height="600" alt="A two-colour print of a dome with towers and tents under an orange sun."><p>The same dome on Mars, seen from outside.</p></li>
-  </ul>
-
-  <section class="deed">
-    <h2>Before the die falls, you know what is at stake</h2>
-    <p>The game is played on a map. In a dome on Mars a pump master wants to stop people from being sent through the airlock for their debts. She sneaks back to the archive to hide the book they are written in. You click who goes and where, and say in your own words what to do. The game answers how likely it is, what you gain and what you lose, and you may object.</p>
-    <img src="map.webp" width="1600" height="1000" alt="The page of the game in German. A map of a dome with provinces in red, blue and gold and dotted places nobody has seen yet. A red arrow leads to the archive with the chance 3 in 10. At the left stands what happens if it works or fails, at the right how far two foreign powers are with their plans.">
-    <p>Foreign powers, each led by a Claude of its own, follow their plans across the same map. Beyond its edge lie places you know only from rumours, and some of the rumours are false. What you do often enough becomes a rule that binds you too. How this works stands in the <a href="https://github.com/chpollin/realmcraft/blob/main/realm/rules.md">rulebook</a>, which is short and in German.</p>
+  <section>
+    <h2>How you play a round</h2>
+    <ol class="steps">
+      <li>You click who goes where and write what they should do. You can try anything, because there is no list of moves.</li>
+      <li>You see how likely it is, what you gain and what you lose. If Claude has overlooked something that helps you, say so, and it weighs the order again. Then the die is rolled.</li>
+      <li>Your opponents move. They come from your world, such as a guild or something in the sea. Claude plays each one separately, and it follows its own plan across the map.</li>
+      <li>Your deeds become law. If you pay with other people’s secrets three times, it is a rule from then on, and it applies to you too.</li>
+    </ol>
   </section>
 
   <section>
+    <h2>Every world is invented by its players</h2>
+    <ul class="worlds" role="list" aria-label="Six drawings from worlds invented in trial games">
+      <li><img src="whale.webp" width="1200" height="750" loading="lazy" alt="A pencil drawing of a town on the back of a whale in a sea of sand."><p>A town on a whale that crawls a mile a day.</p></li>
+      <li><img src="airlock.webp" width="960" height="600" loading="lazy" alt="Bright lines on black. Three people wait at a round airlock door."><p>A dome on Mars where people pay with air.</p></li>
+      <li><img src="chain.webp" width="1200" height="750" loading="lazy" alt="A wash drawing of a small town hanging from an anchor chain over a dry sea floor."><p>A town that hangs from ships nobody sees.</p></li>
+      <li><img src="office.webp" width="960" height="600" loading="lazy" alt="A pen drawing of three people in an office with a stove, a table and shelves."><p>The silver town of Schwaz in January 1525.</p></li>
+      <li><img src="bog.webp" width="1200" height="750" loading="lazy" alt="A charcoal drawing of a village on an island in a bog."><p>A bog where whoever buries the dead inherits their debts.</p></li>
+      <li><img src="dome.webp" width="960" height="600" loading="lazy" alt="A two-colour print of a dome with towers and tents under an orange sun."><p>The same dome on Mars, seen from outside.</p></li>
+    </ul>
+  </section>
+
+  <section id="own">
+    <h2>Make it yours</h2>
+    <dl>
+      <div><dt>The world</dt><dd>One sentence is enough to begin. Claude asks about places, peoples, laws and beliefs, and you decide or leave it to Claude.</dd></div>
+      <div><dt>The language</dt><dd>English and German come with the game. Name any other language and Claude translates the buttons and the rulebook once, which takes a few minutes. Everyone in your world then speaks it too.<img src="map-fr.webp" width="1200" height="750" loading="lazy" alt="The same page of the game in French, with a map of a town where the dead act in the theatre every evening."></dd></div>
+      <div><dt>The look</dt><dd>Each world is drawn by code in its own technique and colours, from pencil and woodcut to lines of light. It changes with the story, and you can ask for a look when you invent the world.</dd></div>
+      <div><dt>The rules</dt><dd>All of them are in one short <a href="https://github.com/chpollin/realmcraft/blob/main/realm/languages/en.md">rulebook</a>. To change one, open the game’s folder in Claude Code and say what should be different. The code is under the MIT License, so your version is yours to share.</dd></div>
+    </dl>
+  </section>
+
+  <section id="play">
     <h2>Play</h2>
-    <p>You need Git, <a href="https://nodejs.org">Node</a> 21 or later and <a href="https://claude.com/claude-code">Claude Code</a>, signed in on the same computer. The game uses your own Claude account.</p>
+    <p>The game runs on your computer and not on this page, because it uses your own Claude account. You need <a href="https://git-scm.com">Git</a>, <a href="https://nodejs.org">Node</a> 21 or later and <a href="https://claude.com/claude-code">Claude Code</a>, the program through which the game talks to Claude, installed and signed in. The game itself costs nothing, but playing uses up part of what your Claude account allows.</p>
     <pre tabindex="0"><code>git clone https://github.com/chpollin/realmcraft
 cd realmcraft
 npm install
 npm run realm</code></pre>
-    <p>Then open <code>http://127.0.0.1:4322/</code>. The saved games stay on your computer, while everything you write in the game is sent to Claude.</p>
+    <p>Then open <code>http://127.0.0.1:4322</code> in your browser. Saved games stay on your computer, and what you write in the game is sent to Claude. The game is made for adults and a desktop screen, and it does not soften violence.</p>
   </section>
 </main>
 <footer>
-  <p>RealmCraft is an experiment by <a href="https://dhcraft.org">Christopher Pollin</a>. The <a href="https://github.com/chpollin/realmcraft">source</a> is open under the <a href="LICENSE">MIT License</a>, text and pictures under CC BY 4.0. The earlier version of this page is kept in the <a href="https://github.com/chpollin/realmcraft/tree/319056a">history</a>. <a href="https://dhcraft.org/imprint/">Imprint</a></p>
+  <p>RealmCraft is an experiment by <a href="https://dhcraft.org">Christopher Pollin</a>. Code under the <a href="LICENSE">MIT License</a>, text and pictures under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. An <a href="https://github.com/chpollin/realmcraft/tree/319056a">earlier strategy game</a> of the same name is still in the repository’s history. <a href="https://dhcraft.org/imprint/">Imprint</a></p>
 </footer>
 </body>
 </html>

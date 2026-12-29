@@ -2,6 +2,7 @@
 
 import { el } from './dom.js';
 import { icon } from './icon.js';
+import { tr } from './say.js';
 
 const box = document.getElementById('event');
 let answer = null;
@@ -20,7 +21,7 @@ export function close() { answer = null; if (box.open) box.close(); }
  * Asks and waits. ways: [{ strong, text, value }] to choose from. field: a line to write in, with its hint and draft.
  * go: the word on the button. bare: the word on it as long as nothing is written, and then it leads on without an answer. loose: whether one may leave without an answer, and the word for it. Returns { value }, { text } or { back }.
  */
-export function ask({ ways = [], field, go = 'weiter', bare = '', loose = '', ...card }) {
+export function ask({ ways = [], field, go = tr`weiter`, bare = '', loose = '', ...card }) {
   return new Promise((ok) => {
     answer = (a) => { answer = null; ok(a); };
     const input = field ? el('textarea', { rows: field.rows ?? 1, maxLength: 1200, value: field.draft ?? '', placeholder: field.hint ?? '', 'aria-label': field.label }) : null;

@@ -7,7 +7,10 @@ import { spawn } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { delimiter, join } from 'node:path';
+import { AsyncResource } from 'node:async_hooks';
+import { inTheirs } from './languages.mjs';
 import { zeros } from './public/js/readable.js';
+import { language, tr } from './public/js/say.js';
 
 /** The call failed for good. The message is for the people at the screen. */
 export class LlmError extends Error {}
@@ -57,7 +60,9 @@ export async function createLlm(kit) {
   const { tasks: TASKS, large: LARGE, unhurried: UNHURRIED, fakes } = kit;
   if (process.env.REALMCRAFT_LLM === 'fake') { const { fake } = await import(fakes); return fake(); }
   const exe = findClaude();
-  const prompts = Object.fromEntries(TASKS.map((t) => [t, promptOf(t, kit) + (UNHURRIED.includes(t) ? '' : HASTE)]));
+  const prompts = Object.fromEntries(TASKS.map((t) => [t, promptOf(t, kit)]));
+  // A process that waits ready knows its prompt already, so there is one for each task in each language.
+  const slot = (task) => `${language().id} ${task}`, promptFor = (task) => (task === 'translate' ? prompts[task] : inTheirs(prompts[task])) + (UNHURRIED.includes(task) ? '' : HASTE);
   // An empty folder, so that no instructions of a project are read.
   const cwd = mkdtempSync(join(tmpdir(), 'realmcraft-llm-'));
   const idle = new Map();
@@ -66,14 +71,15 @@ export async function createLlm(kit) {
   let busy = 0;
   let lastUse = 0;
   let closed = false;
-  let trouble = exe ? '' : 'Claude Code wurde auf diesem Computer nicht gefunden. Ohne Claude Code lässt sich nicht spielen.';
+  // What is wrong, said in the language of whoever asks.
+  let trouble = exe ? null : () => tr`Claude Code wurde auf diesem Computer nicht gefunden. Ohne Claude Code lässt sich nicht spielen.`;
 
   function launch(task) {
-    const child = spawn(exe, ['-p', '--model', MODEL, '--tools', '', '--strict-mcp-config', '--setting-sources', '', '--disable-slash-commands', '--no-session-persistence', '--system-prompt', prompts[task], '--input-format', 'stream-json', '--output-format', 'stream-json', '--include-partial-messages', '--verbose', ...(UNHURRIED.includes(task) ? [] : ['--effort', 'low'])],
+    const child = spawn(exe, ['-p', '--model', MODEL, '--tools', '', '--strict-mcp-config', '--setting-sources', '', '--disable-slash-commands', '--no-session-persistence', '--system-prompt', promptFor(task), '--input-format', 'stream-json', '--output-format', 'stream-json', '--include-partial-messages', '--verbose', ...(UNHURRIED.includes(task) ? [] : ['--effort', 'low'])],
       { cwd, windowsHide: true, stdio: ['pipe', 'pipe', 'ignore'], env: { ...process.env, MAX_THINKING_TOKENS: '0' } });
-    const p = { child, born: Date.now(), dead: false };
+    const p = { child, born: Date.now(), dead: false }, mine = slot(task);
     all.add(p);
-    const gone = () => { p.dead = true; all.delete(p); if (idle.get(task) === p) idle.delete(task); };
+    const gone = () => { p.dead = true; all.delete(p); if (idle.get(mine) === p) idle.delete(mine); };
     child.on('error', gone);
     child.on('exit', gone);
     child.stdin.on('error', () => {});
@@ -83,17 +89,17 @@ export async function createLlm(kit) {
   /** Keeps one process ready for each of these tasks. */
   function warm(tasks) {
     if (!exe || closed) return;
-    for (const task of tasks) if (!idle.has(task)) idle.set(task, launch(task));
+    for (const task of tasks) if (!idle.has(slot(task))) idle.set(slot(task), Object.assign(launch(task), { again: AsyncResource.bind(() => warm([task])) }));
   }
 
   const watch = setInterval(() => {
-    for (const [task, p] of idle) if (Date.now() - p.born > OLD) { idle.delete(task); p.child.kill(); if (Date.now() - lastUse < OLD) warm([task]); }
+    for (const [key, p] of idle) if (Date.now() - p.born > OLD) { idle.delete(key); p.child.kill(); if (Date.now() - lastUse < OLD) p.again(); }
   }, 60_000);
   watch.unref();
 
   function take(task) {
-    const p = idle.get(task);
-    idle.delete(task);
+    const p = idle.get(slot(task));
+    idle.delete(slot(task));
     // One that was ready before is wanted again.
     if (p) setTimeout(() => warm([task]), 200).unref();
     return p && !p.dead ? p : launch(task);
@@ -143,14 +149,14 @@ export async function createLlm(kit) {
   }
 
   function explain(err) {
-    if (/log ?in|api key|auth|credential|401/i.test(err.message)) trouble = 'Claude Code ist nicht angemeldet. In einem Terminal „claude“ starten und sich anmelden, dann geht es hier weiter.';
-    else if (/limit|429|quota/i.test(err.message)) trouble = 'Claude Code antwortet gerade nicht, weil das Kontingent erreicht ist. Das Spiel ist gespeichert und lässt sich später fortsetzen.';
-    else return new LlmError('Claude hat nicht geantwortet. Das Spiel ist gespeichert. Bitte noch einmal versuchen.');
-    return new LlmError(trouble);
+    if (/log ?in|api key|auth|credential|401/i.test(err.message)) trouble = () => tr`Claude Code ist nicht angemeldet. In einem Terminal „claude“ starten und sich anmelden, dann geht es hier weiter.`;
+    else if (/limit|429|quota/i.test(err.message)) trouble = () => tr`Claude Code antwortet gerade nicht, weil das Kontingent erreicht ist. Das Spiel ist gespeichert und lässt sich später fortsetzen.`;
+    else return new LlmError(tr`Claude hat nicht geantwortet. Das Spiel ist gespeichert. Bitte noch einmal versuchen.`);
+    return new LlmError(trouble());
   }
 
   async function* stream(task, input) {
-    if (!exe || closed) throw new LlmError(trouble || 'Das Spiel wird gerade beendet.');
+    if (!exe || closed) throw new LlmError(trouble?.() ?? tr`Das Spiel wird gerade beendet.`);
     lastUse = Date.now();
     if (busy >= PARALLEL) await new Promise((ok) => { queue.push(ok); }); else busy++;
     try {
@@ -159,7 +165,7 @@ export async function createLlm(kit) {
         try {
           for await (const part of attempt(task, input)) { begun = true; yield part; }
           if (!begun) throw new Error('empty answer');
-          trouble = '';
+          trouble = null;
           return;
         } catch (err) {
           // What has been shown is not written a second time.
@@ -173,7 +179,7 @@ export async function createLlm(kit) {
     for (let again = false; ; again = true) {
       let t = '';
       for await (const part of stream(task, input)) t += part;
-      try { return parseAnswer(t); } catch { if (again) throw new LlmError('Das war nicht zu verstehen. Bitte noch einmal mit anderen Worten sagen.'); }
+      try { return parseAnswer(t); } catch { if (again) throw new LlmError(tr`Das war nicht zu verstehen. Bitte noch einmal mit anderen Worten sagen.`); }
     }
   }
 
@@ -186,6 +192,6 @@ export async function createLlm(kit) {
     try { rmSync(cwd, { recursive: true, force: true }); } catch { /* left to the system */ }
   }
 
-  const status = () => ({ ready: !trouble, note: trouble || `Claude Code spricht und erzählt (${MODEL}).` });
+  const status = () => ({ ready: !trouble, note: trouble?.() ?? tr`Claude Code spricht und erzählt (${MODEL}).` });
   return { json, stream, warm, close, status };
 }

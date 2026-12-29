@@ -98,7 +98,7 @@ What the game does stands in the [rulebook](../realm/rules.md). These requiremen
 | RB-8 | Each world looks different from its first page and changes visibly during play. | owner | two worlds side by side are told apart without reading, and so are the first and last chapter of one |
 | RB-9 | The world is seen and played on a map, adapted to the harness. | owner for the wish, agent for the way | the owner can tell from the map alone who holds what, where the powers want to go and what their own people do, and can give an order from it in their own words (built, [S11](#s11-the-game-is-played-on-a-map), not judged) |
 
-RB-2 is not met in full. The program keeps some rules the rulebook does not name. They are listed in the [journal](journal.md#open), because a change of the rulebook also changes what the LLM reads.
+RB-2 is met except in two points. They are listed in the [journal](journal.md#open) and wait for the owner.
 
 ## Decisions
 
@@ -176,3 +176,13 @@ Decision. An aim has five signs, reached in any order, and a chapter can be won 
 Reason. A counter told the players how far they were and not what was missing. A plan that stands still is no threat. A secret that everybody reads is none, and a loss nobody could answer ends the evening for the person who suffers it.
 
 Effect. Up to three orders in a round can each bring a sign, so players who give all three have the pace a chapter needs and those who wait do not. Whether players may kill each other stays with the owner.
+
+### S13 The game speaks the language of its players
+
+Context. The version on the map was German throughout, in its buttons, its rulebook and its prompts, and the website said so. The owner objected on 29 December 2026 that the game is for all languages and can be adapted by everyone.
+
+Decision. German and English come with the game. Any other language is written by Claude when somebody names it. A world keeps its language. The prompts stay in one language.
+
+Reason. A list of languages would always leave somebody out, and the LLM that leads the game speaks theirs anyway. Prompts in several languages would drift apart.
+
+Effect. Every sentence of the program needs its tag and its English form. The first start in a new language takes a few minutes. Languages written from right to left and scripts without spaces have not been tried on the page.

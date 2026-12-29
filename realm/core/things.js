@@ -1,6 +1,8 @@
 // Everything that matters in a world has one form: a sentence, a strength and a price.
 // This file knows that form, the few things that can happen to it and how they are told.
 
+import { tr } from '../../shared/public/js/say.js';
+
 export const KINDS = { mensch: 'Menschen', volk: 'Völker', macht: 'Mächte', ort: 'Orte', gesetz: 'Regeln', kraft: 'Kräfte', ding: 'Dinge', vorrat: 'Vorräte', wissen: 'Wissen' };
 const SIDES = ['wir', 'sie', 'offen'];
 export const NOTCHES = 2;
@@ -14,7 +16,7 @@ const object = (v) => Boolean(v) && typeof v === 'object' && !Array.isArray(v);
 /** A text of the LLM, shortened at a word if it is far too long. Sometimes it comes as a list of paragraphs. */
 export const line = (v, most = 300) => { const t = (Array.isArray(v) ? v.filter((x) => typeof x === 'string').join(' ') : typeof v === 'string' ? v : '').replace(/\s+/g, ' ').trim(); return t.length > most ? `${t.slice(0, most).replace(/\s+\S*$/, '')} …` : t; };
 export const listOf = (v) => (Array.isArray(v) ? v : []);
-const sentence = (t) => (/[.!?…“"]$/.test(t) ? t : `${t}.`);
+const sentence = (t) => (/[.!?…“”"»。！？]$/.test(t) ? t : `${t}.`);
 
 export function idFor(name, taken) {
   const base = name.toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').normalize('NFD').replace(/^(der|die|das|ein|eine) /, '').replace(/[^a-z0-9]/g, '').slice(0, 20) || 'ding';
@@ -77,10 +79,10 @@ export const asSeen = (s, who) => ({ ...s, things: Object.fromEntries(Object.ent
 function cover(t, by) { if (t.veil) t.veil.by = [...new Set([...t.veil.by, by])]; else t.veil = { by: [by], was: Object.fromEntries(['name', 'text', 'force', 'price', 'cracks', 'hurt'].filter((k) => t[k] !== undefined).map((k) => [k, t[k]])) }; }
 
 // Without a verb, since a name may stand for one or for many.
-const HURT = { mensch: 'verwundet', volk: 'zerstritten', macht: 'geschwächt', ort: 'beschädigt', gesetz: 'einmal gebrochen', kraft: 'schwächer als zuvor', ding: 'beschädigt', vorrat: 'fast aufgebraucht', wissen: 'nicht mehr sicher' };
-const GONE = { mensch: 'ist tot', volk: 'zerstreut', macht: 'zerbrochen', ort: 'verwüstet', gesetz: 'hier hält sich niemand mehr daran', kraft: 'erloschen', ding: 'zerstört', vorrat: 'aufgebraucht', wissen: 'widerlegt' };
-const join = (t, word, own) => sentence(own || t.kind === 'mensch' && word.startsWith('ist') ? `${t.name} ${word}` : `${t.name}, ${word}`);
-export const stateWord = (t) => t.gone || (t.waste ? GONE.ort : t.cracks ? t.hurt || HURT[t.kind] : '');
+const hurtWord = (kind) => ({ mensch: tr`verwundet`, volk: tr`zerstritten`, macht: tr`geschwächt`, ort: tr`beschädigt`, gesetz: tr`einmal gebrochen`, kraft: tr`schwächer als zuvor`, ding: tr`beschädigt`, vorrat: tr`fast aufgebraucht`, wissen: tr`nicht mehr sicher` })[kind];
+const goneWord = (kind) => ({ mensch: tr`ist tot`, volk: tr`zerstreut`, macht: tr`zerbrochen`, ort: tr`verwüstet`, gesetz: tr`hier hält sich niemand mehr daran`, kraft: tr`erloschen`, ding: tr`zerstört`, vorrat: tr`aufgebraucht`, wissen: tr`widerlegt` })[kind];
+const join = (t, word, own) => sentence(own || t.kind === 'mensch' && word === goneWord('mensch') ? `${t.name} ${word}` : `${t.name}, ${word}`);
+export const stateWord = (t) => t.gone || (t.waste ? goneWord('ort') : t.cracks ? t.hurt || hurtWord(t.kind) : '');
 
 /** Whether something of this kind hurts the players. A stake needs at least one of these. */
 export function hurts(s, op) {
@@ -126,20 +128,20 @@ export function readOps(s, raw, { most = 3, fresh = 1 } = {}) {
 export function sayOp(s, op, before = false) {
   const t = s.things[op.id], place = t && !t.known && t.heard ? `${t.heard.as}` : t?.name;
   switch (op.do) {
-    case 'new': return `Neu auf dem Blatt: ${op.thing.name}. ${sentence(op.thing.text)}`;
-    case 'take': return op.by === 'wir' ? `Jetzt euer: ${place}.` : op.by ? `${t.side === 'wir' ? 'Verloren' : 'Genommen'} durch ${s.things[op.by].name}: ${place}.` : `Ohne Besitzer: ${place}.`;
-    case 'move': return `${t.name}, jetzt hier: ${s.things[op.to].name}.`;
-    case 'store': return op.by <= -STORE ? `${s.store.name}: nichts mehr da.` : `${s.store.name}: ${Math.abs(op.by)} ${op.by < 0 ? 'weniger' : 'mehr'}.`;
-    case 'crack': return t.cracks + 1 >= CRACKS ? join(t, GONE[t.kind]) : `Ein Riss: ${join(t, op.as || HURT[t.kind], op.as)}`;
-    case 'end': return join(t, op.as || GONE[t.kind], op.as);
-    case 'heal': return t.cracks ? `Geheilt: ${t.name}.` : `Ausgeruht, ohne Kerben: ${t.name}.`;
-    case 'settle': return `Bezahlt und wieder frei: ${t.name}.`;
-    case 'change': return op.to.text ? `${t.name}: ${sentence(op.to.text)}` : `${t.name} ist nicht mehr wie vorher.`;
-    case 'turn': { const taken = isPower(t) ? followers(s, t) : []; return `${op.side === 'wir' ? 'Jetzt auf eurer Seite' : op.side === 'sie' ? 'Jetzt gegen euch' : 'Auf keiner Seite mehr'}: ${t.name}.${taken.length ? ` Dazu gehört: ${taken.join(', ')}.` : ''}`; }
-    case 'step': return `${op.by > 0 ? 'Einen Schritt voran' : op.by < -1 ? 'Zwei Schritte zurück' : 'Einen Schritt zurück'}: ${t.name}.`;
-    case 'aim': return `${op.by < 0 ? 'Ein Zeichen geht verloren' : 'Ein Zeichen'}: ${sentence(signsOf(s)[op.sign - 1].text)}`;
-    case 'learn': return before ? 'Du erfährst etwas, das du noch nicht weißt.' : `Du erfährst etwas: ${t.name}. ${sentence(t.text)}`;
-    case 'notch': return `Eine Kerbe: ${t.name}.`;
+    case 'new': return tr`Neu auf dem Blatt: ${op.thing.name}. ${sentence(op.thing.text)}`;
+    case 'take': return op.by === 'wir' ? tr`Jetzt euer: ${place}.` : op.by ? tr`${t.side === 'wir' ? tr`Verloren` : tr`Genommen`} durch ${s.things[op.by].name}: ${place}.` : tr`Ohne Besitzer: ${place}.`;
+    case 'move': return tr`${t.name}, jetzt hier: ${s.things[op.to].name}.`;
+    case 'store': return op.by <= -STORE ? tr`${s.store.name}: nichts mehr da.` : `${s.store.name}: ${Math.abs(op.by)} ${op.by < 0 ? tr`weniger` : tr`mehr`}.`;
+    case 'crack': return t.cracks + 1 >= CRACKS ? join(t, goneWord(t.kind)) : tr`Ein Riss: ${join(t, op.as || hurtWord(t.kind), op.as)}`;
+    case 'end': return join(t, op.as || goneWord(t.kind), op.as);
+    case 'heal': return t.cracks ? tr`Geheilt: ${t.name}.` : tr`Ausgeruht, ohne Kerben: ${t.name}.`;
+    case 'settle': return tr`Bezahlt und wieder frei: ${t.name}.`;
+    case 'change': return op.to.text ? `${t.name}: ${sentence(op.to.text)}` : tr`${t.name} ist nicht mehr wie vorher.`;
+    case 'turn': { const taken = isPower(t) ? followers(s, t) : []; return `${op.side === 'wir' ? tr`Jetzt auf eurer Seite` : op.side === 'sie' ? tr`Jetzt gegen euch` : tr`Auf keiner Seite mehr`}: ${t.name}.${taken.length ? tr` Dazu gehört: ${taken.join(', ')}.` : ''}`; }
+    case 'step': return `${op.by > 0 ? tr`Einen Schritt voran` : op.by < -1 ? tr`Zwei Schritte zurück` : tr`Einen Schritt zurück`}: ${t.name}.`;
+    case 'aim': return `${op.by < 0 ? tr`Ein Zeichen geht verloren` : tr`Ein Zeichen`}: ${sentence(signsOf(s)[op.sign - 1].text)}`;
+    case 'learn': return before ? tr`Du erfährst etwas, das du noch nicht weißt.` : tr`Du erfährst etwas: ${t.name}. ${sentence(t.text)}`;
+    case 'notch': return tr`Eine Kerbe: ${t.name}.`;
     default: return '';
   }
 }
@@ -163,8 +165,8 @@ export function applyOps(s, ops, from, by, hidden = false) {
     else if (op.do === 'store') s.store.n = Math.min(STORE, Math.max(0, s.store.n + op.by));
     // Land does not vanish. It is laid waste and belongs to nobody.
     else if (isPlace(t) && ['crack', 'end'].includes(op.do)) { t.cracks = op.do === 'end' ? CRACKS : Math.min(CRACKS, t.cracks + 1); if (t.cracks >= CRACKS) { t.waste = true; hold(s, t, ''); } else if (op.as) t.hurt = op.as; }
-    else if (op.do === 'crack') { t.cracks++; if (t.cracks >= CRACKS) t.gone = GONE[t.kind]; else if (op.as) t.hurt = op.as; }
-    else if (op.do === 'end') t.gone = op.as || GONE[t.kind];
+    else if (op.do === 'crack') { t.cracks++; if (t.cracks >= CRACKS) t.gone = goneWord(t.kind); else if (op.as) t.hurt = op.as; }
+    else if (op.do === 'end') t.gone = op.as || goneWord(t.kind);
     else if (op.do === 'heal') { if (t.cracks) { t.cracks--; delete t.hurt; delete t.waste; } else t.notches = 0; }
     else if (op.do === 'settle') t.notches = 0;
     else if (op.do === 'change') Object.assign(t, op.to);

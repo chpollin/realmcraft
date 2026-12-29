@@ -2,6 +2,7 @@
 
 import { NEAREST, atlas, noise, room, spread } from '../public/js/land.js';
 import { PLAN, alive, banner, hold, idFor, isPlace, isPower, line, listOf, readThing } from './things.js';
+import { tr } from '../../shared/public/js/say.js';
 
 const GROUNDS = ['wald', 'tot', 'pilz', 'moor', 'salz', 'knochen', 'dorf', 'wasser', 'sand', 'fels', 'krater', 'haus', 'beet', 'rohr', 'leer'];
 const SITS = ['giant', 'hut', 'pyre', 'tent', 'bank', 'lock', 'hall', 'mast'];
@@ -86,7 +87,7 @@ const readHeard = (raw) => ({ as: line(raw?.as, 40).replace(/^./, (c) => c.toUpp
 export function readRumour(raw) {
   const heard = readHeard(raw), f = raw?.found ?? {};
   if (!heard.as || !heard.text) return null;
-  const t = readThing({ name: heard.as, text: heard.text, force: 'Wer dort steht, sieht weiter.', price: 'Der Weg dorthin ist weit.', ...f, kind: 'ort' }, { known: false, from: { round: 0 } });
+  const t = readThing({ name: heard.as, text: heard.text, force: tr`Wer dort steht, sieht weiter.`, price: tr`Der Weg dorthin ist weit.`, ...f, kind: 'ort' }, { known: false, from: { round: 0 } });
   return t && { ...t, ...look(f), heard: { ...heard, right: raw.right !== false } };
 }
 

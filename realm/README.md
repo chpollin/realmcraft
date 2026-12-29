@@ -1,12 +1,13 @@
 # The game after the open rulebook
 
-`npm run realm` serves the game at `http://127.0.0.1:4322/`. One to four people play at one screen. They invent a world, say what they want in it and may try anything. The rules stand in [rules.md](rules.md), in German, and they are the same text the players read on the page and the LLM receives in its prompts. A rule is changed there first, then in `core/`.
+`npm run realm` serves the game at `http://127.0.0.1:4322/`. One to four people play at one screen. They invent a world, say what they want in it and may try anything. They do so in their own language. The rules stand in [rules.md](rules.md) in German and in [languages/en.md](languages/en.md) in English, and they are the same text the players read on the page and the LLM receives in its prompts. A rule is changed there first, then in `core/`. The prompts always contain the German text.
 
 ## Parts
 
 | Path | Task |
 |---|---|
 | `rules.md` | the rulebook |
+| `languages/` | the English rulebook and the English book of all sentences. How languages work stands in [architecture.md](../knowledge/architecture.md#languages) |
 | `core/things.js` | what stands on the leaf („Setzung“), its notches and cracks, and the few operations that can change it |
 | `core/map.js` | where everything is: places, neighbours, rumours, owners, and the way of a power over the land |
 | `core/rules.js` | weighing, rolling, the store, prices, inventing, the signs of the aim, attacks between players, the moves of foreign powers, chapters and death, without files, network or clock |
@@ -54,6 +55,11 @@ POST /api/takeover { game, who, as }      after a death: goes on as somebody who
 POST /api/end     { game }                only between two chapters
 POST /api/years * { game, words, aim }    after a chapter
 GET  /api/rules                    the rulebook
+GET  /api/words   ?language=&game=   the sentences of the page, for a game in the language of its world
+POST /api/speak   { language }     chooses a language. One nobody has used is translated first, which takes minutes
+```
+
+The header `x-language` names the language of the page.
 ```
 
 ## Boundaries

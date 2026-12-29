@@ -60,4 +60,4 @@ The earlier strategy game left the repository on 28 December 2026 after the owne
 
 ## Audience and licence
 
-Both browser versions are made for one to four people who share one computer. The game in conversation has one player. That all of them are adults who play at a desktop, in German in the browser and in any language the LLM speaks in conversation, is an assumption of the agent. Code is under the MIT licence, text and worlds under CC BY 4.0.
+Both browser versions are made for one to four people who share one computer. The game in conversation has one player. The owner decided on 29 December 2026 that the game is for all languages and that everyone can adapt it. The version on the map therefore speaks any language ([S13](specification.md#s13-the-game-speaks-the-language-of-its-players)), the game in conversation any the LLM speaks, and the first browser version only German. That all players are adults at a desktop is an assumption of the agent. Code is under the MIT licence, text and worlds under CC BY 4.0.

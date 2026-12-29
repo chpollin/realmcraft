@@ -6,6 +6,7 @@ import { GLYPH, GROUND } from './glyphs.js';
 import { colours, readable } from './look.js';
 import { icon } from './icon.js';
 import { token } from './tokens.js';
+import { tr } from './say.js';
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const rgb = (c) => `rgb(${c.map((v) => Math.round(v * 255)).join(' ')})`;
@@ -89,7 +90,7 @@ export function createMap(host, { onPick, frame }) {
     return now.orders.map((o) => {
       const u = now.board.units.find((x) => x.id === o.unit), goal = place[o.to];
       if (!u || !place[u.at] || !goal) return '';
-      const a = spot(u), same = now.orders.filter((x) => x.to === o.to), says = o.pending ? 'wird gewogen' : o.chance >= 10 ? 'sicher' : `${o.chance} von 10`, w = says.length * 7.6 + 18;
+      const a = spot(u), same = now.orders.filter((x) => x.to === o.to), says = o.pending ? tr`wird gewogen` : o.chance >= 10 ? tr`sicher` : tr`${o.chance} von 10`, w = says.length * 7.6 + 18;
       const label = (x, y) => { taken.push({ x, y, w: w / 2 * k, h: 12 * k }); return svg('g', { class: 'label' }, svg('rect', { x: x - w / 2, y: y - 12, width: w, height: 24, rx: 12 }), words('', x, y + 4.6, says)); };
       // What somebody does where they stand needs no arrow.
       if (u.at === o.to) return svg('g', { class: `order${o.unit === now.about ? ' on' : ''}`, 'data-order': o.unit }, svg('circle', { class: 'here', cx: a.x, cy: a.y, r: 28 }), label(a.x, a.y - 38));
@@ -115,7 +116,7 @@ export function createMap(host, { onPick, frame }) {
     const taken = known.map((c) => ({ x: c.x, y: c.y + 2, w: Math.max(...named(c).map((t) => t.length)) * 5.6 * k, h: 10 * named(c).length * k })), out = {}, own = (u) => now.sends.includes(u.id) || u.id === now.you;
     for (const u of now.board.units.filter((x) => place[x.at]).sort((a, b) => own(b) - own(a))) {
       if (at(u.at).length > 2 && !own(u)) continue;
-      const s = spot(u), says = u.id === now.you ? `${short(u)}, du` : short(u), low = (u.kind === 'mensch' ? 34 : u.power ? 36 : 29) + (at(u.at).indexOf(u) % 2 ? 13 * k : 0), w = says.length * 3.6 * k;
+      const s = spot(u), says = u.id === now.you ? tr`${short(u)}, du` : short(u), low = (u.kind === 'mensch' ? 34 : u.power ? 36 : 29) + (at(u.at).indexOf(u) % 2 ? 13 * k : 0), w = says.length * 3.6 * k;
       const best = [low, low + 13 * k, -27].map((dy, i) => ({ dy, cost: covers({ x: s.x, y: s.y + dy - 4 * k }, w, taken, 6 * k) + i * .1 })).sort((a, b) => a.cost - b.cost)[0];
       if (best.cost > 1 && !own(u)) continue;
       taken.push({ x: s.x, y: s.y + best.dy - 4 * k, w, h: 6 * k }); out[u.id] = { dy: best.dy, says };
@@ -133,7 +134,7 @@ export function createMap(host, { onPick, frame }) {
     if (tag[u.id]) n.append(words('tag', 0, tag[u.id].dy, tag[u.id].says)); else { const t = svg('title'); t.textContent = u.name; n.append(t); }
     return n;
   });
-  const short = ({ name, kind }) => { const t = name.replace(/^(?:Der|Die|Das|Dr\.|Frau|Herr) /, ''); return kind === 'mensch' ? t.split(' ')[0] : t.length > 14 ? `${t.slice(0, 12).replace(/[\s-]\S{0,3}$/, '')}…` : t; };
+  const short = ({ name, kind }) => { const t = name.replace(/^(?:Der|Die|Das|Dr\.|Frau|Herr|The|Mrs?\.?) /, ''); return kind === 'mensch' ? t.split(' ')[0] : t.length > 14 ? `${t.slice(0, 12).replace(/[\s-]\S{0,3}$/, '')}…` : t; };
 
   const label = () => { const taken = boxes(); signs.replaceChildren(...arrows(taken)); notes.replaceChildren(...reports(taken)); };
   function paint() {
@@ -154,7 +155,7 @@ export function createMap(host, { onPick, frame }) {
     now = state;
     const key = JSON.stringify([state.view.style.paper, state.view.style.accent, state.board.places.map((p) => [p.id, p.x, p.y, p.name, p.waste]), state.board.rumours.map((p) => p.id), state.board.blank.length, state.view.board.powers.map((p) => p.id)]);
     const first = !landKey, before = new Set([...known].map((c) => c.id));
-    if (key !== landKey) { landKey = key; sides = { ...sides, ...sidesOf({ ...state.view, board: state.board }) }; board.setAttribute('aria-label', `Karte: ${state.view.title}`); land({ ...state.view, board: state.board }); if (!first) for (const n of board.querySelectorAll('.province:not(.heard)')) n.classList.toggle('fresh', !before.has(n.dataset.id)); }
+    if (key !== landKey) { landKey = key; sides = { ...sides, ...sidesOf({ ...state.view, board: state.board }) }; board.setAttribute('aria-label', tr`Karte: ${state.view.title}`); land({ ...state.view, board: state.board }); if (!first) for (const n of board.querySelectorAll('.province:not(.heard)')) n.classList.toggle('fresh', !before.has(n.dataset.id)); }
     paint();
     // On a small window the whole land would be too small to read.
     if (first) { Object.assign(eye, all(), host.clientWidth < 768 && place[at0()] ? { s: .8, x: place[at0()].x, y: place[at0()].y } : {}); settle(true); }

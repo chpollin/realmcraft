@@ -43,7 +43,8 @@ Decisions of the owner that are not about play:
 
 Known in the open rulebook:
 
-- The program keeps rules that `realm/rules.md` does not name. A life can end at once, without a first crack, if this was shown before the roll. The third deed of a kind counts within one chapter, and only one deed in a chapter can shake everyone. Between chapters the notches are forgotten and the plans of the powers fall back by half. What was done in secret comes to light at the end of a chapter, as the secret aims do. After a near miss „keines von beiden“ still leaves a notch on what helped and a crack in a broken rule. A game can be ended only between two chapters. A world with one foreign power is accepted when the correction brings no second. People can die or change sides while years pass, without a roll. A review on 29 December found more. In secret nothing of the store can be staked, a rumour cannot be visited and no rule arises. Signs the program counts come on top of the one an order may bring, and it also counts a sign that somebody is gone. Of what was changed in secret only sentences and first cracks on things, rules, forces, stocks and knowledge stay hidden. A power may also just move, which always succeeds. A brilliant success throws a power back by two steps at most. The last round of a chapter brings nothing to the store. Proposal of the agent: one sentence for each in the rulebook, except the near miss and the ending, where the owner decides which of the two is right.
+- In two points the program does what `realm/rules.md` does not say, and the owner decides which is right. After a near miss „keines von beiden“ still leaves a notch on what helped and a crack in a broken rule. A game can be ended only between two chapters.
+- A world with one foreign power is accepted when the correction brings no second. People can die or change sides while years pass, without a roll.
 - May Claude know all secrets while it leads the game, those between players included? It does at present, and only its prompt keeps it silent.
 - Whether Claude weighs the same deed alike twice was never measured ([testing.md](testing.md#the-open-rulebook)).
 - The sounds of a place follow single words of the scene, so a mere comparison can mislead them. They were measured and not judged by ear.
@@ -68,6 +69,13 @@ Not tried:
 - Other harnesses and LLMs than Claude.
 
 ## Entries
+
+### 2026-12-29 The game in every language, and a page that says what it is
+
+- Trigger: the owner wanted the website finished for publication, objected to the words „in German“, and asked for an exact definition.
+- Found: the version on the map was German in about 470 sentences, in its rulebook and in every prompt. An instruction at the end of the prompts was not enough, because the prompts themselves said „auf Deutsch“. Drawing a place with people in water failed, which had nothing to do with the language.
+- Decided: [S13](specification.md#s13-the-game-speaks-the-language-of-its-players). The rulebook now names the rules the program kept silently, as proposed before, except the two that wait for the owner. The page and the README begin with one definition.
+- Evidence: all test groups pass. A world and a round with real Claude in English and in French, a translation into Turkish, and the page seen at 1280 and 360 pixels.
 
 ### 2026-12-29 The new game goes to main as one commit
 

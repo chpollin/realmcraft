@@ -20,6 +20,9 @@
     &.found { background: color-mix(in srgb, var(--accent) 10%, transparent); } }
   [data-mode="build"] #lines { padding-block-end: 1rem; }
   .ways { max-inline-size: 100ch; }
+  .tongues { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: .6rem 1.4rem; .here { font-weight: 700; } }
+  .tongue { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem 1.2rem;
+    input { flex: 1 1 18rem; max-inline-size: 26rem; font: inherit; color: inherit; background: none; border: 1px solid var(--soft); border-radius: .3rem; padding: .5rem .7rem; } }
   #book { padding-block-start: 0;
     .tabs { position: sticky; inset-block-start: 0; z-index: 1; display: flex; gap: 1.4rem; padding-block: 1.1rem .7rem; background: var(--paper); .here { font-weight: 700; text-decoration-color: var(--accent); } .close { position: static; margin-inline-start: auto; } }
     .page { display: grid; gap: .9rem; } .page > section { margin: 0; } h1 { font: var(--bold, 400) calc(2.2rem * .54 / var(--broad, .54))/1.2 var(--hand); }

@@ -1,11 +1,13 @@
 // How a page asks its server. A refusal is a sentence of the game for the player, a failure is something that can be repeated.
 
+import { language, tr } from './say.js';
+
 export class Refused extends Error {}
 export class Failed extends Error {}
-const LOST = 'Die Verbindung zum Spiel ist weg. Läuft der Server noch?';
-const BROKEN = 'Die Verbindung ist abgerissen.';
+const LOST = tr`Die Verbindung zum Spiel ist weg. Läuft der Server noch?`;
+const BROKEN = tr`Die Verbindung ist abgerissen.`;
 
-export const request = (path, body) => fetch(`/api/${path}`, body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : { cache: 'no-store' });
+export const request = (path, body) => fetch(`/api/${path}`, body ? { method: 'POST', headers: { 'content-type': 'application/json', 'x-language': language().id }, body: JSON.stringify(body) } : { headers: { 'x-language': language().id }, cache: 'no-store' });
 
 export async function call(path, body) {
   let answer, data;

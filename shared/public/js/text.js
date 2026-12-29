@@ -1,11 +1,13 @@
-// Small helpers for German sentences.
+// Small helpers for sentences. Those for the first version of the game know German only.
 
-export const list = (names, and = 'und') => (names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} ${and} ${names.at(-1)}`);
-export const quote = (s) => (/^[„"»]/.test(s) ? s : `„${s}“`);
+import { tr } from './say.js';
+
+export const list = (names, and = tr`und`) => (names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} ${and} ${names.at(-1)}`);
+export const quote = (s) => (/^[„“"»«「]/.test(s) ? s : tr`„${s}“`);
 /** One sentence from a text or from a list of effects. */
 export const together = (v) => list([v].flat().filter(Boolean));
 export const upper = (s) => s.charAt(0).toUpperCase() + s.slice(1);
-export const sentence = (s) => (/[.!?…“"]$/.test(s) ? s : `${s}.`);
+export const sentence = (s) => (/[.!?…“”"»。！？]$/.test(s) ? s : `${s}.`);
 /** The beginning of a long text, never cut within a word. */
 export const start = (s, most) => (s.length > most ? `${s.slice(0, most).replace(/\s+\S*$/, '')} …` : s);
 export const bare = (noun) => upper(noun.replace(/^(der|die|das)\s+/i, ''));

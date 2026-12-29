@@ -2,6 +2,7 @@
 
 import { el, svg } from './dom.js';
 import { icon } from './icon.js';
+import { tr } from './say.js';
 
 const $ = (id) => document.getElementById(id);
 const part = { where: $('where'), title: $('title'), lines: $('lines'), notice: $('notice'), line: $('line'), strip: $('strip'), foot: $('foot') };
@@ -56,7 +57,7 @@ export function pencil(inline = false) {
  */
 export function ask({ who = '', to = '', hint = '', draft = '', marked = false, label = '', most = 600, act = null }) {
   const before = el('span'), caret = el('span.caret');
-  const field = el('textarea', { rows: 1, value: draft, placeholder: hint, autocomplete: 'off', spellcheck: false, maxLength: most, 'aria-label': label || `${who ? `${who}: ` : ''}${hint || 'Was sagst du oder tust du?'}`, autocapitalize: 'sentences', enterKeyHint: 'send' });
+  const field = el('textarea', { rows: 1, value: draft, placeholder: hint, autocomplete: 'off', spellcheck: false, maxLength: most, 'aria-label': label || `${who ? `${who}: ` : ''}${hint || tr`Was sagst du oder tust du?`}`, autocapitalize: 'sentences', enterKeyHint: 'send' });
   const form = el('form', { autocomplete: 'off' },
     el('span.prompt', { 'aria-hidden': 'true' }, who ? [el('b', who), ' '] : null, to ? `zu ${to} ` : '', '>'),
     el('div.field', field, el('div.mirror', { 'aria-hidden': 'true' }, before, caret)), pencil(),

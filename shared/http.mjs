@@ -6,6 +6,8 @@ import { stat } from 'node:fs/promises';
 import { extname, join, normalize, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { LlmError, createLlm } from './llm.mjs';
+import { speaking } from './languages.mjs';
+import { tr } from './public/js/say.js';
 
 const HOST = '127.0.0.1';
 const BODY = 16_384;
@@ -39,7 +41,7 @@ async function readBody(req) {
   let size = 0;
   for await (const part of req) {
     size += part.length;
-    if (size > BODY) throw new Bad(413, 'Das ist zu viel auf einmal.');
+    if (size > BODY) throw new Bad(413, tr`Das ist zu viel auf einmal.`);
     parts.push(part);
   }
   let body;
@@ -91,15 +93,20 @@ async function serveText(res, text) {
   res.end();
 }
 
+/** What went wrong, as an answer. */
+function fail(res, err, Refused) {
+  if (err instanceof Refused) answer(res, 200, { refused: err.message, ...err.more });
+  else if (err instanceof Bad) answer(res, err.status, { error: err.message });
+  else if (err instanceof LlmError) answer(res, 503, { error: err.message });
+  else { console.error(err); answer(res, 500, { error: tr`Im Spiel ist etwas schiefgegangen. Der Stand ist gespeichert. Bitte noch einmal versuchen.` }); }
+}
+
 /** Listens on this computer only. Refused is what the rules of the game say, everything else is a failure. */
 async function listen(handle, port, Refused) {
   const server = createServer((req, res) => {
     handle(req, res).catch((err) => {
       if (res.headersSent) { res.destroy(); return; }
-      if (err instanceof Refused) answer(res, 200, { refused: err.message, ...err.more });
-      else if (err instanceof Bad) answer(res, err.status, { error: err.message });
-      else if (err instanceof LlmError) answer(res, 503, { error: err.message });
-      else { console.error(err); answer(res, 500, { error: 'Im Spiel ist etwas schiefgegangen. Der Stand ist gespeichert. Bitte noch einmal versuchen.' }); }
+      fail(res, err, Refused);
     });
   });
   await new Promise((ok, no) => { server.once('error', no); server.listen(port, HOST, ok); });
@@ -132,13 +139,17 @@ export async function open({ kit, pages, worlds, table: create, Refused, text, p
       return serveFile(req, res, url.pathname, files);
     }
     const command = url.pathname.match(/^\/api\/([a-z]+)$/)?.[1];
-    if (req.method === 'POST' && text.includes(command)) return serveText(res, table[command](await readBody(req)));
-    if (req.method === 'POST' && post.includes(command)) return answer(res, 200, await table[command](await readBody(req)));
-    if (req.method === 'GET' && Object.hasOwn(get, command)) {
-      const got = await get[command](Object.fromEntries(url.searchParams), table);
-      return got?.spoken ? serveText(res, got.spoken) : answer(res, 200, got);
-    }
-    throw new Bad(404, 'Diesen Befehl gibt es nicht.');
+    const known = req.method === 'POST' ? text.includes(command) || post.includes(command) : req.method === 'GET' && Object.hasOwn(get, command);
+    if (!known) throw new Bad(404, 'Diesen Befehl gibt es nicht.');
+    const input = req.method === 'POST' ? await readBody(req) : Object.fromEntries(url.searchParams);
+    // What is asked for in a game is answered in the language of its world, anything else in that of the page.
+    return speaking(table.bookFor?.({ language: req.headers['x-language'], id: input.id, game: input.game }), async () => {
+      try {
+        if (req.method === 'POST' && text.includes(command)) return await serveText(res, table[command](input));
+        const got = await (req.method === 'POST' ? table[command](input) : get[command](input, table));
+        return got?.spoken ? await serveText(res, got.spoken) : answer(res, 200, got);
+      } catch (err) { if (res.headersSent) throw err; fail(res, err, Refused); }
+    });
   }
 
   const { url, close } = await listen(handle, port, Refused);
@@ -149,11 +160,11 @@ export async function open({ kit, pages, worlds, table: create, Refused, text, p
 export async function runServer(serve, port) {
   try {
     const game = await serve({ port });
-    console.log(`RealmCraft: ${game.url}\n${game.llm.status().note}\nBeenden mit Strg+C.`);
+    console.log(`RealmCraft: ${game.url}\n${game.llm.status().ready ? 'Open this address in a browser.' : 'Claude Code was not found on this computer. The game needs it, installed and signed in.'}\nStop with Ctrl+C.`);
     for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(signal, async () => { game.llm.close(); await game.artist?.close(); process.exit(0); });
     process.on('exit', () => game.llm.close());
   } catch (err) {
-    console.error(err.code === 'EADDRINUSE' ? `Der Port ${port} ist belegt. Läuft das Spiel schon? Sonst REALMCRAFT_PLAY_PORT setzen.` : err);
+    console.error(err.code === 'EADDRINUSE' ? `Port ${port} is in use. Is the game running already? Otherwise set REALMCRAFT_PLAY_PORT.` : err);
     process.exitCode = 1;
   }
 }
