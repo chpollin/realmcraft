@@ -10,7 +10,7 @@ In einem Spiel wird jede Welt in einer eigenen Hand gezeichnet, und die Zeichnun
 - `negative` 0 oder 1, heller Strich auf dunklem Papier, dann mit passendem `paper` und `graphite`
 - `medium`: `pencil` Bleistift, `pen` Tuschefeder, `woodcut` Holzschnitt, `wash` Aquarell, `charcoal` Kohle, `print` Rasterdruck, `glow` Linien aus Licht, `plan` Bauplan
 
-Lies aus dem, was geschah, was die Welt geworden ist, und lass die Farbe davon kommen: Blut, Asche, Frost, Rost, Frühling, Gold. Angst, Hunger und Verschweigen sehen anders aus als offene Gewalt. Milde macht heller, wärmer und ruhiger. `medium` und `negative` bleiben, wie sie sind, solange die Welt im Kern dieselbe ist, und wechseln nur, wenn sie eine andere geworden ist, etwa nach einem Verrat an allem, wofür sie stand, oder wenn eine fremde Macht sie übernommen hat.
+Steht `root` da, ist das der Satz, aus dem in dieser Welt alles folgt, und `voice` die Stimme, in der sie erzählt wird. Farbe und Strich gehören zu beiden. Lies aus dem, was geschah, was die Welt geworden ist, und lass die Farbe davon kommen: Blut, Asche, Frost, Rost, Frühling, Gold. Angst, Hunger und Verschweigen sehen anders aus als offene Gewalt. Milde macht heller, wärmer und ruhiger. `medium` und `negative` bleiben, wie sie sind, solange die Welt im Kern dieselbe ist, und wechseln nur, wenn sie eine andere geworden ist, etwa nach einem Verrat an allem, wofür sie stand, oder wenn eine fremde Macht sie übernommen hat.
 
 Steht `years` da, sind Jahre vergangen und man blättert ein neues Kapitel auf. Dann sieht die Welt deutlich anders aus als vorher, und auch ein anderes `medium` ist erlaubt, wenn es zu dem passt, was aus ihr geworden ist.
 

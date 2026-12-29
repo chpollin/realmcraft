@@ -1,6 +1,6 @@
 // What stands at the edge of the map: the state above, the powers at the right, one card at the left and the orders below.
 
-import { el } from './dom.js';
+import { el, svg } from './dom.js';
 import { KIND, icon } from './icon.js';
 import { quote, sentence } from './text.js';
 import { priceOf, tally } from './leaf.js';
@@ -25,9 +25,16 @@ export function head(g, { aim, book }, sound) {
   $('tools').replaceChildren(el('b', many ? tr`${many.name}, Runde ${view.round}` : tr`Runde ${view.round}`), el('button.tool.worded', { type: 'button', title: tr`Das Blatt: was hier gilt, eure Taten und das Regelwerk`, onclick: book }, icon('law'), laws === 1 ? tr`1 Regel` : tr`${laws} Regeln`), sound);
 }
 
+/** The clock of a power: six parts around its sign, and when they are full its plan comes true. */
+function clock(p, sign) {
+  const n = svg('svg', { viewBox: '-32 -32 64 64', class: 'clock', role: 'img', 'aria-label': tr`${p.at} von ${p.of}` }), point = (a, r) => `${(Math.sin(a) * r).toFixed(2)} ${(-Math.cos(a) * r).toFixed(2)}`;
+  for (let i = 0; i < p.of; i++) { const a = (i + .06) / p.of * 2 * Math.PI, b = (i + .94) / p.of * 2 * Math.PI; n.append(svg('path', { class: i < p.at ? 'on' : i === p.at ? 'next' : '', d: `M${point(a, 27)}A27 27 0 0 1 ${point(b, 27)}` })); }
+  const mark = icon(sign); for (const [k, v] of Object.entries({ x: -13, y: -13, width: 26, height: 26 })) mark.setAttribute(k, v);
+  n.append(svg('circle', { r: 20, class: 'plate' }), mark); return el('span.dial', n, el('b', { 'aria-hidden': 'true' }, `${p.at}/${p.of}`));
+}
 export function powers(g, map, onPick) {
-  $('powers').replaceChildren(...(g.board.powers.length ? [el('h2', g.view.players.length > 1 ? tr`Gegen euch arbeiten` : tr`Gegen dich arbeiten`), el('p', tr`Ist ein Balken am Ende einer Runde voll, wird wahr, was darunter steht.`)] : []), ...g.board.powers.map((p) => {
-    const n = el('button.power', { type: 'button', title: tr`Plan: ${p.plan}`, onmouseenter: () => map.mark(p.id), onmouseleave: () => map.mark(''), onfocus: () => map.mark(p.id), onblur: () => map.mark(''), onclick: () => onPick(p.id, '') }, el('b', p.name), tally(p.at, p.of), el('span.next', sentence(p.plan)), p.next && !g.playing ? el('span.next', tr`Nächster Zug: `, el('b', nameOf({ ...g.view, board: g.board }, p.next))) : null);
+  $('powers').replaceChildren(...(g.board.powers.length ? [el('h2', g.view.players.length > 1 ? tr`Gegen euch arbeiten` : tr`Gegen dich arbeiten`), g.view.round <= 3 ? el('p', tr`Ist ein Ring am Ende einer Runde voll, wird wahr, was daneben steht.`) : null].filter(Boolean) : []), ...g.board.powers.map((p) => {
+    const n = el(`button.power${p.at >= p.of - 1 ? '.near' : ''}`, { type: 'button', title: tr`Plan: ${p.plan}`, onmouseenter: () => map.mark(p.id), onmouseleave: () => map.mark(''), onfocus: () => map.mark(p.id), onblur: () => map.mark(''), onclick: () => onPick(p.id, '') }, clock(p, KIND[g.view.things.find((t) => t.id === p.id)?.kind] ?? 'power'), el('span.what', el('b', p.name), el('span', sentence(p.plan)), p.next && !g.playing ? el('span.next', { title: tr`Nächster Zug` }, icon('play', tr`Nächster Zug`), el('b', nameOf({ ...g.view, board: g.board }, p.next))) : null, ...(p.next && !g.playing ? g.view.things.filter((t) => t.player && t.cracks && !t.gone && t.at === p.next).map((t) => el('span.danger', icon('crack'), tr`${t.name} steht dort verwundet und kann sterben.`)) : [])));
     n.style.setProperty('--side', map.side(p.id));
     return n;
   }));
@@ -60,7 +67,7 @@ export function card(g, does) {
   } else if (c.kind === 'aim') body = [el('h2', view.players.length > 1 ? tr`Euer Ziel` : tr`Dein Ziel`), el('p', board.aim.text), signs(board.aim), board.aim.hold ? el('p', tr`Alle Zeichen sind da. Haltet sie, bis eure Befehle in Runde ${board.aim.hold} ausgeführt sind.`) : null, g.playing || view.me ? null : el('div.does', board.aim.loose && !view.orders.length ? el('button.more', { type: 'button', onclick: does.marks }, tr`Zeichen ändern`) : null, el('button.more', { type: 'button', onclick: does.aim }, tr`ein anderes Ziel`))];
   else if (c.kind === 'answer') body = [el('h2', c.title), c.words ? el('p.soft', quote(c.words)) : null, el('p.says', c.says), changes(c.changes ?? [])];
   else if (c.kind === 'deed') body = [el('h2', c.deed.who), el('p', c.deed.understood), c.deed.roll ? ruler(c.deed.need, c.rolled ? c.deed.roll : 0) : null, c.rolled || !c.deed.roll ? [outcome(c.deed), c.deed.unit === '' ? el('p.loud', c.deed.changes.some((x) => x.op === 'crack') ? tr`Der Angriff trifft dich.` : tr`Der Angriff trifft dich nicht.`, c.deed.guard ? tr` Deine Abwehr machte ihn um ${c.deed.guard} schwerer.` : '') : null, fallen(view, c.deed.changes), c.deed.band === 'eins' && board.powers.length ? el('p.soft', tr`Bei einer 1 kommt die Macht, die am weitesten ist, einen Schritt voran.`) : null, el('p', c.deed.text), changes(c.deed.changes), c.deed.stake && board.store.name ? fact('store', tr`Dazugegeben: ${c.deed.stake} ${board.store.name}`) : null] : null];
-  else if (c.kind === 'move') body = [el('h2', c.move.name), c.move.to && c.move.do !== 'wait' ? el('p.soft', tr`Ziel: ${nameOf({ ...view, board }, c.move.to)}`) : null, c.move.text ? el('p', c.move.text) : null, c.move.need ? el('p.outcome', el('span.number', String(c.move.roll)), el('b', c.move.won ? tr`gelungen, ab ${c.move.need}` : tr`gescheitert, erst ab ${c.move.need}`)) : null, fallen(view, c.move.changes), changes(c.move.changes.map((x) => ({ ...x, bad: x.bad ?? true })))];
+  else if (c.kind === 'move') body = [el('h2', c.move.name), c.move.to && c.move.do !== 'wait' ? el('p.soft', tr`Ziel: ${nameOf({ ...view, board }, c.move.to)}`) : null, c.move.text ? el('p', c.move.need && !c.move.won ? el('b', tr`Der Versuch: `) : null, c.move.text) : null, c.move.need ? el('p.outcome', el('span.number', String(c.move.roll)), el('b', c.move.won ? tr`gelungen, ab ${c.move.need}` : tr`gescheitert, erst ab ${c.move.need}`)) : null, fallen(view, c.move.changes), changes(c.move.changes.map((x) => ({ ...x, bad: x.bad ?? true })))];
   else {
     const s = c.part ?? view.scene, last = view.told.at(-1);
     body = [el('h2', s?.title ?? ''), el('p.story', s?.text ?? ''),
@@ -94,13 +101,24 @@ export function guide(g, does) {
     : n ? [many ? tr`${many}, du bist dran.` : tr`Du bist dran.`, tr`Gib noch einen Befehl oder führ die Runde aus.`]
     : [many ? tr`${many}, du bist dran.` : tr`Du bist dran.`, view.me ? tr`Schreib, was du heimlich tust, oder tu nichts.` : tr`Schreib, was geschehen soll. Bis zu ${view.most} Befehle gehen in einer Runde.`];
   const free = !g.playing && !n && !g.pending.length && !picked.unit && !picked.to && !view.demand && !view.me && view.round <= 3 ? examples(g) : [];
-  $('now').replaceChildren(...[view.phase === 'open' ? null : steps(tr`So läuft eine Runde`, [[tr`Befehle`, 'people'], [tr`Würfel`, 'die'], [tr`Mächte`, 'power'], [tr`Erzählung`, 'knowing']].map(([w, sign]) => [icon(sign), w]), at), el('p', el('b', title), ' ', text), free.length ? el('div.examples', el('span', tr`Zum Beispiel`), free.map(([id, words]) => el('button', { type: 'button', onclick: () => does.begin(id, words) }, words))) : null].filter(Boolean));
+  $('phase').replaceChildren(...[view.phase === 'open' ? null : steps(tr`So läuft eine Runde`, [[tr`Befehle`, 'people'], [tr`Würfel`, 'die'], [tr`Mächte`, 'power'], [tr`Erzählung`, 'knowing']].map(([w, sign]) => [icon(sign), w]), at)].filter(Boolean));
+  $('now').replaceChildren(...[el('p', el('b', title), ' ', text), free.length ? el('div.examples', el('span', tr`Zum Beispiel`), free.map(([id, words]) => el('button', { type: 'button', onclick: () => does.begin(id, words) }, words))) : null].filter(Boolean));
 }
 
 /** What the signs on the map mean, as long as they are new. */
 export function legend(g) {
   $('key').hidden = g.playing || Boolean(g.view.demand) || g.view.round > 3 || g.card.kind !== 'scene';
   $('key').replaceChildren(...[['land', tr`gehört euch`], ['face', tr`eure Leute`], ['band', tr`eine Gruppe`], ['force', tr`eine fremde Macht`], ['guess', tr`nur davon gehört`]].map(([k, name]) => el('span', el(`i.${k}`), name)));
+}
+
+/** The own people as pictures. Whoever has an order shows its chance, and a click chooses them. */
+export function team(g, does) {
+  const { view, board } = g, now = { ...view, board }, own = view.sends.map((id) => board.units.find((u) => u.id === id)).filter(Boolean);
+  $('team').hidden = !own.length;
+  $('team').replaceChildren(...own.map((u) => {
+    const o = !g.playing && view.orders.find((x) => x.unit === u.id), waits = g.pending.some((p) => p.unit === u.id), src = u.kind === 'mensch' ? token(view, u.id, 'face', () => does.render()) : '', you = u.id === (view.me?.id ?? view.actor);
+    return el('li', el(`button.mate${you ? '.you' : ''}${g.picked.unit === u.id ? '.on' : ''}${o ? '.sent' : ''}`, { type: 'button', disabled: g.playing, title: tr`${u.name}, jetzt: ${nameOf(now, u.at)}`, onclick: () => does.choose(u.id) }, src ? el('img', { src, alt: '' }) : el('span.sign', icon(KIND[u.kind] ?? 'people')), waits ? el('b.odds.waits', '…') : o ? el('b.odds', o.certain ? icon('yes', tr`sicher`) : [icon('die', tr`${o.chance} von 10`), String(o.chance)]) : null, u.state ? el('span.hurt', icon('crack', u.state)) : null, el('span.name', you ? tr`${u.name.split(/[\s,]/)[0]}, du` : u.name.replace(/^(?:Der|Die|Das|The) /, ''))));
+  }));
 }
 
 /** The orders that hold, without the one that is being weighed anew. */
@@ -133,6 +151,7 @@ export function entry(g, does) {
 export function runner(g) {
   const { view } = g, n = view.orders.length, b = $('run'), held = g.pending.length > 0;
   const [title, note] = g.next ? [g.next, g.failed ? tr`versuchen` : 'Enter'] : g.hold ? [g.hold, ''] : held ? [tr`Die Spielleitung wiegt`, tr`einen Augenblick`] : n && view.me ? [tr`Heimlich ausführen`, tr`und weitergeben`] : n ? [tr`Runde ausführen`, n === 1 ? tr`1 Befehl von höchstens ${view.most}` : tr`${n} Befehle${n >= view.most ? '' : tr` von höchstens ${view.most}`}`] : [view.me ? tr`Nichts tun` : tr`Runde beenden`, view.me ? tr`und weitergeben` : tr`ohne einen Befehl`];
-  b.replaceChildren(icon(g.hold && !g.next ? 'again' : 'play'), el('span', title), note ? el('small', note) : '');
+  const free = !g.next && !g.hold && !held;
+  b.title = note; b.replaceChildren(icon(g.hold && !g.next ? 'again' : 'play'), el('span', title), free ? el('span.pips', { role: 'img', 'aria-label': note }, Array.from({ length: view.most }, (_, i) => el(i < n ? 'i.on' : 'i'))) : note ? el('small', note) : '');
   b.disabled = Boolean(!g.next && (g.hold || held)); b.classList.toggle('plain', !g.next && !n); b.classList.toggle('working', Boolean(g.hold && !g.next));
 }

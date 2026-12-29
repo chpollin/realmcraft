@@ -30,12 +30,25 @@ const worse = (s, who) => { const p = strongest(s); return p ? { do: 'step', id:
 
 /** Begins a game in a world that was made. people: the ids of those who are played, the first one of the world if none is named. */
 export function begin(world, { people = [], seed }) {
-  const s = { rules: RULES, title: world.title, about: world.about, stakes: world.stakes ?? '', tone: world.tone ?? '', signs: world.signs, chapter: 1, round: 1, phase: 'aim', things: clone(world.things), players: people.length ? [...people] : [world.you], aim: { text: '' }, scene: null, orders: [], open: null, store: clone(world.store), deeds: [], told: [], claimed: [], aside: {}, chapters: [], rng: seedRng(seed) };
+  const s = { rules: RULES, title: world.title, about: world.about, stakes: world.stakes ?? '', tone: world.tone ?? '', ...Object.fromEntries(['root', 'voice', 'names', 'sound', 'air'].filter((k) => world[k]).map((k) => [k, world[k]])), signs: world.signs, chapter: 1, round: 1, phase: 'aim', things: clone(world.things), players: people.length ? [...people] : [world.you], aim: { text: '' }, scene: null, orders: [], open: null, store: clone(world.store), deeds: [], told: [], claimed: [], aside: {}, chapters: [], rng: seedRng(seed) };
   if (!world.map) no(tr`Diese Welt hat noch keine Karte.`);
   for (const id of s.players) { if (s.things[id]?.kind !== 'mensch' || !alive(s.things[id])) no(tr`Diese Person gibt es hier nicht.`); Object.assign(s.things[id], { player: true, side: 'wir', known: true }); delete s.things[id].of; }
   plot(s);
   return s;
 }
+
+/** What of a world sounds, names and tells everything in it. A world from before has none of it. */
+const SOUNDS = ['glass', 'wood', 'metal', 'stone', 'string', 'skin', 'breath', 'current'], AIRS = ['wind', 'water', 'rain', 'fire', 'wood', 'hum', 'cave', 'insects', 'crowd'];
+function handOf(raw) {
+  const h = raw?.hand && typeof raw.hand === 'object' ? raw.hand : {}, air = [...new Set(listOf(h.air).filter((x) => AIRS.includes(x)))].slice(0, 2);
+  return Object.fromEntries(Object.entries({ root: line(raw?.root, 240), voice: line(h.voice, 400), names: line(h.names, 240), sound: SOUNDS.includes(h.sound) ? h.sound : '', air: air.length ? air : '' }).filter(([, v]) => v));
+}
+/** How many people, powers and laws a world begins with. The die decides, because an LLM always takes the same number. */
+/** worn: techniques of the last worlds, which are not drawn again. */
+export function shapeOf(seed, worn = []) { const rng = seedRng(seed), of = (from, to) => from + below(rng, to - from + 1); const one = (list) => list[of(0, list.length - 1)]; return { people: of(4, 9), powers: of(2, 3), laws: of(1, 5), manner: one(MANNERS), media: ((left) => [one(left), one(left)])(MEDIA.filter((m) => !worn.includes(m))) }; }
+// Ways of telling, in the words of the prompts. Left alone, an LLM tells every world briefly and drily.
+const MANNERS = ['abschweifend, in langen Sätzen mit Einschüben', 'feierlich und in Wiederholungen, wie laut vorgetragen', 'klatschsüchtig, nah am Ohr, voller Vermutungen', 'zornig und parteiisch', 'zärtlich und genau, wie an ein Kind', 'prahlerisch, mit Übertreibungen, die man durchschaut', 'gelehrt und umständlich, mit Begeisterung für Nebensachen', 'gehetzt, mitten im Geschehen, in der Gegenwart', 'als Brief an jemanden, der fort ist', 'im Wir einer Gruppe, die sich ins Wort fällt', 'karg, in kurzen Sätzen', 'fröhlich, auch wo es schlimm wird'];
+const MEDIA = ['pencil', 'pen', 'woodcut', 'wash', 'charcoal', 'print', 'glow', 'plan'];
 
 /** Reads a world the LLM has written, as far as everybody there knows it. problems says what is missing, in words for the LLM. */
 export function readWorld(raw) {
@@ -47,7 +60,7 @@ export function readWorld(raw) {
     all[id] = { id, ...t };
   }
   const of = (kind) => Object.values(all).filter((t) => t.kind === kind);
-  const world = { title: line(raw?.title, 60), about: line(raw?.about, 900), stakes: line(raw?.stakes, 400), tone: line(raw?.tone, 160), you: typeof raw?.you === 'string' ? raw.you : '', aims: listOf(raw?.aims).map((x) => line(x, 160)).filter(Boolean).slice(0, 3), things: all, signs: { place: line(raw?.signs?.place, 60) || tr`der Ort`, stores: line(raw?.signs?.stores, 60) || tr`der Vorrat`, outsiders: line(raw?.signs?.outsiders, 60) || tr`die draußen` } };
+  const world = { title: line(raw?.title, 60), about: line(raw?.about, 900), stakes: line(raw?.stakes, 400), tone: line(raw?.tone, 160), ...handOf(raw), you: typeof raw?.you === 'string' ? raw.you : '', aims: listOf(raw?.aims).map((x) => line(x, 160)).filter(Boolean).slice(0, 3), things: all, signs: { place: line(raw?.signs?.place, 60) || tr`der Ort`, stores: line(raw?.signs?.stores, 60) || tr`der Vorrat`, outsiders: line(raw?.signs?.outsiders, 60) || tr`die draußen` } };
   for (const k of ['title', 'about']) if (!world[k]) problems.push(`${k} fehlt`);
   if (!world.aims.length) problems.push('aims fehlt');
   if (of('mensch').length < 4) problems.push('things: es fehlen Menschen, mindestens vier mit kind mensch');
@@ -315,8 +328,8 @@ export function learn(s, ids, { said, who = actor(s), alone = false }) {
 
 /** What happens to something whose price stays unpaid. Another player is not killed by it. */
 export const unpaid = (s, id) => (spared(s, { do: 'crack', id }, actor(s)) && s.things[id].cracks ? worse(s, actor(s) ?? s.players[0]) : { do: 'crack', id });
-/** What can count as a price: it hurts, goes to somebody else or is no longer what it was. */
-const priceIn = (s, id, raw) => { const cost = readOps(s, raw, { most: 2, fresh: 1 }).filter((op) => op.id !== id && !['learn', 'settle', 'heal'].includes(op.do) && !spared(s, op, actor(s))); return cost.some((op) => hurts(s, op) || op.do === 'change' || (op.do === 'new' && (op.thing.side !== 'wir' || op.thing.binds)) || (op.do === 'turn' && op.side !== 'wir')) ? cost : null; };
+/** What can count as a price: it hurts, goes to somebody else, or something of the players or a rule is no longer what it was. */
+const priceIn = (s, id, raw) => { const cost = readOps(s, raw, { most: 2, fresh: 1 }).filter((op) => op.id !== id && !['learn', 'settle', 'heal'].includes(op.do) && !spared(s, op, actor(s))); return cost.some((op) => hurts(s, op) || (op.do === 'change' && (s.things[op.id].side === 'wir' || s.things[op.id].binds)) || (op.do === 'new' && (op.thing.side !== 'wir' || op.thing.binds)) || (op.do === 'turn' && op.side !== 'wir')) ? cost : null; };
 /** The price of something that has helped as often as it does for nothing. It never kills a player in passing, only when their life itself is asked for. */
 export function readDemand(s, raw) {
   const due = dueOf(s);
@@ -488,7 +501,7 @@ export function nextChapter(s, raw, { aim, said, rule }) {
   // A plan that came true and got no successor is over. The others keep half their way.
   for (const t of powers(s)) { if (t.plan.at >= PLAN) { delete t.plan; t.side = 'offen'; changes.push({ op: 'step', id: t.id, says: tr`Der Plan ist vollendet und vorbei: ${t.name}. Was dazugehörte, gehört niemandem mehr.` }); for (const x of things(s)) if (x.of === t.id) { if (isPlace(x)) hold(s, x, ''); else delete x.of; } } else t.plan.at = Math.floor(t.plan.at / 2); }
   s.chapter++;
-  Object.assign(s, { aim: { text }, about: line(raw.about, 900) || s.about, claimed: [], aside: {}, orders: [], demand: null, phase: 'scene' });
+  Object.assign(s, { aim: { text }, about: line(raw.about, 900) || s.about, ...(line(raw.voice) ? { voice: line(raw.voice, 400) } : {}), claimed: [], aside: {}, orders: [], demand: null, phase: 'scene' });
   hearSay(s, raw.rumours);
   s.scene = readScene(s, raw.scene) ?? no(tr`Die Spielleitung hat die Jahre nicht zu Ende erzählt. Bitte noch einmal.`);
   s.began = ++s.round;

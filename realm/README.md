@@ -23,6 +23,7 @@
 | `main.js`, `begin.js`, `tongue.js` | `index.html`: the start, the way from an idea to a game, the choice of a language |
 | `game.js` | the course of a game, one function for each phase |
 | `panels.js`, `event.js`, `judge.js`, `bands.js` | what stands around the map, the card that has to be answered, the judgement of an order with the die, and how a roll ends |
+| `effects.js` | weather, die, banner and marks over the map. It decides nothing |
 | `map.js`, `land.js`, `glyphs.js`, `tokens.js` | the map, its provinces, its small signs, and faces and places out of the drawings |
 | `leaf.js` | the book with the leaf, the deeds, the story and the rulebook |
 | `stage.js`, `invent.js`, `lines.js` in `shared/` | the page before the game with its input line, the talk about a world, and the kinds of lines above it |
@@ -45,12 +46,12 @@ Each has a prompt of the same name, those of `talk`, `place`, `looks` and `trans
 
 ## Course
 
-1. A world is thought up in a talk and then built. It gets a drawing technique and colours of its own. While people read it, the LLM draws its map in the background, with who stands where, what the store is and how each power wants to go.
+1. A world is thought up in a talk and then built. It begins with its root, one sentence from which its voice, names, laws, drawing technique, colours, weather and sounds follow. How many people, powers and laws it has, in what manner it is told and which techniques it can choose from is drawn by lot, unless the players said it, and the LLM is told what the last worlds on this computer had. While people read it, the LLM draws its map in the background, with who stands where, what the store is and how each power wants to go.
 2. The player chooses one of three aims or writes one, and the game begins. The first scene is told, and meanwhile the LLM proposes five signs by which one will know that the aim is reached. Until an order is carried out or a sign is reached the player can have them changed.
 3. In a round people ask, talk and may invent one thing. They give up to three orders, each to one of their own people or groups, on the map and in their own words. The LLM names what helps, what is in the way, what is gained and what is at stake, and the player may object or add from the store.
 4. The round is carried out step by step. A near miss stops it until the player has decided. Whoever at the table is attacked says before the die falls how they defend themselves. With several players everybody else is alone at the screen once and may do one thing in secret. A secret attack is asked and rolled after everybody was alone, without a word on who it comes from. Then every power acts, as it had decided before the orders were given.
 5. The round is told, and the next scene may demand a price. Every second round, and when a rule arises, the drawing style moves.
-6. A chapter ends when all five signs are there or a power completes its plan. The player says how much time passes and sets a new aim. The place is drawn anew, and leaf and map stay.
+6. A chapter ends when all five signs are there or a power completes its plan. The player says how much time passes and sets a new aim. The place is drawn anew, somebody else can tell on, and leaf, map and root stay.
 
 A game that began with earlier rules has another `RULES` number. It is never changed. `carry` makes a copy that follows the present rules, draws a map for it if it had none, and turns the steps its aim had into signs. The copy names its origin in `from`, and the first page shows only the copy from then on. The old file stays in its folder.
 

@@ -24,7 +24,7 @@ Eine Welt kann ein Land sein, eine Stadt, ein Schiff oder ein Haus. Ein Ort ist 
 
 {{THING}}
 
-Verbraucht sind die Namen Elara, Kael, Lyra, Thorne, Mira, Orin, Aldric, Seraphina.
+Neue Namen folgen `names` in `world`, und jeder Ort könnte nur in dieser Welt so heißen.
 
 {{STYLE}}
 

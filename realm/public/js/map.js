@@ -39,9 +39,22 @@ const broken = (t, most = 27) => { if (t.length < most) return [t]; const cut = 
 /** A long name stands in two lines over its province. */
 const named = (c) => broken(c.name, 14);
 
+/** Where the names stand. Two that would cover each other move apart, but none leaves its province. */
+function apart(cs) {
+  for (const c of cs) Object.assign(c, { nx: c.x, ny: c.y });
+  const wide = (c) => Math.max(...named(c).map((t) => t.length)) * 6.3 + 5, high = (c) => named(c).length * 12, held = (v, m, far) => Math.min(m + far, Math.max(m - far, v));
+  for (let n = 0; n < 12; n++) for (const a of cs) for (const b of cs) {
+    const x = wide(a) + wide(b) - Math.abs(a.nx - b.nx), y = high(a) + high(b) - Math.abs(a.ny - b.ny);
+    if (a === b || x <= 0 || y <= 0) continue;
+    const [axis, by, far] = x < y ? ['x', x / 2, 26] : ['y', y / 2, 20], way = a[`n${axis}`] <= b[`n${axis}`] ? -1 : 1;
+    a[`n${axis}`] = held(a[`n${axis}`] + way * by, a[axis], far); b[`n${axis}`] = held(b[`n${axis}`] - way * by, b[axis], far);
+  }
+  return cs;
+}
+
 /** onPick(id): a place or somebody was chosen, or nothing. frame(): how much of the window the panels cover, as { l, t, r, b }. */
 export function createMap(host, { onPick, frame }) {
-  const board = svg('svg', { role: 'group' }), under = g('plans'), live = g('live'), signs = g('orders'), notes = g('notes');
+  const board = svg('svg', { role: 'group' }), under = g('plans'), live = g('live'), signs = g('orders'), notes = g('notes'), marks = g('marks');
   let now = null, landKey = '', known = [], heard = [], place = {}, k = 1, sides = {};
   host.replaceChildren(board);
 
@@ -51,33 +64,35 @@ export function createMap(host, { onPick, frame }) {
     const points = [...b.places.map((p) => ({ ...p, know: 2 })), ...b.rumours.map((p) => ({ ...p, know: 1 })), ...b.blank.map((p, i) => ({ ...p, id: `?${i}`, know: 0 }))];
     const { cells, borders } = atlas(points);
     place = Object.fromEntries(points.filter((p) => p.know).map((p) => [p.id, p]));
-    known = b.places.map((p) => cells[p.id]); heard = b.rumours.map((p) => cells[p.id]);
+    known = apart(b.places.map((p) => cells[p.id])); heard = b.rumours.map((p) => cells[p.id]);
     const defs = svg('defs'), fills = g('fills'), relief = [];
     defs.innerHTML = '<filter id="by-hand" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="2.6"/></filter>';
     Object.entries(sides).forEach(([id, ink], i) => defs.append(svg('pattern', { id: `hatch-${i}`, 'data-side': id, width: 7, height: 7, patternUnits: 'userSpaceOnUse', patternTransform: `rotate(${[45, 0, -40, 12, 80, -65][i % 6]})` }, svg('path', { d: 'M0 3.5H7', stroke: ink, 'stroke-width': 1.1, opacity: id ? .5 : 0 }))));
     // Beyond the land there are only words. Every line of the tile is the same sentence begun at another letter, so it has no seam.
     const text = `${about || title} `.slice(0, 300), long = text.length * 5.9, rows = 30;
     defs.append(svg('pattern', { id: 'beyond', width: long, height: rows * 14.5, patternUnits: 'userSpaceOnUse' }, ...Array.from({ length: rows }, (_, i) => { const n = (i * 53) % text.length; return words('', 0, 11 + i * 14.5, (text.slice(n) + text.slice(0, n)).replaceAll(' ', '\u00a0'), { textLength: long }); })));
+    fills.append(g('shade', ...known.map((c) => svg('path', { d: path(c.outline), transform: 'translate(5 15)' }))));
     fills.append(g('halo', ...known.flatMap((c) => [64, 40, 20].map((w) => svg('path', { d: path(c.outline), 'stroke-width': w })))));
     for (const c of heard) fills.append(svg('g', { class: 'province heard', 'data-id': c.id }, svg('path', { class: 'base', d: path(c.outline) })));
     known.forEach((c, i) => {
       defs.append(svg('clipPath', { id: `cell-${i}` }, svg('path', { d: path(c.outline) })));
-      fills.append(svg('g', { class: `province${c.waste ? ' waste' : ''}`, 'data-id': c.id, 'clip-path': `url(#cell-${i})` }, svg('path', { class: 'base', d: path(c.outline) }), svg('path', { class: 'hatch', d: path(c.outline) }), svg('path', { class: 'band', d: path(c.outline) })));
-      const [kind, gap] = GROUND[c.waste ? 'tot' : c.ground] ?? GROUND.leer, free = [{ x: c.x, y: c.y + 4, w: Math.max(...named(c).map((t) => t.length)) * 4.9 + 8, h: 15 * named(c).length }, { x: c.x, y: c.y + 48, w: 58, h: 32 }, ...(c.sits ? [{ x: c.x, y: c.y - 38, w: 34, h: 34 }] : [])];
+      fills.append(svg('g', { class: `province${c.waste ? ' waste' : ''}`, 'data-id': c.id, 'data-ground': c.waste ? 'tot' : c.ground, 'clip-path': `url(#cell-${i})` }, svg('path', { class: 'base', d: path(c.outline) }), svg('path', { class: 'hatch', d: path(c.outline) }), svg('path', { class: 'band', d: path(c.outline) })));
+      const [kind, gap] = GROUND[c.waste ? 'tot' : c.ground] ?? GROUND.leer, free = [{ x: c.nx, y: c.ny + 4, w: Math.max(...named(c).map((t) => t.length)) * 4.9 + 8, h: 15 * named(c).length }, { x: c.x, y: c.y + 48, w: 58, h: 32 }, ...(c.sits ? [{ x: c.x, y: c.y - 38, w: 34, h: 34 }] : [])];
       for (const p of scatter(c, gap, free, c.ground === 'leer' ? 7 : 60)) relief.push({ y: p.y, node: drawn('glyph', GLYPH[kind](p.n), `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) scale(.86)`) });
       if (GLYPH[c.sits]) relief.push({ y: c.y - 14, node: drawn('glyph sits', GLYPH[c.sits](.8), `translate(${c.x} ${c.y - 14 - (named(c).length - 1) * 11})`) });
     });
     const level = (id) => place[id]?.know ?? 0;
     const lines = g('borders', ...borders.filter((x) => level(x.a) || level(x.b)).map((x) => svg('path', { d: path(x.line, false), 'data-a': x.a, 'data-b': x.b })));
     board.replaceChildren(defs, svg('rect', { class: 'beyond', x: -4000, y: -4000, width: 10000, height: 9000, fill: 'url(#beyond)' }), fills, svg('g', { filter: 'url(#by-hand)' }, lines, g('relief', ...relief.sort((a, z) => a.y - z.y).map((r) => r.node))), under,
-      g('names', ...known.map((c) => { const n = svg('text', { x: c.x, y: c.y + 8 }); n.append(...named(c).map((t, i, all) => { const row = svg('tspan', { x: c.x, dy: i ? '.98em' : `${(all.length - 1) * -.55}em` }); row.textContent = t; return row; })); return n; }), ...heard.map((c) => words('guess', c.x, c.y + 4, `${c.as}?`))), live);
+      g('names', ...known.map((c) => { const n = svg('text', { x: c.nx, y: c.ny + 8 }); n.append(...named(c).map((t, i, all) => { const row = svg('tspan', { x: c.nx, dy: i ? '.98em' : `${(all.length - 1) * -.55}em` }); row.textContent = t; return row; })); return n; }), ...heard.map((c) => words('guess', c.x, c.y + 4, `${c.as}?`))), live, marks);
   }
 
   // What changes in a round.
 
+  const rows = (id) => named(place[id]).length;
   const at = (id) => now.board.units.filter((u) => u.at === id && place[id]);
   /** Where somebody stands in a province: in a row under its name. */
-  function spot(u, to = u.at) { const here = at(to), row = here.includes(u) ? here : [...here, u], i = row.indexOf(u), gap = row.length > 3 ? 40 : row.length > 2 ? 48 : 62; return { x: place[to].x + (i - (row.length - 1) / 2) * gap, y: place[to].y + 40 }; }
+  function spot(u, to = u.at) { const here = at(to), row = here.includes(u) ? here : [...here, u], i = row.indexOf(u), gap = row.length > 3 ? 40 : row.length > 2 ? 48 : 62; return { x: place[to].x + (i - (row.length - 1) / 2) * gap, y: place[to].y + 40 + (rows(to) - 1) * 9 }; }
   /** The plan of a power as a way over the land. What it has done is a line, the rest are dots. */
   const ways = () => now.board.powers.map((p) => {
     const pts = p.way.map((id) => place[id]).filter(Boolean).map((q) => ({ x: q.x + 6, y: q.y - 20 }));
@@ -88,15 +103,15 @@ export function createMap(host, { onPick, frame }) {
     for (let i = 1; i <= p.of; i++) if (i !== p.at) { const q = on(i / p.of); layer.append(svg('circle', { cx: q.x, cy: q.y, r: i === p.of ? 7 : 3.6, class: i < p.at ? 'station past' : 'station' })); }
     return layer;
   }).filter(Boolean);
-  const boxes = () => [...known.map((c) => ({ x: c.x, y: c.y + 2, w: Math.max(...named(c).map((t) => t.length)) * 5.2 * k, h: 11 * named(c).length * k })), ...heard.map((c) => ({ x: c.x, y: c.y, w: c.as.length * 4.4 * k, h: 10 * k })), ...now.board.units.filter((u) => place[u.at]).map((u) => ({ x: spot(u).x, y: spot(u).y + 8, w: 28, h: 38 })), ...known.filter((c) => c.sits).map((c) => ({ x: c.x, y: c.y - 34, w: 22, h: 22 }))];
+  const boxes = () => [...known.map((c) => ({ x: c.nx, y: c.ny + 2, w: Math.max(...named(c).map((t) => t.length)) * 5.2 * k, h: 11 * named(c).length * k })), ...heard.map((c) => ({ x: c.x, y: c.y, w: c.as.length * 4.4 * k, h: 10 * k })), ...now.board.units.filter((u) => place[u.at]).map((u) => ({ x: spot(u).x, y: spot(u).y + 8, w: 28, h: 38 })), ...known.filter((c) => c.sits).map((c) => ({ x: c.x, y: c.y - 34, w: 22, h: 22 }))];
   function arrows(taken) {
     return now.orders.map((o) => {
       const u = now.board.units.find((x) => x.id === o.unit), goal = place[o.to];
       if (!u || !place[u.at] || !goal) return '';
       const a = spot(u), same = now.orders.filter((x) => x.to === o.to), says = o.pending ? tr`wird gewogen` : o.chance >= 10 ? tr`sicher` : tr`${o.chance} von 10`, w = says.length * 7.6 + 18;
       const label = (x, y) => { taken.push({ x, y, w: w / 2 * k, h: 12 * k }); return svg('g', { class: 'label' }, svg('rect', { x: x - w / 2, y: y - 12, width: w, height: 24, rx: 12 }), words('', x, y + 4.6, says)); };
-      // What somebody does where they stand needs no arrow.
-      if (u.at === o.to) return svg('g', { class: `order${o.unit === now.about ? ' on' : ''}`, 'data-order': o.unit }, svg('circle', { class: 'here', cx: a.x, cy: a.y, r: 28 }), (() => { const [y] = [-38, 58].map((d) => [a.y + d * k, covers({ x: a.x, y: a.y + d * k }, w / 2 * k, taken, 12 * k)]).sort((x, z) => x[1] - z[1])[0]; return label(a.x, y); })());
+      // What somebody does where they stand needs no arrow, and its chance stands on their picture below.
+      if (u.at === o.to) return svg('g', { class: `order${o.unit === now.about ? ' on' : ''}`, 'data-order': o.unit }, svg('circle', { class: 'here', cx: a.x, cy: a.y, r: 28 }));
       const crowd = at(o.to).length, c = { x: goal.x, y: goal.y + 40 + (same.indexOf(o) - (same.length - 1) / 2) * 22 }, away = Math.atan2(a.y - c.y, a.x - c.x), b = { x: c.x + Math.cos(away) * (crowd ? 8 + crowd * 25 : 6), y: c.y + Math.sin(away) * (crowd ? 33 : 6) }, len = Math.hypot(b.x - a.x, b.y - a.y) || 1, v = { x: (b.x - a.x) / len, y: (b.y - a.y) / len };
       const from = { x: a.x + v.x * 27, y: a.y + v.y * 27 };
       // The way bends to the side where its label covers no name and nobody.
@@ -116,14 +131,14 @@ export function createMap(host, { onPick, frame }) {
     node.style.setProperty('--side', sides[n.power ?? 'wir'] ?? sides['']);
     return node;
   });
-  /** Names of people and groups. One stands below its figure or above it, and one that would hide the name of a place is left out unless it is their own. */
+  /** Names of people and groups. One stands below its figure or above it, and one that would hide the name of a place is left out. The players' own people stand with their names at the lower edge. */
   function tags() {
-    const taken = known.map((c) => ({ x: c.x, y: c.y + 2, w: Math.max(...named(c).map((t) => t.length)) * 5.6 * k, h: 10 * named(c).length * k })), out = {}, own = (u) => now.sends.includes(u.id) || u.id === now.you;
+    const taken = known.map((c) => ({ x: c.nx, y: c.ny + 2, w: Math.max(...named(c).map((t) => t.length)) * 5.6 * k, h: 10 * named(c).length * k })), out = {}, own = (u) => now.sends.includes(u.id) || u.id === now.you;
     for (const u of now.board.units.filter((x) => place[x.at]).sort((a, b) => own(b) - own(a))) {
       if (at(u.at).length > 2 && !own(u)) continue;
       const s = spot(u), says = u.id === now.you ? tr`${short(u)}, du` : short(u), low = (u.kind === 'mensch' ? 34 : u.power ? 36 : 29) + (at(u.at).indexOf(u) % 2 ? 13 * k : 0), w = says.length * 3.6 * k;
       const best = [low, low + 13 * k, -27].map((dy, i) => ({ dy, cost: covers({ x: s.x, y: s.y + dy - 4 * k }, w, taken, 6 * k) + i * .1 })).sort((a, b) => a.cost - b.cost)[0];
-      if (best.cost > 1 && !own(u)) continue;
+      if (best.cost > 1) continue;
       taken.push({ x: s.x, y: s.y + best.dy - 4 * k, w, h: 6 * k }); out[u.id] = { dy: best.dy, says };
     }
     return out;
@@ -243,7 +258,7 @@ export function createMap(host, { onPick, frame }) {
   addEventListener('resize', () => settle(true));
 
   return {
-    show, walk, see, zoom, /** Where the map stands, and back to it unless somebody has moved it since. */ keep: () => ({ to: { ...eye }, trip }), back: (k) => trip === k.trip + 1 && go(k.to), whole: (ms) => go(all(), ms), step: (x, y) => go({ x: eye.x + x * 160 / eye.s, y: eye.y + y * 160 / eye.s }, 180),
+    show, walk, see, zoom, /** Marks a place where something has just happened. */ hit: (id, what) => { const p = place[id]; if (!p || calm) return; const n = svg('g', { class: `hit ${what}`, transform: `translate(${p.x} ${p.y + 20})` }, svg('circle', { r: 30 }), svg('circle', { r: 30 }), svg('circle', { r: 30 })); marks.append(n); setTimeout(() => n.remove(), 1500); }, /** Where the map stands, and back to it unless somebody has moved it since. */ keep: () => ({ to: { ...eye }, trip }), back: (k) => trip === k.trip + 1 && go(k.to), whole: (ms) => go(all(), ms), step: (x, y) => go({ x: eye.x + x * 160 / eye.s, y: eye.y + y * 160 / eye.s }, 180),
     to: (id) => place[id] && go({ s: Math.max(eye.s, 1.5), x: place[id].x, y: place[id].y }), side: (id) => sides[id] ?? sides[''],
     /** Only the plan of one power stays clear. */
     mark: (id) => { board.classList.toggle('seek', Boolean(id)); for (const w of under.querySelectorAll('.way')) w.classList.toggle('on', w.dataset.side === id); },

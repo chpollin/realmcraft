@@ -63,7 +63,7 @@ const player = (s) => (s.players.length > 1 ? {} : { you: s.things[s.players[0]]
 /** The aim with its signs, as the LLM sees it. */
 const aimFor = (s) => ({ text: s.aim.text, signs: signsOf(s).map((g, i) => ({ sign: i + 1, text: g.text, ...(g.done ? { there: true } : {}), ...(g.when ? { counted: g.when } : {}), ...(g.lost ? { impossible: true } : {}) })), ...(R.holding(s) ? { holding: `Alle Zeichen sind da und müssen bis zum Ende von Runde ${R.lastHold(s)} halten. Noch ist nichts gewonnen.` } : {}) });
 const several = (s) => (s.players.length > 1 ? { several: s.players.map((id) => s.things[id].name) } : {});
-const about = (s) => ({ title: s.title, about: s.about, tone: s.tone, ...(s.store ? { store: `${s.store.name}: ${s.store.n}` } : {}), ...(gone(s).length ? { gone: gone(s) } : {}) });
+const about = (s) => ({ title: s.title, about: s.about, tone: s.tone, ...Object.fromEntries(['root', 'voice', 'names'].filter((k) => s[k]).map((k) => [k, s[k]])), ...(s.store ? { store: `${s.store.name}: ${s.store.n}` } : {}), ...(gone(s).length ? { gone: gone(s) } : {}) });
 const bands = (tr) => ({ glanz: tr`glänzend gelungen`, gelungen: tr`gelungen`, knapp: tr`knapp`, misslungen: tr`misslungen`, eins: tr`misslungen, und zwar schlimm`, sicher: tr`geschehen, mit seinem Preis`, entfallen: tr`nicht mehr geschehen` });
 /** How a deed ended. The LLM is told in the words of its prompts, people in their own language. */
 const resultOf = (d, tr = String.raw) => (d.band === 'knapp' ? (d.take === 'both' ? tr`gelungen, aber der Verlust kam dazu` : tr`knapp, keines von beiden`) : bands(tr)[d.band]);
@@ -143,7 +143,7 @@ export function createTable(llm, { artist = null, seed = () => randomInt(2 ** 32
   async function restyle(id, { years = false } = {}) {
     const s = stateOf(id), look = s.look, d = s.last;
     const bare = R.things(s).filter((t) => t.binds && t.known && alive(t) && !look.signs.some((x) => x.id === t.id)).at(-1);
-    const got = await llm.json('change', { world: s.title, said: d?.said ?? '', happened: listOf(d?.changes).map((c) => c.says), ...(years ? { years: s.chapters.at(-1).text } : {}), rules: R.things(s).filter((t) => t.binds && t.known && alive(t)).map((t) => t.text), dead: R.things(s).filter((t) => t.gone && t.kind === 'mensch').length, style: look.style, start: look.start ?? look.style, ...(bare ? { sign: { name: bare.name, law: bare.text } } : {}) });
+    const got = await llm.json('change', { world: s.title, ...(s.root ? { root: s.root, voice: s.voice } : {}), said: d?.said ?? '', happened: listOf(d?.changes).map((c) => c.says), ...(years ? { years: s.chapters.at(-1).text } : {}), rules: R.things(s).filter((t) => t.binds && t.known && alive(t)).map((t) => t.text), dead: R.things(s).filter((t) => t.gone && t.kind === 'mensch').length, style: look.style, start: look.start ?? look.style, ...(bare ? { sign: { name: bare.name, law: bare.text } } : {}) });
     change(id, (x) => { Object.assign(x.look, moveStyle(x.look.style, got.style, years ? 1 : x.look.wanted, years ? 5 : 2)); x.look.style = { ...x.look.style, accent: look.style.accent }; /* The colours of the sides follow from it and have to stay. */ const strokes = bare && checkStrokes(got.sign); if (strokes) x.look.signs.push({ id: bare.id, strokes }); });
   }
 
@@ -173,6 +173,12 @@ export function createTable(llm, { artist = null, seed = () => randomInt(2 ** 32
     for (let i = 2; existsSync(path(id)); i++) id = `${base}-${i}`;
     return id;
   }
+  const latest = () => files(FOLDER).filter((x) => x.file.world && !x.file.from).sort((a, b) => String(b.file.made).localeCompare(String(a.file.made))).slice(0, 8).map((x) => x.file);
+  /** What the last worlds on this computer had, so that the next one is another. */
+  function used() {
+    const last = latest();
+    return last.length ? { used: { names: [...new Set(last.flatMap((f) => Object.values(f.world.things).filter((t) => t.kind === 'mensch').map((t) => t.name)))], laws: last.flatMap((f) => Object.values(f.world.things).filter((t) => t.kind === 'gesetz').map((t) => t.text)), sounds: last.map((f) => f.world.sound).filter(Boolean), roots: last.map((f) => f.world.root ?? f.world.about.split('. ')[0]) } } : {};
+  }
   /** Begins to write a world. The page follows it with made(). */
   function build({ words: said, talk: t, old }) {
     const { turns, notes } = talkOf(object(t));
@@ -183,6 +189,7 @@ export function createTable(llm, { artist = null, seed = () => randomInt(2 ** 32
       input = { words: before.join(' '), old: { title: w.title, opening: w.opening, role: w.role, hook: w.hook, peoples: w.peoples, laws: listOf(w.laws).map((x) => x.law), lore: w.lore, scarce: w.names?.stores?.nom, place: w.names?.place?.nom, outsiders: w.names?.outsiders?.nom, persons: w.persons.map(({ id, name, pronoun, is, people, voice, secret, goal }) => ({ id, name, pronoun, is, people, voice, secret, wants: goal?.text })) } };
     }
     if (!input.words && !input.old) no(tr`Was für eine Welt soll es sein? Ein Satz genügt.`);
+    input = { ...input, shape: R.shapeOf(seed(), latest().slice(0, 4).map((f) => f.look?.medium)), ...used() };
     const key = `b${randomInt(2 ** 40).toString(36)}`, job = { state: 'writing', draft: {} };
     jobs.set(key, job);
     grow(job, input, old).catch((err) => { console.error(`build: ${err.message}`); job.state = 'failed'; job.error = err.constructor.name === 'LlmError' ? err.message : tr`Daraus ist noch keine Welt geworden. Versuch es noch einmal.`; });
@@ -338,7 +345,7 @@ export function createTable(llm, { artist = null, seed = () => randomInt(2 ** 32
     if (who !== undefined && !s.players.includes(who)) no(tr`Diese Person spielt nicht mit.`);
     const own = who ? s.aside[who] ?? {} : s, left = R.dead(s).filter(() => R.heirs(s).length), me = who ?? R.actor(s) ?? '';
     return {
-      id, title: s.title, about: s.about, chapter: s.chapter, round: s.round, phase: s.phase, scene: s.scene, actor: R.actor(s) ?? '', drawn, style: s.look.style, notchesDue: NOTCHES, most: who ? 1 : R.ORDERS, stake: R.STAKE,
+      id, title: s.title, about: s.about, chapter: s.chapter, round: s.round, phase: s.phase, scene: s.scene, actor: R.actor(s) ?? '', drawn, style: s.look.style, ...(s.sound ? { sound: s.sound } : {}), ...(s.air ? { air: s.air } : {}), notchesDue: NOTCHES, most: who ? 1 : R.ORDERS, stake: R.STAKE,
       board: boardOf(s, who), sends: R.things(s).filter((t) => me && (who ? t.id === who : R.canSend(s, t, me))).map((t) => t.id), orders: listOf(own.orders).map((v, i, all) => weighedFor(s, v, all.slice(0, i))), ...(own.open ? { open: weighedFor(s, own.open) } : {}),
       players: s.players.map((p) => ({ id: p, name: s.things[p].name })), waiting: s.waiting ?? [], ...(s.phase === 'parry' ? { strike: struck(s) } : {}), things: R.things(s).filter((t) => R.known(t, who)).map((t) => forEyes(s, who, t)),
       ...(s.demand && s.phase === 'scene' ? { demand: { ...s.demand, refused: refusedFor(s) } } : {}), ...(listOf(s.benched).length ? { benched: s.benched.map((p) => s.things[p].name) } : {}), done: roundOf(s).map((d) => deedForEyes(s, d)), moved: ['tell', 'close'].includes(s.phase) ? listOf(s.moved) : [], late: ['tell', 'close'].includes(s.phase) ? [...listOf(s.shown), ...listOf(s.missed)] : [],
@@ -355,7 +362,7 @@ export function createTable(llm, { artist = null, seed = () => randomInt(2 ** 32
   function powerFor(s, p) {
     const eyes = (t) => ({ id: t.id, name: t.name, owner: banner(t) || 'niemand', there: M.unitsAt(s, t.id).filter((x) => x.known).map((x) => `${x.name} (${x.id}${x.side === 'wir' ? ', wir' : ''})`) }), own = (t) => alive(t) && t.known && t.id !== p.id && banner(t) === p.id;
     const last = s.told.at(-1), step = M.stationOf(s, p, p.plan.at);
-    return { world: { title: s.title, about: s.about }, you: { id: p.id, name: p.name, text: p.text, can: p.force, needs: p.price, plan: p.plan.text, at: `${p.plan.at} von ${PLAN}`, stands: s.things[p.at]?.name }, own: R.things(s).filter(own).map((t) => ({ id: t.id, name: t.name, text: t.text, ...(t.at ? { at: s.things[t.at].name } : {}) })), reach: R.reach(s, p.id).map((id) => eyes(s.things[id])), ...(last ? { last: [last.happened, last.world].filter(Boolean).join(' ') } : {}), ...(step ? { step: { ...eyes(s.things[step]), needs: R.guard(s, step) } } : {}) };
+    return { world: { title: s.title, about: s.about }, you: { id: p.id, name: p.name, text: p.text, can: p.force, needs: p.price, plan: p.plan.text, at: `${p.plan.at} von ${PLAN}`, stands: s.things[p.at]?.name }, own: R.things(s).filter(own).map((t) => ({ id: t.id, name: t.name, text: t.text, ...(t.at ? { at: s.things[t.at].name } : {}) })), reach: R.reach(s, p.id).map((id) => eyes(s.things[id])), ...(last ? { last: [last.happened, last.world].filter(Boolean).join(' ') } : {}), rules: R.things(s).filter((t) => alive(t) && t.known && t.id !== p.id && !isPlace(t) && t.kind !== 'mensch' && (t.binds || `${t.name} ${t.text}`.includes(p.name))).map((t) => { const x = seenBy(t); return `${x.name}: ${x.text}`; }), ...(step ? { step: { ...eyes(s.things[step]), needs: R.guard(s, step) } } : {}) };
   }
   function scheme(id) {
     if (plots.has(id)) return plots.get(id);

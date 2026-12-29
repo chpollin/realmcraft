@@ -79,8 +79,8 @@ export const asSeen = (s, who) => ({ ...s, things: Object.fromEntries(Object.ent
 function cover(t, by) { if (t.veil) t.veil.by = [...new Set([...t.veil.by, by])]; else t.veil = { by: [by], was: Object.fromEntries(['name', 'text', 'force', 'price', 'cracks', 'hurt'].filter((k) => t[k] !== undefined).map((k) => [k, t[k]])) }; }
 
 // Without a verb, since a name may stand for one or for many.
-const hurtWord = (kind) => ({ mensch: tr`verwundet`, volk: tr`zerstritten`, macht: tr`geschwächt`, ort: tr`beschädigt`, gesetz: tr`einmal gebrochen`, kraft: tr`schwächer als zuvor`, ding: tr`beschädigt`, vorrat: tr`fast aufgebraucht`, wissen: tr`nicht mehr sicher` })[kind];
-const goneWord = (kind) => ({ mensch: tr`ist tot`, volk: tr`zerstreut`, macht: tr`zerbrochen`, ort: tr`verwüstet`, gesetz: tr`hier hält sich niemand mehr daran`, kraft: tr`erloschen`, ding: tr`zerstört`, vorrat: tr`aufgebraucht`, wissen: tr`widerlegt` })[kind];
+const hurtWord = (kind) => ({ mensch: tr`verwundet`, volk: tr`angeschlagen`, macht: tr`geschwächt`, ort: tr`beschädigt`, gesetz: tr`einmal gebrochen`, kraft: tr`schwächer als zuvor`, ding: tr`beschädigt`, vorrat: tr`fast aufgebraucht`, wissen: tr`nicht mehr sicher` })[kind];
+const goneWord = (kind) => ({ mensch: tr`ist tot`, volk: tr`für immer zerstreut`, macht: tr`zerbrochen`, ort: tr`verwüstet`, gesetz: tr`hier hält sich niemand mehr daran`, kraft: tr`erloschen`, ding: tr`zerstört`, vorrat: tr`aufgebraucht`, wissen: tr`widerlegt` })[kind];
 const join = (t, word, own) => sentence(own || t.kind === 'mensch' && word === goneWord('mensch') ? `${t.name} ${word}` : `${t.name}, ${word}`);
 export const stateWord = (t) => t.gone || (t.waste ? goneWord('ort') : t.cracks ? t.hurt || hurtWord(t.kind) : '');
 
@@ -129,7 +129,7 @@ export function readOps(s, raw, { most = 3, fresh = 1 } = {}) {
 export function brief(s, op) {
   const t = s.things[op.id], name = t && !t.known && t.heard ? t.heard.as : t?.name ?? '';
   switch (op.do) {
-    case 'new': return [op.thing.name, tr`neu`];
+    case 'new': return [`„${op.thing.name}“`, tr`neu auf dem Blatt`];
     case 'take': return [name, op.by === 'wir' ? tr`gehört dann euch` : op.by ? tr`gehört dann: ${s.things[op.by].name}` : tr`gehört dann niemandem`];
     case 'move': return [name, tr`geht nach: ${s.things[op.to].name}`];
     case 'store': return [s.store.name, `${op.by < 0 ? '−' : '+'}${Math.abs(op.by)}`];
@@ -137,9 +137,9 @@ export function brief(s, op) {
     case 'end': return [name, goneWord(t.kind)];
     case 'heal': return [name, t.cracks ? tr`geheilt` : tr`ausgeruht`];
     case 'settle': return [name, tr`bezahlt`];
-    case 'change': return [name, tr`verändert sich`];
+    case 'change': return op.to.text ? null : [name, tr`verändert sich`];
     case 'turn': return [name, op.side === 'wir' ? tr`dann auf eurer Seite` : op.side === 'sie' ? tr`dann gegen euch` : tr`dann auf keiner Seite`];
-    case 'step': return [name, op.by > 0 ? t.plan.at + op.by >= PLAN ? tr`Plan vollendet` : tr`Plan 1 weiter` : op.by < -1 && t.plan.at > 1 ? tr`Plan 2 zurück` : tr`Plan 1 zurück`];
+    case 'step': return [name, op.by > 0 ? t.plan.at + op.by >= PLAN ? tr`Plan vollendet` : tr`Plan rückt 1 vor` : op.by < -1 && t.plan.at > 1 ? tr`Plan 2 zurück` : tr`Plan 1 zurück`];
     case 'aim': return [sentence(signsOf(s)[op.sign - 1].text), op.by < 0 ? tr`geht verloren` : ''];
     case 'learn': return [tr`Etwas Neues erfahren`, ''];
     default: return null;
@@ -149,7 +149,7 @@ export function sayOp(s, op, before = false) {
   const t = s.things[op.id], place = t && !t.known && t.heard ? `${t.heard.as}` : t?.name;
   switch (op.do) {
     case 'new': return tr`Neu auf dem Blatt: ${op.thing.name}. ${sentence(op.thing.text)}`;
-    case 'take': return op.by === 'wir' ? tr`Jetzt euer: ${place}.` : op.by ? tr`${t.side === 'wir' ? tr`${s.things[op.by].name} nimmt euch` : tr`${s.things[op.by].name} nimmt ein`}: ${place}.${t.side === 'wir' && t.yields && s.store ? tr` Von dort kommt nichts mehr: ${s.store.name}.` : ''}` : tr`Ohne Besitzer: ${place}.`;
+    case 'take': return op.by === 'wir' ? tr`Jetzt euer: ${place}.` : op.by ? tr`${t.side === 'wir' ? tr`„${s.things[op.by].name}“ nimmt euch` : tr`„${s.things[op.by].name}“ nimmt ein`}: ${place}.${t.side === 'wir' && t.yields && s.store ? tr` Von dort kommt nichts mehr: ${s.store.name}.` : ''}` : tr`Ohne Besitzer: ${place}.`;
     case 'move': return tr`${t.name}, jetzt hier: ${s.things[op.to].name}.`;
     case 'store': return op.by <= -STORE ? tr`${s.store.name}: nichts mehr da.` : `${s.store.name}: ${Math.abs(op.by)} ${op.by < 0 ? tr`weniger` : tr`mehr`}.`;
     case 'crack': return t.cracks + 1 >= CRACKS ? join(t, goneWord(t.kind)) : tr`Ein Riss: ${join(t, op.as || hurtWord(t.kind), op.as)}`;
@@ -160,8 +160,8 @@ export function sayOp(s, op, before = false) {
     case 'turn': { const taken = isPower(t) ? followers(s, t) : []; return `${op.side === 'wir' ? tr`Jetzt auf eurer Seite` : op.side === 'sie' ? tr`Jetzt gegen euch` : tr`Auf keiner Seite mehr`}: ${t.name}.${taken.length ? tr` Dazu gehört: ${taken.join(', ')}.` : ''}`; }
     case 'step': return `${op.by > 0 ? tr`Der Plan kommt einen Schritt voran` : op.by < -1 && t.plan.at > 1 ? tr`Zwei Schritte zurück` : tr`Einen Schritt zurück`}: ${t.name}.${before && op.by > 0 && t.plan.at + op.by >= PLAN ? tr` Damit ist er vollendet.` : ''}`;
     case 'aim': return `${op.by < 0 ? tr`Ein Zeichen geht verloren` : tr`Ein Zeichen`}: ${sentence(signsOf(s)[op.sign - 1].text)}`;
-    case 'learn': return before ? tr`Du erfährst etwas, das du noch nicht weißt.` : tr`Du erfährst etwas: ${t.name}. ${sentence(t.text)}`;
-    case 'notch': return t.notches + 1 < NOTCHES ? tr`Eine Kerbe: ${t.name} hat geholfen. Beim zweiten Mal wird ein Preis fällig.` : tr`Die zweite Kerbe: ${t.name}. Ein Preis ist fällig, und bald verlangt ihn jemand.`;
+    case 'learn': return before ? tr`Du erfährst etwas, das du noch nicht weißt.` : `${tr`Du erfährst etwas: ${t.name}. ${sentence(t.text)}`}${stateWord(t) ? ` ${sentence(tr`Es steht schlecht darum: ${stateWord(t)}`)}` : ''}`;
+    case 'notch': return t.notches + 1 < NOTCHES ? tr`Eine Kerbe: ${t.name} hat geholfen. Beim zweiten Mal wird ein Preis fällig.` : tr`Die zweite Kerbe: ${t.name}. Ein Preis wird fällig.`;
     default: return '';
   }
 }

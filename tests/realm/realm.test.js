@@ -735,7 +735,7 @@ test('a sign that is true already is asked for once more, and if it stays it cou
 
 test('what a power takes is said as its deed', () => {
   const s = game(), p = R.powers(s)[0], ours = R.things(s).find((t) => banner(t) === 'wir' && t.kind === 'ort');
-  assert.match(sayOp(s, { do: 'take', id: ours.id, by: p.id }), new RegExp(`^${p.name} nimmt euch: ${ours.name}`));
+  assert.match(sayOp(s, { do: 'take', id: ours.id, by: p.id }), new RegExp(`^„${p.name}“ nimmt euch: ${ours.name}`));
   p.plan.at = 1; assert.match(sayOp(s, { do: 'step', id: p.id, by: -2 }), /^Einen Schritt zurück/);
 });
 
@@ -776,4 +776,18 @@ test('whoever dies when nobody is free waits, and comes back when somebody is', 
 test('a notch from a secret deed is seen when everybody was alone', () => {
   const s = game(1, ['asta', 'bero']); applyOps(s, [{ do: 'notch', id: 'salz' }], { round: 1 }, 'asta', true);
   assert.equal(counted(s, 'bero')['notch salz'], 0); assert.equal(counted(s, 'asta')['notch salz'], 1); assert.deepEqual(unveil(s), []); assert.equal(counted(s, 'bero')['notch salz'], 1);
+});
+
+test('a world has a root and a hand of its own, and the number of its people is drawn by lot', () => {
+  const thing = { name: 'X', text: 'Ist da.', force: 'Hilft.', price: 'Will Brot.' }, raw = { title: 'T', about: 'A.', aims: ['Ich will fort.'], root: 'Hier wiegt jedes Wort.', hand: { voice: 'Eine Fährfrau.', names: 'Nach dem Fluss.', sound: 'glass', air: ['rain', 'lava', 'cave', 'wind'] }, things: [thing] };
+  const { world } = R.readWorld(raw); assert.deepEqual([world.root, world.voice, world.sound, world.air], ['Hier wiegt jedes Wort.', 'Eine Fährfrau.', 'glass', ['rain', 'cave']]);
+  assert.equal('sound' in R.readWorld({ ...raw, hand: { sound: 'gold', air: 'wind' } }).world, false);
+  const drawn = Array.from({ length: 60 }, (_, i) => R.shapeOf(i)), many = (k) => new Set(drawn.map((x) => x[k])).size;
+  assert.ok(many('people') === 6 && many('laws') === 5 && many('powers') === 2 && many('manner') > 8); assert.deepEqual(R.shapeOf(7), R.shapeOf(7));
+});
+
+test('a price is not paid by describing anew what does not belong to the players', () => {
+  const s = game(), strange = R.things(s).find((t) => t.kind === 'ort' && banner(t) !== 'wir'), ours = R.things(s).find((t) => t.side === 'wir' && t.kind !== 'mensch' && !t.player), due = R.things(s).find((t) => t.kind === 'mensch' && !t.player && t.id !== ours.id);
+  const offer = (id) => { s.demand = { id: due.id, text: 'x', cost: [{ do: 'store', by: -1 }], says: [] }; return R.answerDemand(s, true, 'Nimm das.', [{ do: 'change', id, to: { text: 'Gehört nun einem anderen Zweck.' }, text: 'Gehört nun einem anderen Zweck.' }]); };
+  assert.equal(offer(strange.id), null); assert.ok(offer(ours.id));
 });

@@ -42,6 +42,6 @@ export function ask({ ways = [], field, go = tr`weiter`, loose = '', calm = fals
     // Where the screen is handed over no button has the focus, or a second Enter would show the next person's secret.
     const first = input ?? (ways.length || cover ? box.querySelector('h2') : form.querySelector(calm ? '.back' : '.on'));
     first?.addEventListener('keydown', (e) => { if (e.repeat && e.key === 'Enter') e.preventDefault(); });
-    first?.focus();
+    first?.focus({ preventScroll: true }); box.scrollTop = 0;
   });
 }

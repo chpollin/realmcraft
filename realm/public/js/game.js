@@ -6,6 +6,7 @@ import { icon } from './icon.js';
 import { list, quote } from './text.js';
 import { wear, wearLast } from './look.js';
 import * as sound from './sound.js';
+import * as effects from './effects.js';
 import { bandWord, open as openLeaf, priceOf } from './leaf.js';
 import { changes, outcome, run as roll } from './judge.js';
 import { createMap, ui } from './map.js';
@@ -30,16 +31,16 @@ const acting = (view) => view.me?.id ?? (g.playing && several(view) ? undefined 
 const moved = async () => { const v = (await api.get('view', { game: id, ...(g.who ? { who: g.who } : {}) }).catch(() => null))?.view ?? (g.who ? (await api.get('view', { game: id }).catch(() => null))?.view : null); return v && standOf(v) !== standOf(g.view) ? v : null; };
 const standOf = (v) => [v.round, v.phase, v.chapters.length, v.waiting.join(), v.open?.unit ?? '', v.strike?.whom ?? '', Boolean(v.me?.secret)].join('|');
 const reported = (view) => (view.told.at(-1)?.news ?? []).map((n) => ({ ...n }));
-const does = { render, stake, drop, demand, clear, aimless, open: weigh, look, pick: (c) => { g.card = c; if (c.kind === 'scene') { /* A second click must not pay what the first has opened. */ g.opened = performance.now(); clear(); } else render(); }, story: () => openLeaf(g.view, 'story'), aim: () => newAim(), marks: () => marks(true), begin: (to, words) => { pick(to); $('say').value = words; say(); } };
+const does = { render, choose: (x) => { sound.cue('touch'); pick(x, ''); map.see(g.board.units.find((u) => u.id === x)?.at); }, stake, drop, demand, clear, aimless, open: weigh, look, pick: (c) => { g.card = c; if (c.kind === 'scene') { /* A second click must not pay what the first has opened. */ g.opened = performance.now(); clear(); } else render(); }, story: () => openLeaf(g.view, 'story'), aim: () => newAim(), marks: () => marks(true), begin: (to, words) => { pick(to); $('say').value = words; say(); } };
 
-function use(view) { g.view = view; g.board = view.board; wear(view.style); sound.place(`${view.title} ${view.scene?.title ?? ''} ${view.scene?.text ?? ''}`); document.title = `${view.title}, RealmCraft`; }
+function use(view) { g.view = view; g.board = view.board; wear(view.style); sound.world(view); sound.place(`${view.title} ${view.scene?.title ?? ''} ${view.scene?.text ?? ''}`); effects.sky(sound.around()); document.title = `${view.title}, RealmCraft`; }
 function render() {
   if (!g.view) return;
   if (g.eye && !g.view.demand) { map.back(g.eye); g.eye = null; }
   const { view } = g, orders = g.playing ? [] : [...panel.standing(g), ...g.pending.filter((p) => p.unit && p.to)];
   map.show({ view, board: g.board, picked: g.picked, card: g.card.id, about: g.about, orders, news: g.news, sends: view.sends, you: acting(view) });
   panel.head(g, { aim: () => { if (!g.playing) { g.card = { kind: 'aim' }; render(); } }, book: () => openLeaf(view, 'sheet') }, speaker);
-  panel.powers(g, map, (x) => pick(x, '')); panel.card(g, does); panel.orders(g, does); panel.entry(g, does); panel.runner(g); panel.guide(g, does); panel.legend(g);
+  panel.powers(g, map, (x) => pick(x, '')); panel.card(g, does); panel.orders(g, does); panel.entry(g, does); panel.runner(g); panel.team(g, does); panel.guide(g, does); panel.legend(g);
 }
 function clear() { g.picked = { unit: '', to: '' }; g.about = ''; g.card = { kind: 'scene' }; render(); }
 function aimless() { g.picked.to = ''; render(); say(); }
@@ -81,7 +82,7 @@ async function speak(text) {
     g.pending = g.pending.filter((p) => p !== job); use(got.view);
     const d = got.done, idle = g.card === mine || g.card.job === job;
     if (d.kind === 'deed') { if (d.says) g.answer = { unit: d.unit, says: d.says }; // The line stays free for the next order. Whoever wants to change this one says so with the button on its card.
-      if (idle && !$('say').value) g.card = { kind: 'order', unit: d.unit }; } else if (d.kind === 'aim') { g.card = { kind: 'scene' }; render(); return newAim(d.aim); } else if (idle) {
+      sound.cue('order'); if (idle && !$('say').value) g.card = { kind: 'order', unit: d.unit }; } else if (d.kind === 'aim') { g.card = { kind: 'scene' }; render(); return newAim(d.aim); } else if (idle) {
       const learned = [...(d.changes ?? []), ...(d.learned ?? []), ...(d.kind === 'claim' ? [{ op: 'learn', says: tr`Neu auf dem Blatt: ${got.view.things.find((t) => t.id === d.id)?.name}. Es hat schon eine Kerbe, weil du es erfunden hast.` }] : [])];
       g.card = { kind: 'answer', title: d.who?.name ?? { claim: tr`Erfunden`, no: tr`Das geht nicht`, pay: tr`Bezahlt`, refuse: tr`Nicht bezahlt` }[d.kind] ?? tr`Was du siehst`, words: text, says: d.says, changes: learned, free: ['talk', 'look'].includes(d.kind) };
       if (d.who?.id) g.picked = { unit: '', to: d.who.id };
@@ -155,6 +156,7 @@ async function scene(view, who) {
   if (view.dead) return heir(view);
   Object.assign(g, { playing: false, since: performance.now(), hold: '', next: '', pending: [], picked: { unit: '', to: '' }, about: '', card: { kind: 'scene' }, news: who ? [] : reported(view) });
   render(); say();
+  if (!who && g.begun !== view.round) { g.begun = view.round; effects.banner(tr`Runde ${view.round}`); sound.cue('round'); }
   // Whoever asks for a price must not stand in front of the one who is asked.
   if (view.demand) { g.eye = map.keep(); map.see(view.board.units.find((u) => u.id === view.actor)?.at); }
   const { aim } = view.board, lost = aim.signs.some((s) => s.lost);
@@ -202,6 +204,7 @@ async function after({ steps, view }, closed = Boolean(g.who)) {
   const name = () => telling?.part.news?.forEach((n) => { const x = g.news.find((y) => y.of === n.of); if (x) x.text = n.text; });
   if (telling) telling.heard = () => { name(); map.show({ view: g.view, board: g.board, picked: g.picked, card: '', about: '', orders: [], news: g.news, sends: [], you: acting(g.view) }); };
   const together = async () => { if (!closed) return; closed = false; g.view = { ...g.view, me: undefined }; g.card = { kind: 'scene' }; g.next = ''; render(); await event.ask({ sign: 'people', title: tr`Ihr könnt alle wieder hersehen.`, lines: [el('p', view.phase === 'close' ? tr`Jetzt zeigt sich, wie es ausgeht.` : tr`Jetzt zeigt sich, was die Mächte tun und was daraus wird.`)] }); event.close(); };
+  let foreign = false;
   for (const x of rest) {
     if (x.open) break;
     // What the world does after the last secret deed is for everybody.
@@ -212,10 +215,12 @@ async function after({ steps, view }, closed = Boolean(g.who)) {
     const d = x.deed ?? x.move, unit = d.unit ?? d.who, done = x.deed ? well(d) : d.won;
     g.card = x.deed ? { kind: 'deed', deed: d, rolled: d.take !== undefined && d.band === 'knapp' } : { kind: 'move', move: d };
     render(); map.see(d.start, d.to);
+    if (x.move) { if (!foreign) { foreign = true; await effects.banner(tr`Die Mächte ziehen`, map.side(d.id)); } sound.cue('power'); }
     if (x.deed && d.roll && !g.card.rolled) { await roll(d.roll); g.card.rolled = true; }
-    if (done) await map.walk(unit, d.to);
-    g.board = x.board;
-    if (!hidden) { g.news.push(x.deed ? deedNews(d) : { of: d.id, at: d.to, good: !d.won, power: d.id, text: `${d.name}: ${d.won ? tr`gelungen` : tr`gescheitert`}` }); name(); }
+    if (done) { if (d.start !== d.to) sound.cue('walk'); await map.walk(unit, d.to); }
+    g.board = x.board; const struck = () => effects.shown(map, d, Boolean(x.move));
+    if (!hidden) { g.news.push(x.deed ? deedNews(d) : { of: d.id, at: d.to, good: !d.won, power: d.id, text: d.won ? tr`${d.name} kommt voran` : tr`${d.name} scheitert` }); name(); }
+    setTimeout(struck, 60);
     await onward(hidden ? tr`weitergeben` : tr`weiter`);
   }
   if (hits && !steps.length) { await event.ask({ sign: 'faith', title: tr`Es ist unterwegs`, lines: [el('p', tr`Was daraus wird, entscheidet sich, wenn alle allein waren. Dann fragt das Spiel, wie sich der andere wehrt, und sagt nicht, von wem es kommt.`)], go: tr`weitergeben` }); event.close(); }
@@ -263,7 +268,7 @@ async function closing(view) {
 /** How the chapter ended and what was secret in it. Also shown when the page was loaded anew before anybody had read it. */
 async function ended(view) {
   const c = view.chapters.at(-1);
-  g.ended = view.chapters.length;
+  g.ended = view.chapters.length; sound.cue(c.won ? 'won' : 'fallen');
   await event.ask({ sign: 'goal', cls: 'long', title: c.won ? tr`Erreicht` : tr`Nicht erreicht`, lines: [c.won || !c.plan ? null : el('p.text', tr`Eine Macht hat ihren Plan vollendet: ${c.plan}`), el('p.prose', c.text)] });
   if (c.secrets?.length) await event.ask({ sign: 'faith', cls: 'long', title: tr`Was heimlich war`, lines: c.secrets.map((x) => el('p', x)) });
   event.close();
