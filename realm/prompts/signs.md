@@ -11,6 +11,7 @@ Genau fünf Zeichen. Ein Zeichen ist ein Satz, höchstens zwölf Wörter, der je
 - Zu jedem gehört jemand oder etwas aus `things`, das dagegensteht. Keines gelingt mit einem einzigen freundlichen Satz.
 - Alle fünf erreicht man in beliebiger Reihenfolge.
 - Das fünfte ist der Augenblick, auf den er hinauswill. Es nimmt seine Worte auf und ist so gefasst, dass ein einziger Befehl ihn herbeiführen kann. Was erst mit der Zeit wahr wird, fasst du als das, was man dafür heute sicherstellt: Aus „Das Licht brennt bis zum Frühjahr“ wird „Im Keller liegt Petroleum für jede Nacht bis zum Frühjahr“.
+- Prüfe jedes an `things`: Ein Ort mit `owner` `wir` gehört euch schon, und wer `wir` hat, steht schon auf eurer Seite. Daraus wird kein Zeichen.
 - Kein Zeichen sagt etwas, das die Spielenden nicht wissen. Geht es um etwas Verborgenes, steht darin nur die Frage: Ihr wisst, was unter dem Turm liegt.
 - Der Satz steht in der Gegenwart. Die Spielenden sind darin „ihr“, nur bei einem allein und nur, wenn er selbst gemeint ist, „du“.
 

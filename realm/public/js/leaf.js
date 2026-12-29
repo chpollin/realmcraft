@@ -38,7 +38,7 @@ function sheet(view) {
     ...SORTS.map((k) => group(NAMES[k], live.filter((t) => t.kind === k))), group(tr`Nicht mehr da`, gone)];
 }
 const BAND = { glanz: tr`glänzend`, gelungen: tr`gelungen`, knapp: tr`knapp`, misslungen: tr`misslungen`, eins: tr`eine Eins`, sicher: tr`sicher` };
-export const bandWord = (d) => (d.band === 'knapp' ? (d.take === 'both' ? tr`knapp, beides geschah` : d.take === 'none' ? tr`knapp, verzichtet` : tr`knapp`) : BAND[d.band]);
+export const bandWord = (d) => (d.band === 'knapp' ? (d.take === 'both' ? tr`knapp, beides geschah` : d.take === 'none' ? tr`knapp, keines von beiden` : tr`knapp`) : BAND[d.band]);
 const deeds = (view) => (view.deeds.length ? el('ol.deeds', { role: 'list' }, view.deeds.map((d) => el('li', el('span.soft', tr`Runde ${d.round} `), view.players.length > 1 ? el('b', `${d.who} `) : null, quote(d.said), el('span.soft', ` ${bandWord(d)}`)))) : el('p.soft', tr`Noch ist nichts geschehen.`));
 const story = (view) => [...view.chapters.map((c, i) => [el('h2', tr`Kapitel ${i + 1}, ${c.won ? tr`gewonnen` : tr`verloren`}`), el('p.prose', c.text), c.secrets?.map((x) => el('p.soft', x))]), el('h2', tr`Zuletzt`), ...(view.told.length ? view.told.map((t) => el('p.prose', [t.happened, t.world].filter(Boolean).join('\n'))) : [el('p.soft', tr`Noch ist nichts geschehen.`)])];
 

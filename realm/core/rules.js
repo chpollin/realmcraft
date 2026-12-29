@@ -7,7 +7,7 @@ import { addPlace, farther, isUnit, lead, neighbours, openRumours, ours, places,
 import { bandOf } from '../public/js/bands.js';
 import { language, tr } from '../../shared/public/js/say.js';
 
-export const RULES = 4;
+export const RULES = 5;
 export const ORDERS = 3, STAKE = 2, HOLD = 3; // a chapter is won in its third round at the earliest
 const EASIEST = 3, HARDEST = 9, COUNTED = 3, MOST = 4, HABIT = 3;
 const HELD = 4, GUARD = 2, GRASP = 6, SUREST = 9, MANY = 44, WHOLE = 600; // a truth is told in full
@@ -20,7 +20,8 @@ const no = (text) => { throw new No(text); };
 export const known = (t, who) => t.known || Boolean(who && t.knownBy?.includes(who));
 export const things = (s) => Object.values(s.things);
 export const powers = (s) => things(s).filter((t) => alive(t) && isPower(t));
-export const dueOf = (s) => things(s).find((t) => alive(t) && t.known && t.notches >= NOTCHES) ?? null;
+/** What has to be paid for next. Nobody decides about the price of somebody else at the table. */
+export const dueOf = (s, who = actor(s)) => things(s).find((t) => alive(t) && t.known && t.notches >= NOTCHES && !(t.player && t.id !== who)) ?? null;
 /** Who acts before everybody in this round. */
 export const actor = (s) => { const here = s.players.filter((id) => alive(s.things[id])); return here[(s.round - 1) % here.length]; };
 const strongest = (s) => powers(s).sort((a, b) => b.plan.at - a.plan.at)[0];
@@ -85,7 +86,7 @@ export function setAim(s, words) {
   if (!text) no(tr`Was willst du erreichen? Ein Satz genügt.`);
   const before = s.aim.text;
   s.aim = { text };
-  if (s.phase === 'aim') s.phase = 'open';
+  if (s.phase === 'aim') s.phase = 'open'; else s.began = s.round;
   return { before };
 }
 /** Whether the signs can still be changed: before anybody has acted, and afterwards only those that have become impossible. */
@@ -100,6 +101,17 @@ function says(s, { text, when }) {
   if (english) return { hold: named && /\b(yours?|you hold|belongs to you|own)\b/.test(t) && !/ and |,/.test(t), with: named && /side|with you|join/.test(t), know: /know|learn/.test(t), gone: named }[when.do];
   return { hold: named && /gehör|euer|eure|euch|habt|haltet/.test(t) && !/ und |,/.test(t), with: named && /seite|zu euch|mit euch|schließ/.test(t), know: /wiss|wisst|weiß|kenn/.test(t), gone: named }[when.do];
 }
+/** What a sentence like „Das Zollhaus gehört euch.“ counts. */
+function plain(s, text) {
+  const t = text.toLowerCase().replace(/[.!]$/, '');
+  for (const x of things(s)) {
+    if (!x.known || !alive(x) || !t.startsWith(`${x.name.toLowerCase()} `)) continue;
+    const rest = t.slice(x.name.length + 1);
+    if (isPlace(x) && /^(gehört euch|gehört dir|is yours|belongs to you)$/.test(rest)) return { do: 'hold', id: x.id };
+    if (!isPlace(x) && /^(steht auf (eurer|deiner) seite|(stands|is) on your side)$/.test(rest)) return { do: 'with', id: x.id };
+  }
+  return undefined;
+}
 export function readSigns(game, raw, { reached = 0 } = {}) {
   // Only five whole signs take the place of what was there, together with the truths behind them.
   const s = clone(game);
@@ -109,12 +121,13 @@ export function readSigns(game, raw, { reached = 0 } = {}) {
   if (!some) for (const t of things(s)) if (t.truth && !t.known && !t.knownBy && !kept.has(t.id)) delete s.things[t.id];
   for (const r of listOf(raw?.truths).slice(0, 2)) { const t = readThing({ ...r, kind: 'wissen', side: 'offen', plan: undefined }, { known: false, truth: true, from: { round: s.round } }); if (t) { const id = idFor(t.name, s.things); s.things[id] = { id, ...t, text: line(r.text, WHOLE) }; if (typeof r.id === 'string') names[r.id] = id; } }
   const signs = listOf(raw?.signs).slice(0, AIM).map((r, i) => {
-    const w = r?.when, id = Object.hasOwn(names, w?.id) ? names[w.id] : w?.id, t = typeof id === 'string' && Object.hasOwn(s.things, id) ? s.things[id] : null;
+    // A sentence that says exactly what the program can count is counted, also where the LLM forgot to say so.
+    const w = r?.when ?? plain(s, line(r?.text, 110)), id = Object.hasOwn(names, w?.id) ? names[w.id] : w?.id, t = typeof id === 'string' && Object.hasOwn(s.things, id) ? s.things[id] : null;
     const fits = t && { hold: isPlace(t) && t.known, with: ['mensch', 'volk', 'macht'].includes(t.kind) && t.known && !t.player, know: !t.known, gone: alive(t) && !isPlace(t) && t.known }[w.do];
     const g = { text: line(r?.text, 110), ...(fits ? { when: { do: w.do, id } } : {}) };
     // What the program counts and what the sentence says have to be the same, or a player reaches one and waits for the other.
     if (g.when && !says(s, g)) { problems.push(`signs: „${g.text}“ sagt etwas anderes als sein when, das ${SAYS[w.do](s.things[id].name)} zählt`); delete g.when; }
-    if (g.when && holds(s, g.when) && i >= reached && !(some && before[i].done)) { problems.push(`signs: „${g.text}“ ist schon wahr`); delete g.when; }
+    if (g.when && holds(s, g.when) && i >= reached && !(some && before[i].done)) { problems.push(`signs: „${g.text}“ ist schon wahr`); }
     if (i < reached) Object.assign(g, { done: true }, g.when && !holds(s, g.when) ? { when: undefined } : {});
     return g;
   }).filter((g) => g.text);
@@ -150,6 +163,8 @@ const weigh = (v) => { v.sum = Math.min(MOST, Math.max(-MOST, v.helps.reduce((n,
 
 /** Whether a deed becomes a rule. One deed in a chapter can shake everybody at once. After that only habit makes rules. */
 function ruleFrom(s, way, shakes) {
+  // The telling words one rule, so a second one in the same round would be lost.
+  if (s.deeds.some((d) => d.rule && d.round === s.round && d.chapter === s.chapter)) return '';
   if (shakes && !s.deeds.some((d) => d.rule === 'shakes' && d.chapter === s.chapter)) return 'shakes';
   return way && alike(s, way).length >= HABIT - 1 ? 'habit' : '';
 }
@@ -159,6 +174,11 @@ export const victim = (s, v) => (v.guard === undefined ? v.gain.ops.find((o) => 
 /** Players can hurt each other and cannot kill each other. */
 const spared = (s, op, who) => ['crack', 'end'].includes(op.do) && s.things[op.id].player && op.id !== who;
 /** Turns a proposal into a judgement the player can see before anything is rolled. unit: who does it. to: where. */
+/** What others find must not name what was changed, or it would be no secret. */
+function discreet(s, text, ops) {
+  const t = text.toLowerCase(), names = ops.map((op) => op.thing?.name ?? s.things[op.id]?.name ?? '');
+  return names.some((n) => n.toLowerCase().split(/[^\p{L}]+/u).some((w) => w.length > 3 && t.includes(w.slice(0, Math.max(4, w.length - 2))))) ? '' : text;
+}
 export function judge(s, raw, { said, who = actor(s), secret = false, unit = who, to, stake = 0 }) {
   if (!canSend(s, s.things[unit], who)) no(tr`Diese Person nimmt von dir keinen Befehl an.`);
   const goal = isPlace(s.things[to]) && (s.things[to].known || (rumoured(s.things[to]) && !secret)) ? to : s.things[unit].at, unknown = !s.things[goal].known;
@@ -173,7 +193,7 @@ export function judge(s, raw, { said, who = actor(s), secret = false, unit = who
   for (const h of helps) if (s.things[h.id].veil && !(secret && s.things[h.id].veil.by.includes(who)) && against.length < COUNTED) against.push({ id: h.id, by: Math.min(2, h.by), why: '', unseen: true });
   const target = Math.min(HARDEST, Math.max(EASIEST, Math.round(Number(raw.target)) || 6));
   // What the player does not know can be found, but nothing else is said to happen to it.
-  const fair = (ops) => readOps(s, ops, { most: 3 + ops.some((op) => op?.do === 'aim') }).filter((op) => !op.id || op.do === 'learn' || known(s.things[op.id], who) || (op.id === goal && op.do === 'take'));
+  const fair = (ops) => readOps(s, ops, { most: 3 + ops.some((op) => op?.do === 'aim') }).filter((op) => !op.id || op.do === 'learn' || known(s.things[op.id], who) || (op.id === goal && op.do === 'take')).map((op) => { if (secret) delete op.as; return op; }); // How it happened would tell who it was.
   // A power that has not begun cannot be thrown back, and nobody can promise what lies behind a rumour.
   // Which sign an order brings is asked for by itself, because it was often forgotten among the consequences.
   const sign = signsOf(s)[raw.sign - 1], brings = sign && !sign.done && !sign.when && !listOf(raw.gain?.ops).some((op) => op?.do === 'aim') ? [{ do: 'aim', sign: raw.sign, by: 1 }] : [];
@@ -195,7 +215,7 @@ export function judge(s, raw, { said, who = actor(s), secret = false, unit = who
   return weigh({
     unit, to: goal, far: farther(s, s.things[unit].at, goal), stake: Math.min(STAKE, Math.max(0, stake)), ...(unknown ? { explores: true } : {}), ...(shakes ? { shakes } : {}),
     said: line(said, 600), who, understood: line(raw.understood, 420), short: line(raw.short, 60) || line(raw.understood, 60), way, certain, target, why: line(raw.why, 200), helps: certain ? [] : helps, against: certain ? against.filter((a) => a.breaks) : against, breaks,
-    gain: mild(raw.gain, gain), loss: mild(loss.length < feared.length ? { text: loss.map((op) => sayOp(asSeen(s), op, true)).join(' ') } : raw.loss, loss), ...(rule ? { rule } : {}), ...(settles ? { settles } : {}), times: secret || !way ? 1 : alike(s, way).length + 1, ...(secret ? { secret: true, trace: line(raw.trace, 240) || tr`Am Morgen liegt etwas anders, als es am Abend lag.` } : {}), ...(hit ? { felt: line(raw.felt, 240) || tr`Jemand will dir etwas tun. Du merkst es im letzten Augenblick.` } : {}),
+    gain: mild(raw.gain, gain), loss: mild(loss.length < feared.length ? { text: loss.map((op) => sayOp(asSeen(s), op, true)).join(' ') } : raw.loss, loss), ...(rule ? { rule } : {}), ...(settles ? { settles } : {}), times: secret || !way ? 1 : alike(s, way).length + 1, ...(secret ? { secret: true, trace: discreet(s, line(raw.trace, 240), [...gain, ...loss]) || tr`Am Morgen liegt etwas anders, als es am Abend lag.` } : {}), ...(hit ? { felt: line(raw.felt, 240) || tr`Jemand will dir etwas tun. Du merkst es im letzten Augenblick.` } : {}),
   });
 }
 
@@ -269,14 +289,14 @@ export function settle(s, v, take) {
   const changes = [...(found ? [found] : []), ...happen(s, [...ops, ...unseen], from, by, !seen)];
   // Whoever succeeds stands there afterwards. What is done in secret shows no way.
   if (won && !v.secret && alive(s.things[v.unit]) && s.things[v.unit].at === start) s.things[v.unit].at = v.to;
-  const deed = { round: s.round, chapter: s.chapter, aim: s.aim.text, unit: v.unit, start, to: v.to, ...(v.stake ? { stake: v.stake } : {}), ...(found ? { found: v.to, right: found.right } : {}), who: v.who, said: v.said, understood: v.understood, short: v.short, way: v.way, roll: v.roll, need: v.need, band: v.band, take, changes, text: [take === 'gain' || take === 'both' ? v.gain.text : '', take === 'loss' || take === 'both' ? v.loss.text : ''].filter(Boolean).join(' ') || tr`Es ändert sich nichts.`, ...(v.rule && take !== 'none' ? { rule: v.rule } : {}), ...(v.secret ? { secret: true, trace: v.trace, seen } : {}), ...(v.felt ? { felt: v.felt } : {}) };
+  const deed = { round: s.round, chapter: s.chapter, aim: s.aim.text, unit: v.unit, start, to: v.to, ...(v.stake ? { stake: v.stake } : {}), ...(found ? { found: v.to, right: found.right } : {}), who: v.who, said: v.said, understood: v.understood, short: v.short, way: v.way, roll: v.roll, need: v.need, band: v.band, take, changes, text: [take === 'gain' || take === 'both' ? v.gain.text : '', take === 'loss' || take === 'both' ? v.loss.text : ''].filter(Boolean).join(' ') || tr`Gewinn und Verlust bleiben aus.`, ...(v.rule && take !== 'none' ? { rule: v.rule } : {}), ...(v.secret ? { secret: true, trace: v.trace, seen } : {}), ...(v.felt ? { felt: v.felt } : {}) };
   s.deeds.push(deed);
   return { deed };
 }
 
 /** What somebody says about the world becomes true, with a price and its first notch. Once in a round for each. */
 export function claim(s, raw, { said, who = actor(s) }) {
-  if (s.claimed.includes(who)) no(tr`In dieser Runde hast du schon etwas erfunden. Nach der nächsten Tat geht es wieder.`);
+  if (s.claimed.includes(who)) no(tr`In dieser Runde hast du schon etwas erfunden. In der nächsten geht es wieder.`);
   const t = readThing(raw, { notches: NOTCHES - 1, known: true, from: { round: s.round, chapter: s.chapter, said: line(said, 600), who, claimed: true } });
   if (!t) no(tr`Das ließ sich nicht aufschreiben. Sag es noch einmal, vielleicht mit seinem Preis.`);
   if (t.plan) { delete t.plan; t.side = 'offen'; }
@@ -301,7 +321,9 @@ const priceIn = (s, id, raw) => { const cost = readOps(s, raw, { most: 2, fresh:
 export function readDemand(s, raw) {
   const due = dueOf(s);
   if (!due) return null;
-  const t = seenBy(due), eyes = asSeen(s), asked = priceIn(s, t.id, raw?.cost)?.filter((op) => !op.id || (known(s.things[op.id]) && !(op.do === 'crack' && s.things[op.id].player && s.things[op.id].cracks))), cost = asked?.length ? asked : [worse(s, actor(s) ?? s.players[0])];
+  const t = seenBy(due), eyes = asSeen(s), asked = priceIn(s, t.id, raw?.cost)?.filter((op) => !op.id || (known(s.things[op.id]) && !(op.do === 'crack' && s.things[op.id].player && s.things[op.id].cracks))).filter((op) => op.do !== 'store' || op.by > 0 || s.store.n > 0).map((op) => (op.do === 'store' && op.by < 0 ? { ...op, by: Math.max(op.by, -s.store.n) } : op)).filter((op, i, all) => all.length < 2 || !all.some((x) => ['crack', 'end'].includes(x.do)) || i === all.findIndex((x) => ['crack', 'end'].includes(x.do))), safe = asked?.length ? asked : [worse(s, actor(s) ?? s.players[0])];
+  // A price that is the same as not paying would be no choice.
+  const same = unpaid(s, t.id), cost = safe.length === 1 && safe[0].do === same.do && safe[0].id === same.id && s.store?.n > 0 ? [{ do: 'store', by: -1 }] : safe;
   return { id: t.id, text: line(raw?.text, 400) || t.price, cost, says: cost.map((op) => sayOp(eyes, op, true)) };
 }
 /** A price that names a sign is asked for anew when the signs are others. */
@@ -440,7 +462,7 @@ export function nextRound(s, raw, { rule, at } = {}) {
   const heard = hearSay(s, raw.rumours), brought = income(s);
   s.store.n = Math.min(STORE, s.store.n + brought);
   s.told.push({ round: s.round, chapter: s.chapter, happened: line(raw.happened, 1600), world: line(raw.world, 900), scene: '' });
-  s.round++; s.orders = [];
+  s.round++; s.orders = []; s.shown = [];
   s.claimed = []; s.aside = {};
   const was = s.scene?.where;
   s.scene = readScene(s, raw.scene) ?? { text: s.told.at(-1).world || tr`Der nächste Morgen kommt. Alle sehen dich an.`, title: '', near: [], where: 'inside' };
@@ -464,7 +486,7 @@ export function nextChapter(s, raw, { aim, said, rule }) {
   if (rule) for (const id of writeRule(s, raw.rule, rule, from)) changes.push({ op: 'new', id, says: tr`Eine neue Regel: ${s.things[id].name}. ${s.things[id].text}` });
   for (const p of listOf(raw.plans)) { const t = Object.hasOwn(s.things, p?.id) ? s.things[p.id] : null; if (alive(t) && !t.player && line(p.plan)) { t.plan = { text: line(p.plan, 200), at: 0 }; t.side = 'sie'; delete t.of; settleIn(s); lead(s, t, p.way); } }
   // A plan that came true and got no successor is over. The others keep half their way.
-  for (const t of powers(s)) { if (t.plan.at >= PLAN) { delete t.plan; for (const x of things(s)) if (x.of === t.id) { if (isPlace(x)) hold(s, x, ''); else delete x.of; } } else t.plan.at = Math.floor(t.plan.at / 2); }
+  for (const t of powers(s)) { if (t.plan.at >= PLAN) { delete t.plan; t.side = 'offen'; changes.push({ op: 'step', id: t.id, says: tr`Der Plan ist vollendet und vorbei: ${t.name}. Was dazugehörte, gehört niemandem mehr.` }); for (const x of things(s)) if (x.of === t.id) { if (isPlace(x)) hold(s, x, ''); else delete x.of; } } else t.plan.at = Math.floor(t.plan.at / 2); }
   s.chapter++;
   Object.assign(s, { aim: { text }, about: line(raw.about, 900) || s.about, claimed: [], aside: {}, orders: [], demand: null, phase: 'scene' });
   hearSay(s, raw.rumours);

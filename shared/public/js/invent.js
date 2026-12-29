@@ -38,12 +38,13 @@ export async function converse({ turns, notice = '', style, where = () => stage.
 
   const fill = (t, notes, fresh = {}) => {
     said.replaceChildren(el('div', { title: t.said }, bubble('Du', start(t.said, 140))));
-    piece.textContent = string(t.piece);
+    piece.textContent = string(t.piece).replace(/[*#]+/g, '');
     name.textContent = string(notes.name) || tr`noch ohne Namen`;
     name.classList.toggle('soft', !notes.name);
     sheet.replaceChildren(...SHEET.filter(([key]) => notes[key]).map(([key, label, sign]) => el(fresh[key] ? 'div.new' : 'div', el('dt', icon(sign, label)),
       el('dd', el('button', { type: 'button', title: tr`${label} ändern`, onclick: () => stage.write(`${label}: ${notes[key]}`) }, notes[key])))));
     // What is still open is only a sign with a few words. A click begins the sentence.
+    missing.hidden = SHEET.every(([key]) => notes[key]);
     missing.replaceChildren(el('li.soft', tr`Noch offen, wird sonst erfunden`), ...SHEET.filter(([key]) => !notes[key]).map(([, label, sign, open]) => el('li', el('button', { type: 'button', title: tr`noch offen, selbst bestimmen`, onclick: () => stage.write(`${label}: `) }, icon(sign), open))));
   };
   // The question comes together with its answers, so that nothing moves while it is read.

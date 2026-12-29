@@ -28,13 +28,13 @@ Zum Nachbarort und am selben Ort ist es leicht zu gehen. Ein Ort weiter macht es
 
 ## 5. Was offen ist, wird gewürfelt
 
-Die Spielleitung nennt eine Schwierigkeit zwischen 3 und 9. Jede Setzung, die hilft, macht es um 1 oder 2 leichter. Jede, die im Weg steht, macht es um 1 oder 2 schwerer. Auf jeder Seite zählen höchstens drei, zusammen höchstens 4.
+Die Spielleitung nennt eine Schwierigkeit zwischen 3 und 9. Jede Setzung, die hilft, macht es um 1 oder 2 leichter. Jede, die im Weg steht, macht es um 1 oder 2 schwerer. Auf jeder Seite zählen höchstens drei. Beide Seiten werden gegeneinander gerechnet, und mehr als 4 leichter oder schwerer wird es dadurch nie.
 
 Du siehst vor dem Wurf, was hilft, was schadet, was du gewinnst und was du verlierst. Du kannst widersprechen und eine Setzung nennen, die übersehen wurde. Dann fällt ein zehnseitiger Würfel.
 
 - Er erreicht die Zahl. Es gelingt.
 - Er liegt 4 darüber oder zeigt eine 10. Es gelingt glänzend. Niemand bekommt eine Kerbe, und eine Macht, die der Befehl zurückwirft, fällt einen Schritt weiter zurück, höchstens zwei.
-- Er liegt 1 oder 2 darunter. Du entscheidest, ob du Gewinn und Verlust zusammen nimmst oder keines von beiden. Die Kerben und der Riss einer gebrochenen Regel bleiben in jedem Fall.
+- Er liegt 1 oder 2 darunter. Du entscheidest, ob du Gewinn und Verlust zusammen nimmst oder keines von beiden. Ein Ort, den du gewinnst, geht dabei nicht gleich wieder verloren. Die Kerben und der Riss einer gebrochenen Regel bleiben in jedem Fall.
 - Er liegt weiter darunter. Du verlierst, was auf dem Spiel stand.
 - Er zeigt eine 1. Es misslingt immer, und die Macht, die am weitesten ist, kommt einen Schritt voran.
 
@@ -48,17 +48,17 @@ Zu jedem Befehl kannst du 1 oder 2 davon einsetzen. Er wird dadurch um so viel l
 
 ## 7. Wer hilft, bekommt eine Kerbe
 
-Jede Setzung, die dir geholfen hat, bekommt eine Kerbe. Bei zwei Kerben ist ihr Preis fällig. Du zahlst ihn, bietest etwas an, das dich genauso viel kostet, oder sie bekommt einen Riss. Kostet dein Angebot nichts, was auf dem Blatt steht, bleibt der Preis offen. Bis dahin hilft sie nicht mehr. Danach sind die Kerben weg. Auch zwischen zwei Kapiteln werden sie vergessen.
+Jede Setzung, die dir geholfen hat, bekommt eine Kerbe. Bei zwei Kerben ist ihr Preis fällig. Du zahlst ihn, bietest etwas an, das dich genauso viel kostet, oder sie bekommt einen Riss. Kostet dein Angebot nichts, was auf dem Blatt steht, bleibt der Preis offen. Bis dahin hilft sie nicht mehr. Ist er am Ende der Runde nicht bezahlt, bekommt sie den Riss. Nach dem Preis für einen von euch wird nur er selbst gefragt, wenn er an der Reihe ist. Danach sind die Kerben weg. Auch zwischen zwei Kapiteln werden sie vergessen.
 
 ## 8. Ein Riss ist ein Schaden
 
-Ein Riss heißt verwundet, angeschlagen oder einmal gebrochen. Eine Setzung mit einem Riss hilft nur noch um 1. Der zweite Riss ist das Ende. Ein Mensch ist tot oder fort, eine Gruppe zerstreut, ein Gesetz gilt nicht mehr. Ein Befehl kann einen Riss heilen.
+Ein Riss heißt verwundet, angeschlagen oder einmal gebrochen. Eine Setzung mit einem Riss hilft nur noch um 1. Der zweite Riss ist das Ende. Ein Mensch ist tot oder fort, eine Gruppe zerstreut, ein Gesetz gilt nicht mehr. Ein Befehl kann einen Riss heilen. Wo kein Riss ist, nimmt er die Kerben.
 
 Ein Leben kann auch auf einmal enden, ohne ersten Riss. Das geschieht nur, wenn es vor dem Wurf so dastand. Vergehen zwischen zwei Kapiteln Jahre, können Menschen ohne Wurf sterben oder die Seite wechseln, nur ihr selbst nicht.
 
 ## 9. Taten werden Regeln
 
-Was zum dritten Mal auf dieselbe Art geschieht, wird eine Regel. Gezählt wird innerhalb eines Kapitels. Was alle erschüttert, wird es sofort, aber nur einmal im Kapitel. Die neue Regel steht auf dem Blatt und bindet auch dich. Wer gegen eine Regel handelt, hat es um 2 schwerer, und sie bekommt einen Riss.
+Was zum dritten Mal auf dieselbe Art geschieht, wird eine Regel. Gezählt wird innerhalb eines Kapitels. Was alle erschüttert, wird es sofort, aber nur einmal im Kapitel. In einer Runde entsteht höchstens eine Regel. Die neue Regel steht auf dem Blatt und bindet auch dich. Wer gegen eine Regel handelt, hat es um 2 schwerer, und sie bekommt einen Riss.
 
 Stehen sich zwei Regeln im Weg, kann eine Tat sie ordnen. Dann gilt eine dritte, die jeder ihren Platz gibt.
 
@@ -76,17 +76,17 @@ In jeder Runde versucht jede Macht den nächsten Schritt ihres Weges. Liegt er o
 
 Statt des Schrittes kann eine Macht nach einem Nachbarort greifen oder einen von euch angreifen. Sie braucht dafür eine 6, gegen Orte und Leute von euch so viel wie oben und mindestens eine 6. Sie kann auch nur dorthin ziehen, und das gelingt immer. Ihr Plan kommt in dieser Runde dann nicht voran. Niemand von euch wird in einer Runde zweimal von Mächten getroffen.
 
-Von selbst fällt kein Plan zurück. Dafür braucht es einen Befehl, der diese Macht trifft. Nur zwischen zwei Kapiteln fällt jeder Plan auf die Hälfte zurück. Stellt sich eine Macht auf eure Seite, ruht ihr Plan, und was ihr gehört, kommt mit. Zerbricht sie, gehört es niemandem mehr.
+Von selbst fällt kein Plan zurück. Dafür braucht es einen Befehl, der diese Macht trifft. Nur zwischen zwei Kapiteln fällt jeder Plan auf die Hälfte zurück, abgerundet. Ein Plan, der wahr geworden ist, ist vorbei. Jeder neue Plan beginnt am Anfang. Will die Macht danach nichts mehr, gehört niemandem, was ihr gehörte. Stellt sich eine Macht auf eure Seite, ruht ihr Plan, und was ihr gehört, kommt mit. Zerbricht sie, gehört es niemandem mehr.
 
 ## 12. Du setzt dein Ziel
 
-Du sagst selbst, was du erreichen willst. Die Spielleitung schreibt dazu fünf Zeichen auf, an denen man erkennt, dass es so weit ist. Bis zum ersten Befehl kannst du sie ändern. Du erreichst sie in beliebiger Reihenfolge.
+Du sagst selbst, was du erreichen willst. Die Spielleitung schreibt dazu fünf Zeichen auf, an denen man erkennt, dass es so weit ist. Du kannst sie ändern, bis der erste Befehl ausgeführt oder ein Zeichen erreicht ist. Du erreichst sie in beliebiger Reihenfolge.
 
 Ein Zeichen ist da, wenn es genau so wahr ist, wie es dasteht. Vor dem Wurf siehst du, welches ein Befehl bringt, und jeder Befehl bringt höchstens eines. Gehört dazu ein Ort, jemand auf eurer Seite oder etwas, das ihr wissen müsst, zählt das Programm es von selbst, auch zusätzlich zu dem einen. Dasselbe gilt, wenn jemand oder etwas nicht mehr da sein soll. Was wahr war, kann wieder verloren gehen. Wird ein Zeichen unmöglich, sagst du ein anderes.
 
 Was hinter deinem Ziel verborgen liegt, steht vor der ersten Runde fest. Wer es herausfindet, erfährt es ganz.
 
-Ein Kapitel ist gewonnen, wenn alle fünf Zeichen da sind, frühestens in seiner dritten Runde. Habt ihr sie früher, müsst ihr sie bis dahin halten. Verloren ist es, wenn der Plan einer fremden Macht wahr wird. Dann sagst du, wie viel Zeit vergeht, und setzt ein neues Ziel. Was auf dem Blatt und auf der Karte steht, bleibt.
+Ein Kapitel ist gewonnen, wenn alle fünf Zeichen da sind, frühestens in seiner dritten Runde. Habt ihr sie früher, müsst ihr sie halten, bis eure Befehle in dieser Runde ausgeführt sind. Du kannst dir auch mitten im Kapitel ein anderes Ziel setzen. Dann beginnen die Zeichen und die drei Runden von vorn. Verloren ist es, wenn der Plan einer fremden Macht wahr wird. Dann sagst du, wie viel Zeit vergeht, und setzt ein neues Ziel. Was auf dem Blatt und auf der Karte steht, bleibt.
 
 ## 13. Über dich entscheidest nur du
 
@@ -94,9 +94,9 @@ Niemand sagt, was du tust, denkst oder fühlst. Hast du zwei Risse, bist du tot.
 
 ## 14. Mehrere an einem Tisch
 
-Reihum gibt jede Runde einer von euch die Befehle, die alle sehen. Den anderen Mitspielenden kann er nichts befehlen. Danach ist jeder andere allein vor dem Bildschirm und darf mit der eigenen Person eine Sache heimlich tun. Alle Regeln gelten auch dort. Was heimlich geschieht, hinterlässt eine Spur, und wer dabei scheitert, wird gesehen. Auf der Karte bleibt deine Person dabei, wo sie war. Hast du heimlich etwas verändert, sehen es die anderen erst, wenn sie es brauchen. Dann steht es ihnen im Weg. Verborgen bleiben nur ein geänderter Satz und ein erster Riss an Dingen, Regeln, Kräften, Vorräten und Wissen. Heimlich könnt ihr nichts vom Vorrat einsetzen, und aus einer heimlichen Tat wird keine Regel.
+Reihum gibt jede Runde einer von euch die Befehle, die alle sehen. Den anderen Mitspielenden kann er nichts befehlen. Danach ist jeder andere allein vor dem Bildschirm und darf mit der eigenen Person eine Sache heimlich tun. Alle Regeln gelten auch dort. Was heimlich geschieht, hinterlässt eine Spur, und wer dabei scheitert, wird gesehen. Auf der Karte bleibt deine Person dabei, wo sie war. Hast du heimlich etwas verändert, sehen es die anderen erst, wenn sie es brauchen. Dann steht es ihnen im Weg. Verborgen bleiben nur ein geänderter Satz und ein erster Riss an Dingen, Regeln, Kräften, Vorräten und Wissen. Neue Zeichen, Schritte der Mächte und Änderungen am Vorrat zeigen sich allen erst, wenn jeder allein war. Was jemand heimlich verletzt hat, sieht man, aber nicht wie. Heimlich könnt ihr nichts vom Vorrat einsetzen, und aus einer heimlichen Tat wird keine Regel.
 
-Ihr könnt einander verletzen, aber nicht töten. Wer von euch schon einen Riss hat, kann von den anderen nicht angegriffen werden. Ein Befehl kann nur einen von euch angreifen. Wer angegriffen wird, sagt vor dem Wurf, wie er sich wehrt. Das macht es um 0 bis 2 schwerer. Geht es knapp aus, geschieht nichts.
+Ihr könnt einander verletzen, aber nicht töten. Wer von euch schon einen Riss hat, kann von den anderen nicht angegriffen werden. Ein Befehl kann nur einen von euch angreifen. Wer angegriffen wird, sagt vor dem Wurf, wie er sich wehrt. Das macht es um 0 bis 2 schwerer. Geht es knapp aus, bleiben Gewinn und Verlust aus.
 
 Jeder setzt sich ein heimliches Ziel, das nur er kennt. Am Ende des Kapitels kommt es ans Licht, und mit ihm alles, was heimlich getan wurde.
 

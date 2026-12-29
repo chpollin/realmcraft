@@ -36,8 +36,8 @@ What building and trying RealmCraft taught. Most lessons come from the earlier g
 
 The last column of the tables describes `game/` and `play/`. In `realm/` these lessons are met in another way.
 
-- A price is hard to avoid, because whatever helps gets a notch even when the deed fails. Only a brilliant success leaves none, and a new chapter clears them. Also, a deed without a loss gets one from the program.
-- Standing effects have no limit in number. What limits them is that at most three things count on each side of a deed, with a sum of four at most. Whether a leaf that grows over chapters stays readable is not known.
+- A price is hard to avoid, because whatever helps gets a notch even when the deed fails. Only a brilliant success leaves none. An order can take them away as healing, and a new chapter clears them. Also, a deed without a loss gets one from the program.
+- Standing effects have no limit in number. What limits them is that at most three things count on each side of a deed, and that both sides together move the number by four at most. Whether a leaf that grows over chapters stays readable is not known.
 - A lever that is repeated wears out through its notches, and the third deed of a kind in a chapter becomes a rule.
 - No number says how close somebody feels to the player, so none can reach its end.
 - A promise has no representation of its own. It exists only if the LLM writes it down as a thing.

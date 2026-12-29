@@ -104,6 +104,7 @@
 @media (width < 48rem) {
   .board { overflow: auto; block-size: auto; } #map { position: relative; block-size: 56dvh; } .board > header { position: static; flex-wrap: wrap; block-size: auto; padding-block: .5rem; gap: .3rem 1rem; } #aim { margin: 0; }
   .board { display: flex; flex-direction: column; gap: 8px; } #card, #powers, #orders, #run { position: static; padding-inline-end: 14px; inline-size: auto; margin-inline: 10px; max-block-size: none; } header { order: -2; } #map { order: -1; } #run { order: 2; block-size: 60px; margin-block-end: 14px; } #orders { order: 1; } #card { order: 3; margin-block-end: 14px; } #powers { order: 4; margin-block-end: 14px; } #key { position: static; order: 0; margin-inline: 10px; max-inline-size: none; } #eye { position: static; order: 0; justify-content: end; margin-inline: 10px; }
+  #card { position: relative; inset: auto; }
   #demand > div { flex-direction: column; }
   #queue .what { flex-wrap: wrap; > b, span { white-space: normal; } } #entry { flex-wrap: wrap; block-size: auto; min-block-size: 48px; padding-block: 8px; } #entry #chips { flex-wrap: wrap; } #entry input { flex: 1 1 14rem; min-inline-size: 0; }
 }

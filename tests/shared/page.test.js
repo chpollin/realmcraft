@@ -24,3 +24,12 @@ test('the words of a scene decide what is heard, at most two layers and never no
   for (const name of layersFor('Feuer, Wasser, Wald, Sturm und eine Kuppel')) assert.ok(LAYERS[name], name);
   assert.equal(layersFor('Feuer, Wasser, Wald, Sturm und eine Kuppel').length, 2);
 });
+
+test('every sign a page names is drawn', async () => {
+  const { readdirSync, readFileSync } = await import('node:fs');
+  const drawn = new Set([...readFileSync(new URL('../../shared/public/js/icon.js', import.meta.url), 'utf8').matchAll(/^ {2}(\w+): '/gm)].map((m) => m[1])), missing = [];
+  for (const folder of ['../../shared/public/js/', '../../realm/public/js/']) for (const f of readdirSync(new URL(folder, import.meta.url)).filter((x) => x.endsWith('.js'))) {
+    for (const [, name] of readFileSync(new URL(folder + f, import.meta.url), 'utf8').matchAll(/(?:\bsign: |\bicon\()'(\w+)'/g)) if (!drawn.has(name)) missing.push(`${f}: ${name}`);
+  }
+  assert.ok(drawn.size > 20); assert.deepEqual(missing, []);
+});

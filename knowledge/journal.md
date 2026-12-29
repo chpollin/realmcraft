@@ -35,11 +35,14 @@ Not begun:
 
 Known in the open rulebook:
 
-- May the LLM know all secrets while it leads the game, those between players included? It does at present ([architecture.md](architecture.md#the-game-after-the-open-rulebook)), and only its prompt keeps it silent.
+- The LLM knows all secrets while it weighs a deed, those between players included ([architecture.md](architecture.md#the-game-after-the-open-rulebook)), and only its prompt keeps it silent. The agent keeps this, because a secret has to be able to stand in the way of an order.
 - The rulebook says that a power knows only what the power can know. Its call also receives the whole last telling, which everybody heard. Whether that is too much is for play to show.
 - Whoever plays on as somebody else after a death inherits the aim of the dead in its old words, „meinen Vater“ included. The aim can be set anew by hand, and nothing suggests it.
 - The LLM tells the same demand in several scenes in a row, although its prompt forbids it, and sometimes tells of the players' own people at another place than the map shows. Both were seen with Claude.
 - The sounds of a place follow single words of the scene, so a mere comparison can mislead them. They were measured and not judged by ear.
+- A game or a world cannot be deleted on the page, only its file in `games/realm/`.
+- How many calls of the LLM a chapter needs, and how long the prompts get over several chapters, was not measured.
+- A push publishes the website without running a test (`.github/workflows/pages.yml`).
 - What a player sees when a provider refuses a violent deed, and how much of an account a round uses, were never looked at.
 
 Known in `game/` and `play/`:
@@ -107,7 +110,7 @@ Not tried:
 
 - Trigger: the owner wanted the website finished for publication, objected to the words „in German“, and asked for an exact definition.
 - Found: the version on the map was German in about 470 sentences, in its rulebook and in every prompt. An instruction at the end of the prompts was not enough, because the prompts themselves said „auf Deutsch“. Drawing a place with people in water failed, which had nothing to do with the language.
-- Decided: [S13](specification.md#s13-the-game-speaks-the-language-of-its-players). The rulebook now names the rules the program kept silently, as proposed before, except the two that wait for the owner. The page and the README begin with one definition.
+- Decided: [S13](specification.md#s13-the-game-speaks-the-language-of-its-players). The rulebook now names the rules the program kept silently, as proposed before. The page and the README begin with one definition.
 - Evidence: all test groups pass. A world and a round with real Claude in English and in French, a translation into Turkish, and the page seen at 1280 and 360 pixels.
 
 ### 2026-12-29 The new game goes to main as one commit

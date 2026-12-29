@@ -28,13 +28,13 @@ Going to a neighbouring place or staying at the same one is easy. One place fart
 
 ## 5. What is open is rolled for
 
-The game master names a difficulty between 3 and 9. Every truth that helps makes it easier by 1 or 2. Every one that stands in the way makes it harder by 1 or 2. On each side at most three count, together at most 4.
+The game master names a difficulty between 3 and 9. Every truth that helps makes it easier by 1 or 2. Every one that stands in the way makes it harder by 1 or 2. On each side at most three count. The two sides are set against each other, and they never make it easier or harder by more than 4.
 
 Before the roll you see what helps, what harms, what you gain and what you lose. You can object and name a truth that was overlooked. Then a ten-sided die falls.
 
 - It reaches the number. You succeed.
 - It is 4 above the number or shows a 10. You succeed brilliantly. Nobody gets a notch, and a power that the order throws back falls one step farther, two at most.
-- It is 1 or 2 below. You decide whether to take gain and loss together or neither of them. The notches and the crack in a broken rule stay in either case.
+- It is 1 or 2 below. You decide whether to take gain and loss together or neither of them. A place you gain is not lost again at once. The notches and the crack in a broken rule stay in either case.
 - It is farther below. You lose what was at stake.
 - It shows a 1. You always fail, and the power that is farthest along takes a step forward.
 
@@ -48,17 +48,17 @@ You can put 1 or 2 of it into any order. That makes the order easier by as much.
 
 ## 7. Whoever helps gets a notch
 
-Every truth that has helped you gets a notch. At two notches its price is due. You pay it, offer something that costs you just as much, or the truth gets a crack. If your offer costs nothing that stands on the sheet, the price stays open. Until then the truth no longer helps. Afterwards the notches are gone. They are also forgotten between two chapters.
+Every truth that has helped you gets a notch. At two notches its price is due. You pay it, offer something that costs you just as much, or the truth gets a crack. If your offer costs nothing that stands on the sheet, the price stays open. Until then the truth no longer helps. If it is not paid by the end of the round, the truth gets the crack. The price for one of you is asked only of that person, when it is their turn. Afterwards the notches are gone. They are also forgotten between two chapters.
 
 ## 8. A crack is damage
 
-A crack means wounded, damaged or broken once. A truth with a crack helps by 1 only. The second crack is the end. A person is dead or gone, a group is scattered, a law no longer holds. An order can heal a crack.
+A crack means wounded, damaged or broken once. A truth with a crack helps by 1 only. The second crack is the end. A person is dead or gone, a group is scattered, a law no longer holds. An order can heal a crack. Where there is no crack, it takes away the notches.
 
 A life can also end at once, without a first crack. That happens only if it was written there before the roll. When years pass between two chapters, people can die or change sides without a roll, but never you yourselves.
 
 ## 9. Deeds become rules
 
-What happens the same way for the third time becomes a rule. This is counted within one chapter. What shakes everyone becomes a rule at once, but only once in a chapter. The new rule stands on the sheet and binds you too. Acting against a rule is harder by 2, and the rule gets a crack.
+What happens the same way for the third time becomes a rule. This is counted within one chapter. What shakes everyone becomes a rule at once, but only once in a chapter. In one round at most one rule arises. The new rule stands on the sheet and binds you too. Acting against a rule is harder by 2, and the rule gets a crack.
 
 If two rules stand in each other's way, a deed can settle them. Then a third holds that gives each its place.
 
@@ -76,17 +76,17 @@ In every round each power tries the next step of its path. If the place lies ope
 
 Instead of the step a power can reach for a neighbouring place or attack one of you. For that it needs a 6, against places and people of yours as much as above and at least a 6. It can also just move there, and that always succeeds. Its plan then does not advance in this round. None of you is hit twice by powers in one round.
 
-No plan falls back on its own. That takes an order that hits this power. Only between two chapters does every plan fall back by half. If a power comes over to your side, its plan rests, and what belongs to it comes along. If it breaks apart, that belongs to nobody any more.
+No plan falls back on its own. That takes an order that hits this power. Only between two chapters does every plan fall back to half, rounded down. A plan that came true is over. Every new plan starts at its beginning. If the power wants nothing more after that, what belonged to it belongs to nobody. If a power comes over to your side, its plan rests, and what belongs to it comes along. If it breaks apart, that belongs to nobody any more.
 
 ## 12. You set your aim
 
-You say yourself what you want to achieve. The game master then writes down five signs by which one can tell that it has come about. Until the first order you can change them. You reach them in any order.
+You say yourself what you want to achieve. The game master then writes down five signs by which one can tell that it has come about. You can change them until the first order is carried out or a sign is reached. You reach them in any order.
 
 A sign is there when it is true exactly as written. Before the roll you see which one an order brings, and every order brings at most one. If the sign is about a place, somebody on your side or something you have to know, the program counts it by itself, also on top of that one. The same holds if somebody or something is meant to be gone. What was true can be lost again. If a sign becomes impossible, you name another.
 
 What lies hidden behind your aim is fixed before the first round. Whoever finds it out learns all of it.
 
-A chapter is won when all five signs are there, in its third round at the earliest. If you have them sooner, you must hold them until then. It is lost when the plan of a foreign power comes true. Then you say how much time passes and set a new aim. What stands on the sheet and on the map remains.
+A chapter is won when all five signs are there, in its third round at the earliest. If you have them earlier, you have to hold them until your orders in that round are carried out. You can also set yourself another aim in the middle of a chapter. Then the signs and the three rounds start again. It is lost when the plan of a foreign power comes true. Then you say how much time passes and set a new aim. What stands on the sheet and on the map remains.
 
 ## 13. Only you decide about yourself
 
@@ -94,9 +94,9 @@ Nobody says what you do, think or feel. If you have two cracks, you are dead. Th
 
 ## 14. Several at one table
 
-In turn, one of you gives the orders in each round, and everyone sees them. They cannot order the other players to do anything. Afterwards each of the others is alone at the screen and may do one thing in secret with their own person. All rules hold there too. What happens in secret leaves a trace, and whoever fails at it is seen. On the map your person stays where they were. If you have changed something in secret, the others see it only when they need it. Then it stands in their way. Only a changed sentence and a first crack in things, rules, forces, stores and knowledge stay hidden. In secret you cannot put in anything from the store, and no rule comes of a secret deed.
+In turn, one of you gives the orders in each round, and everyone sees them. They cannot order the other players to do anything. Afterwards each of the others is alone at the screen and may do one thing in secret with their own person. All rules hold there too. What happens in secret leaves a trace, and whoever fails at it is seen. On the map your person stays where they were. If you have changed something in secret, the others see it only when they need it. Then it stands in their way. Only a changed sentence and a first crack in things, rules, forces, stores and knowledge stay hidden. New signs, steps of the powers and changes to the store show themselves to everyone only when each of you has been alone. What somebody has hurt in secret is seen, but not how. In secret you cannot put in anything from the store, and no rule comes of a secret deed.
 
-You can hurt each other, but not kill. Whoever of you already has a crack cannot be attacked by the others. An order can attack only one of you. Whoever is attacked says before the roll how they defend themselves. That makes it harder by 0 to 2. If it is a near miss, nothing happens.
+You can hurt each other, but not kill. Whoever of you already has a crack cannot be attacked by the others. An order can attack only one of you. Whoever is attacked says before the roll how they defend themselves. That makes it harder by 0 to 2. If it is a near miss, neither gain nor loss happens.
 
 Everyone sets themselves a secret aim that only they know. At the end of the chapter it comes to light, and with it everything that was done in secret.
 

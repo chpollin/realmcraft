@@ -29,7 +29,7 @@
 
 ### Calls of the LLM
 
-Each has a prompt of the same name. `prompts/ops.md` and `prompts/style.md` are parts of others.
+Each has a prompt of the same name, those of `talk`, `place`, `looks` and `translate` in `shared/prompts/`. `prompts/ops.md` and `prompts/style.md` are parts of others.
 
 | Call | When | Checked by |
 |---|---|---|
@@ -46,7 +46,7 @@ Each has a prompt of the same name. `prompts/ops.md` and `prompts/style.md` are 
 ## Course
 
 1. A world is thought up in a talk and then built. It gets a drawing technique and colours of its own. While people read it, the LLM draws its map in the background, with who stands where, what the store is and how each power wants to go.
-2. The player chooses one of three aims or writes one, and the game begins. The first scene is told, and meanwhile the LLM proposes five signs by which one will know that the aim is reached. Until the first order the player can have them changed.
+2. The player chooses one of three aims or writes one, and the game begins. The first scene is told, and meanwhile the LLM proposes five signs by which one will know that the aim is reached. Until an order is carried out or a sign is reached the player can have them changed.
 3. In a round people ask, talk and may invent one thing. They give up to three orders, each to one of their own people or groups, on the map and in their own words. The LLM names what helps, what is in the way, what is gained and what is at stake, and the player may object or add from the store.
 4. The round is carried out step by step. A near miss stops it until the player has decided. Whoever at the table is attacked says before the die falls how they defend themselves. With several players everybody else is alone at the screen once and may do one thing in secret. A secret attack is asked and rolled after everybody was alone, without a word on who it comes from. Then every power acts, as it had decided before the orders were given.
 5. The round is told, and the next scene may demand a price. Every second round, and when a rule arises, the drawing style moves.
@@ -76,7 +76,7 @@ POST /api/demand  { game, pays, round? }
 POST /api/tell  * { game }
 POST /api/secret  { game, who, aim }      the aim only this player knows
 POST /api/aim     { game, aim }           sets another common aim, with new signs
-POST /api/signs   { game, words }         changes the signs before the first order, or replaces one that has become impossible
+POST /api/signs   { game, words }         changes the signs before the first order, or replaces one that has become impossible. Orders already given are dropped
 POST /api/takeover { game, who, as }      after a death: goes on as somebody who lives
 POST /api/end     { game }                only between two chapters
 POST /api/years * { game, words, aim }    after a chapter
@@ -93,17 +93,18 @@ The header `x-language` names the language of the page.
 
 - The LLM proposes operations from a short list, and `core/` checks each one. A value in the telling changes nothing.
 - Each step of `steps` is a deed, a near miss (`open`), an unpaid price (`missed`) or the move of a power, with the map as it stands after it, so the page can show one after the other.
-- A power is played by a call of its own that receives its places, its people, what lies next to them and what was told to everybody in the last round. Its order is settled before the players give theirs and is not sent to the page. When the call fails, the program takes the next step of the plan or waits.
+- A power is played by a call of its own that receives its places, its people, what lies next to them and what was told to everybody in the last round. Its order is settled before the players give theirs and is not sent to the page. The calls start when a round has been told. If one has not answered when the players carry out their orders, the round waits a short while, and then the program takes the next step of the plan or waits.
 - A place nobody has heard of is sent to the page only as a point without a name. Whether a rumour is false is known after somebody was there.
 - A sign that is a place held, somebody won over, somebody gone or a thing known is counted by the program, whatever was said about the order. The others are reached by an order that names them. The LLM names at most one for each order when it weighs, and signs the program counts can come on top.
 - A sign the program cannot count becomes impossible only when the LLM says so in the telling of a round. The players then name another.
 - What is hidden about the aim is written in full before the first round and kept as something unknown, so finding it gives the text that was fixed and not one made up on the spot. The page is told only that such a sign exists.
 - A sentence a player changed in secret, or a first crack, on a thing, a rule, a force, a stock or a piece of knowledge looks to the others as before, until they need it or the chapter ends. The deed that needs it meets an unnamed hindrance and brings it to light. Every other change of something known is seen at once, a wound included.
 - Players can wound each other and not kill. An end meant for another player becomes a crack in the program, and whoever is wounded cannot be attacked again.
-- What is unknown to the players is named to them only as „Etwas, das du noch nicht weißt“, and it never helps them.
+- In the rows of a judgement what is unknown to the players is named only as „Etwas, das du noch nicht weißt“, and it never helps them.
 - An order is read by the whole table. What not everybody knows is named in it only as „Etwas, das nicht alle wissen“, also when it belongs to the player who gave the order. A price names only what everybody knows.
 - On a near miss gain and loss both come true, so `judge` drops a loss that would give away again the place or the person just won.
 - What can follow from a roll can be read before it, on the page or in the rulebook, an unpaid price included. The notches of those who help and the step a power takes on a 1 stand only in the rulebook.
-- The LLM receives hidden things when it weighs a deed, and only its prompt keeps it from naming them.
-- The telling may add two things and two rumours, change two sentences, word a rule that is due, bring two people to the scene and call one sign impossible. When the LLM fails, the page offers to try again.
+- Which calls receive hidden things stands in [architecture.md](../knowledge/architecture.md#the-game-after-the-open-rulebook). Only the prompts keep the LLM from naming them.
+- In one round at most one rule arises, because the telling words one.
+- The telling may add two things and two rumours, ask a price, change two sentences, word a rule that is due, bring two people to the scene and call one sign impossible. When the LLM fails, the page offers to try again.
 - Games lie in `games/realm/`. Tests use `REALMCRAFT_LLM=fake`, a temporary `REALMCRAFT_GAMES` and a free port.

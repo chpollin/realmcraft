@@ -129,7 +129,7 @@ export function sayOp(s, op, before = false) {
   const t = s.things[op.id], place = t && !t.known && t.heard ? `${t.heard.as}` : t?.name;
   switch (op.do) {
     case 'new': return tr`Neu auf dem Blatt: ${op.thing.name}. ${sentence(op.thing.text)}`;
-    case 'take': return op.by === 'wir' ? tr`Jetzt euer: ${place}.` : op.by ? tr`${t.side === 'wir' ? tr`Verloren` : tr`Genommen`} durch ${s.things[op.by].name}: ${place}.${t.side === 'wir' && t.yields && s.store ? tr` Von dort kommt nichts mehr: ${s.store.name}.` : ''}` : tr`Ohne Besitzer: ${place}.`;
+    case 'take': return op.by === 'wir' ? tr`Jetzt euer: ${place}.` : op.by ? tr`${t.side === 'wir' ? tr`${s.things[op.by].name} nimmt euch` : tr`${s.things[op.by].name} nimmt ein`}: ${place}.${t.side === 'wir' && t.yields && s.store ? tr` Von dort kommt nichts mehr: ${s.store.name}.` : ''}` : tr`Ohne Besitzer: ${place}.`;
     case 'move': return tr`${t.name}, jetzt hier: ${s.things[op.to].name}.`;
     case 'store': return op.by <= -STORE ? tr`${s.store.name}: nichts mehr da.` : `${s.store.name}: ${Math.abs(op.by)} ${op.by < 0 ? tr`weniger` : tr`mehr`}.`;
     case 'crack': return t.cracks + 1 >= CRACKS ? join(t, goneWord(t.kind)) : tr`Ein Riss: ${join(t, op.as || hurtWord(t.kind), op.as)}`;
@@ -138,7 +138,7 @@ export function sayOp(s, op, before = false) {
     case 'settle': return tr`Bezahlt und wieder frei: ${t.name}.`;
     case 'change': return op.to.text ? `${t.name}: ${sentence(op.to.text)}` : tr`${t.name} ist nicht mehr wie vorher.`;
     case 'turn': { const taken = isPower(t) ? followers(s, t) : []; return `${op.side === 'wir' ? tr`Jetzt auf eurer Seite` : op.side === 'sie' ? tr`Jetzt gegen euch` : tr`Auf keiner Seite mehr`}: ${t.name}.${taken.length ? tr` Dazu gehört: ${taken.join(', ')}.` : ''}`; }
-    case 'step': return `${op.by > 0 ? tr`Der Plan kommt einen Schritt voran` : op.by < -1 ? tr`Zwei Schritte zurück` : tr`Einen Schritt zurück`}: ${t.name}.${before && op.by > 0 && t.plan.at + op.by >= PLAN ? tr` Damit ist er vollendet.` : ''}`;
+    case 'step': return `${op.by > 0 ? tr`Der Plan kommt einen Schritt voran` : op.by < -1 && t.plan.at > 1 ? tr`Zwei Schritte zurück` : tr`Einen Schritt zurück`}: ${t.name}.${before && op.by > 0 && t.plan.at + op.by >= PLAN ? tr` Damit ist er vollendet.` : ''}`;
     case 'aim': return `${op.by < 0 ? tr`Ein Zeichen geht verloren` : tr`Ein Zeichen`}: ${sentence(signsOf(s)[op.sign - 1].text)}`;
     case 'learn': return before ? tr`Du erfährst etwas, das du noch nicht weißt.` : tr`Du erfährst etwas: ${t.name}. ${sentence(t.text)}`;
     case 'notch': return t.notches + 1 < NOTCHES ? tr`Eine Kerbe: ${t.name}. Bei der zweiten wird der Preis fällig.` : tr`Die zweite Kerbe: ${t.name}. Jetzt ist der Preis fällig.`;
@@ -148,7 +148,7 @@ export function sayOp(s, op, before = false) {
 
 /** Lets it happen. Every change keeps where it came from, so that the leaf can always say why something is as it is. by: who did it in secret. hidden: nobody saw it. */
 export function applyOps(s, ops, from, by, hidden = false) {
-  const done = [];
+  const done = [], was = by ? tallied(s) : null;
   for (const op of ops) {
     const t = s.things[op.id];
     if (!['new', 'aim', 'store'].includes(op.do) && !alive(t)) continue;
@@ -179,5 +179,25 @@ export function applyOps(s, ops, from, by, hidden = false) {
     if (op.id && !['learn', 'move'].includes(op.do)) (t.past ??= []).push({ round: from.round, says, ...(by ? { by } : {}) });
     done.push(change);
   }
-  return [...done, ...countSigns(s)];
+  const all = [...done, ...countSigns(s)];
+  // The others learn what the table counts together only when everybody was alone.
+  if (by) for (const [key, now] of Object.entries(tallied(s))) if (now !== was[key]) { const u = (s.unseen ??= []).find((x) => x.key === key); if (!u) s.unseen.push({ key, was: was[key], by: [by] }); else if (!u.by.includes(by)) u.by.push(by); }
+  return all;
+}
+/** What everybody can count: the signs, the plans and the store. */
+const tallied = (s) => ({ ...Object.fromEntries(signsOf(s).map((g, i) => [`sign ${i}`, Boolean(g.done)])), ...Object.fromEntries(Object.values(s.things).filter(isPower).map((t) => [`plan ${t.id}`, t.plan.at])), ...(s.store ? { store: s.store.n } : {}) });
+/** The same as one person sees it, or the table without a name. */
+export const counted = (s, who) => ({ ...tallied(s), ...Object.fromEntries((s.unseen ?? []).filter((u) => !u.by.includes(who)).map((u) => [u.key, u.was])) });
+/** Everybody was alone, and what was counted in secret shows itself. */
+export function unveil(s) {
+  const now = tallied(s), out = [];
+  for (const { key, was } of s.unseen ?? []) {
+    const n = now[key], [what, id] = key.split(/ (.*)/);
+    if (n === undefined || n === was) continue;
+    if (what === 'sign') out.push({ op: 'aim', bad: !n, says: sayOp(s, { do: 'aim', sign: Number(id) + 1, by: n ? 1 : -1 }) });
+    else if (what === 'plan') out.push({ op: 'step', id, bad: n > was, says: tr`Der Plan steht jetzt bei ${n} von ${PLAN}: ${s.things[id].name}.` });
+    else out.push({ op: 'store', bad: n < was, says: tr`${s.store.name}: jetzt ${n}.` });
+  }
+  delete s.unseen;
+  return out;
 }

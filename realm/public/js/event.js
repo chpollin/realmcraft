@@ -34,7 +34,8 @@ export function ask({ ways = [], field, go = tr`weiter`, loose = '', calm = fals
     form.addEventListener('submit', (e) => { e.preventDefault(); if (!input) { if (performance.now() - since > (cover ? 600 : 300)) answer?.({ value: true }); } else if (input.value.trim()) answer?.({ text: input.value.trim() }); });
     input?.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!e.repeat) form.requestSubmit(); } });
     show(card, ways.length ? el('ol.choices', { role: 'list' }, ways.map((w) => el('li', el('button', { type: 'button', onclick: () => answer?.({ value: w.value }) }, w.strong ? el('b', `${w.strong} `) : null, w.text)))) : '', form);
-    if (loose) box.dataset.loose = stay ? 'stay' : 'back'; else delete box.dataset.loose;
+    // What is only read can be put away with Escape as well.
+    if (loose) box.dataset.loose = stay ? 'stay' : 'back'; else if (!field && !ways.length && !cover) box.dataset.loose = 'stay'; else delete box.dataset.loose;
     // An empty line cannot be sent, and the button shows it.
     if (input) { const on = form.querySelector('.on'), look = () => { on.disabled = !input.value.trim(); }; input.addEventListener('input', look); look(); }
     // A key that is still held from before must not answer.

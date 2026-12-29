@@ -10,7 +10,7 @@ process.env.REALMCRAFT_GAMES = folder;
 process.env.REALMCRAFT_LLM = 'fake';
 const R = await import('../../realm/core/rules.js');
 const M = await import('../../realm/core/map.js');
-const { applyOps, banner, readOps, sayOp, seenBy } = await import('../../realm/core/things.js');
+const { applyOps, banner, counted, readOps, sayOp, seenBy, unveil } = await import('../../realm/core/things.js');
 const { fake } = await import('../../realm/prompts/fake.mjs');
 const { KIT, createTable } = await import('../../realm/table.mjs');
 const { seedRng } = await import('../../shared/rng.js');
@@ -452,7 +452,7 @@ test('the signs can be changed until the first order, and nobody learns from the
   assert.equal(v.board.aim.signs.length, 5); assert.equal(v.board.aim.loose, true); assert.doesNotMatch(JSON.stringify(v), /Meißel/);
   v = (await send('signs', { game: v.id, words: 'Alle haben genug zu essen.' })).view; assert.equal(v.board.aim.signs[1].text, 'Alle haben genug zu essen.');
   const a = await order(v, 'Bero, woher kommt der Riss?'); assert.equal(a.view.board.aim.signs[3].done, true); assert.match(JSON.stringify(a.done.learned), /Meißel liegt unter seinem Bett/);
-  assert.match((await send('signs', { game: v.id, words: 'Leichter.' })).refused, /stehen seit dem ersten Befehl fest/);
+  assert.match((await send('signs', { game: v.id, words: 'Leichter.' })).refused, /stehen fest, sobald/);
   v = (await send('aim', { game: v.id, aim: 'Ich will die andere Seite.' })).view; assert.deepEqual([v.board.aim.text, v.board.aim.at], ['Ich will die andere Seite.', 0]);
 });
 
@@ -567,7 +567,7 @@ test('a chapter ends when the aim is reached, and years later the leaf is still 
   }
   const n = v.things.length;
   v = (await last('years', { game: v.id, words: 'Zehn Jahre vergehen.', aim: 'Dorn muss weg.' })).view;
-  assert.equal(v.chapter, 2); assert.equal(v.chapters[0].won, true); assert.deepEqual([v.board.aim.text, v.board.aim.at, v.board.aim.signs.length], ['Dorn muss weg.', 0, 5]); assert.ok(v.things.length > n);
+  assert.equal(v.chapter, 2); assert.equal(v.chapters[0].won, true); assert.deepEqual([v.board.aim.text, v.board.aim.at, v.board.aim.signs.length], ['Dorn muss weg.', 1, 5], 'the pit was yours already'); assert.ok(v.things.length > n);
   assert.ok(v.things.find((t) => t.id === 'cilla').gone);
 });
 
@@ -703,6 +703,52 @@ test('an open order does not name to the table what only its player knows', asyn
 test('a page that is behind decides nothing', async () => {
   let v = await newGame(); const before = v.round;
   v = (await run(v, [], { round: before })).view; v = (await last('tell', { game: v.id })).view; assert.equal(v.round, before + 1);
-  assert.match((await run(v, [], { round: before })).refused, /schon weiter/); assert.equal((await get(`view?game=${v.id}`)).view.round, before + 1);
+  assert.match((await run(v, [], { round: before })).refused, /schon weiter/); assert.match((await order(v, 'ich warte', { round: before })).refused ?? (await order(v, 'ich warte', { round: before })).error, /schon weiter/); assert.equal((await get(`view?game=${v.id}`)).view.round, before + 1);
   assert.equal((await run(v, [], { round: v.round })).refused, undefined);
+});
+
+test('one rule arises in a round, and what would have been the second can still become one', () => {
+  const s = game(), go = (way, shakes) => R.roll(s, R.judge(s, deed({ way, shakes, helps: [] }), { said: way }), 8).deed;
+  go('graben'); go('graben'); assert.equal(go('graben').rule, 'habit'); assert.equal(go('brennen', true).rule, undefined);
+  s.round++; assert.equal(go('brennen', true).rule, 'shakes', 'the one great deed of the chapter was not used up');
+});
+
+test('another aim in the middle of a chapter starts its three rounds again', () => {
+  const s = game(); assert.equal(R.lastHold(s), 3);
+  s.phase = 'scene'; s.round = 5; R.setAim(s, 'Etwas Leichtes.'); assert.equal(R.lastHold(s), 7);
+});
+
+test('signs, plans and the store that change in secret show themselves to the others only when everybody was alone', () => {
+  const s = game(1, ['du', 'asta', 'bero'].filter((id) => game().things[id])), from = { round: 1, chapter: 1, said: '' }, p = R.powers(s)[0].id, at = s.things[p].plan.at, n = s.store.n;
+  applyOps(s, [{ do: 'aim', sign: 1, by: 1 }, { do: 'step', id: p, by: 1 }, { do: 'store', by: -1 }], from, 'asta');
+  assert.deepEqual([counted(s, 'asta')['sign 0'], counted(s, 'asta')[`plan ${p}`], counted(s, 'asta').store], [true, at + 1, n - 1]);
+  for (const who of ['bero', undefined]) assert.deepEqual([counted(s, who)['sign 0'], counted(s, who)[`plan ${p}`], counted(s, who).store], [false, at, n]);
+  assert.deepEqual(unveil(s).map((c) => c.op), ['aim', 'step', 'store']); assert.equal(counted(s)['sign 0'], true); assert.deepEqual(unveil(s), []);
+});
+
+test('a sign that is true already is asked for once more, and if it stays it counts', () => {
+  for (const when of [{ do: 'hold', id: 'zollhaus' }, undefined]) {
+    const s = game(), problems = R.readSigns(s, { ...marks, signs: marks.signs.map((g, i) => (i ? g : { text: 'Das Zollhaus gehört euch.', when })) });
+    assert.ok(problems.some((p) => /schon wahr/.test(p))); assert.deepEqual(there(s), [1]);
+  }
+});
+
+test('what a power takes is said as its deed', () => {
+  const s = game(), p = R.powers(s)[0], ours = R.things(s).find((t) => banner(t) === 'wir' && t.kind === 'ort');
+  assert.match(sayOp(s, { do: 'take', id: ours.id, by: p.id }), new RegExp(`^${p.name} nimmt euch: ${ours.name}`));
+  p.plan.at = 1; assert.match(sayOp(s, { do: 'step', id: p.id, by: -2 }), /^Einen Schritt zurück/);
+});
+
+test('what was done in secret is not given away by its trace or by how a wound looks', () => {
+  const s = game(1, ['asta', 'bero']), way = (trace) => R.judge(s, deed({ trace, loss: { text: '', ops: [{ do: 'crack', id: 'cilla', as: 'halb ertrunken im Schacht' }] } }), { said: 'x', who: 'bero', secret: true, unit: 'bero' });
+  assert.equal(way('Vor der Tür sind nasse Spuren.').trace, 'Vor der Tür sind nasse Spuren.'); assert.doesNotMatch(way('Cilla fehlt am Morgen.').trace, /Cilla/);
+  assert.ok(way('').loss.ops.every((op) => !op.as));
+});
+
+test('nobody pays or refuses for somebody else at the table, and no price is higher than what is there', () => {
+  const s = game(1, ['asta', 'bero']); s.things.bero.notches = 2;
+  assert.equal(R.dueOf(s, 'asta'), null); assert.equal(R.dueOf(s, 'bero').id, 'bero');
+  s.things.bero.notches = 0; s.things.salz.notches = 2; s.things.cilla.notches = 0; s.store.n = 1;
+  assert.deepEqual(R.readDemand(s, { text: 'x', cost: [{ do: 'store', by: -2 }] }).cost, [{ do: 'store', by: -1 }]);
+  assert.deepEqual(R.readDemand(s, { text: 'x', cost: [{ do: 'store', by: -1 }, { do: 'crack', id: 'cilla' }] }).cost.map((c) => c.do), ['crack']);
 });

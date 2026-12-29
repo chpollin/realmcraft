@@ -20,7 +20,7 @@ related: [project, hot-seat-concept, game-rules, architecture, testing]
 ---
 # Specification
 
-What the game has to do, for whom, and which decisions shaped it. What is built next concerns `realm/`, whose requirements are [RB-1 to RB-12](#requirements-of-the-open-rulebook). FR, NFR and HS describe `game/` and `play/`, whose rules stand in [game-rules.md](game-rules.md).
+What the game has to do, for whom, and which decisions shaped it. What is built next concerns `realm/`, whose requirements are [RB-1 to RB-13](#requirements-of-the-open-rulebook). FR, NFR and HS describe `game/` and `play/`, whose rules stand in [game-rules.md](game-rules.md).
 
 ## Requirements
 
@@ -84,7 +84,7 @@ FR-2 stays as the agent proposed it, because `game/` is no longer developed. In 
 
 ### Requirements of the open rulebook
 
-What the game does stands in the [rulebook](../realm/rules.md). These requirements say what it has to achieve. All are built. Their rules and commands are tested with fixed answers. The page is checked by agents who know nothing of the game and play whole chapters in the browser ([testing](testing.md#whole-chapters-by-agents-without-prior-knowledge)). No person has played a chapter yet.
+What the game does stands in the [rulebook](../realm/rules.md). These requirements say what it has to achieve. All are built, which does not say that the last column is met. Their rules and commands are tested with fixed answers. The page is checked by agents who know nothing of the game and play whole chapters in the browser ([testing](testing.md#whole-chapters-by-agents-without-prior-knowledge)). No person has played a chapter yet.
 
 | No | Requirement | Decided by | Accepted when |
 |---|---|---|---|
@@ -102,7 +102,7 @@ What the game does stands in the [rulebook](../realm/rules.md). These requiremen
 | RB-12 | A world is seen coming into being from the first word on, and what happens changes the drawing. | owner for the website, agent for the pages of the game | whoever watches can point to what an answer in the talk, and later a new rule in play, changed in the drawing ([S15](#s15-a-world-comes-into-being-before-ones-eyes)) |
 | RB-13 | One to four people build a world and play a whole chapter in the browser to its end, without an explanation from outside, without an error and without losing anything. | owner, as passed on by another session on 29 December 2026 | [agents without prior knowledge](testing.md#whole-chapters-by-agents-without-prior-knowledge) report no essential finding |
 
-Where rulebook and program were known to differ, the text was brought into line with the program on 29 December 2026.
+Where rulebook and program were known to differ, the text was brought into line with the program on 29 December 2026, after a comparison by an agent with a fresh context on the same day. The version called reviewed has to meet RB-13. Of the others the last column says what a person would have to find.
 
 ## Decisions
 

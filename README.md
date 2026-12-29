@@ -16,7 +16,7 @@ Paste this into Claude Code, Codex or another AI harness that can run commands. 
 Clone https://github.com/chpollin/realmcraft, follow its START.md and start the game for me.
 ```
 
-By hand you need Git, [Node](https://nodejs.org) 21 or later, an installed Chrome, which computes the drawings, and a harness that is signed in.
+By hand you need Git, [Node](https://nodejs.org) 21 or later, an installed Chrome and a graphics card, which compute the drawings, and a harness that is signed in.
 
 ```sh
 git clone https://github.com/chpollin/realmcraft
@@ -32,7 +32,7 @@ The game uses Claude Code or Codex, whichever it finds first, and `REALMCRAFT_HA
 - The world comes from you. One sentence is enough to begin, and the LLM asks about the rest.
 - The language is chosen at the foot of the first page. English and German come with the game. Any other language is translated by the LLM once, which takes a few minutes, and stays on your computer. A world keeps the language it was invented in. Languages written from right to left have not been tried.
 - The look is chosen by the LLM for each world, from pencil and woodcut to lines of light, and changes with what happens. You can ask for one when you invent the world.
-- The rules can be changed by anyone who opens this folder in an AI harness and says what should be different. The text lies in [realm/rules.md](realm/rules.md) and [realm/languages/en.md](realm/languages/en.md), the numbers in [realm/core/](realm/core/), and what the LLM is told in [realm/prompts/](realm/prompts/).
+- The rules can be changed by anyone who opens this folder in an AI harness and says what should be different. The text lies in [realm/rules.md](realm/rules.md) and [realm/languages/en.md](realm/languages/en.md), the numbers in [realm/core/](realm/core/) and, for the die, in [bands.js](realm/public/js/bands.js), and what the LLM is told in [realm/prompts/](realm/prompts/).
 
 ## Two earlier versions
 

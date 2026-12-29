@@ -18,14 +18,15 @@ const words = (cls, x, y, t, more = {}) => { const n = svg('text', { class: cls,
 const drawn = (cls, markup, at) => { const n = svg('g', { class: cls, transform: at }); n.innerHTML = markup; return n; };
 
 const POWERS = [[.2, .34, .6], [.6, .43, .08], [.16, .47, .33], [.5, .24, .52], [.1, .45, .52], [.68, .2, .3]];
-const given = new Map(); // a power keeps its colour when another one is gone
+// A power keeps its colour when another one is gone, also after loading the page.
+const kept = `colours ${location.hash}`, given = new Map(JSON.parse(sessionStorage.getItem(kept) ?? '[]'));
 /** Where a colour lies on the wheel, in degrees. */
 const hue = ([r, g, b]) => (Math.atan2(Math.sqrt(3) * (g - b), 2 * r - g - b) * 180) / Math.PI;
 /** Each side has a colour that can be read on the paper of this world. No power gets one that could be taken for that of the players. */
 function sidesOf(view) {
   const { paper, ink } = colours(view.style), own = view.style.accent ?? [.7, .17, .1], away = (c) => 180 - Math.abs(180 - Math.abs(hue(c) - hue(own)) % 360);
   const free = POWERS.filter((c) => away(c) > 38), out = { wir: rgb(readable(own, paper, 4.5)), '': rgb(ink) };
-  for (const p of view.board.powers) { if (!given.has(p.id)) given.set(p.id, given.size); out[p.id] = rgb(readable(free[given.get(p.id) % free.length], paper, 4.5)); }
+  for (const p of view.board.powers) { if (!given.has(p.id)) { given.set(p.id, given.size); sessionStorage.setItem(kept, JSON.stringify([...given])); } out[p.id] = rgb(readable(free[given.get(p.id) % free.length], paper, 4.5)); }
   return out;
 }
 const curve = (pts) => pts.map((p, i) => { if (!i) return `M${p.x} ${p.y}`; const q = pts[i - 1], dx = p.x - q.x, dy = p.y - q.y; return `Q${(q.x + p.x) / 2 - dy * .14} ${(q.y + p.y) / 2 + dx * .14} ${p.x} ${p.y}`; }).join('');
