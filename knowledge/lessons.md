@@ -119,6 +119,7 @@ These come from the games agents without prior knowledge played in `realm/` on 2
 | A counter tells a secret as well as a sentence | the text of a secret deed was hidden, and the header counted its sign for the next player | what the table counts together changes for all at once, when everybody was alone |
 | What the LLM is told to keep quiet is also checked by the program | the trace others find named the thing that was changed | a trace that names it is replaced, and a wound dealt in secret has no description |
 | Whatever waits to become true has to be looked at when it is written | a sign that was true already waited for a deed that nobody could do | the LLM is asked once more, and then the sign counts |
+| The form of what the LLM reads is the form of what it writes | a price described in sentences was answered with an offer in sentences, which no rule can count | the prompt shows the form it wants, and a change to an input is tried with the real LLM |
 | A look is not a change | whoever opened an order to read it and then said something new had changed it | looking and changing are two acts |
 | A price has to say when it is the last | paying completed the plan of a power, or killed somebody already wounded, and the page did not say so | the last step is named, and a price does not kill in passing |
 

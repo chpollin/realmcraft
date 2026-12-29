@@ -202,6 +202,13 @@ In the second round three chapters were led by real Claude, one alone in English
 - The telling placed people elsewhere than the map in every game with Claude, mostly somebody who had gone along with an order. Who was dead was never contradicted. What was in store was contradicted by the ending of one game.
 - For one aim, to bring back a sea, the sea itself was written as a power against the player.
 
+In the third round real Claude led one player in English and a pair in German, and both won in the fourth round. Fixed answers led four players and one player in English, with careless hands, through several chapters.
+
+- Handing over was called very clear by both groups that did it. The one moment in which players did not know what to do was a refused offer for a price.
+- An agreement with a power fulfilled a sign, and the power went on with its plan as if nothing had been agreed.
+- An aim that named three deeds was declared reached although two of them had no sign and had not happened.
+- After a leap of three years Claude told of a confession by a player that nobody had made.
+
 The owner has played this version before the map as a trial only.
 
 ## What nobody knows yet

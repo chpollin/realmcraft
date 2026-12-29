@@ -63,6 +63,14 @@ Not tried:
 
 ## Entries
 
+### 2026-12-29 A third round of players, and an order that is read at a glance
+
+- Trigger: new agents repeated the way after commit `2fd15da`. While they played, the owner asked for a card of an order with less text, more signs and more room.
+- Found: two chapters with real Claude were won, one alone and one by a pair, and no game was lost in any run. Every offer in place of a price was refused, which the correction before had caused, because the demand was handed to the LLM as sentences and it answered in sentences. A person was called dead one step too early. With several players a step made in secret showed the next one, after their own secret deed, that somebody had moved the same plan before. Whoever died while nobody was free to go on as left the game without a word.
+- Decided by the agent: whoever has nobody to go on with waits, and comes back when somebody is free. A notch from a secret deed counts as the trace it leaves and shows when everybody was alone. A sign for knowledge counts when all know it, and whoever learned it alone is told so.
+- Corrected: these points, the smaller ones and the card, in commit `d60134b`. `RULES` stays at 5, because the new fields are optional and a started game goes on without them.
+- Evidence: five new tests in `tests/realm/realm.test.js`. Two offers that had been refused were repeated with real Claude and accepted.
+
 ### 2026-12-29 A second round of players, and the documents held against the code
 
 - Trigger: whoever corrects a finding does not check it, so new agents repeated the way after commit `974c38e`. An agent with a fresh context compared the documents and both rulebooks with the code.
