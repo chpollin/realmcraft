@@ -847,3 +847,9 @@ test('an empty store pays no price, and a stake does not eat what was promised',
   s.demand = null; s.store.n = 3; const v = R.order(s, s.orders, R.judge(s, deed({ helps: [], gain: { text: 'x', ops: [{ do: 'store', by: -1 }] } }), { said: 'x' })); R.stake(s, v.unit, 2); assert.equal(v.stake, 2);
   s.store.n = 2; const { deed: d } = R.roll(s, v, 10); assert.equal(d.stake, 1); assert.equal(s.store.n, 0); assert.ok(d.changes.some((c) => c.op === 'store'));
 });
+
+test('a stake that makes nothing easier is not taken, and nobody gets a third notch', () => {
+  const s = game(); s.store.n = 3; const v = R.order(s, s.orders, R.judge(s, deed({ target: 3, helps: [], hurts: [] }), { said: 'x' })); v.far = 0; v.target = 2;
+  assert.throws(() => R.stake(s, v.unit, 2), R.No); assert.equal(v.stake, 0); v.stake = 2; assert.ok(!R.roll(s, v, 10).deed.stake); assert.equal(s.store.n, 3);
+  v.target = 3; assert.equal(R.stake(s, v.unit, 2).stake, 1);
+});

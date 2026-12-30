@@ -63,7 +63,7 @@ A version of `realm/` is called reviewed when agents who know nothing of the gam
 4. A change to the map is tried in the browser with a walk into a rumour, a near miss and a death, because the tests do not draw the map.
 5. Whoever corrects a finding does not check it. New agents repeat the way.
 
-Seven rounds have been played ([results](play-evidence.md#games-with-signs)).
+Eight rounds have been played ([results](play-evidence.md#games-with-signs)).
 
 ## Play by a person
 

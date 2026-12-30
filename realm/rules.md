@@ -44,13 +44,13 @@ Was sicher gelingt, wird nicht gewürfelt. Dann geschieht beides, der Gewinn und
 
 Eines ist knapp, und es wird gezählt. Du beginnst mit 3. Am Ende jeder Runde kommt für jeden eurer Orte, der davon etwas bringt, 1 dazu. Mehr als 9 könnt ihr nicht lagern. Die Runde, mit der ein Kapitel endet, bringt nichts mehr.
 
-Zu jedem Befehl kannst du 1 oder 2 davon einsetzen. Er wird dadurch um so viel leichter. Was eingesetzt ist, ist weg, auch wenn es misslingt.
+Zu jedem Befehl kannst du 1 oder 2 davon einsetzen. Er wird dadurch um so viel leichter. Leichter als ab 2 geht es nicht, und was nichts bringt, behältst du. Was eingesetzt ist, ist weg, auch wenn es misslingt.
 
 Verspricht ein Befehl etwas davon, muss es da sein, zusammen mit allem, was deine anderen Befehle brauchen. Fehlt es, wenn er an der Reihe ist, geschieht er nicht. Ein Verlust nimmt nie mehr, als da ist.
 
 ## 7. Wer hilft, bekommt eine Kerbe
 
-Jede Setzung, die dir geholfen hat, bekommt eine Kerbe. Bei zwei Kerben ist ihr Preis fällig. Du zahlst ihn, bietest etwas an, das dich genauso viel kostet, oder sie bekommt einen Riss. Kostet dein Angebot nichts, was auf dem Blatt steht, bleibt der Preis offen. Bis dahin hilft sie nicht mehr. Sind mehrere Preise fällig, wird in jeder Runde einer verlangt, der älteste zuerst. Ist der verlangte am Ende der Runde nicht bezahlt, gibt es den Riss. Nach dem Preis für einen von euch wird nur er selbst gefragt, wenn er an der Reihe ist. Danach sind die Kerben weg. Auch zwischen zwei Kapiteln werden sie vergessen.
+Jede Setzung, die dir geholfen hat, bekommt eine Kerbe. Bei zwei Kerben ist ihr Preis fällig. Du zahlst ihn, bietest etwas an, das dich genauso viel kostet, oder sie bekommt einen Riss. Kostet dein Angebot nichts, was auf dem Blatt steht, bleibt der Preis offen. Bis dahin hilft sie nicht mehr, außer in Befehlen, die in dieser Runde schon gegeben sind. Sind mehrere Preise fällig, wird in jeder Runde einer verlangt, der älteste zuerst. Ist der verlangte am Ende der Runde nicht bezahlt, gibt es den Riss. Nach dem Preis für einen von euch wird nur er selbst gefragt, wenn er an der Reihe ist. Danach sind die Kerben weg. Auch zwischen zwei Kapiteln werden sie vergessen.
 
 ## 8. Ein Riss ist ein Schaden
 

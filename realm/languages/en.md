@@ -44,13 +44,13 @@ What is certain to succeed is not rolled for. Then both happen, the gain and its
 
 One thing is scarce, and it is counted. You begin with 3. At the end of each round every place of yours that yields it brings 1 more. You cannot store more than 9. The round that ends a chapter brings nothing more.
 
-You can put 1 or 2 of it into any order. That makes the order easier by as much. What is put in is gone, even if the order fails.
+You can put 1 or 2 of it into any order. That makes the order easier by as much. It cannot get easier than from 2 on, and what is of no use you keep. What is put in is gone, even if the order fails.
 
 If an order promises some of it, it has to be there, together with all that your other orders need. If it is missing when its turn comes, the order does not happen. A loss never takes more than there is.
 
 ## 7. Whoever helps gets a notch
 
-Every truth that has helped you gets a notch. At two notches its price is due. You pay it, offer something that costs you just as much, or the truth gets a crack. If your offer costs nothing that stands on the sheet, the price stays open. Until then the truth no longer helps. If several prices are due, one is demanded in each round, the oldest first. If the demanded one is not paid by the end of the round, there is the crack. The price for one of you is asked only of that person, when it is their turn. Afterwards the notches are gone. They are also forgotten between two chapters.
+Every truth that has helped you gets a notch. At two notches its price is due. You pay it, offer something that costs you just as much, or the truth gets a crack. If your offer costs nothing that stands on the sheet, the price stays open. Until then the truth no longer helps, except in orders that are already given in this round. If several prices are due, one is demanded in each round, the oldest first. If the demanded one is not paid by the end of the round, there is the crack. The price for one of you is asked only of that person, when it is their turn. Afterwards the notches are gone. They are also forgotten between two chapters.
 
 ## 8. A crack is damage
 

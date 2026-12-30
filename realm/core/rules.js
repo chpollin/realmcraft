@@ -232,6 +232,8 @@ export function judge(s, raw, { said, who = actor(s), secret = false, unit = who
   });
 }
 
+/** As much of a stake as makes the order easier. At the easiest and far beyond the hardest it would be given away for nothing. */
+const worth = (v, n) => { const need = (k) => weigh({ ...v, stake: k }).need; while (n > 0 && need(n) === need(n - 1)) n--; return n; };
 /** What an order needs of what is scarce: what is staked on it and what it promises to give. */
 const needs = (v) => v.stake + gives(v);
 const gives = (v) => [...v.gain.ops, ...(v.certain ? v.loss.ops : [])].reduce((n, op) => n + (op.do === 'store' && op.by < 0 && op.by > -STORE ? -op.by : 0), 0);
@@ -242,7 +244,7 @@ export function order(s, list, v, most = ORDERS) {
   // Whoever is alone does not learn from a refusal what somebody before them took.
   const there = v.secret ? counts(s, v.who).store ?? s.store.n : s.store.n, left = there - list.reduce((n, o, i) => n + (i === at ? 0 : needs(o)), 0);
   if (gives(v) > Math.max(0, left)) no(tr`Dafür reicht der Vorrat nicht. ${s.store.name}: ${there}, und nach deinen anderen Befehlen bleibt ${Math.max(0, left)}.`);
-  v.stake = v.certain ? 0 : Math.min(v.stake, Math.max(0, left - gives(v)));
+  v.stake = v.certain ? 0 : worth(v, Math.min(v.stake, Math.max(0, left - gives(v))));
   weigh(v);
   if (at < 0) list.push(v); else list[at] = v;
   return v;
@@ -252,7 +254,9 @@ export function stake(s, unit, n) {
   const v = s.orders.find((o) => o.unit === unit) ?? no(tr`Diesen Befehl gibt es nicht mehr.`);
   const free = s.store.n - s.orders.reduce((sum, o) => sum + (o === v ? gives(o) : needs(o)), 0);
   if (v.certain) no(tr`Das gelingt ohnehin.`);
-  v.stake = Math.min(STAKE, Math.max(0, free), Math.max(0, Math.round(Number(n)) || 0));
+  const given = Math.min(STAKE, Math.max(0, free), Math.max(0, Math.round(Number(n)) || 0));
+  v.stake = worth(v, given);
+  if (given && !v.stake) { weigh(v); no(tr`Das macht es nicht leichter. Du behältst es.`); }
   return weigh(v);
 }
 
@@ -263,6 +267,7 @@ export function roll(s, order, own) {
   if (!alive(doer)) return { deed: { ...order, round: s.round, chapter: s.chapter, band: 'entfallen', take: 'none', changes: [], text: tr`${doer.name} kann es nicht mehr tun.` } };
   if (gives(order) > s.store.n) return { deed: { ...order, round: s.round, chapter: s.chapter, band: 'entfallen', take: 'none', changes: [], text: tr`Davon ist nicht mehr genug da: ${s.store.name}.` } };
   const verdict = weigh({ ...order, helps: order.helps.filter((h) => alive(s.things[h.id])), against: order.against.filter((h) => alive(s.things[h.id])), stake: Math.min(order.stake, s.store.n - gives(order)) });
+  verdict.stake = verdict.certain ? 0 : worth(verdict, verdict.stake);
   s.store.n -= verdict.stake;
   // A first wound was announced. If an earlier order has dealt it already, this one does not turn it into the end.
   if (order.whole) verdict.loss = { ...verdict.loss, ops: verdict.loss.ops.filter((op) => op.do !== 'crack' || !order.whole.includes(op.id) || !s.things[op.id].cracks) };

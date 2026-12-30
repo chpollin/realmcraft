@@ -587,7 +587,6 @@
   "Der Preis ist damit noch nicht bezahlt. Bezahlst du ihn nicht bis zum Ende der Runde: {0}": "That does not pay the price yet. If you do not pay it by the end of the round: {0}",
   "Eine Kerbe: {0} hat geholfen. Beim zweiten Mal wird ein Preis fällig.": "A notch: {0} has helped. The second time a price falls due.",
   "Dazugegeben: {0} {1}": "Added: {0} {1}",
-  "alle da, haltet sie bis Runde {0}": "all there, hold them until round {0}",
   "Ab {0} gelingt es glänzend, und niemand bekommt eine Kerbe.": "From {0} it succeeds brilliantly, and nobody gets a notch.",
   "Bei 10 gelingt es glänzend, und niemand bekommt eine Kerbe.": "On a 10 it succeeds brilliantly, and nobody gets a notch.",
   "Gerade ist niemand frei, als der ihr weiterspielen könntet. Wer {0} gespielt hat, setzt aus und berät die anderen. Sobald ihr jemanden findet, der frei ist, geht es mit dieser Person weiter.": "Nobody is free right now whom you could go on playing. Whoever played {0} sits out and advises the others. As soon as you find somebody who is free, you go on as that person.",
@@ -624,7 +623,8 @@
   "Ein neuer Plan, er beginnt von vorn: {0}.": "A new plan, it starts from the beginning: {0}.",
   "Der Plan fällt auf die Hälfte zurück: {0}.": "The plan falls back to half: {0}.",
   "Das tut jetzt {0}.": "{0} does that now.",
-  "alle da, haltet sie noch diese Runde": "all there, hold them for this round",
-  "{0} bricht die Abmachung.": "{0} breaks the agreement."
+  "{0} bricht die Abmachung.": "{0} breaks the agreement.",
+  "alle da, noch halten": "all there, hold on",
+  "Das macht es nicht leichter. Du behältst es.": "That does not make it easier. You keep it."
  }
 }
