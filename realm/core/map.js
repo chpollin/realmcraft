@@ -93,7 +93,9 @@ export function readRumour(raw) {
 
 /** Puts a world on the map. problems says what is missing, in words for the LLM. */
 export function readChart(s, raw) {
-  const problems = [], points = [], put = (id, r) => points.push({ id, x: (Number(r?.x) || 50 * noise(`${id}x`) + 25) * WIDE, y: (Number(r?.y) || 50 * noise(`${id}y`) + 25) * DEEP });
+  // The map is asked for in hundredths. A number far beyond them would make the land endless to compute.
+  const spot = (v, id) => (Number.isFinite(Number(v)) && Number(v) ? Math.min(110, Math.max(-10, Number(v))) : 50 * noise(id) + 25);
+  const problems = [], points = [], put = (id, r) => points.push({ id, x: spot(r?.x, `${id}x`) * WIDE, y: spot(r?.y, `${id}y`) * DEEP });
   const owner = [], ways = Object.entries(raw?.ways ?? {});
   // A place can only belong to somebody with a plan. What belongs to another power belongs to the one whose way leads there.
   const lord = (of, at) => { const t = Object.hasOwn(s.things, of) ? s.things[of] : null; return !t || t.plan || t.side === 'wir' ? of : ways.find(([id, way]) => s.things[id]?.plan && listOf(way).includes(at))?.[0] ?? ''; };

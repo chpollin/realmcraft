@@ -98,7 +98,7 @@ function fail(res, err, Refused) {
   if (err instanceof Refused) answer(res, 200, { refused: err.message, ...err.more });
   else if (err instanceof Bad) answer(res, err.status, { error: err.message });
   else if (err instanceof LlmError) answer(res, 503, { error: err.message });
-  else { console.error(err); answer(res, 500, { error: tr`Im Spiel ist etwas schiefgegangen. Der Stand ist gespeichert. Bitte noch einmal versuchen.` }); }
+  else { console.error(err); answer(res, 500, { error: tr`Im Spiel ist etwas schiefgegangen. Gespeichert ist, was davor geschah. Bitte noch einmal versuchen.` }); }
 }
 
 /** Listens on this computer only. Refused is what the rules of the game say, everything else is a failure. */

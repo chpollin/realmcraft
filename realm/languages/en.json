@@ -206,7 +206,6 @@
   "{0} ist nicht mehr da.": "{0} is gone.",
   "Alles, was {0} getan hat, gilt weiter. Als wer spielst du weiter?": "Everything {0} did still holds. As whom do you play on?",
   "Ende": "The end",
-  "{0} Taten von {1}.": "{0} deeds by {1}.",
   "Niemand ist mehr da, der weiterspielen könnte.": "Nobody is left who could play on.",
   "zurück zum Anfang": "back to the beginning",
   "Etwas ist gerissen": "Something broke",
@@ -270,7 +269,6 @@
   "Taten": "Deeds",
   "Was geschehen ist": "What has happened",
   "schließen": "close",
-  "Hier ist etwas gerissen. Das Spiel selbst ist gespeichert.": "Something broke here. The game itself is saved.",
   "wird gewogen": "being weighed",
   "{0}, du": "{0}, you",
   "Karte: {0}": "Map: {0}",
@@ -353,7 +351,6 @@
   "Die Spielleitung ist noch mit dem letzten Satz beschäftigt.": "The game master is still busy with the last sentence.",
   "Die Spielleitung wiegt noch einen Befehl. Einen Augenblick.": "The game master is still weighing an order. One moment.",
   "Das war nicht zu verstehen. Bitte noch einmal.": "That could not be understood. Please try again.",
-  "Im Spiel ist etwas schiefgegangen. Der Stand ist gespeichert. Bitte noch einmal versuchen.": "Something went wrong in the game. It is saved. Please try again.",
   "Gerade ist etwas anderes dran.": "Something else comes first right now.",
   "Zuerst wählt ihr, wer weiterspielt.": "First you choose who plays on.",
   "Du bist gerade nicht allein dran.": "It is not your turn alone right now.",
@@ -629,6 +626,13 @@
   "Nicht mehr auf eurer Seite: {0}.": "No longer on your side: {0}.",
   "Abmachung mit: {0}": "Agreement with: {0}",
   "Beide Seiten halten sich daran.": "Both sides keep to it.",
-  "Verlangt, dass ihr euren Teil haltet.": "Demands that you keep your part."
+  "Verlangt, dass ihr euren Teil haltet.": "Demands that you keep your part.",
+  "{0} Taten in {1} Runden.": "{0} deeds in {1} rounds.",
+  "In einem anderen Fenster sind andere Befehle gegeben worden. Hier siehst du sie jetzt. Klick noch einmal, wenn sie so geschehen sollen.": "Other orders were given in another window. You see them here now. Click again if they are to happen like this.",
+  "Im Spiel ist etwas schiefgegangen. Gespeichert ist, was davor geschah. Bitte noch einmal versuchen.": "Something went wrong in the game. What happened before that is saved. Please try again.",
+  "Hier ist etwas schiefgegangen. Lade die Seite neu und versuch es noch einmal.": "Something went wrong here. Reload the page and try again.",
+  "Diese Dateien lassen sich nicht lesen und fehlen hier. Sie liegen unverändert im Ordner der Spiele: {0}": "These files cannot be read and are missing here. They lie unchanged in the folder of the games: {0}",
+  "Schon geschehen und zählt nicht noch einmal: {0}.": "Already happened and does not count again: {0}.",
+  "Nur davon gehört: {0}": "Only heard of: {0}"
  }
 }

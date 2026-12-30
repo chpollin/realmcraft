@@ -75,10 +75,10 @@ export function createMap(host, { onPick, frame }) {
     defs.append(svg('pattern', { id: 'beyond', width: long, height: rows * 14.5, patternUnits: 'userSpaceOnUse' }, ...Array.from({ length: rows }, (_, i) => { const n = (i * 53) % text.length; return words('', 0, 11 + i * 14.5, (text.slice(n) + text.slice(0, n)).replaceAll(' ', '\u00a0'), { textLength: long }); })));
     fills.append(g('shade', ...known.map((c) => svg('path', { d: path(c.outline), transform: 'translate(5 15)' }))));
     fills.append(g('halo', ...known.flatMap((c) => [64, 40, 20].map((w) => svg('path', { d: path(c.outline), 'stroke-width': w })))));
-    for (const c of heard) fills.append(svg('g', { class: 'province heard', 'data-id': c.id }, svg('path', { class: 'base', d: path(c.outline) })));
+    for (const c of heard) fills.append(svg('g', { class: 'province heard', 'data-id': c.id, tabindex: 0, role: 'button', 'aria-label': tr`Nur davon gehört: ${c.as}` }, svg('path', { class: 'base', d: path(c.outline) })));
     known.forEach((c, i) => {
       defs.append(svg('clipPath', { id: `cell-${i}` }, svg('path', { d: path(c.outline) })));
-      fills.append(svg('g', { class: `province${c.waste ? ' waste' : ''}`, 'data-id': c.id, 'data-ground': c.waste ? 'tot' : c.ground, 'clip-path': `url(#cell-${i})` }, svg('path', { class: 'base', d: path(c.outline) }), svg('path', { class: 'hatch', d: path(c.outline) }), svg('path', { class: 'band', d: path(c.outline) })));
+      fills.append(svg('g', { class: `province${c.waste ? ' waste' : ''}`, 'data-id': c.id, 'data-ground': c.waste ? 'tot' : c.ground, tabindex: 0, role: 'button', 'aria-label': c.name, 'clip-path': `url(#cell-${i})` }, svg('path', { class: 'base', d: path(c.outline) }), svg('path', { class: 'hatch', d: path(c.outline) }), svg('path', { class: 'band', d: path(c.outline) })));
       const [kind, gap] = GROUND[c.waste ? 'tot' : c.ground] ?? GROUND.leer, free = [{ x: c.nx, y: c.ny + 4, w: Math.max(...named(c).map((t) => t.length)) * 4.9 + 8, h: 15 * named(c).length }, { x: c.x, y: c.y + 48, w: 58, h: 32 }, ...(c.sits ? [{ x: c.x, y: c.y - 38, w: 34, h: 34 }] : [])];
       for (const p of scatter(c, gap, free, c.ground === 'leer' ? 7 : 60)) relief.push({ y: p.y, node: drawn('glyph', GLYPH[kind](p.n), `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) scale(.86)`) });
       if (GLYPH[c.sits]) relief.push({ y: c.y - 14, node: drawn('glyph sits', GLYPH[c.sits](.8), `translate(${c.x} ${c.y - 14 - (named(c).length - 1) * 11})`) });
@@ -181,7 +181,7 @@ export function createMap(host, { onPick, frame }) {
     if (key !== landKey) { landKey = key; sides = { ...sides, ...sidesOf({ ...state.view, board: state.board }) }; board.setAttribute('aria-label', tr`Karte: ${state.view.title}`); land({ ...state.view, board: state.board }); if (!first) for (const n of board.querySelectorAll('.province:not(.heard)')) n.classList.toggle('fresh', !before.has(n.dataset.id)); }
     paint();
     // On a small window the whole land would be too small to read.
-    if (first) { Object.assign(eye, all(), host.clientWidth < 768 && place[at0()] ? { s: .8, x: place[at0()].x, y: place[at0()].y } : {}); settle(true); home = trip; }
+    if (first) { Object.assign(eye, all(), host.clientWidth < 768 && place[at0()] ? { s: .8, x: place[at0()].x, y: place[at0()].y } : {}); settle(true); home = host.clientWidth < 768 ? -1 : trip; }
   }
   /** Somebody goes to another place, before the new board is shown. */
   async function walk(id, to) {
@@ -259,7 +259,7 @@ export function createMap(host, { onPick, frame }) {
     onPick(n?.dataset.id ?? '', order?.dataset.order ?? '');
   });
   board.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset?.id) { e.preventDefault(); e.stopPropagation(); onPick(e.target.dataset.id, ''); } });
-  board.addEventListener('focusin', (e) => { const u = now?.board.units.find((x) => x.id === e.target.dataset?.id); if (u && e.target.matches(':focus-visible')) see(u.at); });
+  board.addEventListener('focusin', (e) => { const u = now?.board.units.find((x) => x.id === e.target.dataset?.id); const to = u?.at ?? e.target.dataset?.id; if (to && e.target.matches(':focus-visible')) see(to); });
   addEventListener('resize', () => settle(true));
 
   return {

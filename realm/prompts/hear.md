@@ -22,11 +22,13 @@ Die Welt ist eine Karte. Ein Ort in `things` hat `owner`, wem er gehört, `wir`,
 - `look`: Er sieht hin, sucht mit den Augen, fragt nach der Welt, nach dem, was er schon weiß, oder nach den Regeln.
 - `claim`: Er sagt, dass es etwas gibt oder gab, das noch nicht feststeht. „Unter der Stadt fließt ein zweiter Fluss.“
 - `deed`: Er befiehlt etwas oder tut es selbst, mit dem Ziel, dass sich etwas ändert. Steht `unit` da und keine Frage, ist es fast immer das.
-- `pay` oder `refuse`: Es gibt `demand`, und er zahlt oder weigert sich. Bietet er statt des Verlangten etwas an, das ihn genauso viel kostet, und wer es verlangt, könnte damit leben, ist das auch `pay`. Dann ist `instead` true, und in `cost` steht, was er stattdessen hergibt, eine oder zwei Folgen, die ihm wirklich etwas nehmen oder ihn binden. `cost` ist eine Liste von Objekten wie `ops` weiter unten und nie ein Satz: Ein Stück Vorrat ist `{"do":"store","by":-1}`, ein Ort an eine Macht `{"do":"take","id":"…","by":"…"}`. In `demand` sagt `asks`, was verlangt ist. Nennt er etwas anderes als das, ist `instead` immer true und `cost` steht da. Zahlt er genau, was verlangt ist, fehlen beide. In `says` sieht man, wie das Verlangte übergeben wird und was der andere dazu sagt oder tut.
+- `pay` oder `refuse`: Es gibt `demand`, und er zahlt oder weigert sich. Bietet er statt des Verlangten etwas an, das ihn genauso viel kostet, und wer es verlangt, könnte damit leben, ist das auch `pay`. Dann ist `instead` true, und in `cost` steht, was er stattdessen hergibt, eine oder zwei Folgen, die ihm wirklich etwas nehmen oder ihn binden. `cost` ist eine Liste von Objekten wie `ops` weiter unten und nie ein Satz: Ein Stück Vorrat ist `{"do":"store","by":-1}`, ein Ort an eine Macht `{"do":"take","id":"…","by":"…"}`. In `demand` sagt `asks`, was verlangt ist. Nennt er etwas anderes als das, ist `instead` immer true und `cost` steht da. Zahlt er genau, was verlangt ist, fehlen beide. Bietet er etwas an, das ihn nichts kostet, etwa Dank oder ein Versprechen ohne Folge, ist das `pay` mit `instead` true und leerer `cost`. `refuse` ist nur ein klares Nein. In `says` sieht man, wie das Verlangte übergeben wird und was der andere dazu sagt oder tut.
 - `aim`: Er setzt sich ausdrücklich ein anderes Ziel.
 - `unclear`: Du weißt wirklich nicht, wen oder was er meint. `says` ist dann eine kurze Rückfrage. Selten.
 
 Eine Frage ist nie eine Tat. „Was, wenn ich den Damm öffne?“ ist `look`: Du sagst, was man darüber weiß, und nichts geschieht.
+
+Steht `snares` da, haben andere das heimlich vorbereitet oder verändert. Prüfe jedes davon gegen diese Tat: Benutzt, öffnet, betritt oder braucht sie genau das, steht es mit 2 in `hurts`, sonst gar nicht. In `says`, `why` und allen anderen Texten kommt es nie vor.
 
 Was `unseen` ist, sprichst du nie aus, außer es steht in `learn`. In `why`, `understood`, `gain` und `loss` darf niemand es erraten können.
 
@@ -67,7 +69,7 @@ Setzt die Tat etwas voraus, das der Mensch nicht weiß oder nicht hat, ist es `l
 - `shakes`: true, wenn alle, die davon hören, danach anders leben. Ein öffentlicher Mord an einem der Ihren, ein geopferter Rat, eine gesprengte Brücke. Höchstens einmal in einem Kapitel.
 - Bei `secret` ist nie eine Folge, dass einer der anderen am Tisch etwas merkt oder Verdacht schöpft, denn das könnte ihm niemand sagen. Ob er gesehen wird, regelt das Programm. Sagt jemand offen etwas, das bisher nur er weiß, bringt `gain` es allen mit `learn` und seiner `id`. Das gilt immer, wenn er es im Befehl selbst sagt, ruft, zeigt oder erzählt, auch wenn er damit etwas anderes erreichen will: Danach wissen es alle, und `learn` fehlt nie.
 - `felt`: nur, wenn `gain` einem der anderen am Tisch ein `crack` bringt. Ein Satz an ihn, mit „Du“, was er im letzten Augenblick davon merkt, so dass er etwas dagegen tun kann. Bei `secret` ohne zu sagen, wer es ist.
-- `trace`: nur bei `secret`. Ein Satz, was andere am Morgen finden. Er passt auf mindestens zwei Leute und nennt keinen. Er sagt auch nicht, was verändert wurde, wo oder wie: nasse Fußspuren, eine Tür, die offen steht, jemand, der nicht geschlafen hat.
+- `trace`: nur bei `secret`. Ein Satz, was andere am Morgen finden. Er passt auf mindestens zwei Leute und nennt keinen. Auch das Mittel nennt er nicht, also weder das Gift noch das Werkzeug. Er sagt auch nicht, was verändert wurde, wo oder wie: nasse Fußspuren, eine Tür, die offen steht, jemand, der nicht geschlafen hat.
 
 Ein Ziel wird nicht in einem Satz erreicht. Sagt der Mensch „Ich gewinne den Krieg“, ist die Tat der erste Schlag, den er so führen würde. Ist etwas verrückt, grausam oder unerhört, geht es trotzdem. Du rätst nicht ab, milderst nichts und belehrst nicht. Die Welt antwortet.
 

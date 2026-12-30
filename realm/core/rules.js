@@ -106,6 +106,12 @@ export function setAim(s, words) {
 export const loose = (s) => signsOf(s).some((g) => g.lost) || !(signsOf(s).some((g) => g.done) || s.deeds.some((d) => d.chapter === s.chapter && d.aim === s.aim.text));
 /** Reads the signs of an aim and what lies hidden behind it. reached: how many of them are there already. problems is in words for the LLM. */
 const SAYS = { hold: (n) => `nur, dass „${n}“ euch gehört,`, with: (n) => `nur, dass „${n}“ auf eurer Seite steht,`, know: (n) => `nur, dass ihr „${n}“ wisst,`, gone: (n) => `nur, dass es „${n}“ nicht mehr gibt,` };
+const NUMBERS = { de: 'zehn|elf|zwölf|(?:drei|vier|fünf|sech|sieb|acht|neun)zehn|(?:\\p{L}+und)?(?:zwan|vier|fünf|sech|sieb|acht|neun)zig|(?:\\p{L}+und)?dreißig|\\p{L}*hundert|\\p{L}*tausend', en: 'ten|eleven|twelve|(?:thir|four|fif|six|seven|eigh|nine)teen|(?:twen|thir|for|fif|six|seven|eigh|nine)ty|hundred|thousand' };
+/** Whether a sentence wants more of the store than it can hold: a number, perhaps its measure, and then the store as a whole word. */
+function asksTooMuch(text, name) {
+  const word = name.toLowerCase().replace(/^(?:der|die|das|the|le|la|les) /, '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), many = NUMBERS[language().tag];
+  return new RegExp(`(?<![\\p{L}\\d])(?:[1-9]\\d+${many ? `|${many}` : ''})(?: \\p{L}+)?(?: of)?(?: das| der| die| the)? ${word}(?:e|en|er|n|s)?(?!\\p{L})|(?<!\\p{L})${word}: ?[1-9]\\d`, 'iu').test(text);
+}
 /** The sentence is held against what is counted in German and English. In another language the LLM is trusted. */
 function says(s, { text, when }) {
   const { tag } = language(), english = tag === 'en';
@@ -145,7 +151,7 @@ export function readSigns(game, raw, { reached = 0 } = {}) {
     return g;
   }).filter((g) => g.text);
   // The store holds nine at most, so a sign that asks for more could never come true.
-  if (s.store) for (const g of signs) if (!g.done && g.text.toLowerCase().includes(s.store.name.toLowerCase()) && (Number(g.text.match(/\d+/)?.[0]) > STORE || /\b(zehn|elf|zwölf|\S*(zehn|zig|hundert|tausend))\b/i.test(g.text))) problems.push(`signs: „${g.text}“ verlangt mehr, als der Vorrat fassen kann, höchstens ${STORE}`);
+  if (s.store) for (const g of signs) if (!g.done && asksTooMuch(g.text, s.store.name)) problems.push(`signs: „${g.text}“ verlangt mehr, als der Vorrat fassen kann, höchstens ${STORE}`);
   if (signs.length < AIM) problems.push(`signs: es müssen genau ${AIM} sein, jedes mit text`);
   if (signs.length === AIM) { s.aim.signs = some ? before.map((g, i) => (g.lost ? signs[i] : g)) : signs; countSigns(s); Object.assign(game, { things: s.things, aim: s.aim }); }
   return problems;
@@ -213,9 +219,13 @@ export function judge(s, raw, { said, who = actor(s), secret = false, unit = who
   // Which sign an order brings is asked for by itself, because it was often forgotten among the consequences.
   const sign = signsOf(s)[raw.sign - 1], brings = sign && !sign.done && !sign.when && !listOf(raw.gain?.ops).some((op) => op?.do === 'aim') ? [{ do: 'aim', sign: raw.sign, by: 1 }] : [];
   // What is agreed with a power has to stand on the leaf, or the power would not know of it in the next round.
-  const partner = isPower(s.things[raw.pact]) && alive(s.things[raw.pact]) && s.things[raw.pact].side !== 'wir' ? s.things[raw.pact] : null, wants = listOf(raw.gain?.ops);
-  const bond = partner && !wants.some((op) => op?.do === 'new') ? [{ do: 'new', thing: { kind: 'gesetz', name: line(tr`Abmachung mit: ${partner.name}`, 48), text: line(raw.gain?.text, 240) || line(raw.understood, 240), force: tr`Beide Seiten halten sich daran.`, price: tr`Verlangt, dass ihr euren Teil haltet.`, side: 'wir', binds: true } }] : [];
-  const gain = fair([...brings, ...bond, ...wants]).filter((op) => (op.do !== 'step' || op.by > 0 || s.things[op.id].plan.at > 0) && !(unknown && op.do === 'new')), feared = fair(listOf(raw.loss?.ops)).filter((op) => !(spared(s, op, who) && s.things[op.id].cracks) && !(op.do === 'store' && op.by < 0 && s.store.n <= 0));
+  const partner = isPower(s.things[raw.pact]) && alive(s.things[raw.pact]) && known(s.things[raw.pact], who) && s.things[raw.pact].side !== 'wir' ? s.things[raw.pact] : null, wants = listOf(raw.gain?.ops);
+  // It takes none of the places of the other consequences. A second one with the same power is written into the first, except when that one is a secret of somebody.
+  const promise = line(raw.gain?.text, 240) || line(raw.understood, 240), before = partner && bonds(s, partner.id).find((x) => known(x, who) && Boolean(x.known) !== secret), both = before && `${before.text} ${promise}`;
+  const bond = !partner || readOps(s, wants.filter((op) => op?.do === 'new')).length || (before && wants.some((op) => op?.do === 'change' && op.id === before.id)) ? []
+    : before ? readOps(s, [{ do: 'change', id: before.id, text: both.length <= 260 ? both : promise }])
+    : [{ do: 'new', thing: { ...readThing({ kind: 'gesetz', name: tr`Abmachung mit: ${partner.name}`, text: promise, force: tr`Beide Seiten halten sich daran.`, price: tr`Verlangt, dass ihr euren Teil haltet.`, side: 'wir', binds: true }), known: true } }];
+  const gain = [...fair([...brings, ...wants]), ...bond].filter((op) => (op.do !== 'step' || op.by > 0 || s.things[op.id].plan.at > 0) && !(unknown && op.do === 'new')), feared = fair(listOf(raw.loss?.ops)).filter((op) => !(spared(s, op, who) && s.things[op.id].cracks) && !(op.do === 'store' && op.by < 0 && s.store.n <= 0));
   // On a near miss both come true, so a loss cannot undo what is won.
   const loss = feared.filter((op) => !['take', 'turn'].includes(op.do) || !gain.some((x) => x.do === op.do && x.id === op.id));
   const hit = gain.find((op) => spared(s, op, who));
@@ -269,9 +279,9 @@ export function stake(s, unit, n) {
 export function roll(s, order, own) {
   const doer = s.things[order.unit];
   // Earlier orders of this round may have changed who is there. What was promised holds as long as nobody is missing.
-  if (!alive(doer)) return { deed: { ...order, round: s.round, chapter: s.chapter, band: 'entfallen', take: 'none', changes: [], text: tr`Dafür ist niemand mehr da: ${doer.name}.` } };
-  if (doer.side !== 'wir') return { deed: { ...order, round: s.round, chapter: s.chapter, band: 'entfallen', take: 'none', changes: [], text: tr`Nicht mehr auf eurer Seite: ${doer.name}.` } };
-  if (gives(order) > s.store.n) return { deed: { ...order, round: s.round, chapter: s.chapter, band: 'entfallen', take: 'none', changes: [], text: tr`Davon ist nicht mehr genug da: ${s.store.name}.` } };
+  if (!alive(doer)) return { deed: { ...order, round: s.round, chapter: s.chapter, band: 'entfallen', take: 'none', stake: 0, changes: [], text: tr`Dafür ist niemand mehr da: ${doer.name}.` } };
+  if (doer.side !== 'wir') return { deed: { ...order, round: s.round, chapter: s.chapter, band: 'entfallen', take: 'none', stake: 0, changes: [], text: tr`Nicht mehr auf eurer Seite: ${doer.name}.` } };
+  if (gives(order) > s.store.n) return { deed: { ...order, round: s.round, chapter: s.chapter, band: 'entfallen', take: 'none', stake: 0, changes: [], text: tr`Davon ist nicht mehr genug da: ${s.store.name}.` } };
   const verdict = weigh({ ...order, helps: order.helps.filter((h) => alive(s.things[h.id])), against: order.against.filter((h) => alive(s.things[h.id])), stake: Math.min(order.stake, s.store.n - gives(order)) });
   verdict.stake = verdict.certain ? 0 : worth(verdict, verdict.stake);
   s.store.n -= verdict.stake;
@@ -358,7 +368,7 @@ export function learn(s, ids, { said, who = actor(s), alone = false }) {
 /** What happens to something whose price stays unpaid. Another player is not killed by it. */
 export const unpaid = (s, id) => (spared(s, { do: 'crack', id }, actor(s)) && s.things[id].cracks ? worse(s, actor(s) ?? s.players[0]) : { do: 'crack', id });
 /** What can count as a price: it hurts, goes to somebody else, or something of the players or a rule is no longer what it was. */
-const priceIn = (s, id, raw) => { const cost = readOps(s, raw, { most: 2, fresh: 1 }).filter((op) => op.id !== id && !['learn', 'settle', 'heal'].includes(op.do) && !spared(s, op, actor(s))); return cost.some((op) => hurts(s, op) || (op.do === 'change' && (s.things[op.id].side === 'wir' || s.things[op.id].binds)) || (op.do === 'new' && (op.thing.side !== 'wir' || op.thing.binds)) || (op.do === 'turn' && op.side !== 'wir')) ? cost : null; };
+const priceIn = (s, id, raw) => { const cost = readOps(s, raw, { most: 2, fresh: 1 }).filter((op) => op.id !== id && !['learn', 'settle', 'heal'].includes(op.do) && !(s.things[op.id]?.player && op.id !== actor(s))); return cost.some((op) => hurts(s, op) || (op.do === 'change' && (s.things[op.id].side === 'wir' || s.things[op.id].binds)) || (op.do === 'new' && (op.thing.side !== 'wir' || op.thing.binds)) || (op.do === 'turn' && op.side !== 'wir')) ? cost : null; };
 /** The price of something that has helped as often as it does for nothing. It never kills a player in passing, only when their life itself is asked for. */
 export function readDemand(s, raw, id) {
   const due = dueOf(s) && id && s.things[id]?.notches >= NOTCHES && alive(s.things[id]) ? s.things[id] : dueOf(s);
@@ -467,6 +477,7 @@ export function takeOver(s, old, id) {
   s.players[s.players.indexOf(old)] = id;
   delete s.things[old].player;
   Object.assign(s.things[id], { player: true, side: 'wir' });
+  countSigns(s);
   // Somebody else is first now, and nobody decides about the price of another.
   if (s.demand && s.things[s.demand.id].player && s.demand.id !== actor(s)) s.demand = null;
 }

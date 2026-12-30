@@ -50,7 +50,7 @@ Verspricht ein Befehl etwas davon, muss es da sein, zusammen mit allem, was dein
 
 ## 7. Wer hilft, bekommt eine Kerbe
 
-Jede Setzung, die dir geholfen hat, bekommt eine Kerbe. Bei zwei Kerben ist ihr Preis fällig. Du zahlst ihn, bietest etwas an, das dich genauso viel kostet, oder sie bekommt einen Riss. Kostet dein Angebot nichts, was auf dem Blatt steht, bleibt der Preis offen. Bis dahin hilft sie nicht mehr, außer in Befehlen, die in dieser Runde schon gegeben sind. Sind mehrere Preise fällig, wird in jeder Runde einer verlangt, der älteste zuerst. Ist der verlangte am Ende der Runde nicht bezahlt, gibt es den Riss. Nach dem Preis für einen von euch wird nur er selbst gefragt, wenn er an der Reihe ist. Danach sind die Kerben weg. Auch zwischen zwei Kapiteln werden sie vergessen.
+Jede Setzung, die dir geholfen hat, bekommt eine Kerbe. Bei zwei Kerben ist ihr Preis fällig. Du zahlst ihn, bietest etwas an, das dich genauso viel kostet, oder sie bekommt einen Riss. Kostet dein Angebot nichts, was auf dem Blatt steht, bleibt der Preis offen. Bis dahin hilft sie nicht mehr, außer in Befehlen, die in dieser Runde schon gegeben sind. Sind mehrere Preise fällig, wird in jeder Runde einer verlangt, der älteste zuerst. Ist der verlangte am Ende der Runde nicht bezahlt, gibt es den Riss. Nach dem Preis für einen von euch wird nur er selbst gefragt, wenn er an der Reihe ist. Kein Preis trifft jemanden von euch, der nicht gefragt wird. Danach sind die Kerben weg. Auch zwischen zwei Kapiteln werden sie vergessen.
 
 ## 8. Ein Riss ist ein Schaden
 
@@ -78,7 +78,7 @@ In jeder Runde versucht jede Macht den nächsten Schritt ihres Weges. Liegt er o
 
 Statt des Schrittes kann eine Macht nach einem Nachbarort greifen oder einen von euch angreifen. Sie braucht dafür eine 6, gegen Orte und Leute von euch so viel wie oben und mindestens eine 6. Sie kann auch nur dorthin ziehen, und das gelingt immer. Ihr Plan kommt in dieser Runde dann nicht voran. Niemand von euch wird in einer Runde zweimal von Mächten getroffen.
 
-Einigt ihr euch mit einer Macht, zieht sie in dieser Runde nicht mehr. Danach kennt sie die Abmachung und richtet sich danach, solange ihr euren Teil haltet. Will sie nicht mehr, kann sie die Abmachung brechen. Man sieht es, und die Abmachung gilt dann für beide nicht mehr.
+Einigt ihr euch mit einer Macht, zieht sie in dieser Runde nicht mehr. Danach kennt sie die Abmachung und richtet sich danach, solange ihr euren Teil haltet. Was sie darin nicht zugesagt hat, tut sie weiter, auch den nächsten Schritt ihres Plans. Will sie nicht mehr, kann sie die Abmachung brechen. Man sieht es, und die Abmachung gilt dann für beide nicht mehr.
 
 Von selbst fällt kein Plan zurück. Dafür braucht es einen Befehl, der diese Macht trifft. Nur zwischen zwei Kapiteln fällt jeder Plan auf die Hälfte zurück, abgerundet. Ein Plan, der wahr geworden ist, ist vorbei. Jeder neue Plan beginnt am Anfang. Will die Macht danach nichts mehr, gehört niemandem, was ihr gehörte. Stellt sich eine Macht auf eure Seite, ruht ihr Plan, und was ihr gehört, kommt mit. Zerbricht sie, gehört es niemandem mehr.
 
@@ -90,7 +90,7 @@ Ein Zeichen ist da, wenn es genau so wahr ist, wie es dasteht. Vor dem Wurf sieh
 
 Was hinter deinem Ziel verborgen liegt, steht vor der ersten Runde fest. Wer es herausfindet, erfährt es ganz.
 
-Ein Kapitel ist gewonnen, wenn alle fünf Zeichen da sind, frühestens in seiner dritten Runde. Habt ihr sie früher, müsst ihr sie halten, bis eure Befehle in dieser Runde ausgeführt sind. Du kannst dir auch mitten im Kapitel ein anderes Ziel setzen. Dann beginnen die Zeichen und die drei Runden von vorn. Verloren ist es, wenn der Plan einer fremden Macht wahr wird. Dann sagst du, wie viel Zeit vergeht, und setzt ein neues Ziel. Was auf dem Blatt und auf der Karte steht, bleibt. Nur eure Leute können in dieser Zeit weitergezogen sein.
+Ein Kapitel ist gewonnen, wenn alle fünf Zeichen da sind, frühestens in seiner dritten Runde. Habt ihr sie früher, müsst ihr sie halten, bis eure Befehle in dieser Runde ausgeführt sind. Du kannst dir auch mitten im Kapitel ein anderes Ziel setzen. Dann beginnen die Zeichen und die drei Runden von vorn. Verloren ist es, wenn der Plan einer fremden Macht wahr wird. Dann sagst du, wie viel Zeit vergeht, und setzt ein neues Ziel. Was auf dem Blatt und auf der Karte steht, bleibt. Nur können Leute in dieser Zeit weitergezogen, gestorben oder auf eine andere Seite gegangen sein, und das wird erzählt.
 
 ## 13. Über dich entscheidest nur du
 

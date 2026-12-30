@@ -24,6 +24,6 @@ run().catch((e) => {
   console.error(e);
   // The game lies on the server. Loading the page again leads back into it.
   stage.clear(); stage.mode('wait');
-  stage.notice(e instanceof api.Failed ? e.message : tr`Hier ist etwas gerissen. Das Spiel selbst ist gespeichert.`);
+  stage.notice(e instanceof api.Failed ? e.message : tr`Hier ist etwas schiefgegangen. Lade die Seite neu und versuch es noch einmal.`);
   stage.go(tr`noch einmal`).then(() => location.reload());
 });

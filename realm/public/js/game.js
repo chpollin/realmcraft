@@ -91,6 +91,14 @@ async function speak(text) {
   render(); say(); mourn(g.view);
 }
 const mourn = (view) => { if (view.dead && !g.who) g.leave?.(view); };
+/** The same game can be open in two windows. Whoever comes back to this one sees what holds now and nothing that has become a secret since. */
+addEventListener('focus', async () => {
+  if (!g.leave || g.playing || g.pending.length) return;
+  const v = await moved();
+  if (v) return g.leave?.(v);
+  const now = (await api.get('view', { game: id, ...(g.who ? { who: g.who } : {}) }).catch(() => null))?.view, given = (x) => JSON.stringify([x.orders, x.demand, x.board.store]);
+  if (now && g.leave && !g.playing && !g.pending.length && standOf(now) === standOf(g.view) && given(now) !== given(g.view)) { use(now); render(); }
+});
 /** Asks the server for something that takes no time, one after the other. The round waits for it. */
 function quick(command, body) {
   const work = async () => { try { const got = await api.post(command, send(body)); use(got.view); g.notice = ''; render(); return got; } catch (e) { g.notice = e.message; const v = await moved(); if (v) g.leave?.(v); else render(); return null; } };
@@ -176,7 +184,7 @@ async function scene(view, who) {
     await g.busy;
     g.leave = null; g.playing = true; g.hold = tr`Es geschieht`; g.notice = g.unsent = $('say').value = ''; g.picked = { unit: '', to: '' }; g.about = ''; g.card = { kind: 'scene' };
     render();
-    try { return await after(await api.post('run', send())); } catch (e) { g.playing = false; g.hold = ''; g.notice = e.message; const v = await moved(); if (v) return v; render(); }
+    try { return await after(await api.post('run', send({ units: g.view.orders.map((o) => o.unit) }))); } catch (e) { g.playing = false; g.hold = ''; g.notice = e.message; const v = await moved(); if (v) return v; render(); }
   }
 }
 /** Whoever opens a running game first reads where it stands. What was still to be shown when the page was left is told here. */
@@ -358,7 +366,7 @@ async function heir(view) {
 }
 async function over(view) {
   use(view); g.playing = true; g.hold = tr`Ende`; g.card = { kind: 'scene' }; render();
-  await event.ask({ sign: 'goal', cls: 'long', title: tr`Ende`, lines: [el('p.prose', view.chapters.at(-1)?.text ?? view.told.at(-1)?.happened ?? ''), el('p.soft', view.players.length ? tr`${view.deeds.length} Taten von ${list(view.players.map((p) => p.name))}.` : tr`Niemand ist mehr da, der weiterspielen könnte.`)], go: tr`zurück zum Anfang` });
+  await event.ask({ sign: 'goal', cls: 'long', title: tr`Ende`, lines: [el('p.prose', view.chapters.at(-1)?.text ?? view.told.at(-1)?.happened ?? ''), el('p.soft', view.players.length ? tr`${view.deeds.length} Taten in ${view.round} Runden.` : tr`Niemand ist mehr da, der weiterspielen könnte.`)], go: tr`zurück zum Anfang` });
   location.href = '/';
 }
 

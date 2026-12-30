@@ -61,7 +61,7 @@ const PLAIN = { medium: 'pencil', paper: [.957, .943, .91], graphite: [.17, .17,
  * The first page: a world that keeps beginning, the line for a new one, and the own worlds as pictures below it. What is
  * written in the line becomes the world on the stage. Without a graphics card the page is paper.
  */
-async function first({ games, worlds, earlier, llm, languages }, notice, draft) {
+async function first({ games, worlds, earlier, broken = [], llm, languages }, notice, draft) {
   leave();
   const begun = kept(), sketched = [];
   stands = [document.createElement('canvas'), document.createElement('canvas')];
@@ -83,7 +83,7 @@ async function first({ games, worlds, earlier, llm, languages }, notice, draft) 
   stage.lines(el('p.name', 'RealmCraft'), el('h1.ask', tr`Was für eine Welt soll es sein?`));
   if (cards.length) stage.strip(el('ul.cards', { role: 'list', 'aria-label': tr`Deine Welten` }, cards));
   stage.foot(stage.quiet(tr`Regelwerk`, async () => (await import('./leaf.js')).open(null, 'rules'), { sign: 'law' }), stage.quiet(language().name, async () => (await import('./tongue.js')).open(languages), { sign: 'world', title: tr`Sprache wählen` }));
-  stage.notice(notice || (llm.ready ? '' : llm.note));
+  stage.notice(notice || (!llm.ready ? llm.note : broken.length ? tr`Diese Dateien lassen sich nicht lesen und fehlen hier. Sie liegen unverändert im Ordner der Spiele: ${broken.join(', ')}` : ''));
 
   const hint = tr`Eine Stadt auf dem Rücken einer Schildkröte. Wer lügt, verliert seinen Namen.`, answer = () => stage.ask({ draft, hint, label: tr`Was für eine Welt soll es sein?`, most: 4000 });
   let waiting = answer(), later = 0, here = true;

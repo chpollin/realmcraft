@@ -167,8 +167,9 @@ export function sayOp(s, op, before = false) {
 }
 
 /** Lets it happen. Every change keeps where it came from, so that the leaf can always say why something is as it is. by: who did it in secret. hidden: nobody saw it. */
-export function applyOps(s, ops, from, by, hidden = false) {
-  const done = [], was = by ? tallied(s) : null;
+export function applyOps(s, ops, made, by, hidden = false) {
+  // The words of a secret order stay with whoever gave it, also when what came of it is known.
+  const from = by ? { ...made, by } : made, done = [], was = by ? tallied(s) : null;
   for (const given of ops) {
     // Nobody loses more than there is.
     const op = given.do === 'store' && given.by < 0 && given.by > -STORE ? { ...given, by: Math.max(given.by, -s.store.n) } : given;

@@ -20,7 +20,7 @@ export function readable(colour, paper, least) {
 /** Values as the page needs them, also used for the signs in the margin. */
 export function colours(style = {}) {
   const { paper, graphite, accent } = { ...DEFAULT, ...style };
-  return { paper, ink: readable(graphite, paper, 9), accent: readable(accent, paper, 5), loss: readable(LOSS, paper, 5) };
+  return { paper, ink: readable(graphite, paper, 9), accent: readable(accent, mix(paper, graphite, .1), 4.8), loss: readable(LOSS, mix(paper, LOSS, .16), 4.8) };
 }
 
 const WORN = 'realmcraft.style';

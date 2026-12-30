@@ -113,7 +113,7 @@ export function legend(g) {
 
 /** A name below a picture. A long word gets smaller, and one that still does not fit is parted between two syllables. */
 function called(name) {
-  const parted = name.replace(/\p{L}{12,}/gu, (w) => w.replace(/([aeiouyäöüáéíóú]\p{L}*?)(?=(?:sch[lmnrw]?|ch|ck|ph|th|qu|[bcdfgkpt][rl]|[^aeiouyäöüáéíóú])[aeiouyäöüáéíóú])/giu, '$1\u00ad'));
+  const parted = name.replace(/\p{L}{9,}/gu, (w) => w.replace(/([aeiouyäöüáéíóú]\p{L}*?)(?=(?:sch[lmnrw]?|ch|ck|ph|th|qu|[bcdfgkpt][rl]|[^aeiouyäöüáéíóú])[aeiouyäöüáéíóú])/giu, '$1\u00ad'));
   const n = el('span.name', parted);
   n.style.setProperty('--long', Math.max(...name.split(/\s/).map((w) => Math.min(12, w.length))));
   return n;
