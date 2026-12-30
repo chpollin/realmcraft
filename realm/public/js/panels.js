@@ -34,7 +34,7 @@ function clock(p, sign) {
 }
 export function powers(g, map, onPick) {
   $('powers').replaceChildren(...(g.board.powers.length ? [el('h2', g.view.players.length > 1 ? tr`Gegen euch arbeiten` : tr`Gegen dich arbeiten`), g.view.round <= 3 ? el('p', tr`Ist ein Ring am Ende einer Runde voll, wird wahr, was daneben steht.`) : null].filter(Boolean) : []), ...g.board.powers.map((p) => {
-    const n = el(`button.power${p.at >= p.of - 1 ? '.near' : ''}`, { type: 'button', title: tr`Plan: ${p.plan}`, onmouseenter: () => map.mark(p.id), onmouseleave: () => map.mark(''), onfocus: () => map.mark(p.id), onblur: () => map.mark(''), onclick: () => onPick(p.id, '') }, clock(p, KIND[g.view.things.find((t) => t.id === p.id)?.kind] ?? 'power'), el('span.what', el('b', p.name), el('span', sentence(p.plan)), p.next && !g.playing ? el('span.next', { title: tr`Nächster Zug` }, icon('play', tr`Nächster Zug`), el('b', nameOf({ ...g.view, board: g.board }, p.next))) : null, ...(p.next && !g.playing ? g.view.things.filter((t) => (t.player || (t.side === 'wir' && t.kind === 'mensch')) && t.cracks && !t.gone && t.at === p.next).map((t) => el('span.danger', icon('crack'), tr`${t.name} steht dort verwundet und kann sterben.`)) : [])));
+    const n = el(`button.power${p.at >= p.of - 1 ? '.near' : ''}`, { type: 'button', title: tr`Plan: ${p.plan}`, onmouseenter: () => map.mark(p.id), onmouseleave: () => map.mark(''), onfocus: () => map.mark(p.id), onblur: () => map.mark(''), onclick: () => onPick(p.id, '') }, clock(p, KIND[g.view.things.find((t) => t.id === p.id)?.kind] ?? 'power'), el('span.what', el('b', p.name), el('span', sentence(p.plan)), p.next && !g.playing ? el('span.next', { title: tr`Nächster Zug` }, icon('play', tr`Nächster Zug`), el('b', nameOf({ ...g.view, board: g.board }, p.next))) : null, ...(p.next && !g.playing ? g.view.things.filter((t) => (t.player || (t.side === 'wir' && t.kind === 'mensch')) && t.cracks && !t.gone && t.at === p.next).map((t) => el('span.danger', icon('crack'), tr`Dort schon verwundet und in Lebensgefahr: ${t.name}.`)) : [])));
     n.style.setProperty('--side', map.side(p.id));
     return n;
   }));
@@ -125,7 +125,7 @@ export function team(g, does) {
 export const standing = (g) => g.view.orders.filter((o) => !g.pending.some((p) => p.about === o.unit));
 
 /** Whoever has one wound does not survive a second. */
-const frail = (view, unit) => { const t = view.things.find((x) => x.id === unit); return t?.kind === 'mensch' && t.cracks ? el('p.loud', icon('crack'), ' ', tr`${t.name} ist schon verwundet. Eine zweite Wunde ist der Tod.`) : null; };
+const frail = (view, unit) => { const t = view.things.find((x) => x.id === unit); return t?.kind === 'mensch' && t.cracks ? el('p.loud', icon('crack'), ' ', tr`Schon verwundet: ${t.name}. Eine zweite Wunde ist der Tod.`) : null; };
 /** The death of a person is said first. */
 export const dead = (view, list) => list.filter((x) => x.gone && ['crack', 'end'].includes(x.op)).map((x) => view.things.find((t) => t.id === x.id)).filter((t) => t?.kind === 'mensch');
 const fallen = (view, list) => dead(view, list).map((t) => el('p.loud', el('b', tr`${t.name} lebt nicht mehr oder ist fort.`)));

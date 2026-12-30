@@ -24,7 +24,7 @@ Ein Ort, der zweimal beschädigt wird, ist verwüstet. Dann gehört er niemandem
 
 Ein Befehl sagt, wer etwas tut, wo und was. Befehlen kannst du dir selbst und allen, die auf eurer Seite stehen. Jeder bekommt höchstens einen Befehl, ein neuer ersetzt den alten, und zusammen sind es höchstens drei. Sie geschehen in der Reihenfolge, in der sie stehen.
 
-Zum Nachbarort und am selben Ort ist es leicht zu gehen. Ein Ort weiter macht es um 1 schwerer, alles dahinter um 2. Gelingt der Befehl, steht der Beauftragte danach dort. Misslingt er, ist er wieder da, wo er war.
+Zum Nachbarort und am selben Ort ist es leicht zu gehen. Ein Ort weiter macht es um 1 schwerer, alles dahinter um 2. Gelingt der Befehl, steht der Beauftragte danach dort. Misslingt er, ist er wieder da, wo er war. Wer nicht mehr auf eurer Seite steht, wenn sein Befehl an der Reihe ist, führt ihn nicht aus.
 
 ## 5. Was offen ist, wird gewürfelt
 
@@ -56,7 +56,7 @@ Jede Setzung, die dir geholfen hat, bekommt eine Kerbe. Bei zwei Kerben ist ihr 
 
 Ein Riss heißt verwundet, angeschlagen oder einmal gebrochen. Eine Setzung mit einem Riss hilft nur noch um 1. Der zweite Riss ist das Ende. Ein Mensch ist tot oder fort, eine Gruppe zerstreut, ein Gesetz gilt nicht mehr. Ein Befehl kann einen Riss heilen. Wo kein Riss ist, nimmt er die Kerben.
 
-Ein Leben kann auch auf einmal enden, ohne ersten Riss. Das geschieht nur, wenn es vor dem Wurf so dastand. Stand dort nur ein Riss, und ein früherer Befehl derselben Runde hat ihn schon gebracht, kommt kein zweiter dazu. Vergehen zwischen zwei Kapiteln Jahre, können Menschen ohne Wurf sterben oder die Seite wechseln, nur ihr selbst nicht.
+Ein Leben kann auch auf einmal enden, ohne ersten Riss. Das geschieht nur, wenn es vor dem Wurf so dastand. Stand dort nur ein Riss, und ein früherer Befehl derselben Runde hat ihn schon gebracht, kommt kein zweiter dazu. Das gilt für Gewinn und Verlust und auch für eine Regel, gegen die zwei Befehle derselben Runde verstoßen. Vergehen zwischen zwei Kapiteln Jahre, können Menschen ohne Wurf sterben oder die Seite wechseln, nur ihr selbst nicht.
 
 ## 9. Taten werden Regeln
 
@@ -90,7 +90,7 @@ Ein Zeichen ist da, wenn es genau so wahr ist, wie es dasteht. Vor dem Wurf sieh
 
 Was hinter deinem Ziel verborgen liegt, steht vor der ersten Runde fest. Wer es herausfindet, erfährt es ganz.
 
-Ein Kapitel ist gewonnen, wenn alle fünf Zeichen da sind, frühestens in seiner dritten Runde. Habt ihr sie früher, müsst ihr sie halten, bis eure Befehle in dieser Runde ausgeführt sind. Du kannst dir auch mitten im Kapitel ein anderes Ziel setzen. Dann beginnen die Zeichen und die drei Runden von vorn. Verloren ist es, wenn der Plan einer fremden Macht wahr wird. Dann sagst du, wie viel Zeit vergeht, und setzt ein neues Ziel. Was auf dem Blatt und auf der Karte steht, bleibt.
+Ein Kapitel ist gewonnen, wenn alle fünf Zeichen da sind, frühestens in seiner dritten Runde. Habt ihr sie früher, müsst ihr sie halten, bis eure Befehle in dieser Runde ausgeführt sind. Du kannst dir auch mitten im Kapitel ein anderes Ziel setzen. Dann beginnen die Zeichen und die drei Runden von vorn. Verloren ist es, wenn der Plan einer fremden Macht wahr wird. Dann sagst du, wie viel Zeit vergeht, und setzt ein neues Ziel. Was auf dem Blatt und auf der Karte steht, bleibt. Nur eure Leute können in dieser Zeit weitergezogen sein.
 
 ## 13. Über dich entscheidest nur du
 

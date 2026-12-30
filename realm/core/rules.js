@@ -144,6 +144,8 @@ export function readSigns(game, raw, { reached = 0 } = {}) {
     if (i < reached) Object.assign(g, { done: true }, g.when && !holds(s, g.when) ? { when: undefined } : {});
     return g;
   }).filter((g) => g.text);
+  // The store holds nine at most, so a sign that asks for more could never come true.
+  if (s.store) for (const g of signs) if (!g.done && g.text.toLowerCase().includes(s.store.name.toLowerCase()) && (Number(g.text.match(/\d+/)?.[0]) > STORE || /\b(zehn|elf|zwölf|\S*(zehn|zig|hundert|tausend))\b/i.test(g.text))) problems.push(`signs: „${g.text}“ verlangt mehr, als der Vorrat fassen kann, höchstens ${STORE}`);
   if (signs.length < AIM) problems.push(`signs: es müssen genau ${AIM} sein, jedes mit text`);
   if (signs.length === AIM) { s.aim.signs = some ? before.map((g, i) => (g.lost ? signs[i] : g)) : signs; countSigns(s); Object.assign(game, { things: s.things, aim: s.aim }); }
   return problems;
@@ -210,7 +212,10 @@ export function judge(s, raw, { said, who = actor(s), secret = false, unit = who
   // A power that has not begun cannot be thrown back, and nobody can promise what lies behind a rumour.
   // Which sign an order brings is asked for by itself, because it was often forgotten among the consequences.
   const sign = signsOf(s)[raw.sign - 1], brings = sign && !sign.done && !sign.when && !listOf(raw.gain?.ops).some((op) => op?.do === 'aim') ? [{ do: 'aim', sign: raw.sign, by: 1 }] : [];
-  const gain = fair([...brings, ...listOf(raw.gain?.ops)]).filter((op) => (op.do !== 'step' || op.by > 0 || s.things[op.id].plan.at > 0) && !(unknown && op.do === 'new')), feared = fair(listOf(raw.loss?.ops)).filter((op) => !(spared(s, op, who) && s.things[op.id].cracks) && !(op.do === 'store' && op.by < 0 && s.store.n <= 0));
+  // What is agreed with a power has to stand on the leaf, or the power would not know of it in the next round.
+  const partner = isPower(s.things[raw.pact]) && alive(s.things[raw.pact]) && s.things[raw.pact].side !== 'wir' ? s.things[raw.pact] : null, wants = listOf(raw.gain?.ops);
+  const bond = partner && !wants.some((op) => op?.do === 'new') ? [{ do: 'new', thing: { kind: 'gesetz', name: line(tr`Abmachung mit: ${partner.name}`, 48), text: line(raw.gain?.text, 240) || line(raw.understood, 240), force: tr`Beide Seiten halten sich daran.`, price: tr`Verlangt, dass ihr euren Teil haltet.`, side: 'wir', binds: true } }] : [];
+  const gain = fair([...brings, ...bond, ...wants]).filter((op) => (op.do !== 'step' || op.by > 0 || s.things[op.id].plan.at > 0) && !(unknown && op.do === 'new')), feared = fair(listOf(raw.loss?.ops)).filter((op) => !(spared(s, op, who) && s.things[op.id].cracks) && !(op.do === 'store' && op.by < 0 && s.store.n <= 0));
   // On a near miss both come true, so a loss cannot undo what is won.
   const loss = feared.filter((op) => !['take', 'turn'].includes(op.do) || !gain.some((x) => x.do === op.do && x.id === op.id));
   const hit = gain.find((op) => spared(s, op, who));
@@ -228,7 +233,7 @@ export function judge(s, raw, { said, who = actor(s), secret = false, unit = who
   return weigh({
     unit, to: goal, far: farther(s, s.things[unit].at, goal), stake: Math.min(STAKE, Math.max(0, stake)), ...(unknown ? { explores: true } : {}), ...(shakes ? { shakes } : {}),
     said: line(said, 600), who, understood: line(raw.understood, 420), short: line(raw.short, 60) || line(raw.understood, 60), way, certain, target, why: line(raw.why, 200), helps: certain ? [] : helps, against: certain ? against.filter((a) => a.breaks) : against, breaks,
-    gain: mild(raw.gain, gain), loss: mild(loss.length < feared.length ? { text: loss.map((op) => sayOp(asSeen(s), op, true)).join(' ') } : raw.loss, loss), whole: [...new Set(loss.filter((op) => op.do === 'crack' && !s.things[op.id].cracks).map((op) => op.id))], ...(rule ? { rule } : {}), ...(settles ? { settles } : {}), ...(isPower(s.things[raw.pact]) && alive(s.things[raw.pact]) && s.things[raw.pact].side !== 'wir' ? { pact: raw.pact } : {}), times: secret || !way ? 1 : alike(s, way).length + 1, ...(secret ? { secret: true, trace: discreet(s, line(raw.trace, 240), [...gain, ...loss]) || tr`Am Morgen liegt etwas anders, als es am Abend lag.` } : {}), ...(hit ? { felt: line(raw.felt, 240) || tr`Jemand will dir etwas tun. Du merkst es im letzten Augenblick.` } : {}),
+    gain: mild(raw.gain, gain), loss: mild(loss.length < feared.length ? { text: loss.map((op) => sayOp(asSeen(s), op, true)).join(' ') } : raw.loss, loss), whole: [...new Set([...gain, ...loss].filter((op) => op.do === 'crack').map((op) => op.id).concat(breaks))].filter((id) => !s.things[id].cracks), ...(rule ? { rule } : {}), ...(settles ? { settles } : {}), ...(partner ? { pact: partner.id } : {}), times: secret || !way ? 1 : alike(s, way).length + 1, ...(secret ? { secret: true, trace: discreet(s, line(raw.trace, 240), [...gain, ...loss]) || tr`Am Morgen liegt etwas anders, als es am Abend lag.` } : {}), ...(hit ? { felt: line(raw.felt, 240) || tr`Jemand will dir etwas tun. Du merkst es im letzten Augenblick.` } : {}),
   });
 }
 
@@ -264,13 +269,15 @@ export function stake(s, unit, n) {
 export function roll(s, order, own) {
   const doer = s.things[order.unit];
   // Earlier orders of this round may have changed who is there. What was promised holds as long as nobody is missing.
-  if (!alive(doer)) return { deed: { ...order, round: s.round, chapter: s.chapter, band: 'entfallen', take: 'none', changes: [], text: tr`${doer.name} kann es nicht mehr tun.` } };
+  if (!alive(doer)) return { deed: { ...order, round: s.round, chapter: s.chapter, band: 'entfallen', take: 'none', changes: [], text: tr`Dafür ist niemand mehr da: ${doer.name}.` } };
+  if (doer.side !== 'wir') return { deed: { ...order, round: s.round, chapter: s.chapter, band: 'entfallen', take: 'none', changes: [], text: tr`Nicht mehr auf eurer Seite: ${doer.name}.` } };
   if (gives(order) > s.store.n) return { deed: { ...order, round: s.round, chapter: s.chapter, band: 'entfallen', take: 'none', changes: [], text: tr`Davon ist nicht mehr genug da: ${s.store.name}.` } };
   const verdict = weigh({ ...order, helps: order.helps.filter((h) => alive(s.things[h.id])), against: order.against.filter((h) => alive(s.things[h.id])), stake: Math.min(order.stake, s.store.n - gives(order)) });
   verdict.stake = verdict.certain ? 0 : worth(verdict, verdict.stake);
   s.store.n -= verdict.stake;
   // A first wound was announced. If an earlier order has dealt it already, this one does not turn it into the end.
-  if (order.whole) verdict.loss = { ...verdict.loss, ops: verdict.loss.ops.filter((op) => op.do !== 'crack' || !order.whole.includes(op.id) || !s.things[op.id].cracks) };
+  const first = (g) => ({ ...g, ops: g.ops.filter((op) => op.do !== 'crack' || !order.whole.includes(op.id) || !s.things[op.id].cracks) });
+  if (order.whole) Object.assign(verdict, { gain: first(verdict.gain), loss: first(verdict.loss) });
   if (!verdict.secret) { delete verdict.rule; const rule = ruleFrom(s, verdict.way, verdict.shakes); if (rule) verdict.rule = rule; }
   if (verdict.certain) return settle(s, { ...verdict, band: 'sicher' }, 'both');
   const n = Number.isInteger(own) && own >= 1 && own <= 10 ? own : below(s.rng, 10) + 1;
@@ -306,7 +313,9 @@ export function settle(s, v, take) {
   if (v.band === 'glanz') ops = ops.map((o) => (o.do === 'step' && o.by < 0 ? { ...o, by: Math.max(-2, o.by - 1) } : o));
   // Help is paid with a notch, also when it was in vain. Only a brilliant success is free.
   if (v.band !== 'glanz') for (const h of v.helps) if (!ops.some((o) => o.do === 'settle' && o.id === h.id)) ops.push({ do: 'notch', id: h.id });
-  for (const id of v.breaks) ops.push({ do: 'crack', id });
+  for (const id of v.breaks) if (!v.whole?.includes(id) || !s.things[id].cracks) ops.push({ do: 'crack', id });
+  // One order that announced a first wound does not deal two.
+  ops = ops.filter((o, i) => o.do !== 'crack' || !v.whole?.includes(o.id) || i === ops.findIndex((x) => x.do === 'crack' && x.id === o.id));
   const p = strongest(s), seen = Boolean(v.secret) && take === 'loss' && v.band !== 'sicher';
   if (p && v.band === 'eins') ops.push({ do: 'step', id: p.id, by: 1 });
   if (v.settles && s.demand && take !== 'loss' && take !== 'none') { ops.push({ do: 'settle', id: s.demand.id }); s.demand = null; }
@@ -397,7 +406,7 @@ export function readPlot(s, id, raw) {
   if (raw?.do === 'move' && isPlace(t) && can.includes(t.id)) return { ...move, do: 'move', to: t.id };
   // Only an agreement lets a power hold still.
   // What was agreed in secret is kept without a word, or everybody would know of it.
-  if (raw?.do === 'wait' && bonds(s, id).length) { const open = bonds(s, id).some((x) => x.known); return { ...move, who: id, named: undefined, do: 'wait', ...(open ? { rests: true } : {}), text: open ? move.text || tr`${p.name} hält sich an die Abmachung.` : '', to: p.at }; }
+  if (raw?.do === 'wait' && bonds(s, id).length) { const open = bonds(s, id).some((x) => x.known); return { ...move, who: id, named: undefined, do: 'wait', ...(open ? { rests: true } : {}), text: open ? move.text || tr`Die Abmachung hält: ${p.name}.` : '', to: p.at }; }
   const to = stationOf(s, p, p.plan.at), other = Boolean(raw?.do) && raw.do !== 'step';
   // What was said about something else does not fit the step.
   return { ...move, ...(other ? { text: '', named: undefined, who: id, breaks: undefined } : {}), do: to ? 'step' : 'wait', to: to ?? s.things[id].at };
@@ -407,7 +416,7 @@ export function readPlot(s, id, raw) {
 export function powersMove(s, seen = () => {}) {
   const all = powers(s).sort((a, b) => b.plan.at - a.plan.at), out = [], struck = new Set();
   for (const p of all) {
-    if (s.rests?.round === s.round && s.rests.ids.includes(p.id)) { const still = { id: p.id, name: p.name, plan: p.plan.text, who: p.id, do: 'wait', ...(listOf(s.rests.open).includes(p.id) ? { rests: true } : {}), start: p.at, to: p.at, text: listOf(s.rests.open).includes(p.id) ? tr`Ihr habt euch geeinigt. ${p.name} hält in dieser Runde still.` : '', won: true, changes: [], at: p.plan.at }; out.push(still); seen(still); continue; }
+    if (s.rests?.round === s.round && s.rests.ids.includes(p.id)) { const still = { id: p.id, name: p.name, plan: p.plan.text, who: p.id, do: 'wait', ...(listOf(s.rests.open).includes(p.id) ? { rests: true } : {}), start: p.at, to: p.at, text: listOf(s.rests.open).includes(p.id) ? tr`Ihr habt euch geeinigt. Kein Zug in dieser Runde: ${p.name}.` : '', won: true, changes: [], at: p.plan.at }; out.push(still); seen(still); continue; }
     const m = s.plot.moves[p.id] ?? readPlot(s, p.id, bonds(s, p.id).length ? { do: 'wait' } : {});
     // The orders came first. Whoever is dead or has changed sides since does nothing for this power, and it takes the step of its plan itself.
     if (![m.who, ...listOf(m.named)].every((id) => alive(s.things[id]) && banner(s.things[id]) === p.id)) Object.assign(m, { who: p.id, text: '' }, m.do === 'step' ? {} : { do: 'wait' });
@@ -422,7 +431,7 @@ export function powersMove(s, seen = () => {}) {
     const start = doer.at, result = { id: p.id, name: p.name, plan: p.plan.text, who: doer.id, do: m.do, start, to: m.to, text: m.text, won, ...(need ? { need, roll: n } : {}), ...(m.do === 'wait' && m.rests ? { rests: true } : {}), changes };
     // A word that is broken binds nobody any more, whether the move succeeds or not.
     if (m.breaks && m.do !== 'wait') {
-      if (bonds(s, p.id).some((x) => x.known)) result.text ||= tr`${p.name} bricht die Abmachung.`;
+      if (bonds(s, p.id).some((x) => x.known)) result.text ||= tr`Die Abmachung ist gebrochen: ${p.name}.`;
       changes.push(...happen(s, bonds(s, p.id).map((x) => ({ do: 'end', id: x.id })), from).filter((c) => !c.id || s.things[c.id].known));
     }
     out.push(result);
@@ -542,6 +551,8 @@ export function nextChapter(s, raw, { aim, said, rule }) {
   s.chapter++;
   Object.assign(s, { aim: { text }, about: line(raw.about, 900) || s.about, ...(line(raw.voice) ? { voice: line(raw.voice, 400) } : {}), claimed: [], aside: {}, orders: [], demand: null, phase: 'scene' });
   hearSay(s, raw.rumours);
+  // In the time between, the own people have gone where the first scene shows them.
+  for (const [id, at] of Object.entries(raw.stand ?? {})) { const t = Object.hasOwn(s.things, id) ? s.things[id] : null, p = Object.hasOwn(s.things, at) ? s.things[at] : null; if (alive(t) && isUnit(t) && t.known && t.side === 'wir' && isPlace(p) && p.known) t.at = p.id; }
   s.scene = readScene(s, raw.scene) ?? no(tr`Die Spielleitung hat die Jahre nicht zu Ende erzählt. Bitte noch einmal.`);
   s.began = ++s.round;
   plot(s);

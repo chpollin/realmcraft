@@ -24,7 +24,7 @@ A place that is damaged twice is laid waste. Then it belongs to nobody and bring
 
 An order says who does something, where and what. You can give orders to yourself and to everyone who stands on your side. Each gets at most one order, a new one replaces the old one, and together there are at most three. They happen in the order in which they stand.
 
-Going to a neighbouring place or staying at the same one is easy. One place farther makes it harder by 1, everything beyond by 2. If the order succeeds, whoever was sent stands there afterwards. If it fails, they are back where they were.
+Going to a neighbouring place or staying at the same one is easy. One place farther makes it harder by 1, everything beyond by 2. If the order succeeds, whoever was sent stands there afterwards. If it fails, they are back where they were. Whoever is no longer on your side when the order's turn comes does not carry it out.
 
 ## 5. What is open is rolled for
 
@@ -56,7 +56,7 @@ Every truth that has helped you gets a notch. At two notches its price is due. Y
 
 A crack means wounded, damaged or broken once. A truth with a crack helps by 1 only. The second crack is the end. A person is dead or gone, a group is scattered, a law no longer holds. An order can heal a crack. Where there is no crack, it takes away the notches.
 
-A life can also end at once, without a first crack. That happens only if it was written there before the roll. If only a crack was written there, and an earlier order of the same round has already brought it, no second one is added. When years pass between two chapters, people can die or change sides without a roll, but never you yourselves.
+A life can also end at once, without a first crack. That happens only if it was written there before the roll. If only a crack was written there, and an earlier order of the same round has already brought it, no second one is added. This holds for gain and loss, and also for a rule that two orders of the same round break. When years pass between two chapters, people can die or change sides without a roll, but never you yourselves.
 
 ## 9. Deeds become rules
 
@@ -90,7 +90,7 @@ A sign is there when it is true exactly as written. Before the roll you see whic
 
 What lies hidden behind your aim is fixed before the first round. Whoever finds it out learns all of it.
 
-A chapter is won when all five signs are there, in its third round at the earliest. If you have them earlier, you have to hold them until your orders in that round are carried out. You can also set yourself another aim in the middle of a chapter. Then the signs and the three rounds start again. It is lost when the plan of a foreign power comes true. Then you say how much time passes and set a new aim. What stands on the sheet and on the map remains.
+A chapter is won when all five signs are there, in its third round at the earliest. If you have them earlier, you have to hold them until your orders in that round are carried out. You can also set yourself another aim in the middle of a chapter. Then the signs and the three rounds start again. It is lost when the plan of a foreign power comes true. Then you say how much time passes and set a new aim. What stands on the sheet and on the map remains. Only your people can have moved on in this time.
 
 ## 13. Only you decide about yourself
 

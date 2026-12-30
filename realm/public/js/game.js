@@ -225,7 +225,7 @@ async function after({ steps, view }, closed = Boolean(g.who)) {
     if (x.deed && d.roll && !g.card.rolled) { await roll(d.roll); g.card.rolled = true; }
     if (done) { if (d.start !== d.to) sound.cue('walk'); await map.walk(unit, d.to); }
     g.board = x.board; const struck = () => effects.shown(map, d, Boolean(x.move));
-    if (!hidden) { g.news.push(x.deed ? deedNews(d) : { of: d.id, at: d.to, good: !d.won, power: d.id, text: d.rests ? tr`${d.name} hält still` : d.won ? tr`${d.name} kommt voran` : tr`${d.name} scheitert` }); name(); }
+    if (!hidden) { g.news.push(x.deed ? deedNews(d) : { of: d.id, at: d.to, good: !d.won, power: d.id, text: d.rests ? tr`Kein Zug: ${d.name}` : d.won ? tr`Es geht weiter: ${d.name}` : tr`Gescheitert: ${d.name}` }); name(); }
     setTimeout(struck, 60);
     // Whoever dies on the players' side is named across the map, because a line in a card is easily missed.
     if (!hidden) for (const t of panel.dead(view, d.changes ?? [])) if (t.side === 'wir') await effects.banner(tr`${t.name} lebt nicht mehr oder ist fort.`, 'var(--loss)');

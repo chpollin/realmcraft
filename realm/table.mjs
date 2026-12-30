@@ -57,13 +57,15 @@ const sheet = (s, who, { open = false, aloud = false } = {}) => {
     ...(R.known(t, who) ? (aloud && (!t.known || t.veil?.by.includes(who)) ? { onlyYou: true } : {}) : { unseen: true }), ...(t.pronoun ? { pronoun: t.pronoun } : {}), ...(t.voice ? { voice: t.voice } : {}), ...(t.player ? { played: true } : {}),
   }));
 };
+/** Who stands where, by name, so that a telling does not have to gather it from the leaf. */
+const stands = (s) => ({ stands: Object.fromEntries(R.things(s).filter((p) => isPlace(p) && p.known).map((p) => [p.name, M.unitsAt(s, p.id).filter((x) => x.known && alive(x)).map((x) => x.name).join(', ')]).filter(([, who]) => who)) });
 const past = (s) => ({ ...(s.chapters.length ? { chapters: s.chapters.map((c) => c.text) } : {}), earlier: s.told.slice(-TOLD).map((t) => [t.happened, t.world, t.scene].filter(Boolean).join(' ')) });
 const gone = (s) => R.things(s).filter((t) => t.gone && t.known).map((t) => `${t.name} ${t.gone}`);
 const player = (s) => (s.players.length > 1 ? {} : { you: s.things[s.players[0]].name });
 /** The aim with its signs, as the LLM sees it. */
 const aimFor = (s) => ({ text: s.aim.text, signs: signsOf(s).map((g, i) => ({ sign: i + 1, text: g.text, ...(g.done ? { there: true } : {}), ...(g.when ? { counted: g.when } : {}), ...(g.lost ? { impossible: true } : {}) })), ...(R.holding(s) ? { holding: `Alle Zeichen sind da und müssen bis zum Ende von Runde ${R.lastHold(s)} halten. Noch ist nichts gewonnen.` } : {}) });
 const several = (s) => (s.players.length > 1 ? { several: s.players.map((id) => s.things[id].name) } : {});
-const about = (s) => ({ title: s.title, about: s.about, tone: s.tone, ...Object.fromEntries(['root', 'voice', 'names'].filter((k) => s[k]).map((k) => [k, s[k]])), ...(s.store ? { store: `${s.store.name}: ${s.store.n}` } : {}), ...(gone(s).length ? { gone: gone(s) } : {}) });
+const about = (s) => ({ title: s.title, about: s.about, tone: s.tone, ...Object.fromEntries(['root', 'voice', 'names'].filter((k) => s[k]).map((k) => [k, s[k]])), ...(s.store ? { store: `${s.store.name}: ${s.store.n} von höchstens ${R.STORE}, ${s.store.n ? (s.store.n < 4 ? 'wenig' : s.store.n < 7 ? 'genug' : 'viel') : 'nichts mehr da'}` } : {}), ...(gone(s).length ? { gone: gone(s) } : {}) });
 const bands = (tr) => ({ glanz: tr`glänzend gelungen`, gelungen: tr`gelungen`, knapp: tr`knapp`, misslungen: tr`misslungen`, eins: tr`misslungen, und zwar schlimm`, sicher: tr`geschehen, mit seinem Preis`, entfallen: tr`nicht mehr geschehen` });
 /** How a deed ended. The LLM is told in the words of its prompts, people in their own language. */
 const resultOf = (d, tr = String.raw) => (d.band === 'knapp' ? (d.take === 'both' ? tr`gelungen, aber der Verlust kam dazu` : tr`knapp, keines von beiden`) : bands(tr)[d.band]);
@@ -598,7 +600,7 @@ export function createTable(llm, { artist = null, seed = () => randomInt(2 ** 32
     const s = stateOf(game);
     const night = s.deeds.filter((d) => d.secret && d.round === s.round), done = roundOf(s), of = [...done.map((d) => d.unit), ...s.moved.map((m) => m.id)], owing = R.dueOf(s, R.actor({ ...s, round: s.round + 1 })), due = owing && seenBy(owing), rule = done.map((d) => R.ruleOf(s, d)).find(Boolean) ?? null, at = done.at(-1)?.to ?? s.things[s.players[0]]?.at;
     const input = {
-      world: about(s), ...player(s), things: sheet(s, undefined, { open: true }), aim: aimFor(s), scene: s.scene.text, talk: s.talk, ...past(s), deeds: done.map((d) => deedFor(s, d)), moves: s.moved.map((m) => moveFor(s, m)), brought: R.income(s), ...(s.players.length > 1 ? { next: s.things[R.actor({ ...s, round: s.round + 1 })]?.name } : {}), ...(listOf(s.missed).length ? { unpaid: s.missed.map((c) => c.says) } : {}),
+      world: about(s), ...player(s), things: sheet(s, undefined, { open: true }), ...stands(s), aim: aimFor(s), scene: s.scene.text, talk: s.talk, ...past(s), deeds: done.map((d) => deedFor(s, d)), moves: s.moved.map((m) => moveFor(s, m)), brought: R.income(s), ...(s.players.length > 1 ? { next: s.things[R.actor({ ...s, round: s.round + 1 })]?.name } : {}), ...(listOf(s.missed).length ? { unpaid: s.missed.map((c) => c.says) } : {}),
       ...several(s),
       ...(night.length ? { clues: night.filter((x) => !x.seen).map((x) => x.trace), caught: night.filter((x) => x.seen).map((x) => ({ who: s.things[x.who].name, tried: x.understood })) } : {}),
       ...(rule ? { rule: { why: rule.why, deeds: rule.words } } : {}), ...(due ? { due: { id: due.id, name: due.name, price: due.price } } : {}), ...(R.dead(s).length ? { dead: R.dead(s).map((id) => `${s.things[id].name} ${s.things[id].gone}`) } : {}),
@@ -627,7 +629,7 @@ export function createTable(llm, { artist = null, seed = () => randomInt(2 ** 32
     const s = stateOf(game);
     const ready = signed(game);
     ready.catch(() => {});
-    const got = yield* written('open', { world: { ...about(s), stakes: s.stakes }, ...player(s), ...several(s), ...(s.players.length > 1 ? { next: s.things[R.actor(s)].name } : {}), things: sheet(s), aim: s.aim.text }, (g) => ({ scene: g.scene?.text ?? '', title: g.scene?.title ?? '' }));
+    const got = yield* written('open', { world: { ...about(s), stakes: s.stakes }, ...player(s), ...several(s), ...(s.players.length > 1 ? { next: s.things[R.actor(s)].name } : {}), things: sheet(s), ...stands(s), aim: s.aim.text }, (g) => ({ scene: g.scene?.text ?? '', title: g.scene?.title ?? '' }));
     // The first scene is read while the signs are written. Without them it is told once more.
     yield { part: { scene: line(got.scene?.text, 1200), title: line(got.scene?.title, 60), waits: true } };
     await ready;
@@ -638,7 +640,7 @@ export function createTable(llm, { artist = null, seed = () => randomInt(2 ** 32
   async function* closing(game) {
     const s = stateOf(game), won = R.chapterOf(s) === 'won', plan = R.powers(s).find((p) => p.plan.at >= PLAN), mine = s.deeds.filter((d) => d.chapter === s.chapter);
     const secrets = [...Object.entries(s.secrets).map(([id, t]) => tr`${s.things[id].name} wollte heimlich: ${t}`), ...mine.filter((d) => d.secret).map((d) => `${s.things[d.who].name}: ${d.understood} (${resultOf(d, tr)})`)];
-    const input = { world: about(s), ...player(s), aim: s.aim.text, ...(won ? { won: true } : { won: false, plan: plan.plan.text, by: plan.name }), ...(s.last ? { last: deedFor(s, s.last) } : {}), moves: listOf(s.moved).map((m) => moveFor(s, m)), deeds: mine.filter((d) => !d.secret).map((d) => `${s.things[d.unit].name}: „${d.said}“ (${resultOf(d)})`), things: R.things(s).filter((t) => t.known && alive(t)).map((t) => `${t.name}: ${t.text}${t.cracks ? ` (${stateWord(t)})` : ''}`), lost: gone(s), ...(secrets.length ? { secrets } : {}), ...past(s), ...several(s) };
+    const input = { world: about(s), ...player(s), aim: s.aim.text, ...(won ? { won: true } : { won: false, plan: plan.plan.text, by: plan.name }), ...(s.last ? { last: deedFor(s, s.last) } : {}), moves: listOf(s.moved).map((m) => moveFor(s, m)), deeds: mine.filter((d) => !d.secret).map((d) => `${s.things[d.unit].name}: „${d.said}“ (${resultOf(d)})`), things: R.things(s).filter((t) => t.known && alive(t)).map((t) => `${t.name}: ${t.text}${t.cracks ? ` (${stateWord(t)})` : ''}`), ...stands(s), lost: gone(s), ...(secrets.length ? { secrets } : {}), ...past(s), ...several(s) };
     let t = '';
     for await (const part of llm.stream('close', input)) { t += part; yield { part: { text: tidy(t) } }; }
     change(game, (x) => {
