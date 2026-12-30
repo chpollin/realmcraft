@@ -34,7 +34,7 @@ function clock(p, sign) {
 }
 export function powers(g, map, onPick) {
   $('powers').replaceChildren(...(g.board.powers.length ? [el('h2', g.view.players.length > 1 ? tr`Gegen euch arbeiten` : tr`Gegen dich arbeiten`), g.view.round <= 3 ? el('p', tr`Ist ein Ring am Ende einer Runde voll, wird wahr, was daneben steht.`) : null].filter(Boolean) : []), ...[...g.board.powers].sort((a, b) => (g.view.demand ? b.at - a.at : 0)).map((p) => {
-    const n = el(`button.power${p.at >= p.of - 1 ? '.near' : ''}`, { type: 'button', title: tr`Plan: ${p.plan}`, onmouseenter: () => map.mark(p.id), onmouseleave: () => map.mark(''), onfocus: () => map.mark(p.id), onblur: () => map.mark(''), onclick: () => onPick(p.id, '') }, clock(p, KIND[g.view.things.find((t) => t.id === p.id)?.kind] ?? 'power'), el('span.what', el('b', p.name), el('span', sentence(p.plan)), p.rests ? el('span.next', icon('settle'), el('b', tr`Ruht, solange die Abmachung gilt`)) : p.next && !g.playing ? el('span.next', { title: tr`Nächster Zug` }, icon('play', tr`Nächster Zug`), el('b', nameOf({ ...g.view, board: g.board }, p.next))) : null, ...(p.next && !p.rests && !g.playing ? g.view.things.filter((t) => (t.player || (t.side === 'wir' && t.kind === 'mensch')) && t.cracks && !t.gone && t.at === p.next).map((t) => el('span.danger', icon('crack'), tr`Dort schon verwundet und in Lebensgefahr: ${t.name}.`)) : [])));
+    const n = el(`button.power${p.at >= p.of - 1 ? '.near' : ''}`, { type: 'button', title: tr`Plan: ${p.plan}`, onmouseenter: () => map.mark(p.id), onmouseleave: () => map.mark(''), onfocus: () => map.mark(p.id), onblur: () => map.mark(''), onclick: () => onPick(p.id, '') }, clock(p, KIND[g.view.things.find((t) => t.id === p.id)?.kind] ?? 'power'), el('span.what', el('b', p.name), el('span', sentence(p.plan)), p.rests ? el('span.next', icon('settle'), el('b', tr`Ruht, solange die Abmachung gilt`)) : p.next && !g.playing ? el('span.next', { title: tr`Nächster Zug` }, icon('play', tr`Nächster Zug`), el('b', nameOf({ ...g.view, board: g.board }, p.next))) : null, ...(!g.playing ? g.view.things.filter((t) => p.threatens?.includes(t.id)).map((t) => el('span.danger', icon('crack'), tr`Dort schon verwundet und in Lebensgefahr: ${t.name}.`)) : [])));
     n.style.setProperty('--side', map.side(p.id));
     return n;
   }));
@@ -82,7 +82,7 @@ export function card(g, does) {
 /** Example sentences for the first rounds. They only begin what is said, and whoever plays changes and sends them. */
 function examples({ view, board }) {
   const met = [...(view.scene?.near ?? []), ...board.units.map((u) => u.id)].map((id) => view.things.find((t) => t.id === id)).find((t) => t?.kind === 'mensch' && !t.player && !view.sends.includes(t.id)), [heard] = board.rumours, power = board.powers.find((p) => placeOf({ board }, p.next)?.owner === 'wir');
-  return [met && [met.id, tr`Ich frage ${met.name}, was hier los ist.`], heard && [heard.id, tr`Ich sehe nach, was es mit „${heard.as}“ auf sich hat.`], power && [power.next, tr`Wir halten „${placeOf({ board }, power.next).name}“ gegen „${power.name}“.`]].filter(Boolean).slice(0, 2);
+  return [met && [met.id, tr`Ich frage ${met.name}, was hier los ist.`], heard && [heard.id, tr`Ich sehe nach, was es mit „${heard.as}“ auf sich hat.`], power?.next && [power.next, tr`Wir halten „${placeOf({ board }, power.next).name}“ gegen „${power.name}“.`]].filter(Boolean).slice(0, 2);
 }
 
 /** The one place that says what goes on and what can be done now. */

@@ -84,6 +84,8 @@ const roundOf = (s) => s.deeds.filter((d) => d.round === s.round && !d.secret);
 
 // What the page sees.
 
+/** Where a power goes next and whom it threatens there. What it has promised to spare is not announced as its goal. */
+const onWay = (s, t, next, who) => (!next || R.leavesAlone(s, t.id, next, who) ? {} : { next, threatens: R.things(s).filter((x) => (x.player || (x.side === 'wir' && x.kind === 'mensch')) && alive(x) && x.at === next && R.known(x, who) && seenBy(x, who).cracks && !R.rests(s, t.id, who) && !R.leavesAlone(s, t.id, next, who, x.id)).map((x) => x.id) });
 /** Everything that lies on the map. What nobody knows is a point without a name, so that the coast does not move when it is found. */
 function boardOf(s, who) {
   const all = R.things(s).filter(isPlace), near = M.neighbours(s), n = counted(s, who), done = signsOf(s).map((_, i) => n[`sign ${i}`]);
@@ -92,7 +94,7 @@ function boardOf(s, who) {
     rumours: all.filter(M.rumoured).map((t) => ({ id: t.id, x: t.x, y: t.y, as: t.heard.as, by: t.heard.by, text: t.heard.text, near: near[t.id].filter((n) => s.things[n].known || M.rumoured(s.things[n])) })),
     blank: all.filter((t) => !t.known && !t.hiddenBy && !M.rumoured(t)).map((t) => ({ x: t.x, y: t.y })),
     units: R.things(s).filter((t) => M.isUnit(t) && R.known(t, who)).map((t) => ({ id: t.id, name: t.name, kind: t.kind, at: t.at, side: banner(t), state: stateWord(t), ...(t.player ? { player: true } : {}), ...(isPower(t) ? { power: true } : {}) })),
-    powers: R.powers(s).filter((t) => t.known).map((t) => ({ id: t.id, name: t.name, plan: t.plan.text, at: n[`plan ${t.id}`], of: PLAN, way: t.plan.way, ...(R.rests(s, t.id, who) ? { rests: true } : {}), next: M.stationOf(s, t, n[`plan ${t.id}`]) })),
+    powers: R.powers(s).filter((t) => t.known).map((t) => ({ id: t.id, name: t.name, plan: t.plan.text, at: n[`plan ${t.id}`], of: PLAN, way: t.plan.way, ...(R.rests(s, t.id, who) ? { rests: true } : {}), ...onWay(s, t, M.stationOf(s, t, n[`plan ${t.id}`]), who) })),
     store: { ...s.store, n: n.store, brings: R.income(s) }, aim: { text: s.aim.text, at: done.filter(Boolean).length, of: AIM, signs: signsOf(s).map((g, i) => ({ text: g.text, done: done[i], ...(g.lost ? { lost: true } : {}) })), loose: s.phase !== 'alone' && R.loose(s), ...(done.length && done.every(Boolean) && !['years', 'over', 'close'].includes(s.phase) ? { hold: Math.max(s.round, R.lastHold(s)) } : {}) },
   };
 }
@@ -110,10 +112,13 @@ function weighedFor(game, v, before = []) {
   const s = asSeen(game, v.secret ? v.who : undefined);
   // An open order is read by the whole table, so what only some of them know is not named there.
   const kept = (id) => !v.secret && game.players.length > 1 && game.things[id] && !isPlace(game.things[id]) && !game.things[id].known;
-  const row = (x) => ({ by: x.by, ...(x.unseen ? { name: tr`Etwas, das du noch nicht weißt`, why: '' } : kept(x.id) ? { name: tr`Etwas, das nicht alle wissen`, why: '' } : { id: x.id, name: s.things[x.id].name, why: x.why, ...(x.breaks ? { breaks: true } : {}) }) });
+  // Somebody who changed a thing in secret would give it away by the reason, or by its standing in the way at all.
+  const own = (id) => !v.secret && game.players.length > 1 && Boolean(game.things[id]?.veil);
+  const row = (x, i, all) => ({ by: x.by, ...(x.unseen ? { name: tr`Etwas, das du noch nicht weißt`, why: '' } : kept(x.id) || (own(x.id) && all === v.against) ? { name: tr`Etwas, das nicht alle wissen`, why: '' } : { id: x.id, name: s.things[x.id].name, why: own(x.id) ? '' : x.why, ...(x.breaks ? { breaks: true } : {}) }) });
   // A sign can be there already when this order is carried out, and the last one needs the others.
   const same = (op) => before.find((o) => o.gain.ops.some((x) => x.do === 'aim' && x.sign === op.sign && x.by > 0));
-  const effect = (op) => ({ ...(op.id && !kept(op.id) ? { id: op.id } : {}), ...(op.do !== 'learn' && kept(op.id) ? {} : { brief: brief(s, op) }), says: op.do !== 'learn' && kept(op.id) ? tr`Etwas ändert sich, das nicht alle wissen.` : sayOp(s, op, true), op: op.do, bad: hurts(s, op), ...(op.do === 'crack' && op.id && !kept(op.id) && v.whole?.includes(op.id) && s.things[op.id].cracks ? { idle: true, says: tr`Schon geschehen und zählt nicht noch einmal: ${s.things[op.id].name}.` } : {}), ...(op.do !== 'aim' || op.by < 0 ? {} : same(op) ? { says: tr`${sayOp(s, op, true)} Das zählt nur, wenn es nicht schon vorher gelingt.` } : {}), ...(v.roll && op.do === 'aim' && op.by > 0 && signsOf(s)[op.sign - 1].done ? { idle: true, says: tr`${sayOp(s, op, true)} Das ist schon da und zählt nicht noch einmal.` } : {}) });
+  const once = (x) => (v.rest && typeof x === 'string' ? x.replace(` ${v.rest}`, '') : x); // it has a line of its own
+  const effect = (op) => ({ ...(op.id && !kept(op.id) ? { id: op.id } : {}), ...(op.do !== 'learn' && kept(op.id) ? {} : { brief: once(brief(s, op)) }), says: op.do !== 'learn' && kept(op.id) ? tr`Etwas ändert sich, das nicht alle wissen.` : once(sayOp(s, op, true)), op: op.do, bad: hurts(s, op), ...(op.do === 'crack' && op.id && !kept(op.id) && v.whole?.includes(op.id) && s.things[op.id].cracks ? { idle: true, says: tr`Schon geschehen und zählt nicht noch einmal: ${s.things[op.id].name}.` } : {}), ...(op.do !== 'aim' || op.by < 0 ? {} : same(op) ? { says: tr`${sayOp(s, op, true)} Das zählt nur, wenn es nicht schon vorher gelingt.` } : {}), ...(v.roll && op.do === 'aim' && op.by > 0 && signsOf(s)[op.sign - 1].done ? { idle: true, says: tr`${sayOp(s, op, true)} Das ist schon da und zählt nicht noch einmal.` } : {}) });
   const side = (g) => ({ text: g.text, says: [...g.ops.map(effect), ...R.signsAfter(s, g.ops, v.secret ? v.who : undefined)] });
   // Whoever is asked for a price is never punished without having read it.
   const unpaid = s.demand && !v.secret ? sayOp(s, R.unpaid(s, s.demand.id), true) : '';

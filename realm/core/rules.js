@@ -219,6 +219,8 @@ const away = (s, p, spares) => places(s).filter((x) => x.known && !x.waste && x.
 /** An agreement without what the program has added about the plan. */
 const sparing = (s, ids) => (listOf(ids).length ? tr`Verschont bleibt: ${ids.map((x) => (x === 'wir' ? tr`alles, was euch gehört` : s.things[x].name)).join(', ')}.` : '');
 const bare = (s, text, { name }, ids) => [sparing(s, ids), tr`Solange die Abmachung gilt, ruht der Plan: ${name}.`, tr`Die Abmachung hält den Plan nicht auf: ${name}.`].reduce((t, x) => t.replace(x, ''), text).trim();
+/** Whether a power has promised, as far as somebody knows, to leave a place or one of the people there alone. */
+export const leavesAlone = (s, id, at, who, whom) => bonds(s, id).some((x) => known(x, who) && listOf(x.spares).some((y) => (y === 'wir' ? s.things[at]?.side === 'wir' : y === at) || (whom && (y === whom || y === 'wir'))));
 /** Turns a proposal into a judgement the player can see before anything is rolled. unit: who does it. to: where. */
 /** What others find must not name what was changed, or it would be no secret. */
 function discreet(s, text, ops, told) {

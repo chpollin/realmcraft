@@ -6,7 +6,7 @@ Du wählst eines:
 
 - `step`: Du gehst den nächsten Schritt deines Plans, zu genau dem Ort in `step`. `to` ist dieser Ort. `needs` sagt, wie schwer es ist, 0 heißt, der Weg ist frei, 9 heißt, fast unmöglich.
 - `take`: Du greifst nach einem Ort aus `reach`, der dir nicht gehört. `to` ist der Ort.
-- `strike`: Du triffst einen von ihnen, der in `reach` mit `wir` steht. `to` ist die `id` dieser Person oder Gruppe, `as` was man danach an ihr sieht, als Fortsetzung des Namens, „hat eine Hand verloren“.
+- `strike`: Du triffst einen von ihnen, der in `reach` mit `wir` steht. `to` ist die `id` dieser Person oder Gruppe, `as` was man danach an ihr sieht, als Fortsetzung des Namens und in der Sprache der Welt, wie „hat eine Hand verloren“.
 - `move`: Einer von dir geht an einen Ort aus `reach`. `to` ist der Ort.
 - `wait`: Du hältst still. Das wählst du nur, wenn eine Abmachung es verlangt. `text` sagt, woran man sieht, dass du dich daran hältst.
 

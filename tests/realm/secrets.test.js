@@ -262,3 +262,15 @@ test('whoever the first scene names stands there, and an agreement keeps its las
   R.nextChapter(s, { passed: 'Zeit.', about: 'Es ist still.', ops: [{ do: 'change', id: 'friede', text: 'Die Kinder kennen ihn nur noch als Lied.' }], scene: { text: 'Du stehst da.' } }, { aim: 'Weiter.' });
   assert.match(s.things.friede.text, /^Die Kinder kennen ihn nur noch als Lied\. Solange die Abmachung gilt, ruht der Plan/);
 });
+
+test('who damaged something in secret does not give it away with an open order, and a place under protection is not announced as a goal', async () => {
+  const id = await game(['du', 'asta']); edit(id, (s) => { const from = { round: 1, chapter: 1 }; s.things.ring = { id: 'ring', kind: 'ding', name: 'Der Ring', text: 'Er glänzt.', force: 'Öffnet.', price: 'Will Öl.', side: 'wir', notches: 0, cracks: 0, known: true, from, at: s.things.du.at }; });
+  await night(id, 'Ich verbiege den Ring.', deed({ gain: { text: 'Er ist krumm.', ops: [{ do: 'crack', id: 'ring' }] } }));
+  edit(id, (s) => { s.phase = 'scene'; s.orders = []; s.demand = null; s.things.ring.veil.by = [s.players[0]]; });
+  const { view } = await hear(id, 'Ich öffne das Tor.', deed({ hurts: [{ id: 'ring', by: 1, why: 'Er ist verbogen.' }] }));
+  const row = view.orders.at(-1).against.find((x) => x.name === 'Etwas, das nicht alle wissen');
+  assert.ok(row); assert.doesNotMatch(JSON.stringify(view), /verbogen/);
+  const power = view.board.powers.find((p) => p.next); assert.ok(power);
+  edit(id, (s) => { s.things.pakt = { id: 'pakt', kind: 'gesetz', name: 'Pakt', text: 'Schonung.', force: 'Hält.', price: 'Will Ruhe.', side: 'wir', notches: 0, cracks: 0, known: true, binds: true, with: power.id, still: false, spares: [power.next], from: { round: 1, chapter: 1 } }; });
+  assert.equal(T.view({ game: id }).view.board.powers.find((p) => p.id === power.id).next, undefined);
+});
