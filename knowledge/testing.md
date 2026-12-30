@@ -33,19 +33,20 @@ Tests with fixed answers in place of the LLM hold the rules, agents who know not
 - Roll. What was announced happens, and besides it only what the rulebook states. A loss does not undo the gain it comes with.
 - Order. Its words go before what was pointed at, and it says before the roll which sign it brings. The unknown never helps and is never named in the rows of a judgement. A rumour is settled by going there.
 - Prices and rules. The second notch makes a price due, another of the same weight counts, and none kills a wounded player in passing. The third deed of a kind becomes a rule, at most one in a round.
-- Powers. Each acts in every round, only within its reach, and nobody is hit twice.
+- Powers. Each acts in every round, only within its reach, and nobody is hit twice. Whether a plan rests and whom a power spares is said before the roll and kept, or the word is broken aloud.
+- Damage. An unreadable file is named and shuts out no other game, and numbers far beyond the map stop nothing.
 - Signs. They are counted, lost, changed before the first order and replaced when impossible. A chapter is won in its third round at the earliest.
-- Several players. Nobody reads what another did in secret, and counts that changed in secret show when everybody was alone. Players can wound and not kill, and whoever is attacked answers first, in secret without hearing who it is.
+- Several players. Nobody reads what another did in secret, `tests/realm/secrets.test.js` looks for it in what the LLM receives and in what the page gets, and counts that changed in secret show when everybody was alone. Players can wound and not kill, and whoever is attacked answers first, in secret without hearing who it is.
 - Course. A whole game runs over HTTP, a near miss survives a reload, a page that is behind decides nothing, and games with earlier rules are copied while their file stays as it was.
 - Languages. The English book has every sentence of the program and no other. Both rulebooks have the same chapters and numbers written as digits. A world keeps its language.
 - Worlds. Root, voice, sound and what is always heard are read and checked, and the number of people, powers and laws and the manner of telling are drawn by lot.
 - Style and drawing. Each world has a readable style of its own, no text of the LLM reaches a shader, a loss is red in every style, and every kind of thing has a sign.
-- Harness and website. Codex and a program named by a command are called and read correctly. Every file named in the HTML of the website exists, though what its scripts import is not checked.
+- Harness and website. Codex and a program named by a command are called and read correctly, and no prompt is ever an argument of a program, whatever its length. Every file named in the HTML of the website exists, though what its scripts import is not checked.
 
 ## What no test shows
 
 - How the page looks, works and sounds, the living world included. It is looked at in a desktop browser wide, narrow, empty and full.
-- What a real LLM does with a prompt. Claude told an English world in German while every test passed, so a changed prompt is tried with a real LLM.
+- What a real LLM does with a prompt, and whether its program starts at all. Claude told an English world in German while every test passed, so a changed prompt is tried with a real LLM.
 - Whether the LLM weighs the same deed alike twice, whether its difficulty and stakes are fair, and whether hidden knowledge slips into an answer or a telling. A fixed set of deeds and worlds, weighed several times, could measure this and does not exist (proposal of the agent).
 - Whether what is told agrees with the map, and whether distances, store and pace of the powers are balanced.
 - Whether two peoples take the same deed differently, and whether an invented rule that favours one player is refused (OR-12 and OR-13 in the [specification](specification.md#open-requirements)).
@@ -63,7 +64,7 @@ A version of `realm/` is called reviewed when agents who know nothing of the gam
 4. A change to the map is tried in the browser with a walk into a rumour, a near miss and a death, because the tests do not draw the map.
 5. Whoever corrects a finding does not check it. New agents repeat the way.
 
-Eight rounds have been played ([results](play-evidence.md#games-with-signs)).
+The rounds that have been played are listed with [their sources](play-evidence.md#sources) ([results](play-evidence.md#games-with-signs)).
 
 ## Play by a person
 

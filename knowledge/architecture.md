@@ -45,6 +45,8 @@ A game is one file in `games/realm/` with the world as it was made (`world`), it
 
 - `aside` holds the talk, orders and near miss of each player who is alone, `strikes` the attacks between players that wait for a defence, `plot` what the powers have decided.
 - `facts` in the last entry of `told` keeps the results of the round for a page that is loaded anew.
+- `with`, `still` and `spares` on an agreement name the power, whether its plan rests and whom it leaves alone. `readPlot` and `powersMove` in `core/rules.js` hold the power to it unless its move says `breaks`.
+- `from.by` on a thing names the player whose secret order it came from. Its words are shown to nobody else until the chapter ends.
 - `unseen` holds what signs, plans, notches and the store were before a secret deed, and what each player added, until everybody was alone.
 - `benched` names players whose person died while nobody was free to go on as.
 
@@ -61,7 +63,7 @@ parry: an attack on another player waits for the defence, during run or after al
 tell is close when a plan or the aim is complete  ->  years  ->  scene of the next chapter, or over
 ```
 
-With one player `alone` is skipped. Several orders can be weighed at once, and everything else happens one at a time. This lock lives in memory, so two servers on one folder would not notice each other. The file is read again before each change, because drawings arrive while people play.
+With one player `alone` is skipped. Several orders can be weighed at once, and everything else happens one at a time. This lock lives in memory, so two servers on one folder would not notice each other. The file is read again before each change, because drawings arrive while people play. A page sends the round and, when it carries one out, whom it has orders for, and the server refuses one that has fallen behind. The view of one player is given out only while that player is alone. A file that cannot be read is named on the first page (`broken`) and left as it is.
 
 The page keeps nothing the server does not have, and loaded again it shows what was still to be read. The same seed gives the same dice, but no game can be repeated that way, because the LLM judges each deed anew.
 

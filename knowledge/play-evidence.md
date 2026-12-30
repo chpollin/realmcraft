@@ -35,6 +35,7 @@ R1 to B4 are games of `realm/` on 28 to 30 December 2026, led by real Claude unl
 - B1 to B3. [Agents without prior knowledge](testing.md#whole-chapters-by-agents-without-prior-knowledge), new ones each time, played whole chapters in the browser in German and English, alone and in pairs, and with fixed answers alone and as four, in B2 and B3 partly with careless hands.
 - B4 is the fourth such round, alone in German and for two in English, on the page before the [game interface](specification.md#s17-a-game-interface-and-sounds-from-the-material-of-the-world).
 - B5 is a game alone in German on that interface, cut off by a restart of the computer in its fourth round with four of five signs. B6 repeated the way on the corrected page, for two with fixed answers and careless hands, through a lost chapter into the next. In its second part one person played alone in German with the real LLM and won. B7 is a chapter for two in German with the real LLM, won in its seventh round, with the way into the next chapter, a stopped server and reloaded pages. B8 is another such chapter, won in its third round and followed into the fifth. Nothing blocked, got lost or showed a secret there.
+- B9 is a game alone in German after the rebuilt rules and interface of 0.3.1 had begun, two chapters won in seven rounds. B10 is one for two in English over a lost chapter, and B11 one for two in German with seven secret deeds and several agreements, won in its seventh round. All were led by the real LLM and played by new agents, each on the state of the day, and the corrections of one were made before the next.
 
 ## The game after the open rulebook
 
@@ -63,6 +64,7 @@ The numbers do not measure difficulty.
 | B2 | alone won in the fourth round, the pairs in the fifth and sixth. Both chapters with fixed answers were lost to a completed plan, once through a failed secret deed |
 | B3 | alone and the pair both won in the fourth round |
 | B4 | alone won in the fifth round and played the second chapter to its eighth, the pair won in the fourth |
+| B9 to B11 | alone won in the fourth round and the second chapter in its third, one pair lost its chapter, the other won in the seventh round |
 
 An aim that named three deeds was declared reached although two of them had no sign and had not happened (B3). The sea an aim wanted back was written as a power against the player (B2).
 
@@ -89,7 +91,12 @@ An aim that named three deeds was declared reached although two of them had no s
 - A stake was taken although it made nothing easier (B8). It is refused now. Whoever got the second notch still helped a later order of the same round, as its odds had promised. The rulebook says so now. These corrections have tests and were not played again by an agent.
 - An order that began with the name of a group was given to the person who was selected and replaced that person's own order (B7). Whoever an order begins with carries it out now.
 - Open from B7: the LLM can call a store full in words when the counted number is low, the telling sometimes puts people where the map does not show them, and a bare promise was accepted as a price once.
+- A power that had promised to leave the players' places alone attacked one, no word of a breach was said, and the promise went on binding only the player (B9). It now says before the roll whom it spares and whether its plan rests, and the program holds it to that unless it breaks its word aloud. In five trials with the real LLM each agreement was sorted correctly.
+- A peace whose power went on with its plan was what a pair had complained of in a check by another session. In B11 the power that had made peace rested for four rounds, and the one that had promised to spare one place went on elsewhere, as both cards had said.
 - A price was paid with more than the store held (B6). An order that promises more than is there is refused now, and it does not happen if the store has shrunk before its turn.
+- The secrets between players reached the LLM that answered aloud, and only its prompt kept it silent. Since B10 a call of its own watches over them. Three ways of the program remained and were found in B10 and B11. A price demand said that the next crack would be the second, though nobody knew of the first. Paying the price took the cover off. A new rule quoted the secret order it came from, in what the server sent and not on the page. All three are closed and have tests.
+- A trap under planks counted when barrels were rolled over it and not when somebody only walked there (B11).
+- What was found contradicted the answer above it, because the LLM that answered did not know of it (B11). The program now says only that something was found.
 - What somebody typed in secret and did not send stayed in the line for all to read (B6). The line is empty now when the person at the screen changes, and unsent words are mentioned before a round is carried out.
 
 ### Habits of the LLM
@@ -103,6 +110,10 @@ An aim that named three deeds was declared reached although two of them had no s
 | What has ended returns | R2. In B2 only one ending did, about the store | the prompt says what an unpaid price did, untried |
 | An agreement is told and not computed, so a power with a treaty goes on with its plan | R3, B3, B4 | the prompt asks for a step back with every agreement. Since B4 the power receives what was agreed. In a trial with a treaty over a well it kept away in all four calls, and attacked in both calls without the treaty |
 | After a leap of three years it told of a confession nobody had made | B3 | no correction is recorded |
+
+### Limits of the computer
+
+On Windows no program starts with more than 32767 characters of arguments, and the instructions for weighing a deed with the rulebook in them had grown beyond that. In B10 no game could begin until the agent passed them on as a file. The game does this itself now. No test had seen it, because the tests answer in place of the LLM.
 
 ### Newcomers and waiting
 

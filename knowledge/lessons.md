@@ -40,6 +40,7 @@ Values and prices
 - A limit has to be felt. Twenty standing institutions never forced a choice (E). In `realm/` the rulebook limits what counts for a deed. The leaf has no limit, and whether it stays readable over chapters is not known.
 - A number at its maximum has nowhere to go, so changes go both ways or there is no number. In two campaigns the whole council reached the highest loyalty (E).
 - Repetition wears out and has a consequence, because a strong lever was used four times in a season (E). Notches and the third deed of a kind do this in `realm/`.
+- Say of an agreement what it does not cover. People took peace for the end of a plan, and the power went on (C).
 - Name the last step of a price. A player did not learn that paying completed a power's plan or killed somebody wounded, and now no price kills in passing (C).
 - Give an agreement to whoever has to keep it. A power attacked those it had a treaty with, because its call never contained the treaty (C).
 - Ask of a price whose loss it is. An offer that changed only what belonged to others was counted as paid (C).
@@ -67,6 +68,7 @@ Scenes and secrets
 - A returning scene has to differ. The same band stood before the wall three times in one game. Whether several versions suffice is untested (S).
 - Name whom a deed hits and let somebody answer for them. A death with relatives led to new scenes, while captives without names stayed furniture (S).
 - What is announced comes when it was announced. A secret never came out in one game and two rounds late in another (S).
+- Keep a secret out of the call instead of asking the LLM to be silent about it. A small call that knows the secrets and writes no text for people says by their ids whether one is in the way (C).
 - Check every part of a view for hidden knowledge, because numbers, reasons, lengths of lists and waiting times tell a secret too. The header counted the sign of a secret deed for the next player (C). What the table counts together changes when everybody was alone.
 
 ## Building the page
@@ -116,6 +118,7 @@ An agent that plays finds faults in rules, prompts and pages. Its excitement is 
 - Free text from people, files or an LLM is data, shown as plain text, checked field by field, and authorises nothing.
 - Names from outside are checked before they become part of a path, and inherited object names such as `constructor` are refused as keys.
 - A late, duplicate or outdated answer of the LLM is refused. A partly valid one is used as far as it is valid.
+- A prompt goes to a program as a file. As an argument it stopped every game on Windows once the rulebook had grown (C).
 - As little as possible waits for the LLM, and its failure is visible. `realm/` offers to try again, without a prepared replacement.
 - A public website serves an explicit list of files. An earlier one exposed the knowledge folder.
 - Work is reconciled with the remote before it grows. Two machines had worked apart for weeks.
