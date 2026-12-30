@@ -2,6 +2,35 @@
 
 Each version has a section with its number, its date and its review state. Built means that agents built the state and the tests of the repository pass. Reviewed means in addition that independent agents without prior knowledge examined it and report no essential finding, and that the documents agree with the code. Validated means in addition that a person named by role accepted it for a named purpose. Below 1.0 everything may still change.
 
+## 0.3.1, 2026-12-30, built
+
+Secrets between players stay secret, and agreements with powers mean what they say.
+
+### Changed
+
+- The LLM that answers aloud no longer receives what a player did in secret, nor the counts it changed. A separate call only says whether something hidden is in the way. A secret order warns beforehand when everybody will see what it changes.
+- An agreement says before the roll whether the plan of the power rests and whom it spares, and the power keeps to it unless it openly breaks its word. Whoever attacks it acts against the agreement, which gets a crack and ends with the second. A power leaves the place it has promised to spare.
+- An announced first wound stays one, even if two orders of a round risk it. A price hits only the one it was asked of. Nobody can give orders to the person another player plays.
+- A sign for the aim that is no longer true can be lost again, and the game says so.
+- After the years between two chapters the page lists who of one's own side has moved, and the people named in the first scene stand where it plays.
+- Names on the map stay clear of the panels, long names are parted between syllables, and six people fit side by side.
+
+### Corrected
+
+- Beyond a certain length of the instructions no order was answered on Windows. They are now handed over as a file.
+- A damaged file of a game is named and shuts out no other, and numbers far beyond the map no longer stop the server.
+
+### Checked
+
+- The tests pass, among them new ones that look for secrets in what the LLM and the page receive and that hold the numbers of the rulebook against the program.
+- New agents without prior knowledge played five games with the real LLM, two alone and three for two, in German and English. In the last two nothing blocked and nothing was lost. [What they found](knowledge/play-evidence.md#games-with-signs) is documented.
+
+### Not checked
+
+- The corrections after the last two games have tests, and no agent has played them again. For this reason the version is called built.
+- In the middle of a chapter a telling can still show somebody elsewhere than the map. The map holds.
+- What 0.3.0 names as not checked is still open.
+
 ## 0.3.0, 2026-12-30, built
 
 One to four people build their own world in the browser and play a whole chapter on the map to its end, without an explanation from outside and without losing the game.
