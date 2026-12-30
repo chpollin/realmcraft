@@ -132,12 +132,16 @@ async function marks(now = false) {
 /** The button waits until somebody goes on. failed: what was tried has to be tried again. */
 function onward(label, failed = false) { g.next = label; g.failed = failed; g.since = performance.now(); render(); $('run').focus({ preventScroll: true }); return new Promise((ok) => { g.go = () => { g.next = ''; g.failed = false; g.go = null; render(); ok(); }; }); }
 /** Repeats what failed when somebody asks for it. */
-async function insist(work) { for (;;) try { return await work(); } catch (e) { g.hold = ''; g.notice = e.message; await onward(tr`noch einmal`, true); g.notice = ''; } }
+async function insist(work) { for (;;) try { return await work(); } catch (e) { /* A card over the page would hide what went wrong and the button. */ event.close(); g.hold = ''; g.notice = e.message; await onward(tr`noch einmal`, true); g.notice = ''; } }
 
 $('orders').addEventListener('submit', (e) => { e.preventDefault(); if (!g.playing) speak($('say').value.trim()); });
 $('run').addEventListener('keydown', (e) => { if (e.repeat && e.key === 'Enter') e.preventDefault(); });
 // The second click of a double click must neither skip a step nor carry out a round without orders.
-$('run').addEventListener('click', () => { if (performance.now() - g.since < 300) return; if (g.go) g.go(); else if (!g.playing && !g.pending.length) g.leave?.(); });
+$('run').addEventListener('click', () => { if (performance.now() - g.since < 300) return; if (g.go) return g.go(); if (g.playing || g.pending.length) return;
+  // Words that were written and not sent are not dropped without a word.
+  const left = $('say').value.trim();
+  if (left && g.unsent !== left) { Object.assign(g, { unsent: left, since: performance.now(), notice: tr`In der Zeile steht noch etwas, das du nicht abgeschickt hast. Drück dort Enter, oder klick noch einmal, dann verfällt es.` }); return render(); }
+  g.leave?.(); });
 addEventListener('keydown', (e) => {
   if (document.querySelector('dialog[open]') || e.ctrlKey || e.metaKey || e.altKey) return;
   const typing = e.target.id === 'say', way = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
@@ -151,6 +155,8 @@ $('eye').replaceChildren(...[['+', tr`Näher`, () => map.zoom(1.4)], ['−', tr`
 
 /** People look, ask, invent and give orders until the round is carried out. */
 async function scene(view, who) {
+  // What one person wrote and did not send is not for the next at the screen.
+  if (g.line !== (who ?? '')) { g.line = who ?? ''; $('say').value = ''; }
   g.who = who; use(view);
   if (!who) await parted(view);
   if (view.dead) return heir(view);
@@ -168,7 +174,7 @@ async function scene(view, who) {
     const got = await new Promise((ok) => { g.leave = ok; });
     if (got) return got;
     await g.busy;
-    g.leave = null; g.playing = true; g.hold = tr`Es geschieht`; g.notice = ''; g.picked = { unit: '', to: '' }; g.about = ''; g.card = { kind: 'scene' };
+    g.leave = null; g.playing = true; g.hold = tr`Es geschieht`; g.notice = g.unsent = $('say').value = ''; g.picked = { unit: '', to: '' }; g.about = ''; g.card = { kind: 'scene' };
     render();
     try { return await after(await api.post('run', send())); } catch (e) { g.playing = false; g.hold = ''; g.notice = e.message; const v = await moved(); if (v) return v; render(); }
   }

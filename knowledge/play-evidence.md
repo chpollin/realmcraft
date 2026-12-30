@@ -34,7 +34,7 @@ R1 to B4 are games of `realm/` on 28 to 30 December 2026, led by real Claude unl
 - R4. Agents played whole chapters with signs, alone and for two, while the rules were corrected between the games.
 - B1 to B3. [Agents without prior knowledge](testing.md#whole-chapters-by-agents-without-prior-knowledge), new ones each time, played whole chapters in the browser in German and English, alone and in pairs, and with fixed answers alone and as four, in B2 and B3 partly with careless hands.
 - B4 is the fourth such round, alone in German and for two in English, on the page before the [game interface](specification.md#s17-a-game-interface-and-sounds-from-the-material-of-the-world).
-- B5 is a game alone in German on that interface, cut off by a restart of the computer in its fourth round with four of five signs.
+- B5 is a game alone in German on that interface, cut off by a restart of the computer in its fourth round with four of five signs. B6 repeated the way on the corrected page, for two with fixed answers and careless hands, through a lost chapter into the next.
 
 ## The game after the open rulebook
 
@@ -82,6 +82,7 @@ An aim that named three deeds was declared reached although two of them had no s
 - Nothing said when all may look again (B1). In B3 both groups called handing over very clear.
 - What only one player knew and then told everybody in an order stayed known to that player alone (B4). The prompt now asks for it in so many words.
 - Asked directly about something damaged in secret, Claude denied the damage (B4). Nothing was changed, because the program gives it the state everybody knows.
+- What somebody typed in secret and did not send stayed in the line for all to read (B6). The line is empty now when the person at the screen changes, and unsent words are mentioned before a round is carried out.
 
 ### Habits of the LLM
 

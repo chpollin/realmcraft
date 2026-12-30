@@ -79,6 +79,7 @@ Scenes and secrets
 - An unanswered question stays unanswered, and the player hears so. A view took the first option by itself (E).
 - The line is free after each order, and looking at an order does not change it. The next sentence had replaced another order (C).
 - Only an order changes the world, because talking and acting look alike in free text (E).
+- A message about a failure stands in front of everything else. When the server was away, it lay hidden behind the card that covers the screen for the next player (C).
 - What was not yet read outlives the page. An ending was gone after loading it (C).
 - An empty turn is confirmed, and a repeated confirmation counts once. A round had closed without its orders (E).
 - Escape closes what is open. An overlay the owner could not leave spoiled play (E).
