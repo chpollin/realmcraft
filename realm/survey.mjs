@@ -78,13 +78,68 @@ export function thin(pts, least = 1.6) {
   for (let i = 1; i < pts.length - 1; i++) { const p = pts[i], d = len ? Math.abs((p.x - a.x) * dy - (p.y - a.y) * dx) / len : Math.hypot(p.x - a.x, p.y - a.y); if (d > far) [far, at] = [d, i]; }
   return far <= least ? [a, z] : [...thin(pts.slice(0, at + 1), least).slice(0, -1), ...thin(pts.slice(at), least)];
 }
+const FAR = 5000;
+/**
+ * The water beyond a coast. OpenStreetMap has no surface for the sea, only its coast, with the land on the left of each line.
+ * Returns nothing when a coast ends in the middle of the sheet, because then nobody knows on which side the water is.
+ */
+export function sea(coasts, [x0, y0, x1, y1]) {
+  const same = (a, b) => Math.hypot(a.x - b.x, a.y - b.y) < .01, rest = coasts.filter((l) => l.length > 1).map((l) => [...l]), chains = [];
+  while (rest.length) {
+    const c = rest.pop();
+    for (let i = 0; i < rest.length && !same(c[0], c.at(-1)); i++) {
+      if (same(rest[i][0], c.at(-1))) c.push(...rest[i].slice(1)); else if (same(rest[i].at(-1), c[0])) c.unshift(...rest[i].slice(0, -1)); else continue;
+      rest.splice(i, 1); i = -1;
+    }
+    chains.push(c);
+  }
+  const within = (p) => p.x > x0 && p.y > y0 && p.x < x1 && p.y < y1, parts = [], rings = [];
+  // Where a line leaves the sheet: the point on its edge.
+  const cross = (a, b) => { let [lo, hi] = [0, 1]; for (let i = 0; i < 30; i++) { const t = (lo + hi) / 2, p = { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t }; if (within(p) === within(a)) lo = t; else hi = t; } return { x: a.x + (b.x - a.x) * lo, y: a.y + (b.y - a.y) * lo }; };
+  for (const c of chains) {
+    const ring = same(c[0], c.at(-1));
+    if (c.every(within)) { if (!ring) return ''; rings.push(c); continue; }
+    if (!c.some(within)) continue;
+    // A ring is begun outside, so that no part of it is cut in the middle.
+    const from = c.findIndex((p) => !within(p)), l = ring ? [...c.slice(from), ...c.slice(1, from + 1)] : c;
+    if (within(l[0]) || within(l.at(-1))) return '';
+    let part = null;
+    for (let i = 1; i < l.length; i++) {
+      if (!within(l[i - 1]) && within(l[i])) part = [cross(l[i - 1], l[i])];
+      if (within(l[i])) part.push(l[i]); else if (part) { part.push(cross(l[i - 1], l[i])); parts.push(part); part = null; }
+    }
+  }
+  if (!parts.length && !rings.length) return '';
+  // Around the edge like a clock, beginning at the upper left. In this direction the sheet lies on the right hand, as the water does.
+  const w = x1 - x0, h = y1 - y0, round = 2 * (w + h), near = (a, b) => Math.abs(a - b) < .5;
+  const along = (p) => (near(p.y, y0) ? p.x - x0 : near(p.x, x1) ? w + p.y - y0 : near(p.y, y1) ? w + h + x1 - p.x : 2 * w + h + y1 - p.y);
+  const out = (p) => ({ x: near(p.x, x0) ? x0 - FAR : near(p.x, x1) ? x1 + FAR : p.x, y: near(p.y, y0) ? y0 - FAR : near(p.y, y1) ? y1 + FAR : p.y });
+  const corners = [[x1, y0, w], [x1, y1, w + h], [x0, y1, 2 * w + h], [x0, y0, round]].map(([x, y, at]) => ({ at, p: out({ x, y }) })), write = (l) => `M${l.map((p) => `${Math.round(p.x)} ${Math.round(p.y)}`).join('L')}Z`, d = [];
+  const open = new Set(parts);
+  for (const first of parts) {
+    if (!open.has(first)) continue;
+    const l = [];
+    for (let part = first; open.has(part);) {
+      open.delete(part); l.push(...thin(part));
+      const at = along(part.at(-1)), way = (q) => (along(q) - at + round) % round, next = parts.reduce((a, b) => (way(b[0]) < way(a[0]) ? b : a));
+      l.push(out(part.at(-1)), ...corners.map((c) => ({ ...c, far: (c.at - at + round) % round })).filter((c) => c.far < way(next[0])).sort((a, b) => a.far - b.far).map((c) => c.p), out(next[0]));
+      part = next;
+    }
+    d.push(write(l));
+  }
+  // Without a coast that reaches the edge there is either an island with water all around, or an inland water.
+  const turn = (l) => l.reduce((n, p, i) => { const q = l[(i + 1) % l.length]; return n + p.x * q.y - q.x * p.y; }, 0);
+  if (!parts.length && rings.some((r) => turn(r) < 0)) d.push(write([out({ x: x0, y: y0 }), out({ x: x1, y: y0 }), out({ x: x1, y: y1 }), out({ x: x0, y: y1 })]));
+  return [...d, ...rings.map((r) => write(thin(r)))].join('');
+}
 function drawLines(elements, to, box) {
-  const out = {}, within = (p) => p.x > box[0] && p.y > box[1] && p.x < box[2] && p.y < box[3];
+  const out = {}, coasts = [], within = (p) => p.x > box[0] && p.y > box[1] && p.x < box[2] && p.y < box[3];
   for (const e of elements) {
     const kind = kindOf(e.tags);
     if (!kind) continue;
     for (const line of e.geometry ? [e.geometry] : (e.members ?? []).map((m) => m.geometry)) {
       const pts = (line ?? []).filter(real).map(to);
+      if (kind === 'coast') coasts.push(pts);
       if (!pts.some(within)) continue;
       const small = thin(pts), xs = small.map((p) => p.x), ys = small.map((p) => p.y);
       if (CLOSED.includes(kind) && (Math.max(...xs) - Math.min(...xs)) * (Math.max(...ys) - Math.min(...ys)) < 60) continue;
@@ -92,17 +147,19 @@ function drawLines(elements, to, box) {
       (out[kind] ??= []).push(`M${small.map((p) => `${Math.round(p.x)} ${Math.round(p.y)}`).join('L')}${ring ? 'Z' : ''}`);
     }
   }
+  const water = sea(coasts, box);
+  if (water) out.sea = [water];
   return Object.fromEntries(Object.entries(out).map(([k, l]) => [k, l.join('')]));
 }
 async function lines(to, l, centre, box) {
   const corner = [l.back({ x: box[0], y: box[1] }), l.back({ x: box[2], y: box[3] })], k = Math.cos(centre.lat * Math.PI / 180) * 111_320, wide = corner[1].x - corner[0].x;
   if (wide > REGION) return {};
   const around = ([a, b]) => [centre.lat - b.y / 110_540, centre.lon + a.x / k, centre.lat - a.y / 110_540, centre.lon + b.x / k].map((v) => v.toFixed(5)).join(','), area = around(corner);
-  // Small streets only where people play, farther out they would be nothing but noise.
-  const inner = around([l.back({ x: box[0] + RIM * 1.4, y: box[1] + RIM * 1.4 }), l.back({ x: box[2] - RIM * 1.4, y: box[3] - RIM * 1.4 })]), small = Object.keys(ROAD).filter((r) => ROAD[r] === 'lane').join('|');
-  const roads = `motorway|trunk|primary${wide > CITY ? '' : '|secondary|tertiary|pedestrian'}`;
-  const ask = [`way["waterway"~"^(river${wide > CITY ? '' : '|canal'})$"]`, 'way["natural"="coastline"]', 'way["natural"="water"]', 'relation["natural"="water"]', `way["highway"~"^(${roads})$"]`, 'way["railway"="rail"][!"service"]', ...(wide > CITY ? [] : ['way["leisure"="park"]', 'way["landuse"~"^(forest|cemetery)$"]', 'way["natural"="wood"]'])];
-  const { elements = [] } = await json(address('https://overpass-api.de/api/interpreter', { data: `[out:json][timeout:20];(${ask.map((a) => `${a}(${area});`).join('')}${wide > CITY ? '' : `way["highway"~"^(${small})$"](${inner});`});out geom;` }));
+  // Everything small only where people play, farther out it would be nothing but noise.
+  const play = [l.back({ x: box[0] + RIM * 1.4, y: box[1] + RIM * 1.4 }), l.back({ x: box[2] - RIM * 1.4, y: box[3] - RIM * 1.4 })], inner = around(play), city = wide <= CITY, close = play[1].x - play[0].x <= CITY;
+  const green = ['way["leisure"="park"]', 'way["landuse"~"^(forest|cemetery)$"]', 'way["natural"="wood"]'], ways = (r) => `way["highway"~"^(${r})$"]`, lanes = Object.keys(ROAD).filter((r) => ROAD[r] === 'lane').join('|'), streets = 'secondary|tertiary|pedestrian';
+  const ask = [`way["waterway"~"^(river${city ? '|canal' : ''})$"]`, 'way["natural"="coastline"]', 'way["natural"="water"]', 'relation["natural"="water"]', ways(`motorway|trunk|primary${city ? `|${streets}` : ''}`), 'way["railway"="rail"][!"service"]', ...(city ? green : [])], here = close ? [ways(lanes), ...(city ? [] : [ways(streets), ...green])] : [];
+  const { elements = [] } = await json(address('https://overpass-api.de/api/interpreter', { data: `[out:json][timeout:20];(${ask.map((a) => `${a}(${area});`).join('')}${here.map((a) => `${a}(${inner});`).join('')});out geom;` }));
   return drawLines(elements, (p) => l.bend(to(p)), box);
 }
 

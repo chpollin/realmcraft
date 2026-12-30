@@ -53,7 +53,7 @@ export const NEAREST = 150; // how close two places may come to each other
 const STEP = [104, 96], EDGE = 330;
 /** How far a border wanders from the straight line. */
 const WILD = { land: .42, stadt: .1, inseln: .5, netz: 0 };
-const STOREY = [226, 128];
+const STOREY = [280, 128];
 /** Puts places into storeys, three beside each other, so that what lay above still lies above. */
 export function stack(places) {
   const all = [...places].sort((a, b) => a.y - b.y), rows = Math.ceil(all.length / 3);
@@ -150,3 +150,6 @@ export function scatter(cell, gap, free, most = 60) {
   }
   return out.sort((a, b) => a.y - b.y);
 }
+
+/** A soft hyphen between the syllables of long words. */
+export const syllables = (name) => name.replace(/\p{L}{9,}/gu, (w) => w.replace(/([aeiouyäöüáéíóú]\p{L}*?)(?=(?:sch[lmnrw]?|ch|ck|ph|th|qu|[bcdfgkpt][rl]|[^aeiouyäöüáéíóú])[aeiouyäöüáéíóú])/giu, '$1\u00ad'));

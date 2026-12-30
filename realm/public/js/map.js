@@ -1,7 +1,7 @@
 // The map of a game: land, borders, plans, orders and people. It draws what it is given and says what was clicked.
 
 import { svg } from './dom.js';
-import { atlas, noise, path, scatter } from './land.js';
+import { atlas, noise, path, scatter, syllables } from './land.js';
 import { GLYPH, GROUND } from './glyphs.js';
 import { colours, readable } from './look.js';
 import { icon } from './icon.js';
@@ -37,7 +37,17 @@ const covers = (q, w, all, h) => all.reduce((n, o) => n + Math.max(0, w + o.w - 
 const broken = (t, most = 27) => { if (t.length < most) return [t]; const cut = [...t.matchAll(/ /g)].map((m) => m.index).sort((a, b) => Math.abs(a - t.length / 2) - Math.abs(b - t.length / 2))[0]; return cut ? [t.slice(0, cut), t.slice(cut + 1)] : [t]; };
 
 /** A long name stands in two lines over its province. */
-const named = (c) => broken(c.name ?? `${c.as}?`, 14);
+const named = (c) => { const t = c.name ?? `${c.as}?`; return t.length < 14 || t.includes(' ') ? broken(t, 14) : halved(t); };
+const TAIL = /(?<=\p{L}{3})(?:kirche|kapelle|depot|bahnhof|hof|platz|markt|straße|gasse|brücke|turm|insel|haus|häuser|berg|burg|wald|see|hafen|halle|stadt|dorf|feld|lager|garten|werk|mühle|gitter|schacht|rampe|kammer|bank|hütte|kanal|ufer|graben|keller|tor)$/iu;
+/** One long word is parted before the word it ends with, or else near its middle, at its own hyphen or between two syllables. */
+function halved(t) {
+  const tail = t.includes('-') ? null : TAIL.exec(t);
+  if (tail) return [`${t.slice(0, tail.index)}-`, tail[0]];
+  const parts = syllables(t.replaceAll('-', '-\u00ad')).split('\u00ad'), mid = t.length / 2;
+  if (parts.length < 2) return [t];
+  const [at] = parts.slice(1).map((_, i) => [i + 1, Math.abs(parts.slice(0, i + 1).join('').length - mid)]).sort((a, b) => a[1] - b[1])[0], first = parts.slice(0, at).join('');
+  return [first.endsWith('-') ? first : `${first}-`, parts.slice(at).join('')];
+}
 
 /** Where the names stand. Two that would cover each other move apart, but none leaves its province. */
 function apart(cs, k = 1) {
@@ -54,7 +64,7 @@ function apart(cs, k = 1) {
 
 /** onPick(id): a place or somebody was chosen, or nothing. frame(): how much of the window the panels cover, as { l, t, r, b }. */
 export function createMap(host, { onPick, frame }) {
-  const board = svg('svg', { role: 'group' }), under = g('plans'), live = g('live'), signs = g('orders'), notes = g('notes'), marks = g('marks');
+  const board = svg('svg', { role: 'group' }), under = g('plans'), live = g('live'), signs = g('orders'), notes = g('notes'), marks = g('marks'), titles = g('names');
   let now = null, landKey = '', known = [], heard = [], place = {}, k = 1, sides = {};
   host.replaceChildren(board);
 
@@ -67,7 +77,7 @@ export function createMap(host, { onPick, frame }) {
     fetch(`/drawings/${encodeURIComponent(view.id)}/land.json`).then((r) => (r.ok ? r.json() : null)).then((lines) => { if (lines) { streets.lines = lines; landKey = ''; const kept = { ...eye }; show(now); Object.assign(eye, kept); settle(true); } }).catch(() => {});
   }
   /** The streets, the river and the parks as they really are. They lie over the colours, so that the blocks between them take the colour of whoever holds them. */
-  const town = (lines) => g('town', ...['green', 'water', 'river', 'canal', 'coast', 'lane', 'street', 'main', 'rail'].filter((k) => lines[k]).flatMap((k) => (k === 'rail' ? ['rail', 'rail ties'] : k === 'water' || k === 'river' ? [k, `${k} waves`] : [k]).map((c) => svg('path', { class: c, d: lines[k] }))));
+  const town = (lines) => g('town', ...['green', 'sea', 'water', 'river', 'canal', 'coast', 'lane', 'street', 'main', 'rail'].filter((k) => lines[k]).flatMap((k) => (k === 'rail' ? ['rail', 'rail ties'] : ['sea', 'water', 'river'].includes(k) ? [k, `${k} waves`] : [k]).map((c) => svg('path', { class: c, d: lines[k] }))));
   /** Streets of an invented town: in every quarter they run another way. */
   function blocks(c, i) {
     const a = noise(`${c.id}way`) * Math.PI, out = [], gap = 25 + noise(`${c.id}gap`) * 12;
@@ -115,7 +125,27 @@ export function createMap(host, { onPick, frame }) {
     if (real) fills.append(town(real));
     const lines = inner ? g('walls', ...[...known, ...heard].map((c) => svg('path', { class: 'hull', d: path(c.outline) })), ...borders.filter((x) => level(x.a) || level(x.b)).map((x) => wall(x, form))) : g('borders', ...borders.filter((x) => (level(x.a) || level(x.b)) && !loose).map((x) => svg('path', { d: path(x.line, false), 'data-a': x.a, 'data-b': x.b })));
     board.replaceChildren(defs, svg('rect', { class: 'beyond', x: -4000, y: -4000, width: 10000, height: 9000, fill: 'url(#beyond)' }), ...(real ? [svg('rect', { class: 'blocks', x: -4000, y: -4000, width: 10000, height: 9000 })] : []), fills, svg('g', { filter: 'url(#by-hand)' }, lines, g('relief', ...relief.sort((a, z) => a.y - z.y).map((r) => r.node))), under,
-      g('names', ...known.map((c) => { const n = svg('text', { x: c.nx, y: c.ny + 8 }); n.append(...named(c).map((t, i, all) => { const row = svg('tspan', { x: c.nx, dy: i ? '.98em' : `${(all.length - 1) * -.55}em` }); row.textContent = t; return row; })); return n; }), ...heard.map((c) => { const n = svg('text', { class: 'guess', x: c.nx, y: c.ny + 4 }); n.append(...named(c).map((t, i, all) => { const row = svg('tspan', { x: c.nx, dy: i ? '.98em' : `${(all.length - 1) * -.55}em` }); row.textContent = t; return row; })); return n; })), live, marks);
+      titles, live, marks);
+    titles.replaceChildren(...known.map((c) => name(c, 8)), ...heard.map((c) => name(c, 4, 'guess')));
+  }
+
+  /** The name of a place, in one line or two around the point that `clearNames` finds for it. */
+  function name(c, low, cls = '') {
+    const n = svg('text', { class: cls, y: low });
+    n.append(...named(c).map((t, i, all) => { const row = svg('tspan', { x: 0, dy: i ? '.98em' : `${(all.length - 1) * -.55}em` }); row.textContent = t; return row; }));
+    Object.assign(c, { ox: c.nx, oy: c.ny, label: n }); return n;
+  }
+  const breadth = (c, by) => Math.max(...named(c).map((t) => t.length)) * by * k;
+  /** People move and names do not, so a name gives way to whoever stands on it, and to other names. It stays near its place. */
+  function clearNames() {
+    const all = [...known, ...heard], people = now.board.units.filter((u) => place[u.at]).map((u) => ({ x: spot(u).x, y: spot(u).y, w: 21, h: 21 }));
+    const size = (c) => ({ w: breadth(c, known.includes(c) ? 5.2 : 4.6), h: 8.5 * named(c).length * k });
+    for (let turn = 0; turn < 3; turn++) for (const c of all) {
+      const { w, h } = size(c), others = [...people, ...all.filter((o) => o !== c).map((o) => ({ x: o.nx, y: o.ny, ...size(o) }))];
+      const best = [0, -10, 10, -20, 20, -32, 32, -44, 44].flatMap((dx) => [0, -8, 8, -16, -26, -38, 70, 82].map((dy) => ({ x: c.ox + dx * Math.max(1, k), y: c.oy + dy, far: Math.hypot(dx, dy) }))).map((q) => ({ ...q, cost: covers(q, w, others, h) * 9 + q.far / 9 })).sort((a, b) => a.cost - b.cost)[0];
+      c.nx = best.x; c.ny = best.y;
+    }
+    for (const c of all) c.label.setAttribute('transform', `translate(${c.nx.toFixed(1)} ${c.ny.toFixed(1)})`);
   }
 
   // What changes in a round.
@@ -165,7 +195,7 @@ export function createMap(host, { onPick, frame }) {
   });
   /** Names of people and groups. One stands below its figure or above it, and one that would hide the name of a place is left out. The players' own people stand with their names at the lower edge. */
   function tags() {
-    const taken = known.map((c) => ({ x: c.nx, y: c.ny + 2, w: Math.max(...named(c).map((t) => t.length)) * 5.6 * k, h: 10 * named(c).length * k })), out = {}, own = (u) => now.sends.includes(u.id) || u.id === now.you;
+    const taken = [...known, ...heard].map((c) => ({ x: c.nx, y: c.ny + 2, w: breadth(c, 5.4), h: 9.5 * named(c).length * k })), out = {}, own = (u) => now.sends.includes(u.id) || u.id === now.you;
     for (const u of now.board.units.filter((x) => place[x.at]).sort((a, b) => own(b) - own(a))) {
       if (at(u.at).length > 2 && !own(u)) continue;
       const s = spot(u), says = u.id === now.you ? tr`${short(u)}, du` : short(u), low = (u.kind === 'mensch' ? 34 : u.power ? 36 : 29) + (at(u.at).indexOf(u) % 2 ? 13 * k : 0), w = says.length * 3.6 * k;
@@ -200,7 +230,7 @@ export function createMap(host, { onPick, frame }) {
       n.style.setProperty('--side', sides[owner[id]]); n.querySelector('.hatch').setAttribute('fill', `url(#${hatch[owner[id]]})`); n.classList.toggle('free', !owner[id]);
     }
     for (const n of board.querySelectorAll('.borders path')) { const [a, b] = [n.dataset.a, n.dataset.b], la = place[a]?.know ?? 0, lb = place[b]?.know ?? 0; n.setAttribute('class', Math.max(la, lb) < 2 ? 'guess' : Math.min(la, lb) < 2 ? 'coast' : owner[a] === owner[b] ? 'inner' : 'front'); }
-    under.replaceChildren(...ways()); live.replaceChildren(signs, ...figures(), notes); label();
+    clearNames(); under.replaceChildren(...ways()); live.replaceChildren(signs, ...figures(), notes); label();
   }
   /** state: { view, board, picked: { unit, to }, card, about, orders, news, sends, you } */
   function show(state) {
@@ -219,14 +249,14 @@ export function createMap(host, { onPick, frame }) {
     if (!n || !u || !place[to] || u.at === to || calm) return;
     const b = spot(u, to);
     n.style.transition = 'transform .9s ease-in-out'; n.style.transform = `translate(${b.x}px, ${b.y}px)`;
-    await new Promise((r) => { setTimeout(r, 940); });
+    walking++; await new Promise((r) => { setTimeout(r, 940); }); walking--;
   }
 
   // The view moves over the land like a hand over a table: drag, wheel, two fingers, keys or buttons.
 
   const eye = { x: 0, y: 0, s: 1 }, MORE = 1.4; // the drawing is larger than the window, so that a short way shows no empty edge
   const edge = (cs) => { const pts = cs.flatMap((c) => c.outline), xs = pts.map((p) => p.x), ys = pts.map((p) => p.y); return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; };
-  let stands = null, rest = 0, trip = 0, home = 0; // home: the trip that showed the whole map, as long as nobody has moved it since
+  let walking = 0, stands = null, rest = 0, trip = 0, home = 0; // home: the trip that showed the whole map, as long as nobody has moved it since
   // While it moves, the finished picture is only shifted and stretched. It is drawn anew when it rests, because one drawing takes longer than a frame.
   function settle(rests = false) {
     if (!known.length) return;
@@ -240,7 +270,8 @@ export function createMap(host, { onPick, frame }) {
     // Names stay readable from far away, and close by they do not grow with the land.
     const s = eye.s / ui(), was = k;
     k = Math.min(1.7, Math.max(.62, s < 1 ? 1 / s : 1 / Math.sqrt(s))); board.style.setProperty('--k', k.toFixed(3));
-    if (now && (now.news.length || Math.abs(k - was) > .02)) label();
+    // Everything written has another size now and may need another place. Whoever is walking is left alone.
+    if (now && Math.abs(k - was) > .02 && !walking) { const held = document.activeElement?.dataset?.id, inside = live.contains(document.activeElement); paint(); if (inside && held) live.querySelector(`[data-id="${CSS.escape(held)}"]`)?.focus({ preventScroll: true }); } else if (now?.news.length) label();
     board.classList.toggle('afar', s < .45);
   }
   /** The middle of what the panels leave free is not the middle of the page. */

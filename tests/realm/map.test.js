@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { atlas, spread, stack } from '../../realm/public/js/land.js';
-import { kindOf, lay, survey, thin } from '../../realm/survey.mjs';
+import { kindOf, lay, sea, survey, thin } from '../../realm/survey.mjs';
 import * as M from '../../realm/core/map.js';
 
 const PLACES = spread([[35, 35], [50, 36], [65, 37], [34, 55], [50, 56], [66, 57], [42, 74], [58, 75], [20, 38], [81, 45], [50, 16], [80, 70], [27, 78]].map(([x, y], i) => ({ id: `p${i}`, x: x * 11.5, y: y * 7.6 })));
@@ -45,6 +45,19 @@ test('streets, rivers and parks are told apart, and a straight line needs two po
   assert.deepEqual([{ waterway: 'river' }, { natural: 'water' }, { highway: 'residential' }, { leisure: 'park' }, { highway: 'constructor' }, {}].map(kindOf), ['river', 'water', 'lane', 'green', '', '']);
   assert.equal(thin([0, 1, 2, 3].map((x) => ({ x, y: 0 }))).length, 2);
   assert.equal(thin([{ x: 0, y: 0 }, { x: 5, y: 9 }, { x: 10, y: 0 }]).length, 3);
+});
+
+test('the sea lies on the right of its coast, around islands, and nowhere when a coast breaks off', () => {
+  const line = (...l) => l.map(([x, y]) => ({ x, y })), box = [0, 0, 100, 100], east = line([-20, 50], [50, 50], [120, 50]);
+  const wet = (d, x, y) => d.split('M').filter(Boolean).reduce((n, ring) => { const p = ring.replace('Z', '').split('L').map((s) => s.split(' ').map(Number)); return n + p.filter(([ax, ay], i) => { const [bx, by] = p[(i + 1) % p.length]; return (ay > y) !== (by > y) && x < ax + ((y - ay) / (by - ay)) * (bx - ax); }).length; }, 0) % 2 === 1;
+  const isle = line([40, 70], [40, 80], [60, 80], [60, 70], [40, 70]);
+  const at = (coasts, ...points) => { const d = sea(coasts, box); return points.map(([x, y]) => wet(d, x, y)); };
+  assert.deepEqual(at([east], [50, 90], [50, 10], [50, 3000], [50, -3000]), [true, false, true, false]);
+  assert.deepEqual(at([[...east].reverse()], [50, 90], [50, 10]), [false, true]);
+  assert.deepEqual(at([east.slice(1), east.slice(0, 2)], [50, 90], [50, 10]), [true, false], 'a coast in two pieces');
+  assert.deepEqual(at([east, isle], [50, 75], [20, 75], [50, 10]), [false, true, false]);
+  assert.deepEqual(at([isle], [50, 75], [20, 20], [3000, 50]), [false, true, true]);
+  assert.equal(sea([east.slice(0, 2)], box), '');
 });
 
 test('a world is laid from what the lookup finds, and without a network from what the LLM knows', async (t) => {

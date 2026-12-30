@@ -1,5 +1,6 @@
 // What stands at the edge of the map: the state above, the powers at the right, one card at the left and the orders below.
 
+import { syllables } from './land.js';
 import { el, svg } from './dom.js';
 import { KIND, icon } from './icon.js';
 import { quote, sentence } from './text.js';
@@ -113,7 +114,7 @@ export function legend(g) {
 
 /** A name below a picture. A long word gets smaller, and one that still does not fit is parted between two syllables. */
 function called(name) {
-  const parted = name.replace(/\p{L}{9,}/gu, (w) => w.replace(/([aeiouyäöüáéíóú]\p{L}*?)(?=(?:sch[lmnrw]?|ch|ck|ph|th|qu|[bcdfgkpt][rl]|[^aeiouyäöüáéíóú])[aeiouyäöüáéíóú])/giu, '$1\u00ad'));
+  const parted = syllables(name);
   const n = el('span.name', parted);
   n.style.setProperty('--long', Math.max(...name.split(/\s/).map((w) => Math.min(12, w.length))));
   return n;
@@ -125,7 +126,7 @@ export function team(g, does) {
   $('team').hidden = !own.length;
   $('team').replaceChildren(...own.map((u) => {
     const o = !g.playing && view.orders.find((x) => x.unit === u.id), waits = g.pending.some((p) => p.unit === u.id), src = u.kind === 'mensch' ? token(view, u.id, 'face', () => does.render()) : '', you = u.id === (view.me?.id ?? view.actor);
-    return el('li', el(`button.mate${you ? '.you' : ''}${g.picked.unit === u.id ? '.on' : ''}${o ? '.sent' : ''}`, { type: 'button', disabled: g.playing, title: tr`${u.name}, jetzt: ${nameOf(now, u.at)}`, onclick: () => does.choose(u.id) }, src ? el('img', { src, alt: '' }) : el('span.sign', icon(KIND[u.kind] ?? 'people')), waits ? el('b.odds.waits', '…') : o ? el('b.odds', o.certain ? icon('yes', tr`sicher`) : [icon('die', tr`${o.chance} von 10`), String(o.chance)]) : null, u.state ? el('span.hurt', icon('crack', u.state)) : null, called(you ? tr`${u.name.split(/[\s,]/)[0]}, du` : u.name.replace(/^(?:Der|Die|Das|The) /, ''))));
+    return el('li', el(`button.mate${you ? '.you' : ''}${g.picked.unit === u.id ? '.on' : ''}${o ? '.sent' : ''}`, { type: 'button', disabled: g.playing, title: tr`${u.name}, jetzt: ${nameOf(now, u.at)}`, onclick: () => does.choose(u.id) }, src ? el('img', { src, alt: '' }) : el('span.sign', icon(KIND[u.kind] ?? 'people')), waits ? el('b.odds.waits', '…') : o ? el('b.odds', o.certain ? icon('yes', tr`sicher`) : [icon('die', tr`${o.chance} von 10`), String(o.chance)]) : null, u.state ? el('span.hurt', icon('crack', u.state)) : null, called(you ? tr`${u.name.split(/[\s,]/)[0]}, du` : own.length > 6 && u.kind === 'mensch' ? u.name.replace(/^(?:Der|Die|Das|The|Dr\.|Frau|Herr|Mrs?\.?) /, '').split(/[\s,]/)[0] : u.name.replace(/^(?:Der|Die|Das|The) /, ''))));
   }));
 }
 
