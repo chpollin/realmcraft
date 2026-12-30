@@ -60,7 +60,8 @@ A version of `realm/` is called reviewed when agents who know nothing of the gam
 1. Each agent gets the address of a server with an empty folder of games and a browser it moves with mouse and keyboard. It may not read the repository, the saved games or the reports of others.
 2. It invents a world, plays a chapter to its end and goes on into the next.
 3. Between them the agents cover one player and several, German and English, real Claude and fixed answers, a reloaded page, a server started anew in the middle of a round, a narrow and a second window, and careless hands, meaning double clicks, Escape and Enter pressed twice.
-4. Whoever corrects a finding does not check it. New agents repeat the way.
+4. A change to the map is tried in the browser with a walk into a rumour, a near miss and a death, because the tests do not draw the map.
+5. Whoever corrects a finding does not check it. New agents repeat the way.
 
 Four rounds have been played ([results](play-evidence.md#games-with-signs)).
 

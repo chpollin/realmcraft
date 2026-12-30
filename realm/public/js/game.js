@@ -221,6 +221,8 @@ async function after({ steps, view }, closed = Boolean(g.who)) {
     g.board = x.board; const struck = () => effects.shown(map, d, Boolean(x.move));
     if (!hidden) { g.news.push(x.deed ? deedNews(d) : { of: d.id, at: d.to, good: !d.won, power: d.id, text: d.won ? tr`${d.name} kommt voran` : tr`${d.name} scheitert` }); name(); }
     setTimeout(struck, 60);
+    // Whoever dies on the players' side is named across the map, because a line in a card is easily missed.
+    if (!hidden) for (const t of panel.dead(view, d.changes ?? [])) if (t.side === 'wir') await effects.banner(tr`${t.name} lebt nicht mehr oder ist fort.`, 'var(--loss)');
     await onward(hidden ? tr`weitergeben` : tr`weiter`);
   }
   if (hits && !steps.length) { await event.ask({ sign: 'faith', title: tr`Es ist unterwegs`, lines: [el('p', tr`Was daraus wird, entscheidet sich, wenn alle allein waren. Dann fragt das Spiel, wie sich der andere wehrt, und sagt nicht, von wem es kommt.`)], go: tr`weitergeben` }); event.close(); }
@@ -233,7 +235,8 @@ async function near(view) {
   use(view); g.playing = true;
   if (!g.who && g.round !== view.round) { g.round = view.round; g.news = view.done.map(deedNews); }
   const w = view.open, who = view.board.units.find((u) => u.id === w.unit)?.name ?? '';
-  g.card = { kind: 'scene' }; render(); map.see(w.to);
+  // The die is seen before the choice it leads to.
+  g.card = { kind: 'deed', deed: { ...w, who }, rolled: false }; render(); map.see(w.to); await roll(w.roll);
   for (let note = ''; ;) {
     const a = await event.ask({ sign: 'fork', title: tr`${who}: ${w.roll}, knapp`, lines: [el('p', w.understood), el('div.pair', el('section.win', el('h3', icon('yes'), tr`Was du wolltest`), el('p', w.gain.text), changes(w.gain.says)), el('section.lose', el('h3', icon('gone'), tr`Was auf dem Spiel stand`), el('p', w.loss.text), changes(w.loss.says))), note ? el('p.less', note) : null], ways: [{ strong: tr`Beides.`, text: tr`Du bekommst es und zahlst dafür.`, value: true }, { strong: tr`Keines.`, text: w.breaks || w.helps.length || w.stake || w.against.some((x) => x.breaks) ? tr`Du lässt los. Gewinn und Verlust bleiben aus. Kerben, der Riss einer gebrochenen Regel und was du dazugegeben hast bleiben.` : tr`Du lässt los. Gewinn und Verlust bleiben aus.`, value: false }] });
     event.close();

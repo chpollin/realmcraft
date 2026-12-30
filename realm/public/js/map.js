@@ -89,7 +89,8 @@ export function createMap(host, { onPick, frame }) {
 
   // What changes in a round.
 
-  const rows = (id) => named(place[id]).length;
+  // A rumour has no name of its own yet, and somebody can already be on the way there.
+  const rows = (id) => (place[id].name ? named(place[id]).length : 1);
   const at = (id) => now.board.units.filter((u) => u.at === id && place[id]);
   /** Where somebody stands in a province: in a row under its name. */
   function spot(u, to = u.at) { const here = at(to), row = here.includes(u) ? here : [...here, u], i = row.indexOf(u), gap = row.length > 3 ? 40 : row.length > 2 ? 48 : 62; return { x: place[to].x + (i - (row.length - 1) / 2) * gap, y: place[to].y + 40 + (rows(to) - 1) * 9 }; }

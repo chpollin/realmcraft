@@ -54,7 +54,7 @@ Jede Setzung, die dir geholfen hat, bekommt eine Kerbe. Bei zwei Kerben ist ihr 
 
 Ein Riss heißt verwundet, angeschlagen oder einmal gebrochen. Eine Setzung mit einem Riss hilft nur noch um 1. Der zweite Riss ist das Ende. Ein Mensch ist tot oder fort, eine Gruppe zerstreut, ein Gesetz gilt nicht mehr. Ein Befehl kann einen Riss heilen. Wo kein Riss ist, nimmt er die Kerben.
 
-Ein Leben kann auch auf einmal enden, ohne ersten Riss. Das geschieht nur, wenn es vor dem Wurf so dastand. Vergehen zwischen zwei Kapiteln Jahre, können Menschen ohne Wurf sterben oder die Seite wechseln, nur ihr selbst nicht.
+Ein Leben kann auch auf einmal enden, ohne ersten Riss. Das geschieht nur, wenn es vor dem Wurf so dastand. Stand dort nur ein Riss, und ein früherer Befehl derselben Runde hat ihn schon gebracht, kommt kein zweiter dazu. Vergehen zwischen zwei Kapiteln Jahre, können Menschen ohne Wurf sterben oder die Seite wechseln, nur ihr selbst nicht.
 
 ## 9. Taten werden Regeln
 

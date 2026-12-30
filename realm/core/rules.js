@@ -210,7 +210,7 @@ export function judge(s, raw, { said, who = actor(s), secret = false, unit = who
   // A power that has not begun cannot be thrown back, and nobody can promise what lies behind a rumour.
   // Which sign an order brings is asked for by itself, because it was often forgotten among the consequences.
   const sign = signsOf(s)[raw.sign - 1], brings = sign && !sign.done && !sign.when && !listOf(raw.gain?.ops).some((op) => op?.do === 'aim') ? [{ do: 'aim', sign: raw.sign, by: 1 }] : [];
-  const gain = fair([...brings, ...listOf(raw.gain?.ops)]).filter((op) => (op.do !== 'step' || op.by > 0 || s.things[op.id].plan.at > 0) && !(unknown && op.do === 'new')), feared = fair(listOf(raw.loss?.ops)).filter((op) => !(spared(s, op, who) && s.things[op.id].cracks));
+  const gain = fair([...brings, ...listOf(raw.gain?.ops)]).filter((op) => (op.do !== 'step' || op.by > 0 || s.things[op.id].plan.at > 0) && !(unknown && op.do === 'new')), feared = fair(listOf(raw.loss?.ops)).filter((op) => !(spared(s, op, who) && s.things[op.id].cracks) && !(op.do === 'store' && op.by < 0 && s.store.n <= 0));
   // On a near miss both come true, so a loss cannot undo what is won.
   const loss = feared.filter((op) => !['take', 'turn'].includes(op.do) || !gain.some((x) => x.do === op.do && x.id === op.id));
   const hit = gain.find((op) => spared(s, op, who));
@@ -228,7 +228,7 @@ export function judge(s, raw, { said, who = actor(s), secret = false, unit = who
   return weigh({
     unit, to: goal, far: farther(s, s.things[unit].at, goal), stake: Math.min(STAKE, Math.max(0, stake)), ...(unknown ? { explores: true } : {}), ...(shakes ? { shakes } : {}),
     said: line(said, 600), who, understood: line(raw.understood, 420), short: line(raw.short, 60) || line(raw.understood, 60), way, certain, target, why: line(raw.why, 200), helps: certain ? [] : helps, against: certain ? against.filter((a) => a.breaks) : against, breaks,
-    gain: mild(raw.gain, gain), loss: mild(loss.length < feared.length ? { text: loss.map((op) => sayOp(asSeen(s), op, true)).join(' ') } : raw.loss, loss), ...(rule ? { rule } : {}), ...(settles ? { settles } : {}), times: secret || !way ? 1 : alike(s, way).length + 1, ...(secret ? { secret: true, trace: discreet(s, line(raw.trace, 240), [...gain, ...loss]) || tr`Am Morgen liegt etwas anders, als es am Abend lag.` } : {}), ...(hit ? { felt: line(raw.felt, 240) || tr`Jemand will dir etwas tun. Du merkst es im letzten Augenblick.` } : {}),
+    gain: mild(raw.gain, gain), loss: mild(loss.length < feared.length ? { text: loss.map((op) => sayOp(asSeen(s), op, true)).join(' ') } : raw.loss, loss), whole: [...new Set(loss.filter((op) => op.do === 'crack' && !s.things[op.id].cracks).map((op) => op.id))], ...(rule ? { rule } : {}), ...(settles ? { settles } : {}), times: secret || !way ? 1 : alike(s, way).length + 1, ...(secret ? { secret: true, trace: discreet(s, line(raw.trace, 240), [...gain, ...loss]) || tr`Am Morgen liegt etwas anders, als es am Abend lag.` } : {}), ...(hit ? { felt: line(raw.felt, 240) || tr`Jemand will dir etwas tun. Du merkst es im letzten Augenblick.` } : {}),
   });
 }
 
@@ -258,6 +258,8 @@ export function roll(s, order, own) {
   if (!alive(doer)) return { deed: { ...order, round: s.round, chapter: s.chapter, band: 'entfallen', take: 'none', changes: [], text: tr`${doer.name} kann es nicht mehr tun.` } };
   const verdict = weigh({ ...order, helps: order.helps.filter((h) => alive(s.things[h.id])), against: order.against.filter((h) => alive(s.things[h.id])), stake: Math.min(order.stake, s.store.n) });
   s.store.n -= verdict.stake;
+  // A first wound was announced. If an earlier order has dealt it already, this one does not turn it into the end.
+  if (order.whole) verdict.loss = { ...verdict.loss, ops: verdict.loss.ops.filter((op) => op.do !== 'crack' || !order.whole.includes(op.id) || !s.things[op.id].cracks) };
   if (!verdict.secret) { delete verdict.rule; const rule = ruleFrom(s, verdict.way, verdict.shakes); if (rule) verdict.rule = rule; }
   if (verdict.certain) return settle(s, { ...verdict, band: 'sicher' }, 'both');
   const n = Number.isInteger(own) && own >= 1 && own <= 10 ? own : below(s.rng, 10) + 1;

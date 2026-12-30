@@ -34,6 +34,7 @@ R1 to B4 are games of `realm/` on 28 to 30 December 2026, led by real Claude unl
 - R4. Agents played whole chapters with signs, alone and for two, while the rules were corrected between the games.
 - B1 to B3. [Agents without prior knowledge](testing.md#whole-chapters-by-agents-without-prior-knowledge), new ones each time, played whole chapters in the browser in German and English, alone and in pairs, and with fixed answers alone and as four, in B2 and B3 partly with careless hands.
 - B4 is the fourth such round, alone in German and for two in English, on the page before the [game interface](specification.md#s17-a-game-interface-and-sounds-from-the-material-of-the-world).
+- B5 is a game alone in German on that interface, cut off by a restart of the computer in its fourth round with four of five signs.
 
 ## The game after the open rulebook
 
@@ -71,7 +72,7 @@ An aim that named three deeds was declared reached although two of them had no s
 - The rules accepted a life given for a father's debt and a dead husband offered instead of the price asked (R1).
 - Offers in place of a price were taken in the telling and charged all the same (R3), accepted twice (B1), and all refused after a correction (B3), which was the one moment in which players did not know what to do. Two of these were accepted after the next correction. In B4 an offer that only described a foreign place anew was accepted although nothing was lost. The rules refuse this now.
 - One death came although the deed had succeeded, because a price had been refused without a warning (R1). An unpaid price is announced before the roll since then.
-- People who are played die often, mostly by a power that hits somebody already wounded or by an unpaid price (R4). One such death had been announced or could be foreseen (R2). One of a pair won the chapter as the brother of the dead (B2). In B4 a wounded person died where a power was about to go, and the player had overlooked the hint. The power's card now says who stands there wounded. Whoever plays on inherits the aim of the dead in its old words (R1). Whether frequent death is exciting or tiresome is for a person to say.
+- People who are played die often, mostly by a power that hits somebody already wounded or by an unpaid price (R4). One such death had been announced or could be foreseen (R2). One of a pair won the chapter as the brother of the dead (B2). In B5 two orders of a round both risked a first wound for the same group, and together they would have ended it although each had announced a wound only. The second no longer adds one. In B4 a wounded person died where a power was about to go, and the player had overlooked the hint. The power's card now says who stands there wounded. Whoever plays on inherits the aim of the dead in its old words (R1). Whether frequent death is exciting or tiresome is for a person to say.
 
 ### Secrets between players
 
@@ -95,6 +96,8 @@ An aim that named three deeds was declared reached although two of them had no s
 | After a leap of three years it told of a confession nobody had made | B3 | no correction is recorded |
 
 ### Newcomers and waiting
+
+On the game interface a walk into a rumour stopped the page, and the results of two orders were never shown (B5). It was repeated in the browser before and after the correction. A near miss, the most frequent result there, showed no die, and the death of a companion was overlooked. The die now falls before the choice, and a death stands across the map. The player called the page a real game as soon as the map was there, and still a website in the leaf, the rulebook and the choice after a near miss.
 
 By their reports the agents knew what to do at most steps (B1), and at all steps from the page alone (B2). What a defence had achieved was not said afterwards (B2). Reloading and restarting kept the game (R4, B1). A weighing took five to twelve seconds, a telling two to six, and drawing a map for an older game most of a minute (R2).
 

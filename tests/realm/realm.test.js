@@ -791,3 +791,10 @@ test('a price is not paid by describing anew what does not belong to the players
   const offer = (id) => { s.demand = { id: due.id, text: 'x', cost: [{ do: 'store', by: -1 }], says: [] }; return R.answerDemand(s, true, 'Nimm das.', [{ do: 'change', id, to: { text: 'Gehört nun einem anderen Zweck.' }, text: 'Gehört nun einem anderen Zweck.' }]); };
   assert.equal(offer(strange.id), null); assert.ok(offer(ours.id));
 });
+
+test('two orders of a round that both risk a first wound do not kill together', () => {
+  const s = game(), risk = () => R.judge(s, deed(), { said: 'x' }), first = risk(), second = risk(), hurt = first.loss.ops.find((op) => op.do === 'crack').id;
+  R.roll(s, first, 2); assert.equal(s.things[hurt].cracks, 1);
+  R.roll(s, second, 2); assert.deepEqual([s.things[hurt].cracks, Boolean(s.things[hurt].gone)], [1, false]);
+  R.roll(s, risk(), 2); assert.ok(s.things[hurt].gone, 'announced as the end, it is the end');
+});

@@ -54,7 +54,7 @@ Every truth that has helped you gets a notch. At two notches its price is due. Y
 
 A crack means wounded, damaged or broken once. A truth with a crack helps by 1 only. The second crack is the end. A person is dead or gone, a group is scattered, a law no longer holds. An order can heal a crack. Where there is no crack, it takes away the notches.
 
-A life can also end at once, without a first crack. That happens only if it was written there before the roll. When years pass between two chapters, people can die or change sides without a roll, but never you yourselves.
+A life can also end at once, without a first crack. That happens only if it was written there before the roll. If only a crack was written there, and an earlier order of the same round has already brought it, no second one is added. When years pass between two chapters, people can die or change sides without a roll, but never you yourselves.
 
 ## 9. Deeds become rules
 
