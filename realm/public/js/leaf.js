@@ -74,8 +74,9 @@ function chapters(pages, first = 0) {
   return el('div.gallery.texts', nav, side);
 }
 const story = (view) => {
-  const last = view.told.map((t) => el('p', [t.happened, t.world].filter(Boolean).join('\n'))).reverse();
-  return last.length || view.chapters.length ? chapters([...(last.length ? [[tr`Zuletzt`, last]] : []), ...view.chapters.map((c, i) => [tr`Kapitel ${i + 1}, ${c.won ? tr`gewonnen` : tr`verloren`}`, [el('p', c.text), ...(c.secrets ?? []).map((x) => el('p.soft', x))]]).reverse()]) : nothing();
+  // The rounds of this chapter one by one. An earlier chapter is told as a whole.
+  const last = view.told.filter((t) => t.chapter === view.chapter).map((t) => [tr`Runde ${t.round}`, [t.happened, t.world].filter(Boolean).map((x) => el('p', x))]).filter(([, body]) => body.length).reverse();
+  return last.length || view.chapters.length ? chapters([...last, ...view.chapters.map((c, i) => [tr`Kapitel ${i + 1}, ${c.won ? tr`gewonnen` : tr`verloren`}`, [el('p', c.text), ...(c.secrets ?? []).map((x) => el('p.soft', x))]]).reverse()]) : nothing();
 };
 
 /** The rulebook is plain Markdown with headings, paragraphs and lists. */

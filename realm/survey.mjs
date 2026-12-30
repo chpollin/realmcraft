@@ -8,7 +8,7 @@ import { NEAREST, spread } from './public/js/land.js';
 const AGENT = { 'User-Agent': 'RealmCraft-game' };
 const PAUSE = 1100; // Nominatim asks for no more than one request in a second
 const WAIT = 25_000, MOST = 24e6, PHOTO = 2e6;
-const CITY = 14_000, REGION = 90_000; // metres across. Farther out there is too much to fetch, and only the positions are real.
+const CITY = 14_000, REGION = 90_000, COAST = 120_000; // metres across. Farther out there is too much to fetch, and only the positions are real.
 const SHEET = { x: 575, y: 380, w: 640, h: 420 }, RIM = 330;
 
 const pause = (ms) => new Promise((r) => { setTimeout(r, ms); });
@@ -26,9 +26,11 @@ const address = (base, q) => `${base}?${new URLSearchParams(q)}`;
 const metres = (o) => { const k = Math.cos(o.lat * Math.PI / 180) * 111_320; return ({ lat, lon }) => ({ x: (lon - o.lon) * k, y: (o.lat - lat) * 110_540 }); };
 const real = (p) => p && Number.isFinite(p.lat) && Number.isFinite(p.lon) && Math.abs(p.lat) <= 85 && Math.abs(p.lon) <= 180;
 
+/** A whole quarter or town has a picture of anything in it, which need not be what the world means. */
+const AREA = /^(city|town|village|suburb|quarter|neighbourhood|city_district|district|municipality|county|state|region|hamlet)$/;
 async function find(name) {
   const [r] = await json(address('https://nominatim.openstreetmap.org/search', { format: 'jsonv2', limit: 1, extratags: 1, q: name.slice(0, 90) }), 1e6);
-  return r ? { lat: Number(r.lat), lon: Number(r.lon), item: /^Q\d+$/.test(r.extratags?.wikidata) ? r.extratags.wikidata : '' } : null;
+  return r ? { lat: Number(r.lat), lon: Number(r.lon), item: /^Q\d+$/.test(r.extratags?.wikidata) && !AREA.test(r.addresstype) ? r.extratags.wikidata : '' } : null;
 }
 
 /**
@@ -45,13 +47,19 @@ export function lay(known, far) {
   const inner = held.map((p) => ({ ...p, ...base(p) }));
   // Pushed apart little by little, they keep their directions to each other.
   const grown = (l) => { for (let least = 20; least <= NEAREST; least += 10) l = spread(l, least); return l; }, known1 = grown(inner);
-  // What is only heard of lies outside in its direction, but near enough that a way leads there.
-  const around = far.map((p) => {
-    const q = p.sheet ? p : base(p), a = Math.atan2(q.y - SHEET.y, q.x - SHEET.x), on = (r) => ({ id: p.id, x: SHEET.x + Math.cos(a) * r, y: SHEET.y + Math.sin(a) * r });
-    let r = SHEET.w;
-    while (r > 0 && known1.every((k) => Math.hypot(k.x - on(r).x, k.y - on(r).y) > NEAREST * 1.15)) r -= 6;
-    return on(r);
-  });
+  // What is only heard of lies outside, near enough that a way leads there. It keeps about its direction, but the sheet should not grow in height, because then everything on it gets smaller.
+  const tops = known1.map((p) => p.y), [high, low] = [Math.min(...tops), Math.max(...tops)], around = [], TURNS = 24;
+  for (const p of far) {
+    const q = p.sheet ? p : base(p), a = Math.atan2(q.y - SHEET.y, q.x - SHEET.x);
+    const spots = Array.from({ length: TURNS }, (_, i) => {
+      const turn = (i - TURNS / 2) * 2 * Math.PI / TURNS, on = (r) => ({ id: p.id, x: SHEET.x + Math.cos(a + turn) * r, y: SHEET.y + Math.sin(a + turn) * r });
+      let r = SHEET.w;
+      while (r > 0 && known1.every((k) => Math.hypot(k.x - on(r).x, k.y - on(r).y) > NEAREST * 1.15)) r -= 6;
+      const at = on(r);
+      return { at, cost: Math.abs(turn) * 60 + Math.max(0, high - at.y, at.y - low) * 1.5 + around.reduce((n, o) => n + Math.max(0, NEAREST * 1.3 - Math.hypot(o.x - at.x, o.y - at.y)) * 3, 0) };
+    });
+    around.push(spots.reduce((m, s) => (s.cost < m.cost ? s : m)).at);
+  }
   const placed = grown([...known1, ...around]);
   const pins = inner.map((p, i) => ({ x: p.x, y: p.y, dx: placed[i].x - p.x, dy: placed[i].y - p.y, true: p.true })).filter((p) => p.true);
   // Places need room for their names. Streets and rivers give way in the same direction, so that everything stays on its side of the river.
@@ -132,22 +140,22 @@ export function sea(coasts, [x0, y0, x1, y1]) {
   if (!parts.length && rings.some((r) => turn(r) < 0)) d.push(write([out({ x: x0, y: y0 }), out({ x: x1, y: y0 }), out({ x: x1, y: y1 }), out({ x: x0, y: y1 })]));
   return [...d, ...rings.map((r) => write(thin(r)))].join('');
 }
-function drawLines(elements, to, box) {
-  const out = {}, coasts = [], within = (p) => p.x > box[0] && p.y > box[1] && p.x < box[2] && p.y < box[3];
+function drawLines(elements, to, box, far) {
+  const out = {}, coasts = [], inside = (b) => (p) => p.x > b[0] && p.y > b[1] && p.x < b[2] && p.y < b[3], near = inside(box), wide = inside(far);
   for (const e of elements) {
     const kind = kindOf(e.tags);
     if (!kind) continue;
     for (const line of e.geometry ? [e.geometry] : (e.members ?? []).map((m) => m.geometry)) {
       const pts = (line ?? []).filter(real).map(to);
       if (kind === 'coast') coasts.push(pts);
-      if (!pts.some(within)) continue;
+      if (!pts.some(kind === 'coast' ? wide : near)) continue;
       const small = thin(pts), xs = small.map((p) => p.x), ys = small.map((p) => p.y);
       if (CLOSED.includes(kind) && (Math.max(...xs) - Math.min(...xs)) * (Math.max(...ys) - Math.min(...ys)) < 60) continue;
       const first = small[0], last = small.at(-1), ring = CLOSED.includes(kind) && Math.hypot(first.x - last.x, first.y - last.y) < 2;
       (out[kind] ??= []).push(`M${small.map((p) => `${Math.round(p.x)} ${Math.round(p.y)}`).join('L')}${ring ? 'Z' : ''}`);
     }
   }
-  const water = sea(coasts, box);
+  const water = sea(coasts, far);
   if (water) out.sea = [water];
   return Object.fromEntries(Object.entries(out).map(([k, l]) => [k, l.join('')]));
 }
@@ -158,9 +166,11 @@ async function lines(to, l, centre, box) {
   // Everything small only where people play, farther out it would be nothing but noise.
   const play = [l.back({ x: box[0] + RIM * 1.4, y: box[1] + RIM * 1.4 }), l.back({ x: box[2] - RIM * 1.4, y: box[3] - RIM * 1.4 })], inner = around(play), city = wide <= CITY, close = play[1].x - play[0].x <= CITY;
   const green = ['way["leisure"="park"]', 'way["landuse"~"^(forest|cemetery)$"]', 'way["natural"="wood"]'], ways = (r) => `way["highway"~"^(${r})$"]`, lanes = Object.keys(ROAD).filter((r) => ROAD[r] === 'lane').join('|'), streets = 'secondary|tertiary|pedestrian';
-  const ask = [`way["waterway"~"^(river${city ? '|canal' : ''})$"]`, 'way["natural"="coastline"]', 'way["natural"="water"]', 'relation["natural"="water"]', ways(`motorway|trunk|primary${city ? `|${streets}` : ''}`), 'way["railway"="rail"][!"service"]', ...(city ? green : [])], here = close ? [ways(lanes), ...(city ? [] : [ways(streets), ...green])] : [];
+  const ask = [`way["waterway"~"^(river${city ? '|canal' : ''})$"]`, 'way["natural"="water"]', 'relation["natural"="water"]', ways(`motorway|trunk|primary${city ? `|${streets}` : ''}`), 'way["railway"="rail"][!"service"]', ...(city ? green : [])], here = close ? [ways(lanes), ...(city ? [] : [ways(streets), ...green])] : [];
   const { elements = [] } = await json(address('https://overpass-api.de/api/interpreter', { data: `[out:json][timeout:20];(${ask.map((a) => `${a}(${area});`).join('')}${here.map((a) => `${a}(${inner});`).join('')});out geom;` }));
-  return drawLines(elements, (p) => l.bend(to(p)), box);
+  // The coast is fetched from farther away, so that the sea does not end where somebody looks.
+  const more = Math.min(1700, (COAST - wide) * l.scale / 2), far = [box[0] - more, box[1] - more, box[2] + more, box[3] + more], shore = await json(address('https://overpass-api.de/api/interpreter', { data: `[out:json][timeout:20];way["natural"="coastline"](${around([l.back({ x: far[0], y: far[1] }), l.back({ x: far[2], y: far[3] })])});out geom;` }));
+  return drawLines([...elements, ...(shore.elements ?? [])], (p) => l.bend(to(p)), box, far);
 }
 
 const plain = (t) => String(t ?? '').replace(/<[^>]*>/g, '').replace(/&amp;/g, '&').replace(/&[a-z#0-9]+;/gi, ' ').replace(/\s+/g, ' ').trim();

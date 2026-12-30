@@ -167,7 +167,7 @@ export function sayOp(s, op, before = false) {
     case 'step': return `${op.by > 0 ? tr`Der Plan kommt einen Schritt voran` : op.by < -1 && t.plan.at > 1 ? tr`Zwei Schritte zurück` : tr`Einen Schritt zurück`}: ${t.name}.${before && op.by > 0 && t.plan.at + op.by >= PLAN ? tr` Damit ist er vollendet.` : ''}`;
     case 'aim': return `${op.by < 0 ? tr`Ein Zeichen geht verloren` : tr`Ein Zeichen`}: ${sentence(signsOf(s)[op.sign - 1].text)}`;
     case 'learn': return before ? tr`Du erfährst etwas, das du noch nicht weißt.` : `${tr`Du erfährst etwas: ${t.name}. ${sentence(t.text)}`}${stateWord(t) ? ` ${sentence(tr`Es steht schlecht darum: ${stateWord(t)}`)}` : ''}`;
-    case 'notch': return t.notches + 1 < NOTCHES ? tr`Eine Kerbe fürs Helfen: ${t.name}. Beim zweiten Mal wird ein Preis fällig.` : tr`Die zweite Kerbe: ${t.name}. Ein Preis wird fällig.`;
+    case 'notch': return t.notches + 1 < NOTCHES ? tr`„${t.name}“ hat geholfen und bekommt eine Kerbe. Bei der zweiten wird ein Preis fällig.` : tr`„${t.name}“ hat wieder geholfen. Das ist die zweite Kerbe, und ein Preis wird fällig.`;
     default: return '';
   }
 }

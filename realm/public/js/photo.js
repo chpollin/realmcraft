@@ -16,7 +16,10 @@ export async function pencil(url, style) {
   c.drawImage(photo, (WIDE - w) / 2, (HIGH - h) * (h > w ? .25 : .5), w, h);
   const all = c.getImageData(0, 0, WIDE, HIGH), px = all.data, light = new Float32Array(WIDE * HIGH);
   for (let i = 0; i < light.length; i++) light[i] = px[i * 4] / 255;
-  const { ink, paper } = colours(style), at = (x, y) => light[Math.min(HIGH - 1, Math.max(0, y)) * WIDE + Math.min(WIDE - 1, Math.max(0, x))];
+  const { ink, paper } = colours(style), night = paper.reduce((n, v) => n + v) < ink.reduce((n, v) => n + v);
+  // On dark paper the pencil is light, and then it draws the light and not the shadows.
+  if (night) for (let i = 0; i < light.length; i++) light[i] = 1 - light[i];
+  const at = (x, y) => light[Math.min(HIGH - 1, Math.max(0, y)) * WIDE + Math.min(WIDE - 1, Math.max(0, x))];
   // How dark a place has to be for each layer of strokes, and the way they run.
   const layers = [[.72, (x, y) => x + y, 7], [.5, (x, y) => x - y, 7], [.33, (x, y) => x + 2 * y, 6], [.18, (x, y) => y * 2 - x, 5]];
   for (let y = 0; y < HIGH; y++) for (let x = 0; x < WIDE; x++) {

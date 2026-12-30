@@ -139,10 +139,10 @@ export function createMap(host, { onPick, frame }) {
   /** People move and names do not, so a name gives way to whoever stands on it, and to other names. It stays near its place. */
   function clearNames() {
     const all = [...known, ...heard], people = now.board.units.filter((u) => place[u.at]).map((u) => ({ x: spot(u).x, y: spot(u).y, w: 21, h: 21 }));
-    const size = (c) => ({ w: breadth(c, known.includes(c) ? 5.2 : 4.6), h: 8.5 * named(c).length * k });
+    const size = (c) => ({ w: breadth(c, known.includes(c) ? 5.2 : 4.6), h: 11 * named(c).length * k });
     for (let turn = 0; turn < 3; turn++) for (const c of all) {
       const { w, h } = size(c), others = [...people, ...all.filter((o) => o !== c).map((o) => ({ x: o.nx, y: o.ny, ...size(o) }))];
-      const best = [0, -10, 10, -20, 20, -32, 32, -44, 44].flatMap((dx) => [0, -8, 8, -16, -26, -38, 70, 82].map((dy) => ({ x: c.ox + dx * Math.max(1, k), y: c.oy + dy, far: Math.hypot(dx, dy) }))).map((q) => ({ ...q, cost: covers(q, w, others, h) * 9 + q.far / 9 })).sort((a, b) => a.cost - b.cost)[0];
+      const best = [0, -10, 10, -20, 20, -32, 32, -44, 44, -60, 60, -76, 76].flatMap((dx) => [0, -8, 8, -16, -26, -38, 70, 82].map((dy) => ({ x: c.ox + dx * Math.max(1, k), y: c.oy + dy, far: Math.hypot(dx, dy) }))).map((q) => ({ ...q, cost: covers(q, w, others, h) * 9 + q.far / 9 })).sort((a, b) => a.cost - b.cost)[0];
       c.nx = best.x; c.ny = best.y;
     }
     for (const c of all) c.label.setAttribute('transform', `translate(${c.nx.toFixed(1)} ${c.ny.toFixed(1)})`);
@@ -177,12 +177,12 @@ export function createMap(host, { onPick, frame }) {
       const crowd = at(o.to).length, c = { x: goal.x, y: goal.y + 40 + (same.indexOf(o) - (same.length - 1) / 2) * 22 }, away = Math.atan2(a.y - c.y, a.x - c.x), b = { x: c.x + Math.cos(away) * (crowd ? 8 + crowd * 25 : 6), y: c.y + Math.sin(away) * (crowd ? 33 : 6) }, len = Math.hypot(b.x - a.x, b.y - a.y) || 1, v = { x: (b.x - a.x) / len, y: (b.y - a.y) / len };
       const from = { x: a.x + v.x * 27, y: a.y + v.y * 27 };
       // The way bends to the side where its label covers no name and nobody.
-      const { m, mid } = [.16, -.16, .3, -.3, .5, -.5].flatMap((bow) => [.5, .4, .6].map((t) => { const q = { x: (from.x + b.x) / 2 + v.y * len * bow, y: (from.y + b.y) / 2 - v.x * len * bow }, s = 1 - t, z = { x: s * s * from.x + 2 * s * t * q.x + t * t * b.x, y: s * s * from.y + 2 * s * t * q.y + t * t * b.y }; return { m: q, mid: z, cost: covers(z, w / 2 * k, taken, 12 * k) + Math.abs(bow) * .1 }; })).sort((x, y) => x.cost - y.cost)[0];
+      const { m, mid } = [.16, -.16, .3, -.3, .5, -.5].flatMap((bow) => [.5, .4, .6].flatMap((t) => { const q = { x: (from.x + b.x) / 2 + v.y * len * bow, y: (from.y + b.y) / 2 - v.x * len * bow }, s = 1 - t, z = { x: s * s * from.x + 2 * s * t * q.x + t * t * b.x, y: s * s * from.y + 2 * s * t * q.y + t * t * b.y }; return [0, 24, -24, 46, -46, 76, -76].map((off) => ({ x: z.x + v.y * off, y: z.y - v.x * off, off })).map((l) => ({ m: q, mid: l, cost: covers(l, w / 2 * k, taken, 12 * k) + Math.abs(bow) * .1 + Math.abs(l.off) / 90 })); })).sort((x, y) => x.cost - y.cost)[0];
       const d = `M${from.x} ${from.y}Q${m.x} ${m.y} ${b.x} ${b.y}`;
       return svg('g', { class: `order${o.unit === now.about ? ' on' : ''}`, 'data-order': o.unit }, svg('path', { class: 'under', d }), svg('path', { class: 'shaft', d }), head(b, m, 'point', 12), label(mid.x, mid.y));
     }).filter(Boolean);
   }
-  const BESIDE = [[0, -44], [0, -84], [40, -52], [-40, -52], [0, 96], [90, 20], [-90, 20], [0, -110], [150, 40], [-150, 40], [120, 96], [-120, 96], [0, 130], [0, -140], [170, -30], [-170, -30], [190, 80], [-190, 80], [-230, 30], [230, 30]];
+  const BESIDE = [[0, -44], [0, -84], [40, -52], [-40, -52], [0, 96], [90, 20], [-90, 20], [0, -110], [150, 40], [-150, 40], [120, 96], [-120, 96], [0, 130], [0, -140], [170, -30], [-170, -30], [190, 80], [-190, 80], [-230, 30], [230, 30], ...[130, 190, 250, 310].flatMap((r) => Array.from({ length: 16 }, (_, i) => [Math.cos(i * Math.PI / 8) * r, Math.sin(i * Math.PI / 8) * r * .7]))];
   /** What the panels leave free, in the measure of the land. */
   const clear = () => { const f = frame(), w = host.clientWidth / 2, h = host.clientHeight / 2; return { left: eye.x + (f.l - w) / eye.s, right: eye.x + (w - f.r) / eye.s, top: eye.y + (f.t - h) / eye.s, low: eye.y + (h - f.b) / eye.s }; };
   const reports = (taken, c = clear()) => now.news.filter((n) => place[n.at]).map((n) => {

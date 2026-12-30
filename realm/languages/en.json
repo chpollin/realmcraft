@@ -250,7 +250,6 @@
   "gewonnen": "won",
   "verloren": "lost",
   "Kapitel {0}, {1}": "Chapter {0}, {1}",
-  "Zuletzt": "Most recently",
   "Das Blatt": "The sheet",
   "Taten": "Deeds",
   "Was geschehen ist": "What has happened",
@@ -570,8 +569,6 @@
   "Als Zeichen zählt es erst, wenn alle es wissen. Sag es ihnen mit einem Befehl.": "It counts as a sign only when everybody knows it. Tell them with an order.",
   "Antworten": "Answer",
   "Ändere ihn, oder sag, was an der Chance nicht stimmt": "Change it, or say what is wrong with the odds",
-  "Ist ein Ring am Ende einer Runde voll, wird wahr, was daneben steht.": "When a ring is full at the end of a round, what stands beside it comes true.",
-  "Nächster Zug": "Next move",
   "Die Mächte ziehen": "The powers move",
   "Eure Leute": "Your people",
   "{0}, jetzt: {1}": "{0}, now: {1}",
@@ -581,7 +578,6 @@
   "angeschlagen": "battered",
   "für immer zerstreut": "scattered for good",
   "neu auf dem Blatt": "new on the sheet",
-  "Die zweite Kerbe: {0}. Ein Preis wird fällig.": "The second notch: {0}. A price falls due.",
   "Der Versuch: ": "The attempt: ",
   "Bei 1 rückt eine Macht vor": "On 1 a power moves on",
   "Du brichst „{0}“. Das gibt der Regel einen Riss, auch wenn es gelingt.": "You break “{0}”. That gives the rule a crack even if you succeed.",
@@ -598,7 +594,6 @@
   "Es geht weiter: {0}": "A step ahead: {0}",
   "Gescheitert: {0}": "Failed: {0}",
   "Kein Zug: {0}": "No move: {0}",
-  "Eine Kerbe fürs Helfen: {0}. Beim zweiten Mal wird ein Preis fällig.": "A notch for helping: {0}. The second time a price is due.",
   "Ihr habt euch geeinigt. Kein Zug in dieser Runde: {0}.": "You have come to an agreement. No move in this round: {0}.",
   "Die Abmachung hält: {0}.": "The agreement holds: {0}.",
   "Die Abmachung ist gebrochen: {0}.": "The agreement is broken: {0}.",
@@ -642,6 +637,11 @@
   "Noch eine, und der Preis wird fällig.": "One more, and the price falls due.",
   "Woher das kommt": "Where this comes from",
   "Runde {0}: ": "Round {0}: ",
-  "Kurz gesagt": "In short"
+  "Kurz gesagt": "In short",
+  "„{0}“ hat geholfen und bekommt eine Kerbe. Bei der zweiten wird ein Preis fällig.": "“{0}” helped and gets a notch. With the second a price falls due.",
+  "„{0}“ hat wieder geholfen. Das ist die zweite Kerbe, und ein Preis wird fällig.": "“{0}” helped again. That is the second notch, and a price falls due.",
+  "Ist ein Ring am Ende einer Runde voll, wird wahr, was daneben steht. Statt voranzukommen, kann eine Macht auch jemanden in ihrer Nähe angreifen.": "If a ring is full at the end of a round, what stands beside it comes true. Instead of getting on, a power can also attack somebody near it.",
+  "Nächster Schritt des Plans": "Next step of the plan",
+  "Plan führt nach {0}": "Plan leads to {0}"
  }
 }
