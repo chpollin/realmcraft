@@ -77,11 +77,11 @@ A map is a list of places with a point each. Server and page use one file, `publ
 
 ### What the LLM knows of secrets
 
-- What one player has made or changed in secret goes to that player's own calls and to one other, `prompts/snare.md`. It is asked at the same moment as the judgement of somebody else, gets the secrets and the words of the order, and answers only with ids, whether one of them is in the way or is found. The program adds it as something unknown. No call that writes a text for others receives these secrets, and `tests/realm/secrets.test.js` reads the inputs for it.
+- What one player has made or changed in secret goes to that player's own calls and to one other, `prompts/snare.md`. It is asked at the same moment as the judgement of somebody else, gets the secrets and the words of the order, and answers only with ids, whether one of them is in the way or is found. The program adds it as something unknown. What a secret deed changed in the store, a plan or a sign is handed over as the page shows it. Two calls have to know a secret and write a sentence others read. The defence receives the secret attack it is about, and a power what was agreed with it in secret. There only the prompt keeps the LLM silent. For the other calls `tests/realm/secrets.test.js` reads the inputs.
 - Weighing an order, a defence and the years between chapters receive what is hidden in the world itself, marked as unknown, because people can be asked about it.
 - The first scene and the telling of a round receive it only when one person plays. With several they get what everybody at the table knows, the traces of secret deeds and who was caught.
-- The signs of an aim receive what is hidden in the world, because finding it out can be a sign.
-- The moves of a power receive its own places and people, what lies next to them and the last telling.
+- The signs of an aim receive what is hidden in the world, because finding it out can be a sign. With several players they get only what everybody knows.
+- The moves of a power receive its own places and people, what lies next to them, the rules, what was agreed with it and the last telling.
 - The end of a chapter receives what everybody knows, and the secrets that now come to light.
 
 Only the prompt keeps the LLM from naming what is hidden. The program masks names and effects in the rows of a judgement and replaces a trace that names what was changed or repeats words of the secret order. Other free sentences, such as what an order means, pass unchecked.

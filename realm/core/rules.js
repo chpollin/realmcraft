@@ -233,7 +233,7 @@ export function judge(s, raw, { said, who = actor(s), secret = false, unit = who
   const taken = new Set(), breaks = [];
   for (const id of listOf(raw.breaks)) { const t = Object.hasOwn(s.things, id) ? s.things[id] : null; if (alive(t) && t.binds && known(t, who) && !taken.has(id) && breaks.length < 2) { taken.add(id); breaks.push(id); } }
   // Whoever attacks a power breaks what was agreed with it, whether the LLM thought of it or not.
-  for (const t of things(s)) if (alive(t) && t.with && t.with !== raw.pact && (t.still || t.spares) && known(t, who) && !taken.has(t.id) && breaks.length < 2 && listOf(raw.gain?.ops).some((op) => harms(s, op, t.with))) { taken.add(t.id); breaks.push(t.id); }
+  for (const t of things(s)) if (alive(t) && t.with && t.with !== raw.pact && known(t, who) && !taken.has(t.id) && breaks.length < 2 && listOf(raw.gain?.ops).some((op) => harms(s, op, t.with))) { taken.add(t.id); breaks.push(t.id); }
   // Whoever is attacked is asked, so an attack on another player is never certain.
   const wounds = [...listOf(raw.gain?.ops), ...listOf(raw.loss?.ops)].some((op) => ['crack', 'end'].includes(op?.do) && op.id !== who && s.things[op.id]?.player);
   const certain = raw.certain === true && !unknown && !wounds;
@@ -476,7 +476,7 @@ export function powersMove(s, seen = () => {}) {
     // An order can have thrown the plan back, and then its next station is another one.
     if (m.do === 'step') { const to = stationOf(s, p, p.plan.at) ?? m.to; if (to !== m.to) Object.assign(m, { to, text: '' }); }
     // It may have decided before somebody it has promised to spare came there. Whoever breaks a word says so.
-    if (!m.breaks && ['step', 'take', 'strike'].includes(m.do) && shielded(s, p.id, m.to, m.whom)) { const open = bonds(s, p.id).some((x) => x.known); Object.assign(m, { do: 'wait', who: p.id, named: undefined, whom: undefined, to: p.at, text: open ? tr`Die Abmachung hält: ${p.name}.` : '', ...(open ? { rests: true } : {}) }); }
+    if (!m.breaks && ['step', 'take', 'strike', 'move'].includes(m.do) && shielded(s, p.id, m.to, m.whom)) { const open = bonds(s, p.id).some((x) => x.known); Object.assign(m, { do: 'wait', who: p.id, named: undefined, whom: undefined, to: p.at, text: open ? tr`Die Abmachung hält: ${p.name}.` : '', ...(open ? { rests: true } : {}) }); }
     const from = { round: s.round, chapter: s.chapter, said: '', who: p.id, at: m.to };
     if (!isPlace(s.things[m.to]) || (m.do === 'strike' && !(alive(s.things[m.whom]) && s.things[m.whom].at === m.to))) Object.assign(m, { do: 'wait', text: m.whom ? tr`${s.things[m.whom].name} ist nicht mehr hier, und der Angriff geht ins Leere.` : '' });
     const doer = s.things[m.who];

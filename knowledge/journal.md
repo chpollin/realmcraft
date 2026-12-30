@@ -35,10 +35,11 @@ Not begun:
 
 Known in the open rulebook:
 
-- What the world itself hides reaches the LLM while it weighs a deed or answers a question ([architecture.md](architecture.md#what-the-llm-knows-of-secrets)), and only its prompt keeps it silent. This is a known limit. The secrets of players do not reach it there.
+- What the world itself hides reaches the LLM while it weighs a deed or answers a question ([architecture.md](architecture.md#what-the-llm-knows-of-secrets)), and only its prompt keeps it silent. This is a known limit. The secrets of players do not reach it there, though a defence and a power receive those that concern them.
 - A power is to know only what it can know, and its call receives the rules, what was agreed with it and the whole last telling, which everybody heard. Whether that is too much is for play to show.
 - Whoever plays on as somebody else after a death inherits the aim of the dead in its old words, „meinen Vater“ included. It can be set anew by hand, and nothing suggests it.
-- The LLM tells the same demand in several scenes in a row, although its prompt forbids it, and sometimes places the players' people elsewhere than the map does. Both were seen with Claude.
+- The LLM tells the same demand in several scenes in a row, although its prompt forbids it, and sometimes places people elsewhere than the map does. Both were seen with Claude. The map holds, and only the first scene of a chapter is matched with it.
+- Traces of secret deeds can point clearly at somebody by a colour or a smell the LLM invents. The program only removes the words of the order.
 - What was told stands behind a link on the first card of the next round, because the owner found the page too full of telling. An agent playing alone found that a newcomer misses it.
 - A question asked in passing can bring a sign, because knowing something can be a sign and asking costs nothing.
 - In a world that names no sounds of its own the place follows single words of the scene, so a mere comparison can mislead it. No sound was judged by ear.
@@ -63,6 +64,15 @@ Not tried:
 ## Entries
 
 Condensed on 30 December 2026. No curation recorded here was grounded against outside sources.
+
+### 2026-12-30 Secrets that stay secret and agreements that hold (0.3.1)
+
+- Trigger: another session of the owner had the game for two checked and named secrets that reached the others and a peace after which the power went on with its plan.
+- Found: the LLM that answers aloud knew the secrets of all players. An agreement said nothing of what it did not cover. No game could begin once the rulebook had grown ([why](play-evidence.md#limits-of-the-computer)). The last two games showed that breaches, places and spared people had been left to the judgement of the LLM.
+- Decided by the agent: a call of its own watches over secrets and answers only with ids. A judgement says before the roll whether the plan rests and whom the power spares. The program keeps the power to it, counts every attack on it against the agreement and moves it away from what it spares. People named in the first scene of a chapter stand where it plays.
+- Rejected: asking the LLM more firmly to be silent, since it had been asked before.
+- Changed: `realm/`, `shared/harness.mjs`, both rulebooks.
+- Evidence: `tests/realm/secrets.test.js` and `tests/realm/rulebook.test.js`, five games by agents without prior knowledge (B9 to B12), a comparison of the documents with the code by an agent with a fresh context, single trials with the real LLM for secrets, agreements, an attack during peace and a replaced sign.
 
 ### 2026-12-30 Worlds from a root, a game interface, and a shorter knowledge base
 

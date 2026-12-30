@@ -75,8 +75,10 @@ export function countSigns(s) {
 const COVERED = ['ding', 'wissen', 'gesetz', 'kraft', 'vorrat'];
 // What shows everybody how a thing really is. Paying its price or being helped by it does not.
 const UNVEILS = ['change', 'crack', 'end', 'heal', 'learn'];
-/** Whether everybody sees what a secret order does. Only things can be changed without anybody noticing. */
-export const plain = (s, op) => ['turn', 'take', 'step', 'move', 'heal'].includes(op.do) || (['crack', 'end', 'change'].includes(op.do) && !COVERED.includes(s.things[op.id].kind));
+/** What is done to a thing in secret stays unnoticed as long as it holds. */
+const covers = (t, op) => COVERED.includes(t.kind) && (op.do === 'change' || (op.do === 'crack' && t.cracks + 1 < CRACKS));
+/** Whether everybody sees sooner or later what a secret order does. Only things can be changed without anybody noticing. */
+export const plain = (s, op) => ['store', 'aim'].includes(op.do) || (Boolean(op.id && s.things[op.id]?.known) && (['turn', 'take', 'step', 'move', 'heal', 'end'].includes(op.do) || (['crack', 'change'].includes(op.do) && !covers(s.things[op.id], op))));
 export const seenBy = (t, who) => (t.veil && !t.veil.by.includes(who) ? { ...t, hurt: undefined, ...t.veil.was } : t);
 /** The whole leaf in the eyes of one of them, to say beforehand what an order would do. */
 export const asSeen = (s, who) => ({ ...s, things: Object.fromEntries(Object.entries(s.things).map(([id, t]) => [id, seenBy(t, who)])) });
@@ -189,7 +191,7 @@ export function applyOps(s, ops, made, by, hidden = false) {
     const says = op.do === 'notch' ? sayOp(asSeen(s, by), op) : sayOp(s, op), power = isPower(t);
     const change = { op: op.do, says, bad: hurts(s, op), ...(op.id ? { id: op.id } : {}) };
     // In secret only things are changed without anybody noticing. A wound is seen, and whatever others do with a thing shows how it is.
-    if (by && hidden && t?.known && COVERED.includes(t.kind) && (op.do === 'change' || (op.do === 'crack' && t.cracks + 1 < CRACKS))) cover(t, by); else if (by && t?.veil && op.do === 'learn') t.veil.by.push(by); else if (!by && t?.veil && UNVEILS.includes(op.do)) delete t.veil;
+    if (by && hidden && t?.known && covers(t, op)) cover(t, by); else if (by && t?.veil && op.do === 'learn') t.veil.by.push(by); else if (!by && t?.veil && UNVEILS.includes(op.do)) delete t.veil;
     if (op.do === 'new') { const id = idFor(op.thing.name, s.things); s.things[id] = { id, ...op.thing, ...(op.thing.at ? {} : { at: from.at }), from, ...(by ? { known: false, knownBy: [by], hiddenBy: by } : {}) }; change.id = id; }
     else if (op.do === 'take') hold(s, t, op.by);
     else if (op.do === 'move') t.at = op.to;

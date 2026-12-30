@@ -40,6 +40,7 @@ Values and prices
 - A limit has to be felt. Twenty standing institutions never forced a choice (E). In `realm/` the rulebook limits what counts for a deed. The leaf has no limit, and whether it stays readable over chapters is not known.
 - A number at its maximum has nowhere to go, so changes go both ways or there is no number. In two campaigns the whole council reached the highest loyalty (E).
 - Repetition wears out and has a consequence, because a strong lever was used four times in a season (E). Notches and the third deed of a kind do this in `realm/`.
+- Let the program find a breach, and let the LLM only tell it. What it judged itself it named once and forgot three times (C).
 - Say of an agreement what it does not cover. People took peace for the end of a plan, and the power went on (C).
 - Name the last step of a price. A player did not learn that paying completed a power's plan or killed somebody wounded, and now no price kills in passing (C).
 - Give an agreement to whoever has to keep it. A power attacked those it had a treaty with, because its call never contained the treaty (C).
@@ -51,7 +52,7 @@ Rules that grow
 - Rules grow from what players do. A path to magic opened through deeds, although one sufficed (E).
 - Circumstances decide what a deed becomes. Peoples in long simulations converged on cheap developments (E).
 - Proclaiming changes nothing by itself. Installing a rule about cargo moved no cargo (E).
-- A promise needs a representation. A shared-harvest agreement survived only as text (E). In `realm/` it exists only if the LLM writes it down as a thing.
+- A promise needs a representation. A shared-harvest agreement survived only as text (E). In `realm/` the program writes it down as soon as the LLM names the partner.
 - A new rule has to change at least one later judgement and leave another alone. The earlier game admitted one only after such a trial (E).
 - Rules act forward. Recorded costs stay when a rule changes (E).
 

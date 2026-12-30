@@ -274,3 +274,14 @@ test('who damaged something in secret does not give it away with an open order, 
   edit(id, (s) => { s.things.pakt = { id: 'pakt', kind: 'gesetz', name: 'Pakt', text: 'Schonung.', force: 'Hält.', price: 'Will Ruhe.', side: 'wir', notches: 0, cracks: 0, known: true, binds: true, with: power.id, still: false, spares: [power.next], from: { round: 1, chapter: 1 } }; });
   assert.equal(T.view({ game: id }).view.board.powers.find((p) => p.id === power.id).next, undefined);
 });
+
+test('of three players the third is alone without the LLM knowing what the second did to the store, and ending something in secret is announced as seen', async () => {
+  const id = await game(['du', 'asta', 'bero']), before = state(id).store.n; await run(id);
+  const [a, b] = state(id).waiting;
+  const { view } = await hear(id, 'Ich nehme etwas aus dem Vorrat.', deed({ gain: { text: 'Es fehlt etwas.', ops: [{ do: 'store', by: -2 }] } }), a);
+  assert.match(JSON.stringify(view), /Das bleibt nicht geheim/);
+  await run(id, a, 7);
+  assert.equal(state(id).store.n, before - 2);
+  await hear(id, 'Ich warte.', deed(), b);
+  assert.match(inputOf('hear'), new RegExp(`: ${before} von höchstens`));
+});

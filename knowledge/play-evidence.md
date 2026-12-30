@@ -36,6 +36,7 @@ R1 to B4 are games of `realm/` on 28 to 30 December 2026, led by real Claude unl
 - B4 is the fourth such round, alone in German and for two in English, on the page before the [game interface](specification.md#s17-a-game-interface-and-sounds-from-the-material-of-the-world).
 - B5 is a game alone in German on that interface, cut off by a restart of the computer in its fourth round with four of five signs. B6 repeated the way on the corrected page, for two with fixed answers and careless hands, through a lost chapter into the next. In its second part one person played alone in German with the real LLM and won. B7 is a chapter for two in German with the real LLM, won in its seventh round, with the way into the next chapter, a stopped server and reloaded pages. B8 is another such chapter, won in its third round and followed into the fifth. Nothing blocked, got lost or showed a secret there.
 - B9 is a game alone in German after the rebuilt rules and interface of 0.3.1 had begun, two chapters won in seven rounds. B10 is one for two in English over a lost chapter, and B11 one for two in German with seven secret deeds and several agreements, won in its seventh round. All were led by the real LLM and played by new agents, each on the state of the day, and the corrections of one were made before the next.
+- B12 are the last two games before 0.3.1, played at the same time by new agents with the real LLM, one alone in German over ten rounds and one for two in English over nine, both through a won chapter into the next. The last corrections of 0.3.1 follow from them and have not been played.
 
 ## The game after the open rulebook
 
@@ -65,6 +66,7 @@ The numbers do not measure difficulty.
 | B3 | alone and the pair both won in the fourth round |
 | B4 | alone won in the fifth round and played the second chapter to its eighth, the pair won in the fourth |
 | B9 to B11 | alone won in the fourth round and the second chapter in its third, one pair lost its chapter, the other won in the seventh round |
+| B12 | alone won in the sixth round, the pair in the seventh, and both played on into the second chapter. Nothing blocked and nothing was lost |
 
 An aim that named three deeds was declared reached although two of them had no sign and had not happened (B3). The sea an aim wanted back was written as a power against the player (B2).
 
@@ -93,8 +95,10 @@ An aim that named three deeds was declared reached although two of them had no s
 - Open from B7: the LLM can call a store full in words when the counted number is low, the telling sometimes puts people where the map does not show them, and a bare promise was accepted as a price once.
 - A power that had promised to leave the players' places alone attacked one, no word of a breach was said, and the promise went on binding only the player (B9). It now says before the roll whom it spares and whether its plan rests, and the program holds it to that unless it breaks its word aloud. In five trials with the real LLM each agreement was sorted correctly.
 - A peace whose power went on with its plan was what a pair had complained of in a check by another session. In B11 the power that had made peace rested for four rounds, and the one that had promised to spare one place went on elsewhere, as both cards had said.
+- An attack on a partner in peace was named as a breach once and not in three later cases, because only the LLM judged it (B12). The program finds it now. A power that had promised to leave was told as gone and stood where it was, so it now moves on the map. The panel of powers announced a blow against a place the agreement spared (B12) and no longer does.
 - A price was paid with more than the store held (B6). An order that promises more than is there is refused now, and it does not happen if the store has shrunk before its turn.
 - The secrets between players reached the LLM that answered aloud, and only its prompt kept it silent. Since B10 a call of its own watches over them. Three ways of the program remained and were found in B10 and B11. A price demand said that the next crack would be the second, though nobody knew of the first. Paying the price took the cover off. A new rule quoted the secret order it came from, in what the server sent and not on the page. All three are closed and have tests.
+- Somebody who had spoiled a speech in secret used it openly, and the reason on the shared card gave it away (B12). Such a thing now stands there without name and reason. Nine secret deeds of that game stayed secret otherwise.
 - A trap under planks counted when barrels were rolled over it and not when somebody only walked there (B11).
 - What was found contradicted the answer above it, because the LLM that answered did not know of it (B11). The program now says only that something was found.
 - What somebody typed in secret and did not send stayed in the line for all to read (B6). The line is empty now when the person at the screen changes, and unsent words are mentioned before a round is carried out.
@@ -108,7 +112,7 @@ An aim that named three deeds was declared reached although two of them had no s
 | Paragraphs come as a list, and the telling was dropped, once with a death in it | four of twelve rounds in R3. Repeated, eight of nine came as a list, with the corrected prompt none of eight | a list is read as well |
 | A promise about a rumour comes true before anybody went there | R2 | the program drops it |
 | What has ended returns | R2. In B2 only one ending did, about the store | the prompt says what an unpaid price did, untried |
-| An agreement is told and not computed, so a power with a treaty goes on with its plan | R3, B3, B4 | the prompt asks for a step back with every agreement. Since B4 the power receives what was agreed. In a trial with a treaty over a well it kept away in all four calls, and attacked in both calls without the treaty |
+| An agreement is told and not computed, so a power with a treaty goes on with its plan | R3, B3, B4 | the prompt asks for a step back with every agreement. Since B4 the power receives what was agreed. In a trial with a treaty over a well it kept away in all four calls, and attacked in both calls without the treaty. Since 0.3.1 the program holds the power to it |
 | After a leap of three years it told of a confession nobody had made | B3 | no correction is recorded |
 
 ### Limits of the computer
