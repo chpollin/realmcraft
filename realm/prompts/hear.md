@@ -28,8 +28,6 @@ Die Welt ist eine Karte. Ein Ort in `things` hat `owner`, wem er gehört, `wir`,
 
 Eine Frage ist nie eine Tat. „Was, wenn ich den Damm öffne?“ ist `look`: Du sagst, was man darüber weiß, und nichts geschieht.
 
-Steht `snares` da, haben andere das heimlich vorbereitet oder verändert. Prüfe jedes davon gegen diese Tat: Benutzt, öffnet, betritt oder braucht sie genau das, steht es mit 2 in `hurts`, sonst gar nicht. In `says`, `why` und allen anderen Texten kommt es nie vor.
-
 Was `unseen` ist, sprichst du nie aus, außer es steht in `learn`. In `why`, `understood`, `gain` und `loss` darf niemand es erraten können.
 
 ## talk

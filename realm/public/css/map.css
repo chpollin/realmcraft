@@ -139,6 +139,7 @@
 
 #orders { grid-template-columns: auto minmax(0, 1fr); column-gap: 16px; padding: 12px 172px 12px 14px; min-block-size: 124px; border-radius: 8px; > * { grid-column: 2; } > #team { grid-column: 1; grid-row: 1 / span 5; } }
 #team:has(> :nth-child(4)) { max-inline-size: 440px; gap: 6px; .mate { inline-size: 78px; } }
+#team:has(> :nth-child(6)) { max-inline-size: 530px; .mate { inline-size: 74px; } }
 #team { display: flex; align-items: center; gap: 8px; max-inline-size: 340px; overflow-x: auto; scrollbar-width: thin; padding: 4px; }
 .mate { position: relative; display: grid; justify-items: center; gap: 3px; inline-size: 76px; padding: 4px 4px 3px; border-radius: 7px; background: var(--plate); border: 2px solid var(--faint); transition: translate .15s, border-color .15s;
   img, .sign { inline-size: 64px; block-size: 64px; border-radius: 5px; object-fit: cover; background: var(--paper); } .sign { display: grid; place-items: center; .icon { inline-size: 34px; block-size: 34px; } }

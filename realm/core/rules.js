@@ -194,11 +194,12 @@ function ruleFrom(s, way, shakes) {
 export const victim = (s, v) => (v.guard === undefined ? v.gain.ops.find((o) => o.do === 'crack' && o.id !== v.who && s.things[o.id].player && alive(s.things[o.id]))?.id ?? '' : '');
 /** Players can hurt each other and cannot kill each other. */
 const spared = (s, op, who) => ['crack', 'end'].includes(op.do) && s.things[op.id].player && op.id !== who;
+const SMALL = new Set('eine einen einem einer eines nicht sich dass wenn damit dann oder aber auch noch nach über unter durch ohne heimlich niemand jemand etwas alle that this with from into them they their when then than have will under over nobody somebody someone something secretly night nacht'.split(' '));
 /** Turns a proposal into a judgement the player can see before anything is rolled. unit: who does it. to: where. */
 /** What others find must not name what was changed, or it would be no secret. */
-function discreet(s, text, ops) {
-  const t = text.toLowerCase(), names = ops.map((op) => op.thing?.name ?? s.things[op.id]?.name ?? '');
-  return names.some((n) => n.toLowerCase().split(/[^\p{L}]+/u).some((w) => w.length > 3 && t.includes(w.slice(0, Math.max(4, w.length - 2))))) ? '' : text;
+function discreet(s, text, ops, told) {
+  const t = text.toLowerCase(), names = [...ops.map((op) => op.thing?.name ?? s.things[op.id]?.name ?? ''), told];
+  return names.some((n) => n.toLowerCase().split(/[^\p{L}]+/u).some((w) => w.length > 3 && !SMALL.has(w) && t.includes(w.slice(0, Math.max(4, w.length - 2))))) ? '' : text;
 }
 export function judge(s, raw, { said, who = actor(s), secret = false, unit = who, to, stake = 0 }) {
   if (!canSend(s, s.things[unit], who)) no(tr`Diese Person nimmt von dir keinen Befehl an.`);
@@ -208,10 +209,10 @@ export function judge(s, raw, { said, who = actor(s), secret = false, unit = who
   // Whoever is attacked is asked, so an attack on another player is never certain.
   const wounds = [...listOf(raw.gain?.ops), ...listOf(raw.loss?.ops)].some((op) => ['crack', 'end'].includes(op?.do) && op.id !== who && s.things[op.id]?.player);
   const certain = raw.certain === true && !unknown && !wounds;
-  const against = [...breaks.map((id) => ({ id, by: 2, why: tr`du handelst gegen diese Regel, und sie ${s.things[id].cracks ? tr`zerbricht daran` : tr`bekommt einen Riss`}`, breaks: true })), ...counted(s, raw.hurts, who, taken, false)].slice(0, COUNTED);
+  const against = [...breaks.map((id) => ({ id, by: 2, why: tr`du handelst gegen diese Regel, und sie ${s.things[id].cracks ? tr`zerbricht daran` : tr`bekommt einen Riss`}`, breaks: true })), ...listOf(raw.snared).filter((id) => Object.hasOwn(s.things, id) && alive(s.things[id])).map((id) => ({ id, by: 2, why: '', unseen: true })), ...counted(s, raw.hurts, who, taken, false)].filter((a, i, all) => i === all.findIndex((x) => x.id === a.id)).slice(0, COUNTED);
   const helps = certain ? [] : counted(s, raw.helps, who, taken, true);
   // What somebody else has changed in secret helps less than it seems. It is said that there is something, and not what.
-  for (const h of helps) if (s.things[h.id].veil && !(secret && s.things[h.id].veil.by.includes(who)) && against.length < COUNTED) against.push({ id: h.id, by: Math.min(2, h.by), why: '', unseen: true });
+  for (const h of helps) if (s.things[h.id].veil && !(secret && s.things[h.id].veil.by.includes(who)) && against.length < COUNTED && !against.some((a) => a.id === h.id)) against.push({ id: h.id, by: Math.min(2, h.by), why: '', unseen: true });
   const target = Math.min(HARDEST, Math.max(EASIEST, Math.round(Number(raw.target)) || 6));
   // What the player does not know can be found, but nothing else is said to happen to it.
   const fair = (ops) => readOps(s, ops, { most: 3 + ops.some((op) => op?.do === 'aim') }).filter((op) => !op.id || op.do === 'learn' || known(s.things[op.id], who) || (op.id === goal && op.do === 'take')).map((op) => { if (secret) delete op.as; return op; }); // How it happened would tell who it was.
@@ -243,7 +244,7 @@ export function judge(s, raw, { said, who = actor(s), secret = false, unit = who
   return weigh({
     unit, to: goal, far: farther(s, s.things[unit].at, goal), stake: Math.min(STAKE, Math.max(0, stake)), ...(unknown ? { explores: true } : {}), ...(shakes ? { shakes } : {}),
     said: line(said, 600), who, understood: line(raw.understood, 420), short: line(raw.short, 60) || line(raw.understood, 60), way, certain, target, why: line(raw.why, 200), helps: certain ? [] : helps, against: certain ? against.filter((a) => a.breaks) : against, breaks,
-    gain: mild(raw.gain, gain), loss: mild(loss.length < feared.length ? { text: loss.map((op) => sayOp(asSeen(s), op, true)).join(' ') } : raw.loss, loss), whole: [...new Set([...gain, ...loss].filter((op) => op.do === 'crack').map((op) => op.id).concat(breaks))].filter((id) => !s.things[id].cracks), ...(rule ? { rule } : {}), ...(settles ? { settles } : {}), ...(partner ? { pact: partner.id } : {}), times: secret || !way ? 1 : alike(s, way).length + 1, ...(secret ? { secret: true, trace: discreet(s, line(raw.trace, 240), [...gain, ...loss]) || tr`Am Morgen liegt etwas anders, als es am Abend lag.` } : {}), ...(hit ? { felt: line(raw.felt, 240) || tr`Jemand will dir etwas tun. Du merkst es im letzten Augenblick.` } : {}),
+    gain: mild(raw.gain, gain), loss: mild(loss.length < feared.length ? { text: loss.map((op) => sayOp(asSeen(s), op, true)).join(' ') } : raw.loss, loss), whole: [...new Set([...gain, ...loss].filter((op) => op.do === 'crack').map((op) => op.id).concat(breaks))].filter((id) => !s.things[id].cracks), ...(rule ? { rule } : {}), ...(settles ? { settles } : {}), ...(partner ? { pact: partner.id } : {}), times: secret || !way ? 1 : alike(s, way).length + 1, ...(secret ? { secret: true, trace: discreet(s, line(raw.trace, 240), [...gain, ...loss], `${said} ${raw.understood ?? ''}`) || [tr`Am Morgen liegt etwas anders, als es am Abend lag.`, tr`Jemand war in dieser Nacht lange wach.`, tr`Schritte waren zu hören, und niemand will es gewesen sein.`][s.deeds.length % 3] } : {}), ...(hit ? { felt: line(raw.felt, 240) || tr`Jemand will dir etwas tun. Du merkst es im letzten Augenblick.` } : {}),
   });
 }
 

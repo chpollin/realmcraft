@@ -75,12 +75,14 @@ A map is a list of places with a point each. Server and page use one file, `publ
 
 ### What the LLM knows of secrets
 
-- Weighing an order, a defence against another player, the years between chapters and drawing a map receive everything, with what the player does not know marked as unknown. What one player made or did in secret is included.
-- The first scene, the telling of a round and the signs of an aim receive what is hidden in the world, marked as unknown, without what one player has made in secret. The telling also gets the traces of secret deeds and who was caught.
+- What one player has made or changed in secret goes to that player's own calls and to one other, `prompts/snare.md`. It is asked at the same moment as the judgement of somebody else, gets the secrets and the words of the order, and answers only with ids, whether one of them is in the way or is found. The program adds it as something unknown. No call that writes a text for others receives these secrets, and `tests/realm/secrets.test.js` reads the inputs for it.
+- Weighing an order, a defence and the years between chapters receive what is hidden in the world itself, marked as unknown, because people can be asked about it.
+- The first scene and the telling of a round receive it only when one person plays. With several they get what everybody at the table knows, the traces of secret deeds and who was caught.
+- The signs of an aim receive what is hidden in the world, because finding it out can be a sign.
 - The moves of a power receive its own places and people, what lies next to them and the last telling.
 - The end of a chapter receives what everybody knows, and the secrets that now come to light.
 
-Only the prompt keeps the LLM from naming what is hidden. The program masks names and effects in the rows of a judgement and replaces a trace that names what was changed. Other free sentences, such as what an order means, pass unchecked.
+Only the prompt keeps the LLM from naming what is hidden. The program masks names and effects in the rows of a judgement and replaces a trace that names what was changed or repeats words of the secret order. Other free sentences, such as what an order means, pass unchecked.
 
 ### What makes a world differ from the last one
 

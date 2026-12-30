@@ -15,8 +15,8 @@ const { fake } = await import('../../realm/prompts/fake.mjs');
 test.after(() => rmSync(folder, { recursive: true, force: true }));
 
 const base = fake(), asked = [], dice = [];
-let next = null, end = '';
-const answer = async (task, input) => { asked.push([task, input]); if (task === 'hear' && next) { const n = next; next = null; return n; } return task === 'power' ? { do: 'wait', text: 'Nichts rührt sich.' } : base.json(task, input); };
+let next = null, end = '', met = {};
+const answer = async (task, input) => { asked.push([task, input]); if (task === 'hear' && next) { const n = next; next = null; return n; } if (task === 'snare') return met; return task === 'power' ? { do: 'wait', text: 'Nichts rührt sich.' } : base.json(task, input); };
 const T = createTable({ ...base, json: answer, async* stream(task, input) { if (task === 'close' && end) { asked.push([task, input]); yield end; return; } yield task === 'close' ? 'Der Morgen ist still. Asta zählt die Pfeiler und kommt auf vier.' : JSON.stringify(await answer(task, input)); } }, { seed: () => 7, die: () => dice.shift() });
 const last = async (lines) => { let t = ''; for await (const x of lines) t += x; return JSON.parse(t.trim().split('\n').at(-1)); };
 const inputOf = (task) => JSON.stringify(asked.filter(([t]) => t === task).at(-1)[1]);
@@ -56,15 +56,17 @@ test('somebody invented in secret can be spoken to', async () => {
   assert.equal((await last(T.hear({ game: id, words: 'Was hörst du?', who: 'asta', to: 'mila' }))).error, undefined);
 });
 
-test('what was prepared in secret is in no shared text, and the LLM is told of it where it stands in the way', async () => {
+test('what was prepared in secret is in no shared text, and it still stands in the way of others', async () => {
   const id = await game(['du', 'asta']); await run(id);
-  await hear(id, 'Ich lege heimlich ein Netz für Runa.', deed({ gain: { text: 'Das Netz liegt.', ops: [trap] } }), 'asta'); await run(id, 'asta', 7);
+  await hear(id, 'Ich lege heimlich ein Netz für Runa.', deed({ gain: { text: 'Das Netz liegt.', ops: [trap] } }), 'asta'); await run(id, 'asta', 7); const from = asked.length;
   await last(T.tell({ game: id }));
-  assert.doesNotMatch(inputOf('tell'), /Falle|Netz/);
   await run(id); await run(id, 'du'); await last(T.tell({ game: id }));
-  await hear(id, 'Geh hinunter.', deed({ hurts: [{ id: 'falle', by: 2, why: 'Das Netz.' }] }));
-  const told = asked.filter(([t]) => t === 'hear').at(-1)[1];
-  assert.deepEqual(told.snares.map((x) => x.id), ['falle']);
+  met = { hurts: ['falle', 'salz'], finds: '' };
+  const { view } = await hear(id, 'Geh hinunter.', deed()); met = {};
+  assert.deepEqual(asked.filter(([t]) => t === 'snare').at(-1)[1].snares.map((x) => x.id), ['falle']);
+  // From here to the die nothing but the call that watches over it has heard of it, and the card says only that there is something.
+  assert.deepEqual([...new Set(asked.slice(from).filter(([, input]) => /Falle|Netz/.test(JSON.stringify(input))).map(([t]) => t))], ['snare']);
+  assert.equal(view.orders[0].against.length, 1); assert.doesNotMatch(JSON.stringify(view), /Falle|Netz/);
   await run(id, undefined, 9);
   assert.equal(T.view({ game: id }).view.things.find((t) => t.id === 'falle').from.said, '');
 });

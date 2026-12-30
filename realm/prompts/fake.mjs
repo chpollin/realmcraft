@@ -56,7 +56,7 @@ const tell = ({ deeds, moves, rule, due }) => ({
 const years = ({ words }) => ({ passed: `${words} Die Brücke ist breiter geworden.`, about: 'Eine breite Brücke aus Salz und Holz.', ops: [{ do: 'end', id: 'cilla', as: 'ist alt geworden und gestorben' }, { do: 'new', ...thing('k', 'mensch', 'Ketil', 'Ketil ist auf der Brücke geboren.', 'Er hat keine Angst vor Wasser.', 'Er will weg.', 'offen') }], plans: [{ id: 'dorn', plan: 'Dorn hält das Zollhaus.' }], scene: { title: 'Der Zollstreik', text: 'Dorn hat das Zollhaus abgesperrt. „Komm doch“, ruft er.', near: ['dorn'], where: 'dorn' } });
 const change = ({ style, sign }) => ({ style: { ...style, wild: .3 }, ...(sign ? { sign: [[[-12, 0], [12, 0]], [[0, -12], [0, 12]]] } : {}) });
 
-const JSON_TASKS = { build: () => WORLD, depth: () => DEPTH, chart: () => CHART, power, open: () => OPEN, signs, hear, parry, tell, years, change, talk: ({ turns }) => ({ piece: `${turns.at(-1).said}. Man hört es knarren.`, notes: { name: 'Die Salzbrücke', ort: 'eine Brücke' }, ask: 'Wer wohnt hier?', ways: ['Diebe', 'Salzbrecher', 'Niemand mehr'] }) };
+const JSON_TASKS = { snare: () => ({ hurts: [], finds: '' }), build: () => WORLD, depth: () => DEPTH, chart: () => CHART, power, open: () => OPEN, signs, hear, parry, tell, years, change, talk: ({ turns }) => ({ piece: `${turns.at(-1).said}. Man hört es knarren.`, notes: { name: 'Die Salzbrücke', ort: 'eine Brücke' }, ask: 'Wer wohnt hier?', ways: ['Diebe', 'Salzbrecher', 'Niemand mehr'] }) };
 const answer = (task, input) => (task === 'close' ? 'Der Morgen ist still. Asta zählt die Pfeiler und kommt auf vier.' : JSON.stringify(JSON_TASKS[task](input)));
 
 export const fake = () => ({

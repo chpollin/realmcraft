@@ -37,7 +37,7 @@ const prompt = (name) => readFileSync(new URL(`./prompts/${name}.md`, import.met
 export const KIT = {
   folders: [new URL('./prompts/', import.meta.url), new URL('../shared/prompts/', import.meta.url)],
   fakes: new URL('./prompts/fake.mjs', import.meta.url),
-  tasks: ['talk', 'build', 'depth', 'chart', 'power', 'open', 'signs', 'hear', 'parry', 'tell', 'close', 'years', 'change', 'place', 'looks', 'translate'],
+  tasks: ['talk', 'build', 'depth', 'chart', 'power', 'open', 'signs', 'hear', 'snare', 'parry', 'tell', 'close', 'years', 'change', 'place', 'looks', 'translate'],
   large: ['build', 'depth', 'chart', 'signs', 'place', 'looks', 'translate'],
   unhurried: ['close', 'power', 'change', 'place', 'looks', 'translate'],
   parts: { get RULES() { return RULEBOOK.replace(/^# .*\n/, '').replace(/^## /gm, '### ').trim(); }, get OPS() { return prompt('ops'); }, get THING() { return prompt('ops').split('## Eine gute Setzung')[1].trim(); }, get STYLE() { return prompt('style'); } },
@@ -50,15 +50,15 @@ const land = (s, t, near) => (t.known ? { owner: banner(t), near: near[t.id].fil
 /** open: only what everybody may hear. aloud: the one who speaks is heard by the others. */
 const sheet = (s, who, { open = false, aloud = false } = {}) => {
   const mapped = R.things(s).some(isPlace), near = mapped ? M.neighbours(s) : {};
-  return R.things(s).filter((t) => alive(t) && (isPlace(t) ? t.known || M.rumoured(t) : t.known || !open || (s.players.length < 2 && !t.hiddenBy))).map((x) => seenBy(x, open ? undefined : who)).map((t) => (M.rumoured(t) ? { id: t.id, kind: 'ort', name: t.heard.as, rumour: `${t.heard.by}: „${t.heard.text}“`, near: near[t.id].filter((n) => s.things[n].known) } : {
+  return R.things(s).filter((t) => alive(t) && !(t.hiddenBy && !R.known(t, who)) && (isPlace(t) ? t.known || M.rumoured(t) : t.known || !open || (s.players.length < 2 && !t.hiddenBy))).map((x) => seenBy(x, open ? undefined : who)).map((t) => (M.rumoured(t) ? { id: t.id, kind: 'ort', name: t.heard.as, rumour: `${t.heard.by}: „${t.heard.text}“`, near: near[t.id].filter((n) => s.things[n].known) } : {
     id: t.id, kind: t.kind, name: t.name, text: t.text, force: t.force, price: t.price, side: t.side,
     ...(isPlace(t) ? land(s, t, near) : t.at ? { at: t.at } : {}), ...(t.of && !isPlace(t) ? { serves: t.of } : {}),
     ...(t.binds ? { binds: true } : {}), ...(isPower(t) ? { plan: `${t.plan.text} (${t.plan.at} von ${PLAN})`, ...(mapped ? { station: M.stationOf(s, t, t.plan.at) } : {}) } : {}), ...(stateWord(t) ? { state: t.waste ? 'verwüstet' : `${stateWord(t)}, der nächste Riss ist das Ende` } : {}), ...(t.notches >= NOTCHES ? { due: true } : {}),
     ...(R.known(t, who) ? (aloud && (!t.known || t.veil?.by.includes(who)) ? { onlyYou: true } : {}) : { unseen: true }), ...(t.pronoun ? { pronoun: t.pronoun } : {}), ...(t.voice ? { voice: t.voice } : {}), ...(t.player ? { played: true } : {}),
   }));
 };
-/** What others have prepared or changed in secret. It is listed by itself, because it was overlooked in the leaf when it was exactly in the way. */
-const snares = (s, me) => R.things(s).filter((t) => alive(t) && ((t.hiddenBy && !R.known(t, me)) || (t.veil && !t.veil.by.includes(me)))).map((t) => ({ id: t.id, name: t.name, text: t.text }));
+/** What others have prepared or changed in secret. The LLM that answers aloud never hears of it. Another call says whether somebody runs into it. */
+const snares = (s, me) => R.things(s).filter((t) => alive(t) && ((t.hiddenBy && !R.known(t, me)) || (t.veil && !t.veil.by.includes(me)))).map((t) => ({ id: t.id, name: t.name, text: t.text, force: t.force, ...(t.at ? { at: s.things[t.at].name } : {}) }));
 /** Who stands where, by name, so that a telling does not have to gather it from the leaf. */
 const stands = (s) => ({ stands: Object.fromEntries(R.things(s).filter((p) => isPlace(p) && p.known).map((p) => [p.name, M.unitsAt(s, p.id).filter((x) => x.known && alive(x)).map((x) => x.name).join(', ')]).filter(([, who]) => who)) });
 const past = (s) => ({ ...(s.chapters.length ? { chapters: s.chapters.map((c) => c.text) } : {}), earlier: s.told.slice(-TOLD).map((t) => [t.happened, t.world, t.scene].filter(Boolean).join(' ')) });
@@ -455,9 +455,11 @@ export function createTable(llm, { artist = null, seed = () => randomInt(2 ** 32
       const ways = {};
       for (const d of s0.deeds) if (!d.secret && d.way && d.chapter === s0.chapter && !d.ruled) ways[d.way] = (ways[d.way] ?? 0) + 1;
       const input = { words: text, you: { id: me, name: s0.things[me].name }, ...(doer ? { unit: called(doer) } : {}), ...(aimed ? { to: called(aimed) } : {}), world: about(s0), things: sheet(s0, me, { aloud: !who && s0.players.length > 1 }), aim: aimFor(s0), ...(who ? { wants: s0.secrets[me] ?? 'nichts gesagt' } : {}), scene: s0.scene.text, ...past(s0), talk: listOf(own.talk).slice(-TALK), ways, orders: listOf(own.orders).filter((o) => o !== v).map((o) => `${s0.things[o.unit].name}: ${o.understood}`), ...(who ? { secret: true, today: roundOf(s0).map((d) => deedFor(s0, d)) } : {}), ...several(s0),
-        ...(snares(s0, me).length ? { snares: snares(s0, me) } : {}),
         ...(s0.demand && !who ? { demand: { of: s0.demand.id, text: s0.demand.text, asks: s0.demand.says } } : {}), ...(v ? { weighed: v.raw } : {}) };
+      // Both are asked at once, so that the waiting does not tell that there is something.
+      const hidden = snares(s0, me), run = hidden.length ? llm.json('snare', { words: text, who: s0.things[v?.unit ?? doer?.id ?? me].name, ...(v ? { before: v.understood } : {}), ...(v ? { to: s0.things[v.to].name } : aimed ? { to: called(aimed).name } : {}), scene: s0.scene.text, snares: hidden }).catch((err) => { console.error(`snare: ${err.message}`); return {}; }) : {};
       const got = yield* written('hear', input, (g) => ({ kind: g.kind, ...(g.who && s0.things[g.who]?.known ? { who: { id: g.who, name: s0.things[g.who].name } } : g.name ? { who: { name: g.name } } : {}), says: g.says ?? g.no ?? '', understood: g.understood ?? '' }));
+      const met = await run, among = (id) => hidden.some((x) => x.id === id);
       const out = change(game, (s) => {
         mayAct(s, who);
         if (s.round !== s0.round) no(tr`Die Runde ist schon weiter. Sag es noch einmal.`);
@@ -469,7 +471,7 @@ export function createTable(llm, { artist = null, seed = () => randomInt(2 ** 32
             // Somebody else is told to do something while an order is open. That is an order of its own, and the open one holds.
             const other = v && !who && got.alters === true && got.unit !== v.unit && R.canSend(s, s.things[got.unit], me), w = other ? undefined : v;
             const raw = w ? { ...w.raw, ...(got.alters === true ? { pact: '' } : {}), ...got } : got, sent = w ? w.unit : begun(s, line(got.understood), me) ?? (R.canSend(s, s.things[got.unit], me) ? got.unit : doer?.id ?? me);
-            const now = R.judge(s, raw, { said: !w ? text : got.alters === true ? `${w.said} ${text}` : w.said, who: me, secret: Boolean(who), unit: who ?? sent, to: w && got.alters !== true ? w.to : place(got.to) ?? (other ? undefined : goal), stake: w?.stake ?? 0 });
+            const now = R.judge(s, { ...raw, snared: listOf(met.hurts).filter(among) }, { said: !w ? text : got.alters === true ? `${w.said} ${text}` : w.said, who: me, secret: Boolean(who), unit: who ?? sent, to: w && got.alters !== true ? w.to : place(got.to) ?? (other ? undefined : goal), stake: w?.stake ?? 0 });
             if (other && got.instead === true) side.orders = listOf(side.orders).filter((o) => o.unit !== v.unit);
             const old = !w && listOf(side.orders).find((o) => o.unit === now.unit);
             R.order(s, side.orders ??= [], { ...now, raw: { ...raw, says: undefined } }, who ? 1 : R.ORDERS);
@@ -492,7 +494,7 @@ export function createTable(llm, { artist = null, seed = () => randomInt(2 ** 32
           } return { kind: 'look', says: says || tr`Gerade verlangt niemand etwas von dir.` };
           case 'aim': return { kind: 'aim', aim: line(got.aim ?? text, 300) || text };
           default: {
-            const learned = R.learn(s, [got.learn].flat(), { said: text, who: me, alone: Boolean(who) });
+            const learned = R.learn(s, [among(met.finds) ? met.finds : [], got.learn].flat(2), { said: text, who: me, alone: Boolean(who) });
             const to = s.things[got.who]?.name ?? line(got.name, 48), id = to && got.kind === 'talk' && s.things[got.who] ? got.who : '';
             note(to, says, id);
             return { kind: got.kind === 'talk' ? 'talk' : 'look', says: says || tr`Darauf bekommst du keine Antwort.`, learned, ...(to && got.kind === 'talk' ? { who: { id, name: to } } : {}) };
@@ -550,7 +552,7 @@ export function createTable(llm, { artist = null, seed = () => randomInt(2 ** 32
         steps.push({ deed: { ...struckFor(s, deed, whom), ...(order.guard ? { guard: order.guard, guarded: order.guarded } : {}) }, board: boardOf(s, open ? undefined : whom), ...(open ? {} : { private: whom }) });
         if (open) carryOut(s, s, undefined, steps); else afterAll(s, steps);
       });
-      llm.warm?.(['tell', 'hear']);
+      llm.warm?.(['tell', 'hear', ...(stateOf(game).players.length > 1 ? ['snare'] : [])]);
       return { steps, view: view(game) };
     });
   }
@@ -560,7 +562,7 @@ export function createTable(llm, { artist = null, seed = () => randomInt(2 ** 32
       const steps = [];
       change(id, (s) => { const side = who ? s.aside[who] ??= { talk: [], orders: [] } : s; work(s, side, steps); });
       draw(id, drawable(stateOf(id), steps.map((x) => x.deed?.found).filter(Boolean)));
-      llm.warm?.(['tell', 'hear']);
+      llm.warm?.(['tell', 'hear', ...(stateOf(id).players.length > 1 ? ['snare'] : [])]);
       return { steps, view: view(id, stateOf(id).phase === 'alone' && who && stateOf(id).waiting.includes(who) ? who : undefined) };
     });
   }

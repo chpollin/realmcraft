@@ -633,6 +633,8 @@
   "Hier ist etwas schiefgegangen. Lade die Seite neu und versuch es noch einmal.": "Something went wrong here. Reload the page and try again.",
   "Diese Dateien lassen sich nicht lesen und fehlen hier. Sie liegen unverändert im Ordner der Spiele: {0}": "These files cannot be read and are missing here. They lie unchanged in the folder of the games: {0}",
   "Schon geschehen und zählt nicht noch einmal: {0}.": "Already happened and does not count again: {0}.",
-  "Nur davon gehört: {0}": "Only heard of: {0}"
+  "Nur davon gehört: {0}": "Only heard of: {0}",
+  "Jemand war in dieser Nacht lange wach.": "Somebody was awake for long this night.",
+  "Schritte waren zu hören, und niemand will es gewesen sein.": "Steps were heard, and nobody says it was them."
  }
 }
