@@ -38,7 +38,7 @@ function render() {
   if (!g.view) return;
   if (g.eye && !g.view.demand) { map.back(g.eye); g.eye = null; }
   const { view } = g, orders = g.playing ? [] : [...panel.standing(g), ...g.pending.filter((p) => p.unit && p.to)];
-  map.show({ view, board: g.board, picked: g.picked, card: g.card.id, about: g.about, orders, news: g.news, sends: view.sends, you: acting(view) });
+  map.show({ view, board: g.board, picked: g.picked, card: g.card.id, about: g.about, orders, news: orders.length || g.picked.unit || g.picked.to ? [] : g.news, sends: view.sends, you: acting(view) });
   panel.head(g, { aim: () => { if (!g.playing) { g.card = { kind: 'aim' }; render(); } }, book: () => openLeaf(view, 'sheet') }, speaker);
   panel.powers(g, map, (x) => pick(x, '')); panel.card(g, does); panel.orders(g, does); panel.entry(g, does); panel.runner(g); panel.team(g, does); panel.guide(g, does); panel.legend(g);
 }
@@ -84,7 +84,7 @@ async function speak(text) {
     if (d.kind === 'deed') { if (d.says) g.answer = { unit: d.unit, says: d.says }; // The line stays free for the next order. Whoever wants to change this one says so with the button on its card.
       sound.cue('order'); if (idle && !$('say').value) g.card = { kind: 'order', unit: d.unit }; } else if (d.kind === 'aim') { g.card = { kind: 'scene' }; render(); return newAim(d.aim); } else if (idle) {
       const learned = [...(d.changes ?? []), ...(d.learned ?? []), ...(d.kind === 'claim' ? [{ op: 'learn', says: tr`Neu auf dem Blatt: ${got.view.things.find((t) => t.id === d.id)?.name}. Es hat schon eine Kerbe, weil du es erfunden hast.` }] : [])];
-      g.card = { kind: 'answer', title: d.who?.name ?? { claim: tr`Erfunden`, no: tr`Das geht nicht`, pay: tr`Bezahlt`, refuse: tr`Nicht bezahlt` }[d.kind] ?? tr`Was du siehst`, words: text, says: d.says, changes: learned, free: ['talk', 'look'].includes(d.kind) };
+      g.card = { kind: 'answer', title: d.who?.name ?? { claim: tr`Erfunden`, no: tr`Das geht nicht`, pay: tr`Bezahlt`, refuse: tr`Nicht bezahlt` }[d.kind] ?? tr`Was du siehst`, words: text, says: d.says, changes: learned, free: ['talk', 'look'].includes(d.kind), stays: Boolean(job.about) };
       if (d.who?.id) g.picked = { unit: '', to: d.who.id };
     }
   } catch (e) { g.pending = g.pending.filter((p) => p !== job); g.notice = e.message; if (g.card === mine) g.card = { kind: 'scene' }; if (!$('say').value) { $('say').value = text; g.picked = { unit: job.unit, to: job.to }; g.about = job.about; } const v = await moved(); if (v && g.leave) { g.notice = tr`Das Spiel ist inzwischen weitergegangen, vielleicht in einem anderen Fenster.`; g.leave(v); return; } }

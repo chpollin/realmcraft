@@ -18,12 +18,12 @@ const tool = (sign, name, act, more = {}) => el('button.tool', { type: 'button',
 
 /** What the players have and what they want. */
 export function head(g, { aim, book }, sound) {
-  const { view, board } = g, { store } = board, laws = g.playing && g.laws !== undefined ? g.laws : (g.laws = view.things.filter((t) => t.binds && !t.gone).length);
+  const { view, board } = g, { store } = board;
   $('name').replaceChildren(el('a', { href: '/', title: tr`Zur ersten Seite. Das Spiel ist gespeichert.` }, view.title));
   $('store').replaceChildren(...(store.name ? [el('span.store', { title: tr`${store.name}: höchstens 9. Ihr könnt davon etwas in einen Befehl geben.` }, icon('store'), el('span', store.name), el('b', String(store.n)), store.brings ? el('small', tr`+${store.brings} je Runde`) : null)] : []));
   $('aim').replaceChildren(el('button', { type: 'button', title: tr`Woran ihr erkennt, dass das Ziel erreicht ist`, onclick: aim }, icon('goal'), el('b', tr`Ziel`), el('span', board.aim.text), tally(board.aim.at, board.aim.of), el('small', board.aim.hold ? tr`alle da, noch halten` : tr`${board.aim.at} von ${board.aim.of}`)));
   const many = view.players.length > 1 && (view.me || !g.playing) && view.players.find((p) => p.id === (view.me?.id ?? view.actor));
-  $('tools').replaceChildren(el('b', many ? tr`${many.name}, Runde ${view.round}` : tr`Runde ${view.round}`), el('button.tool.worded', { type: 'button', title: tr`Das Blatt: was hier gilt, eure Taten und das Regelwerk`, onclick: book }, icon('law'), laws === 1 ? tr`1 Regel` : tr`${laws} Regeln`), sound);
+  $('tools').replaceChildren(el('b', many ? tr`${many.name}, Runde ${view.round}` : tr`Runde ${view.round}`), el('button.tool.worded', { type: 'button', title: tr`Das Blatt: was hier gilt, eure Taten und das Regelwerk`, onclick: book }, icon('leaf'), tr`Das Blatt`), sound);
 }
 
 /** The clock of a power: six parts around its sign, and when they are full its plan comes true. */
@@ -94,6 +94,7 @@ export function guide(g, does) {
     : view.demand && !view.me ? [many ? tr`${many}, jemand fordert einen Preis.` : tr`Jemand fordert einen Preis.`, tr`Bezahl ihn bis zum Ende der Runde, weigere dich oder biete in deinen Worten etwas anderes an.`]
     : g.pending.length ? [tr`Die Spielleitung wiegt deinen Befehl.`, n + g.pending.length < view.most ? tr`Du kannst inzwischen den nächsten geben.` : '']
     : o ? [tr`Dein Befehl ist vorgemerkt.`, about ? tr`Schreib, was daran anders sein soll.` : n < view.most ? tr`Schreib den nächsten oder führ die Runde aus.` : view.me ? tr`Führ ihn jetzt heimlich aus.` : tr`Führ jetzt die Runde aus.`]
+    : c.stays && !picked.unit ? [tr`Dein Befehl steht noch wie vorher.`, tr`Sag, was du stattdessen tun willst, oder nimm ihn mit dem Kreuz zurück.`]
     : c.free && !picked.unit ? [tr`Fragen und Reden kosten nichts.`, n >= view.most ? tr`Führ jetzt die Runde aus.` : n ? tr`Gib noch einen Befehl oder führ die Runde aus.` : tr`Ein Befehl fehlt noch. Schreib, was geschehen soll.`]
     : picked.unit && picked.to ? [tr`Gewählt: ${name(picked.unit)} und ${name(picked.to)}.`, tr`Schreib, was geschehen soll.`]
     : picked.unit ? [tr`Gewählt: ${name(picked.unit)}.`, tr`Klick an, wohin, oder schreib, was geschehen soll.`]

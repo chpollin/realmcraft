@@ -65,7 +65,7 @@ function apart(cs, k = 1) {
 /** onPick(id): a place or somebody was chosen, or nothing. frame(): how much of the window the panels cover, as { l, t, r, b }. */
 export function createMap(host, { onPick, frame }) {
   const board = svg('svg', { role: 'group' }), under = g('plans'), live = g('live'), signs = g('orders'), notes = g('notes'), marks = g('marks'), titles = g('names');
-  let now = null, landKey = '', known = [], heard = [], place = {}, k = 1, sides = {};
+  let now = null, landKey = '', known = [], heard = [], place = {}, k = 1, sides = {}, roomy = true;
   host.replaceChildren(board);
 
   // The land. It is drawn anew only when there is another place.
@@ -93,6 +93,7 @@ export function createMap(host, { onPick, frame }) {
 
   function land({ board: b, about, title, land: how, id }) {
     const form = how?.form ?? 'land', real = how?.lines && streets?.id === id ? streets.lines : null, inner = form === 'bau' || form === 'turm', loose = form === 'inseln' || form === 'netz';
+    roomy = !inner;
     board.dataset.form = form; board.toggleAttribute('data-real', Boolean(real));
     const points = [...b.places.map((p) => ({ ...p, know: 2 })), ...b.rumours.map((p) => ({ ...p, know: 1 })), ...b.blank.map((p, i) => ({ ...p, id: `?${i}`, know: 0 }))];
     const { cells, borders } = atlas(points, form);
@@ -133,7 +134,7 @@ export function createMap(host, { onPick, frame }) {
   function name(c, low, cls = '') {
     const n = svg('text', { class: cls, y: low });
     n.append(...named(c).map((t, i, all) => { const row = svg('tspan', { x: 0, dy: i ? '.98em' : `${(all.length - 1) * -.55}em` }); row.textContent = t; return row; }));
-    Object.assign(c, { ox: c.nx, oy: c.ny, label: n }); return n;
+    Object.assign(c, { ox: c.nx, oy: c.ny - (roomy ? 0 : 14), label: n }); return n;
   }
   const breadth = (c, by) => Math.max(...named(c).map((t) => t.length)) * by * k;
   /** People move and names do not, so a name gives way to whoever stands on it, and to other names. It stays near its place. */
@@ -154,7 +155,7 @@ export function createMap(host, { onPick, frame }) {
   const rows = (id) => (place[id].name ? named(place[id]).length : 1);
   const at = (id) => now.board.units.filter((u) => u.at === id && place[id]);
   /** Where somebody stands in a province: in a row under its name. */
-  function spot(u, to = u.at) { const here = at(to), row = here.includes(u) ? here : [...here, u], i = row.indexOf(u), gap = row.length > 3 ? 40 : row.length > 2 ? 48 : 62; return { x: place[to].x + (i - (row.length - 1) / 2) * gap, y: place[to].y + 40 + (rows(to) - 1) * 9 }; }
+  function spot(u, to = u.at) { const here = at(to), row = here.includes(u) ? here : [...here, u], i = row.indexOf(u), gap = row.length > 3 ? 40 : row.length > 2 ? 48 : 62; return { x: place[to].x + (i - (row.length - 1) / 2) * gap, y: place[to].y + (roomy ? 40 : 28) + (rows(to) - 1) * 9 }; }
   /** The plan of a power as a way over the land. What it has done is a line, the rest are dots. */
   const ways = () => now.board.powers.map((p) => {
     const pts = p.way.map((id) => place[id]).filter(Boolean).map((q) => ({ x: q.x + 6, y: q.y - 20 }));
@@ -174,7 +175,7 @@ export function createMap(host, { onPick, frame }) {
       const label = (x, y) => { taken.push({ x, y, w: w / 2 * k, h: 12 * k }); return svg('g', { class: 'label' }, svg('rect', { x: x - w / 2, y: y - 12, width: w, height: 24, rx: 12 }), words('', x, y + 4.6, says)); };
       // What somebody does where they stand needs no arrow, and its chance stands on their picture below.
       if (u.at === o.to) return svg('g', { class: `order${o.unit === now.about ? ' on' : ''}`, 'data-order': o.unit }, svg('circle', { class: 'here', cx: a.x, cy: a.y, r: 28 }));
-      const crowd = at(o.to).length, c = { x: goal.x, y: goal.y + 40 + (same.indexOf(o) - (same.length - 1) / 2) * 22 }, away = Math.atan2(a.y - c.y, a.x - c.x), b = { x: c.x + Math.cos(away) * (crowd ? 8 + crowd * 25 : 6), y: c.y + Math.sin(away) * (crowd ? 33 : 6) }, len = Math.hypot(b.x - a.x, b.y - a.y) || 1, v = { x: (b.x - a.x) / len, y: (b.y - a.y) / len };
+      const crowd = at(o.to).length, c = { x: goal.x, y: goal.y + (roomy ? 40 : 28) + (same.indexOf(o) - (same.length - 1) / 2) * 22 }, away = Math.atan2(a.y - c.y, a.x - c.x), b = { x: c.x + Math.cos(away) * (crowd ? 8 + crowd * 25 : 6), y: c.y + Math.sin(away) * (crowd ? 33 : 6) }, len = Math.hypot(b.x - a.x, b.y - a.y) || 1, v = { x: (b.x - a.x) / len, y: (b.y - a.y) / len };
       const from = { x: a.x + v.x * 27, y: a.y + v.y * 27 };
       // The way bends to the side where its label covers no name and nobody.
       const { m, mid } = [.16, -.16, .3, -.3, .5, -.5].flatMap((bow) => [.5, .4, .6].flatMap((t) => { const q = { x: (from.x + b.x) / 2 + v.y * len * bow, y: (from.y + b.y) / 2 - v.x * len * bow }, s = 1 - t, z = { x: s * s * from.x + 2 * s * t * q.x + t * t * b.x, y: s * s * from.y + 2 * s * t * q.y + t * t * b.y }; return [0, 24, -24, 46, -46, 76, -76].map((off) => ({ x: z.x + v.y * off, y: z.y - v.x * off, off })).map((l) => ({ m: q, mid: l, cost: covers(l, w / 2 * k, taken, 12 * k) + Math.abs(bow) * .1 + Math.abs(l.off) / 90 })); })).sort((x, y) => x.cost - y.cost)[0];

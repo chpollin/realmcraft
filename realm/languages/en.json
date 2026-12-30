@@ -264,8 +264,6 @@
   "{0}, Runde {1}": "{0}, round {1}",
   "Runde {0}": "Round {0}",
   "Das Blatt: was hier gilt, eure Taten und das Regelwerk": "The sheet: what holds here, your deeds and the rulebook",
-  "1 Regel": "1 rule",
-  "{0} Regeln": "{0} rules",
   "Plan: {0}": "Plan: {0}",
   "erreicht": "reached",
   "nicht mehr möglich": "no longer possible",
@@ -642,6 +640,8 @@
   "„{0}“ hat wieder geholfen. Das ist die zweite Kerbe, und ein Preis wird fällig.": "“{0}” helped again. That is the second notch, and a price falls due.",
   "Ist ein Ring am Ende einer Runde voll, wird wahr, was daneben steht. Statt voranzukommen, kann eine Macht auch jemanden in ihrer Nähe angreifen.": "If a ring is full at the end of a round, what stands beside it comes true. Instead of getting on, a power can also attack somebody near it.",
   "Nächster Schritt des Plans": "Next step of the plan",
-  "Plan führt nach {0}": "Plan leads to {0}"
+  "Plan führt nach {0}": "Plan leads to {0}",
+  "Dein Befehl steht noch wie vorher.": "Your order still stands as before.",
+  "Sag, was du stattdessen tun willst, oder nimm ihn mit dem Kreuz zurück.": "Say what you want to do instead, or take it back with the cross."
  }
 }

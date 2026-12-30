@@ -53,7 +53,7 @@ export const NEAREST = 150; // how close two places may come to each other
 const STEP = [104, 96], EDGE = 330;
 /** How far a border wanders from the straight line. */
 const WILD = { land: .42, stadt: .1, inseln: .5, netz: 0 };
-const STOREY = [280, 128];
+const STOREY = [280, 146];
 /** Puts places into storeys, three beside each other, so that what lay above still lies above. */
 export function stack(places) {
   const all = [...places].sort((a, b) => a.y - b.y), rows = Math.ceil(all.length / 3);
