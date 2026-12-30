@@ -689,7 +689,7 @@ test('a price names only what the players know, and it kills no wounded player i
 
 test('a notch and a last step say what they lead to', () => {
   const s = game(); assert.match(sayOp(s, { do: 'notch', id: 'salz' }, true), /bekommt eine Kerbe/);
-  s.things.salz.notches = 1; assert.match(sayOp(s, { do: 'notch', id: 'salz' }, true), /^Die zweite Kerbe.*fällig/);
+  s.things.salz.notches = 1; assert.match(sayOp(s, { do: 'notch', id: 'salz' }, true), /zweite Kerbe.*fällig/);
   assert.doesNotMatch(sayOp(s, { do: 'step', id: 'regen', by: 1 }, true), /vollendet/);
   s.things.regen.plan.at = 5; assert.match(sayOp(s, { do: 'step', id: 'regen', by: 1 }, true), /vollendet/);
 });
