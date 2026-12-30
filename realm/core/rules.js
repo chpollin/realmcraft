@@ -3,7 +3,7 @@
 
 import { below, seedRng } from '../../shared/rng.js';
 import { AIM, KINDS, NOTCHES, PLAN, STORE, alive, applyOps, asSeen, banner, countSigns, counted as counts, hold, holds, hurts, idFor, isPlace, isPower, line, listOf, readOps, readThing, sayOp, seenBy, signsOf } from './things.js';
-import { addPlace, farther, isUnit, lead, neighbours, openRumours, ours, places, readRumour, rumoured, settleIn, stationOf, unitsAt } from './map.js';
+import { addPlace, farther, isUnit, lead, neighbours, openRumours, ours, places, readRumour, rumoured, settleIn, stationOf, unitsAt, wayTo } from './map.js';
 import { bandOf } from '../public/js/bands.js';
 import { language, tr } from '../../shared/public/js/say.js';
 
@@ -82,7 +82,16 @@ function arrive(s, id, at) {
   if (t.kind === 'ort') { addPlace(s, t, t.at ?? at); delete t.at; } else { if (!isPlace(s.things[t.at])) t.at = at; settleIn(s); }
 }
 /** Carries out what was decided, on the leaf and on the map. */
-function happen(s, ops, from, by, hidden) { const changes = applyOps(s, ops, from, by, hidden); for (const c of changes) if (c.op === 'new') arrive(s, c.id, from.at); return changes; }
+function happen(s, ops, from, by, hidden) { const changes = applyOps(s, ops, from, by, hidden); for (const c of changes) if (c.op === 'new') arrive(s, c.id, from.at); restate(s); return changes; }
+/** Whatever is written anew about an agreement, it goes on saying whether the plan rests and who is spared. */
+function restate(s) { for (const t of things(s)) if (alive(t) && t.still !== undefined && isPower(s.things[t.with])) t.text = `${bare(s, t.text, s.things[t.with], t.spares)} ${clause(s, s.things[t.with], t.still, t.spares)}`; }
+/** The first scene and the first of a new chapter show people together. Nothing was ordered yet, so whoever is named there stands there. */
+function gather(s, text, at, all) {
+  const said = (t) => { const name = t.name.replace(/^(?:der|die|das|the) /i, ''), first = t.kind === 'mensch' ? name.split(' ')[0] : name; return first.length > 2 && new RegExp(`(?<![\\p{L}])${first.replace(/[^\p{L}\p{N}]/gu, '\\$&')}(?![\\p{L}])`, 'u').test(text); };
+  const come = !isPlace(s.things[at]) || !s.things[at].known ? [] : things(s).filter((t) => alive(t) && isUnit(t) && !isPower(t) && t.known && t.at !== at && (all || t.side === 'wir' || t.kind === 'mensch') && (said(t) || (s.players.length === 1 && t.player)));
+  for (const t of come) t.at = at;
+  return come.map((t) => ({ op: 'move', id: t.id, bad: false, says: sayOp(s, { do: 'move', id: t.id, to: at }) }));
+}
 
 /** Puts under a world what nobody at the table knows yet. */
 export function deepen(world, raw) {
@@ -201,6 +210,12 @@ export const victim = (s, v) => (v.guard === undefined ? v.gain.ops.find((o) => 
 /** Players can hurt each other and cannot kill each other. */
 const spared = (s, op, who) => ['crack', 'end'].includes(op.do) && s.things[op.id].player && op.id !== who;
 const SMALL = new Set('eine einen einem einer eines nicht sich dass wenn damit dann oder aber auch noch nach über unter durch ohne heimlich niemand jemand etwas alle that this with from into them they their when then than have will under over nobody somebody someone something secretly night nacht'.split(' '));
+/** What the program says of every agreement. */
+const clause = (s, partner, rests, spares) => [sparing(s, spares), rests ? tr`Solange die Abmachung gilt, ruht der Plan: ${partner.name}.` : tr`Die Abmachung hält den Plan nicht auf: ${partner.name}.`].filter(Boolean).join(' ');
+/** Whether something is done to a power or to what belongs to it. */
+const harms = (s, op, id) => (op?.do === 'take' ? op.by !== id && banner(s.things[op.id] ?? {}) === id : ['crack', 'end', 'turn', 'step'].includes(op?.do) && !(op.do === 'step' && op.by > 0) && (op.id === id || (s.things[op.id] && banner(s.things[op.id]) === id)));
+/** Where a power goes that has promised to leave a place alone: to the nearest of its own or of nobody. */
+const away = (s, p, spares) => places(s).filter((x) => x.known && !x.waste && x.side !== 'wir' && !spares.includes(x.id)).map((x) => ({ id: x.id, n: (wayTo(s, p.at, x.id)?.length ?? 99) - (banner(x) === p.id ? .5 : 0) })).sort((a, b) => a.n - b.n)[0]?.id;
 /** An agreement without what the program has added about the plan. */
 const sparing = (s, ids) => (listOf(ids).length ? tr`Verschont bleibt: ${ids.map((x) => (x === 'wir' ? tr`alles, was euch gehört` : s.things[x].name)).join(', ')}.` : '');
 const bare = (s, text, { name }, ids) => [sparing(s, ids), tr`Solange die Abmachung gilt, ruht der Plan: ${name}.`, tr`Die Abmachung hält den Plan nicht auf: ${name}.`].reduce((t, x) => t.replace(x, ''), text).trim();
@@ -215,6 +230,8 @@ export function judge(s, raw, { said, who = actor(s), secret = false, unit = who
   const goal = isPlace(s.things[to]) && (s.things[to].known || (rumoured(s.things[to]) && !secret)) ? to : s.things[unit].at, unknown = !s.things[goal].known;
   const taken = new Set(), breaks = [];
   for (const id of listOf(raw.breaks)) { const t = Object.hasOwn(s.things, id) ? s.things[id] : null; if (alive(t) && t.binds && known(t, who) && !taken.has(id) && breaks.length < 2) { taken.add(id); breaks.push(id); } }
+  // Whoever attacks a power breaks what was agreed with it, whether the LLM thought of it or not.
+  for (const t of things(s)) if (alive(t) && t.with && t.with !== raw.pact && (t.still || t.spares) && known(t, who) && !taken.has(t.id) && breaks.length < 2 && listOf(raw.gain?.ops).some((op) => harms(s, op, t.with))) { taken.add(t.id); breaks.push(t.id); }
   // Whoever is attacked is asked, so an attack on another player is never certain.
   const wounds = [...listOf(raw.gain?.ops), ...listOf(raw.loss?.ops)].some((op) => ['crack', 'end'].includes(op?.do) && op.id !== who && s.things[op.id]?.player);
   const certain = raw.certain === true && !unknown && !wounds;
@@ -237,7 +254,10 @@ export function judge(s, raw, { said, who = actor(s), secret = false, unit = who
     : [{ do: 'new', thing: { ...readThing({ kind: 'gesetz', name: tr`Abmachung mit: ${partner.name}`, text: promise, force: tr`Beide Seiten halten sich daran.`, price: tr`Verlangt, dass ihr euren Teil haltet.`, side: 'wir', binds: true }), known: true } }];
   const gain = [...fair([...brings, ...wants]), ...bond].filter((op) => (op.do !== 'step' || op.by > 0 || s.things[op.id].plan.at > 0) && !(unknown && op.do === 'new')), feared = fair(listOf(raw.loss?.ops)).filter((op) => !(spared(s, op, who) && s.things[op.id].cracks) && !(op.do === 'store' && op.by < 0 && s.store.n <= 0));
   // Whether the plan rests is said before the roll and stands on the leaf in the same words, because peace sounds like more than was agreed.
-  const rests = Boolean(partner) && (raw.rests === true || Boolean(before?.still)), spares = !partner ? [] : [...new Set([...listOf(before?.spares), ...[raw.spares ?? []].flat().filter((x) => x === 'wir' || (Object.hasOwn(s.things, x) && (isPlace(s.things[x]) || isUnit(s.things[x])) && alive(s.things[x]) && known(s.things[x], who) && banner(s.things[x]) !== partner.id))])].slice(0, 4), rest = !partner ? '' : [sparing(s, spares), rests ? tr`Solange die Abmachung gilt, ruht der Plan: ${partner.name}.` : tr`Die Abmachung hält den Plan nicht auf: ${partner.name}.`].filter(Boolean).join(' ');
+  const rests = Boolean(partner) && (raw.rests === true || Boolean(before?.still)), spares = !partner ? [] : [...new Set([...listOf(before?.spares), ...[raw.spares ?? []].flat().filter((x) => x === 'wir' || (Object.hasOwn(s.things, x) && (isPlace(s.things[x]) || isUnit(s.things[x])) && alive(s.things[x]) && known(s.things[x], who) && banner(s.things[x]) !== partner.id))])].slice(0, 12), rest = partner ? clause(s, partner, rests, spares) : '';
+  // It does not stay where it has promised to leave people alone. A secret agreement shows nothing.
+  const stands = partner && !secret && (rests || spares.length) && isPlace(s.things[partner.at]) && (spares.includes(partner.at) || (s.things[partner.at].side === 'wir' && (rests || spares.includes('wir')))) ? away(s, partner, spares) : null;
+  if (stands) gain.push({ do: 'move', id: partner.id, to: stands });
   const deal = partner && (gain.find((op) => op.do === 'new' && op.thing.kind === 'gesetz') ?? gain.find((op) => op.do === 'new') ?? gain.find((op) => op.do === 'change' && op.id === before?.id));
   if (deal) { const to = deal.do === 'new' ? deal.thing : deal.to; to.text = `${bare(s, to.text ?? before.text, partner, before?.spares)} ${rest}`; }
   // On a near miss both come true, so a loss cannot undo what is won.
@@ -353,7 +373,7 @@ export function settle(s, v, take) {
     const bond = made.find((t) => t.kind === 'gesetz') ?? made[0];
     if (bond) bond.with = v.pact;
     const held = bond ?? v.gain.ops.filter((op) => op.do === 'change').map((op) => s.things[op.id]).find((t) => t?.with === v.pact);
-    if (held && v.rests) held.still = true;
+    if (held) held.still = Boolean(v.rests);
     if (held && v.spares) held.spares = v.spares;
   }
   // Whoever succeeds stands there afterwards. What is done in secret shows no way.
@@ -506,6 +526,7 @@ export function takeOver(s, old, id) {
 /** The first scene of a game follows from what the player wants. */
 export function open(s, raw) {
   s.scene = readScene(s, raw.scene) ?? no(tr`Die Spielleitung hat die erste Szene nicht zu Ende erzählt. Bitte noch einmal.`);
+  gather(s, s.scene.text, raw.scene.at, true);
   s.phase = 'scene';
 }
 /** People talk about more land than there was. */
@@ -590,6 +611,7 @@ export function nextChapter(s, raw, { aim, said, rule }) {
   for (const [id, at] of Object.entries(raw.stand ?? {})) { const t = Object.hasOwn(s.things, id) ? s.things[id] : null, p = Object.hasOwn(s.things, at) ? s.things[at] : null; if (alive(t) && isUnit(t) && t.known && t.side === 'wir' && isPlace(p) && p.known && t.at !== p.id) { t.at = p.id; changes.push({ op: 'move', id, bad: false, says: sayOp(s, { do: 'move', id, to: p.id }) }); } }
   s.scene = readScene(s, raw.scene) ?? no(tr`Die Spielleitung hat die Jahre nicht zu Ende erzählt. Bitte noch einmal.`);
   s.began = ++s.round;
+  for (const c of gather(s, s.scene.text, isPlace(s.things[raw.scene.at]) ? raw.scene.at : s.things[actor(s)]?.at)) if (s.things[c.id].side === 'wir') changes.push(c);
   plot(s);
   // What is still hidden stays unnamed, and the signs of the old aim are over.
   return changes.filter((c) => c.op !== 'aim' && (!c.id || s.things[c.id].known));

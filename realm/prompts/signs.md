@@ -35,7 +35,7 @@ Was hinter diesem Ziel verborgen liegt, eine oder zwei Setzungen mit `kind` `wis
 ## Wenn es schon Zeichen gibt
 
 - `wish`: Der Mensch möchte die Zeichen aus `before` anders. Ändere, was er sagt, und gib die anderen unverändert mit ihrem `when` zurück. Leichter als das Ziel selbst werden sie dadurch nicht.
-- `impossible` bei einem aus `before`: An dessen Stelle tritt ein anderes, das jetzt möglich ist. Alle anderen gibst du unverändert zurück, in derselben Reihenfolge.
+- `impossible` bei einem aus `before`: An dessen Stelle tritt ein anderes, das jetzt möglich ist. Sagt `wish`, was es sein soll, ist es genau das, mit `when`, wenn das Programm es zählen kann. Alle anderen gibst du unverändert zurück, in derselben Reihenfolge.
 - `reached`: So viele Zeichen hat der Mensch schon. Die ersten in deiner Liste sind dann Dinge, die nach `things` und `earlier` jetzt schon wahr sind.
 - `problems`: Deine letzte Antwort `answer` war unvollständig. Antworte noch einmal mit dem ganzen Objekt.
 

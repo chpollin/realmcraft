@@ -243,3 +243,22 @@ test('a sign that is no longer true is taken back aloud', async () => {
   R.nextRound(s, { happened: 'Das Salz ist weg.', lapsed: [i + 1], scene: { text: 'Alle warten.' } });
   assert.equal(s.aim.signs[i].done, false); assert.match(s.told.at(-1).happened, /^Das Salz ist weg\. Ein Zeichen geht verloren/);
 });
+
+test('attacking a power breaks the agreement with it, and it leaves the place it has promised to spare', async () => {
+  const id = await game(); edit(id, (s) => { s.things.regen.at = s.things.du.at; s.things[s.things.du.at].side = 'wir'; });
+  const { view } = await hear(id, 'Schließ Frieden.', deed({ pact: 'regen', rests: true, spares: ['wir'], gain: { text: 'Er hält still.', ops: [] } }));
+  assert.ok(view.orders[0].gain.says.some((x) => x.op === 'move')); await run(id, undefined, 7);
+  assert.notEqual(state(id).things.regen.at, state(id).things.du.at);
+  edit(id, (s) => { s.phase = 'scene'; s.orders = []; });
+  const again = await hear(id, 'Schlag ihn zurück.', deed({ gain: { text: 'Er weicht.', ops: [{ do: 'crack', id: 'regen' }] } }));
+  assert.equal(again.view.orders[0].against.filter((x) => x.breaks).length, 1);
+});
+
+test('whoever the first scene names stands there, and an agreement keeps its last sentence whatever is written about it', async () => {
+  const id = await game(), s = state(id), at = Object.values(s.things).find((t) => t.kind === 'ort' && t.known && t.id !== s.things.du.at).id, runa = Object.values(s.things).find((t) => t.kind === 'mensch' && !t.player && t.known);
+  R.open(s, { scene: { text: `${runa.name.split(' ')[0]} wartet auf dich.`, at } });
+  assert.deepEqual([s.things.du.at, s.things[runa.id].at], [at, at]);
+  s.things.friede = { id: 'friede', kind: 'gesetz', name: 'Friede', text: 'Er ruht.', force: 'Hält.', price: 'Will Ruhe.', side: 'wir', notches: 0, cracks: 0, known: true, binds: true, with: 'regen', still: true, from: { round: 1, chapter: 1 } };
+  R.nextChapter(s, { passed: 'Zeit.', about: 'Es ist still.', ops: [{ do: 'change', id: 'friede', text: 'Die Kinder kennen ihn nur noch als Lied.' }], scene: { text: 'Du stehst da.' } }, { aim: 'Weiter.' });
+  assert.match(s.things.friede.text, /^Die Kinder kennen ihn nur noch als Lied\. Solange die Abmachung gilt, ruht der Plan/);
+});
