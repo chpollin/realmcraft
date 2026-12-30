@@ -288,3 +288,25 @@ test('of three players the third is alone without the LLM knowing what the secon
   await hear(id, 'Ich warte.', deed(), b);
   assert.match(inputOf('hear'), new RegExp(`: ${before} von höchstens`));
 });
+
+test('a secret agreement is found by no question, notches nobody of the power and is not named after a failed deed', async () => {
+  const id = await game(['du', 'asta']);
+  edit(id, (s) => { s.things.regen.plan.at = 3; s.things.bote = { ...structuredClone(s.things.salz), id: 'bote', name: 'Der Bote', of: 'regen', notches: 0, known: true }; });
+  const s = state(id), order = { ...pact(s, 'asta', [], { secret: true, text: 'Er verschont Asta.' }), band: 'gelungen' };
+  R.settle(s, { ...order, helps: [{ id: 'bote', by: 1 }, { id: 'salz', by: 1 }] }, 'gain');
+  assert.equal(s.things.bote.notches, 0); assert.equal(s.things.salz.notches, 1);
+  const bond = Object.values(s.things).find((t) => t.with === 'regen'); assert.ok(bond.hiddenBy);
+  edit(id, (x) => { x.things[bond.id] = bond; });
+  met = { hurts: [], finds: bond.id }; const { done } = await hear(id, 'Was hat der Regen versprochen?', { kind: 'talk', name: 'Der Regen', says: 'Er schweigt.' }, state(id).players.find((p) => p !== 'asta') === R.actor(state(id)) ? undefined : 'du'); met = {};
+  assert.equal(done.says, 'Er schweigt.'); assert.equal(done.learned.length, 0);
+  edit(id, (x) => { x.phase = 'tell'; x.moved = []; x.deeds.push({ ...x.deeds.at(-1), id: 'n', unit: 'asta', who: 'asta', to: x.things.asta.at, round: x.round, chapter: x.chapter, secret: true, seen: true, band: 'misslungen', changes: [], said: 'x', understood: `Asta schreibt einen Brief. ${bond.name} soll zerbrechen.`, trace: 'Wachs.' }); });
+  await last(T.tell({ game: id }));
+  assert.match(inputOf('tell'), /schreibt einen Brief/); assert.ok(!inputOf('tell').includes(bond.name));
+});
+test('whoever finds what was changed in secret reads the changed sentence', async () => {
+  const id = await game(['du', 'asta']);
+  edit(id, (s) => { const t = s.things.salz; t.veil = { by: ['asta'], was: { name: t.name, text: t.text, force: t.force, price: t.price, cracks: 0 } }; t.text = 'Es ist mit Sand gemischt.'; s.players = ['du', 'asta']; });
+  const s = state(id), learned = R.learn(s, ['salz'], { said: 'Ist es echt?', who: 'du' });
+  assert.match(learned[0].says, /Sand/); assert.equal(s.things.salz.veil, undefined);
+  assert.equal(R.learn(state(id), ['salz'], { said: 'x', who: 'asta', alone: true }).length, 0);
+});

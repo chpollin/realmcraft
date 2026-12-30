@@ -358,7 +358,9 @@ export function settle(s, v, take) {
   ops = ops.filter((o) => !spared(s, o, v.who) || (!s.things[o.id].cracks && !struck.has(o.id) && struck.add(o.id)));
   if (v.band === 'glanz') ops = ops.map((o) => (o.do === 'step' && o.by < 0 ? { ...o, by: Math.max(-2, o.by - 1) } : o));
   // Help is paid with a notch, also when it was in vain. Only a brilliant success is free.
-  if (v.band !== 'glanz') for (const h of v.helps) if (!ops.some((o) => o.do === 'settle' && o.id === h.id)) ops.push({ do: 'notch', id: h.id });
+  // A notch on the people of a power would tell with whom somebody has agreed in secret.
+  const quiet = (id) => v.secret && v.pact && (id === v.pact || s.things[id].of === v.pact);
+  if (v.band !== 'glanz') for (const h of v.helps) if (!quiet(h.id) && !ops.some((o) => o.do === 'settle' && o.id === h.id)) ops.push({ do: 'notch', id: h.id });
   for (const id of v.breaks) if (!v.whole?.includes(id) || !s.things[id].cracks) ops.push({ do: 'crack', id });
   // One order that announced a first wound does not deal two.
   ops = ops.filter((o, i) => o.do !== 'crack' || !v.whole?.includes(o.id) || i === ops.findIndex((x) => x.do === 'crack' && x.id === o.id));
@@ -400,7 +402,8 @@ export function claim(s, raw, { said, who = actor(s) }) {
 
 /** Something hidden comes to the leaf because somebody asked or looked in the right place. */
 export function learn(s, ids, { said, who = actor(s), alone = false }) {
-  const ops = readOps(s, listOf(ids).slice(0, 2).map((id) => ({ do: 'learn', id })), { most: 2 }).filter((op) => !known(s.things[op.id], who));
+  // What somebody has changed in secret stands on the leaf already, only with its old words.
+  const ops = [...new Set(listOf(ids).slice(0, 2))].filter((id) => typeof id === 'string' && Object.hasOwn(s.things, id) && alive(s.things[id]) && (!known(s.things[id], who) || (s.things[id].veil && !s.things[id].veil.by.includes(who)))).map((id) => ({ do: 'learn', id }));
   return applyOps(s, ops, { round: s.round, chapter: s.chapter, said: line(said, 600), who }, alone ? who : undefined);
 }
 

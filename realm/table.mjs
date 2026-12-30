@@ -75,6 +75,8 @@ const bands = (tr) => ({ glanz: tr`glänzend gelungen`, gelungen: tr`gelungen`, 
 /** How a deed ended. The LLM is told in the words of its prompts, people in their own language. */
 const resultOf = (d, tr = String.raw) => (d.band === 'knapp' ? (d.take === 'both' ? tr`gelungen, aber der Verlust kam dazu` : tr`knapp, keines von beiden`) : bands(tr)[d.band]);
 /** What an order did to something that not everybody at the table knows is not named to the table. */
+/** Words about a secret deed that others will hear, without the sentences that name something only its owner knows. */
+const shy = (s, text) => { const names = R.things(s).filter((t) => t.hiddenBy && !t.known).map((t) => t.name); return line(text).split(/(?<=[.!?…“”])\s+/u).filter((x) => !names.some((n) => x.includes(n))).join(' '); };
 const openTo = (s, c) => !c.id || !s.things[c.id] || s.players.length < 2 || s.things[c.id].known || s.things[c.id].gone;
 const told = (s, d, c) => (d.secret || openTo(s, c) ? c : { op: c.op, bad: c.bad, says: tr`Etwas ändert sich, das nicht alle wissen.` });
 const deedFor = (s, d) => ({ by: s.things[d.unit].name, to: s.things[d.to].name, said: d.said, understood: d.understood, result: resultOf(d), true: d.text, ...(d.found ? { found: `${s.things[d.found].name}. ${s.things[d.found].text} ${d.right ? 'Das Gerücht stimmte.' : `Das Gerücht war falsch: ${s.things[d.found].heard.text}`}` } : {}), changes: d.changes.filter((c) => c.op !== 'notch').map((c) => told(s, d, c).says), helped: d.changes.filter((c) => c.op === 'notch' && openTo(s, c)).map((c) => s.things[c.id].name) });
@@ -497,6 +499,8 @@ export function createTable(llm, { artist = null, seed = () => randomInt(2 ** 32
       const got = yield* written('hear', input, (g) => ({ kind: g.kind, ...(g.who && s0.things[g.who]?.known ? { who: { id: g.who, name: s0.things[g.who].name } } : g.name ? { who: { name: g.name } } : {}), says: g.says ?? g.no ?? '', understood: g.understood ?? '' }));
       const met = await run, among = (id) => hidden.some((x) => x.id === id);
       // Whoever answered did not know of it, so the answer would deny what is found.
+      // Of a secret agreement only the two know, so no question finds it. It still stands in the way of a deed.
+      if (s0.things[met.finds]?.with) met.finds = '';
       if (among(met.finds) && ['talk', 'look'].includes(got.kind)) Object.assign(got, { kind: 'look', says: tr`Du findest, was jemand verborgen hat.`, learn: undefined });
       const out = change(game, (s) => {
         mayAct(s, who);
@@ -667,7 +671,7 @@ export function createTable(llm, { artist = null, seed = () => randomInt(2 ** 32
     const input = {
       world: about(s), ...player(s), things: sheet(s, undefined, { open: true }), ...stands(s), aim: aimFor(s), scene: s.scene.text, talk: s.talk, ...past(s), deeds: done.map((d) => deedFor(s, d)), moves: s.moved.map((m) => moveFor(s, m)), brought: R.income(s), ...(s.players.length > 1 ? { next: s.things[R.actor({ ...s, round: s.round + 1 })]?.name } : {}), ...(listOf(s.missed).length ? { unpaid: s.missed.map((c) => c.says) } : {}),
       ...several(s),
-      ...(night.length ? { clues: night.filter((x) => !x.seen).map((x) => x.trace), caught: night.filter((x) => x.seen).map((x) => ({ who: s.things[x.who].name, tried: x.understood })) } : {}),
+      ...(night.length ? { clues: night.filter((x) => !x.seen).map((x) => shy(s, x.trace)).filter(Boolean), caught: night.filter((x) => x.seen).map((x) => ({ who: s.things[x.who].name, tried: shy(s, x.understood) || 'etwas Heimliches, und niemand weiß, was' })) } : {}),
       ...(rule ? { rule: { why: rule.why, deeds: rule.words } } : {}), ...(due ? { due: { id: due.id, name: due.name, price: due.price } } : {}), ...(R.dead(s).length ? { dead: R.dead(s).map((id) => `${s.things[id].name} ${s.things[id].gone}`) } : {}),
     };
     const got = yield* written('tell', input, (g) => ({ news: notes(g).map((text, i) => ({ of: of[i], text })).filter((n) => n.of && n.text), happened: g.happened ?? '', ...(rule && g.rule ? { rule: { name: g.rule.name ?? '', text: g.rule.text ?? '' } } : {}), world: g.world ?? '', scene: g.scene?.text ?? '', title: g.scene?.title ?? '' }));

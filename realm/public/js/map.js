@@ -111,7 +111,7 @@ export function createMap(host, { onPick, frame }) {
     defs.append(svg('pattern', { id: 'beyond', width: long, height: rows * 14.5, patternUnits: 'userSpaceOnUse' }, ...Array.from({ length: rows }, (_, i) => { const n = (i * 53) % text.length; return words('', 0, 11 + i * 14.5, (text.slice(n) + text.slice(0, n)).replaceAll(' ', '\u00a0'), { textLength: long }); })));
     if (!real && !inner) fills.append(g('shade', ...known.map((c) => svg('path', { d: path(c.outline), transform: 'translate(5 15)' }))));
     if (!real && !inner && form !== 'netz') fills.append(g('halo', ...known.flatMap((c) => [64, 40, 20].map((w) => svg('path', { d: path(c.outline), 'stroke-width': w })))));
-    const lanes = borders.filter((x) => (place[x.a] || x.a.startsWith('?')) && (place[x.b] || x.b.startsWith('?')) && (place[x.a] || place[x.b]));
+    const lanes = borders.filter((x) => place[x.a] && place[x.b]);
     if (loose) fills.append(g('lanes', ...lanes.map((x) => svg('path', { d: path(x.line, false) }))));
     for (const c of heard) fills.append(svg('g', { class: 'province heard', 'data-id': c.id, tabindex: 0, role: 'button', 'aria-label': tr`Nur davon gehört: ${c.as}` }, svg('path', { class: 'base', d: path(c.outline) })));
     known.forEach((c, i) => {
@@ -217,7 +217,9 @@ export function createMap(host, { onPick, frame }) {
     if (tag[u.id]) n.append(words('tag', 0, tag[u.id].dy, tag[u.id].says)); else { const t = svg('title'); t.textContent = u.name; n.append(t); }
     return n;
   });
-  const short = ({ name, kind }) => { const t = name.replace(/^(?:Der|Die|Das|Dr\.|Frau|Herr|The|Mrs?\.?) /, ''); return kind === 'mensch' ? t.split(/[\s,]/)[0] : t.length > 14 ? `${t.slice(0, 12).replace(/[\s-]\S{0,3}$/, '')}…` : t; };
+  const short = ({ name, kind }) => { const t = name.replace(/^(?:Der|Die|Das|Dr\.|Frau|Herr|The|Mrs?\.?) /, ''); return kind === 'mensch' ? t.split(/[\s,]/)[0] : t.length <= 14 ? t : alike(t) ? `…${t.split(' ').at(-1).slice(0, 13)}` : `${t.slice(0, 12).replace(/[\s-]\S{0,3}$/, '')}…`; };
+  /** Two groups of one name are told apart by its last word. */
+  const alike = (t) => t.includes(' ') && now.board.units.filter((u) => u.kind !== 'mensch' && u.name.includes(t.slice(0, 8))).length > 1;
 
   const label = () => { const taken = boxes(); signs.replaceChildren(...arrows(taken)); notes.replaceChildren(...reports(taken)); };
   function paint() {
