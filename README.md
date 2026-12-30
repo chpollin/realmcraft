@@ -6,7 +6,7 @@ RealmCraft is a world-building and role-playing game, led by a frontier LLM thro
 
 You click who goes where on the map and write what they should do. Before the roll you see the odds, the gain and the price, and you may object. The rival powers, each played by an instance of the LLM of its own, follow their plans across the same map. All rules stand in one short [rulebook](realm/languages/en.md), also [in German](realm/rules.md). One to four people play at one screen.
 
-The game is an experiment. LLMs have played it over several rounds, and no complete game by a person is recorded yet. It is made for adults and does not soften violence.
+This is version 0.3.0, built. Agents without prior knowledge have played whole chapters of it in the browser, and no person has played one yet. The [changelog](CHANGELOG.md) says what was checked and what was not. The game is an experiment. It is made for adults and does not soften violence.
 
 ## Play
 
