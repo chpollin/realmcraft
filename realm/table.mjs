@@ -69,8 +69,8 @@ const bands = (tr) => ({ glanz: tr`glänzend gelungen`, gelungen: tr`gelungen`, 
 const resultOf = (d, tr = String.raw) => (d.band === 'knapp' ? (d.take === 'both' ? tr`gelungen, aber der Verlust kam dazu` : tr`knapp, keines von beiden`) : bands(tr)[d.band]);
 const deedFor = (s, d) => ({ by: s.things[d.unit].name, to: s.things[d.to].name, said: d.said, understood: d.understood, result: resultOf(d), true: d.text, ...(d.found ? { found: `${s.things[d.found].name}. ${s.things[d.found].text} ${d.right ? 'Das Gerücht stimmte.' : `Das Gerücht war falsch: ${s.things[d.found].heard.text}`}` } : {}), changes: d.changes.filter((c) => c.op !== 'notch').map((c) => c.says), helped: d.changes.filter((c) => c.op === 'notch').map((c) => s.things[c.id].name) });
 
-/** Whoever an order begins with carries it out, "Asta holds the gate". Not when the player speaks of themselves as well, "Asta und ich". */
-const begun = (s, text, me) => R.things(s).filter((t) => R.canSend(s, t, me) && text.startsWith(`${t.name} `) && !/^(\S+ )?(ich|I)\b/.test(text.slice(t.name.length + 1))).sort((a, b) => b.name.length - a.name.length)[0]?.id;
+/** Whoever the understood order begins with carries it out, "Asta holds the gate", so that the sentence and the deed never name two different people. */
+const begun = (s, text, me) => R.things(s).filter((t) => R.canSend(s, t, me) && text.startsWith(`${t.name} `) && !/^(und|and) (du|you)\b/.test(text.slice(t.name.length + 1))).sort((a, b) => b.name.length - a.name.length)[0]?.id;
 const MOVES = { step: 'step', take: 'greift nach einem Ort', strike: 'greift jemanden an', move: 'geht dorthin', wait: 'wartet' };
 const moveFor = (s, m) => ({ power: m.name, ...(m.who !== m.id ? { by: s.things[m.who].name } : {}), does: MOVES[m.do], to: s.things[m.to].name, seen: m.text, result: m.do === 'wait' ? 'nichts' : m.won ? 'gelungen' : 'gescheitert', ...(m.do === 'step' ? { plan: m.plan, at: `${s.things[m.id].plan?.at ?? 0} von ${PLAN}` } : {}), changes: m.changes.map((c) => c.says) });
 const roundOf = (s) => s.deeds.filter((d) => d.round === s.round && !d.secret);
@@ -364,7 +364,7 @@ export function createTable(llm, { artist = null, seed = () => randomInt(2 ** 32
   function powerFor(s, p) {
     const eyes = (t) => ({ id: t.id, name: t.name, owner: banner(t) || 'niemand', there: M.unitsAt(s, t.id).filter((x) => x.known).map((x) => `${x.name} (${x.id}${x.side === 'wir' ? ', wir' : ''})`) }), own = (t) => alive(t) && t.known && t.id !== p.id && banner(t) === p.id;
     const last = s.told.at(-1), step = M.stationOf(s, p, p.plan.at);
-    return { world: { title: s.title, about: s.about }, you: { id: p.id, name: p.name, text: p.text, can: p.force, needs: p.price, plan: p.plan.text, at: `${p.plan.at} von ${PLAN}`, stands: s.things[p.at]?.name }, own: R.things(s).filter(own).map((t) => ({ id: t.id, name: t.name, text: t.text, ...(t.at ? { at: s.things[t.at].name } : {}) })), reach: R.reach(s, p.id).map((id) => eyes(s.things[id])), ...(last ? { last: [last.happened, last.world].filter(Boolean).join(' ') } : {}), rules: R.things(s).filter((t) => alive(t) && t.known && t.id !== p.id && !isPlace(t) && t.kind !== 'mensch' && (t.binds || t.with === p.id || `${t.name} ${t.text}`.includes(p.name))).map((t) => { const x = seenBy(t); return `${t.with === p.id ? 'Mit dir vereinbart, ' : ''}${x.name}: ${x.text}`; }), ...(step ? { step: { ...eyes(s.things[step]), needs: R.guard(s, step) } } : {}) };
+    return { world: { title: s.title, about: s.about }, you: { id: p.id, name: p.name, text: p.text, can: p.force, needs: p.price, plan: p.plan.text, at: `${p.plan.at} von ${PLAN}`, stands: s.things[p.at]?.name }, own: R.things(s).filter(own).map((t) => ({ id: t.id, name: t.name, text: t.text, ...(t.at ? { at: s.things[t.at].name } : {}) })), reach: R.reach(s, p.id).map((id) => eyes(s.things[id])), ...(last ? { last: [last.happened, last.world].filter(Boolean).join(' ') } : {}), rules: R.things(s).filter((t) => alive(t) && (t.known || t.with === p.id) && t.id !== p.id && !isPlace(t) && t.kind !== 'mensch' && (t.binds || t.with === p.id || `${t.name} ${t.text}`.includes(p.name))).map((t) => { const x = seenBy(t); return `${t.with === p.id ? (t.known ? 'Mit dir vereinbart, ' : 'Heimlich mit dir vereinbart, ') : ''}${x.name}: ${x.text}`; }), ...(step ? { step: { ...eyes(s.things[step]), needs: R.guard(s, step) } } : {}) };
   }
   function scheme(id) {
     if (plots.has(id)) return plots.get(id);
@@ -447,14 +447,14 @@ export function createTable(llm, { artist = null, seed = () => randomInt(2 ** 32
           case 'deed': {
             // Somebody else is told to do something while an order is open. That is an order of its own, and the open one holds.
             const other = v && !who && got.alters === true && got.unit !== v.unit && R.canSend(s, s.things[got.unit], me), w = other ? undefined : v;
-            const raw = w ? { ...w.raw, ...got } : got, sent = w ? w.unit : begun(s, text, me) ?? (R.canSend(s, s.things[got.unit], me) ? got.unit : doer?.id ?? me);
+            const raw = w ? { ...w.raw, ...(got.alters === true ? { pact: '' } : {}), ...got } : got, sent = w ? w.unit : begun(s, line(got.understood), me) ?? (R.canSend(s, s.things[got.unit], me) ? got.unit : doer?.id ?? me);
             const now = R.judge(s, raw, { said: !w ? text : got.alters === true ? `${w.said} ${text}` : w.said, who: me, secret: Boolean(who), unit: who ?? sent, to: w && got.alters !== true ? w.to : place(got.to) ?? (other ? undefined : goal), stake: w?.stake ?? 0 });
             if (other && got.instead === true) side.orders = listOf(side.orders).filter((o) => o.unit !== v.unit);
             const old = !w && listOf(side.orders).find((o) => o.unit === now.unit);
             R.order(s, side.orders ??= [], { ...now, raw: { ...raw, says: undefined } }, who ? 1 : R.ORDERS);
             // What the answer grants and what the numbers say have to be read together.
             const odds = w && (now.certain || w.certain ? '' : now.need === w.need ? tr`Es bleibt bei ${11 - now.need} von 10.` : tr`Vorher ${11 - w.need} von 10, jetzt ${11 - now.need} von 10.`);
-            return { kind: 'deed', unit: now.unit, says: other ? (got.instead === true ? tr`Das tut jetzt ${s.things[now.unit].name}.` : tr`Das ist ein eigener Befehl. Der andere gilt weiter.`) : w ? [says, odds].filter(Boolean).join(' ') : old ? tr`Das ersetzt den Befehl „${old.short}“. Jeder bekommt in einer Runde nur einen.` : '' };
+            return { kind: 'deed', unit: now.unit, says: other ? (got.instead === true ? tr`Das tut jetzt ${s.things[now.unit].name}.` : old ? tr`Das ersetzt den Befehl „${old.short}“. Jeder bekommt in einer Runde nur einen.` : tr`Das ist ein eigener Befehl. Der andere gilt weiter.`) : w ? [says, odds].filter(Boolean).join(' ') : old ? tr`Das ersetzt den Befehl „${old.short}“. Jeder bekommt in einer Runde nur einen.` : '' };
           }
           case 'claim': {
             if (got.no || !got.thing) { note('', line(got.no, 400)); return { kind: 'no', says: line(got.no, 400) || tr`Das passt nicht zu dem, was schon gilt.` }; }
@@ -598,7 +598,7 @@ export function createTable(llm, { artist = null, seed = () => randomInt(2 ** 32
     const s = stateOf(game);
     const night = s.deeds.filter((d) => d.secret && d.round === s.round), done = roundOf(s), of = [...done.map((d) => d.unit), ...s.moved.map((m) => m.id)], owing = R.dueOf(s, R.actor({ ...s, round: s.round + 1 })), due = owing && seenBy(owing), rule = done.map((d) => R.ruleOf(s, d)).find(Boolean) ?? null, at = done.at(-1)?.to ?? s.things[s.players[0]]?.at;
     const input = {
-      world: about(s), ...player(s), things: sheet(s, undefined, { open: true }), aim: aimFor(s), scene: s.scene.text, talk: s.talk, ...past(s), deeds: done.map((d) => deedFor(s, d)), moves: s.moved.map((m) => moveFor(s, m)), brought: R.income(s), ...(s.players.length > 1 ? { next: s.things[R.actor({ ...s, round: s.round + 1 })]?.name } : {}), ...(s.missed.length ? { unpaid: s.missed.map((c) => c.says) } : {}),
+      world: about(s), ...player(s), things: sheet(s, undefined, { open: true }), aim: aimFor(s), scene: s.scene.text, talk: s.talk, ...past(s), deeds: done.map((d) => deedFor(s, d)), moves: s.moved.map((m) => moveFor(s, m)), brought: R.income(s), ...(s.players.length > 1 ? { next: s.things[R.actor({ ...s, round: s.round + 1 })]?.name } : {}), ...(listOf(s.missed).length ? { unpaid: s.missed.map((c) => c.says) } : {}),
       ...several(s),
       ...(night.length ? { clues: night.filter((x) => !x.seen).map((x) => x.trace), caught: night.filter((x) => x.seen).map((x) => ({ who: s.things[x.who].name, tried: x.understood })) } : {}),
       ...(rule ? { rule: { why: rule.why, deeds: rule.words } } : {}), ...(due ? { due: { id: due.id, name: due.name, price: due.price } } : {}), ...(R.dead(s).length ? { dead: R.dead(s).map((id) => `${s.things[id].name} ${s.things[id].gone}`) } : {}),

@@ -197,7 +197,7 @@ export function applyOps(s, ops, from, by, hidden = false) {
     else if (op.do === 'step') t.plan.at = Math.min(PLAN, Math.max(0, t.plan.at + op.by));
     else if (op.do === 'aim') signsOf(s)[op.sign - 1].done = op.by > 0;
     else if (op.do === 'learn') { if (by) t.knownBy = [...new Set([...(t.knownBy ?? []), by])]; else { t.known = true; delete t.knownBy; } }
-    else if (op.do === 'notch') t.notches = Math.min(NOTCHES, t.notches + 1);
+    else if (op.do === 'notch') { if (t.notches === NOTCHES - 1) t.due = from.round; t.notches = Math.min(NOTCHES, t.notches + 1); }
     if (t?.gone) change.gone = true;
     if (power && t.gone) follow(s, t);
     if (op.id && !['learn', 'move'].includes(op.do)) (t.past ??= []).push({ round: from.round, says, ...(by ? { by } : {}) });

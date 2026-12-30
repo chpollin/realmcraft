@@ -802,12 +802,12 @@ test('two orders of a round that both risk a first wound do not kill together', 
 test('a power that has agreed rests in the same round and is told of the agreement afterwards', () => {
   const s = game(), id = R.powers(s)[0].id, at = () => s.things[id].plan.at, thing = { kind: 'gesetz', name: 'Der Handel', text: 'Wir liefern, und ihr haltet still.', force: 'Hält Ruhe.', price: 'Will Ware.' };
   const v = R.judge(s, deed({ pact: id, gain: { text: 'Man einigt sich.', ops: [{ do: 'new', thing }] } }), { said: 'x' }); assert.equal(v.pact, id);
-  const unnamed = R.judge(s, deed({ gain: { text: 'x', ops: [{ do: 'new', thing }, { do: 'step', id, by: -1 }] } }), { said: 'x' }); assert.equal(unnamed.pact, s.things[id].plan.at ? id : undefined, 'also when the LLM does not name it');
+  const law = R.judge(s, deed({ gain: { text: 'x', ops: [{ do: 'new', thing }, { do: 'step', id, by: -1 }] } }), { said: 'x' }); assert.equal(law.pact, undefined, 'a law against a power is no agreement with it');
   R.plot(s); s.plot.moves[id] = R.readPlot(s, id, { do: 'step' }); R.roll(s, v, 9);
   assert.equal(R.things(s).find((t) => t.name === 'Der Handel').with, id);
   const before = at(), move = R.powersMove(s).find((m) => m.id === id); assert.deepEqual([move.do, move.rests, at()], ['wait', true, before]);
   assert.equal(R.readPlot(s, id, { do: 'wait', text: 'Man wartet.' }).do, 'wait');
-  s.round += 1; R.plot(s); assert.equal(R.powersMove(s).find((m) => m.id === id).rests, undefined, 'only in that round');
+  s.round += 1; R.plot(s); const late = R.powersMove(s).find((m) => m.id === id); assert.ok(late.rests && !late.text.includes('geeinigt'), 'without an answer the agreement holds');
 });
 
 test('nothing is paid with what is not there', () => {
@@ -826,6 +826,24 @@ test('a power that breaks its word ends the agreement, and one that keeps it is 
 
 test('of several prices the oldest is demanded first', () => {
   const s = game(), two = R.things(s).filter((t) => t.known && !t.player && t.notches === 0).slice(0, 2);
-  two.forEach((t, i) => { t.notches = 2; t.past = [{ round: i ? 1 : 3, says: 'x' }]; });
+  two.forEach((t, i) => { t.notches = 2; t.due = i ? 1 : 3; });
   assert.equal(R.dueOf(s).id, two[1].id);
+});
+
+test('a word can be broken with a blow as well, and a secret agreement stays secret', () => {
+  const s = game(), p = R.powers(s)[0], id = p.id, law = structuredClone(R.things(s).find((t) => t.kind === 'gesetz'));
+  s.things.bund = { ...law, id: 'bund', name: 'Der Bund', with: id, cracks: 0 };
+  const near = R.reach(s, id).map((x) => s.things[x]).find((t) => (t.of ?? t.side) !== id && t.side !== 'sie'); assert.ok(near);
+  R.plot(s); s.plot.moves[id] = R.readPlot(s, id, { breaks: true, do: 'take', to: near.id, text: 'Wir brechen unser Wort.' }); assert.equal(s.plot.moves[id].do, 'take');
+  R.powersMove(s); assert.ok(s.things.bund.gone);
+  s.round += 1; s.things.still = { ...structuredClone(law), id: 'still', name: 'Der stille Bund', with: id, cracks: 0, known: false, knownBy: ['asta'] };
+  R.plot(s); s.plot.moves[id] = R.readPlot(s, id, { do: 'wait', text: 'Wir halten uns an den stillen Bund.' }); const quiet = R.powersMove(s).find((m) => m.id === id); assert.deepEqual([quiet.do, quiet.rests, quiet.text], ['wait', undefined, '']);
+  s.round += 1; R.plot(s); s.plot.moves[id] = R.readPlot(s, id, { breaks: true, do: 'step', text: '' }); const loud = R.powersMove(s).find((m) => m.id === id); assert.ok(s.things.still.gone && !JSON.stringify(loud).includes('stille Bund'));
+});
+
+test('an empty store pays no price, and a stake does not eat what was promised', () => {
+  const s = game(), t = R.things(s).find((x) => x.known && !x.player); s.demand = { id: t.id, text: 'x', cost: [{ do: 'store', by: -1 }], says: [] }; t.notches = 2; s.store.n = 0;
+  assert.equal(R.answerDemand(s, true, 'x', [{ do: 'store', by: -1 }]), null); assert.equal(t.notches, 2);
+  s.demand = null; s.store.n = 3; const v = R.order(s, s.orders, R.judge(s, deed({ helps: [], gain: { text: 'x', ops: [{ do: 'store', by: -1 }] } }), { said: 'x' })); R.stake(s, v.unit, 2); assert.equal(v.stake, 2);
+  s.store.n = 2; const { deed: d } = R.roll(s, v, 10); assert.equal(d.stake, 1); assert.equal(s.store.n, 0); assert.ok(d.changes.some((c) => c.op === 'store'));
 });
