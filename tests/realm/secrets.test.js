@@ -183,3 +183,20 @@ test('whether the plan of a power rests is said before the roll, stands on the l
     assert.equal(R.readPlot(s, 'regen', { do: 'step', breaks: true }).do, 'step');
   }
 });
+
+test('a power leaves alone what it has promised to spare, or breaks its word aloud', async () => {
+  const id = await game(); const at = state(id).things.du.at;
+  const { view } = await hear(id, 'Lass uns hier in Ruhe.', deed({ pact: 'regen', rests: false, spares: [at, 'nichts'], gain: { text: 'Er verschont das Dorf.', ops: [] } }));
+  assert.match(view.orders[0].gain.says.at(-1).says, /^Verschont bleibt: .*hält den Plan nicht auf/); await run(id, undefined, 7);
+  for (const breaks of [false, true]) {
+    const s = structuredClone(state(id)); delete s.rests; R.plot(s); s.plot.moves = { regen: { who: 'regen', do: 'strike', to: at, whom: 'du', text: 'Er kommt.', ...(breaks ? { breaks } : {}) } };
+    const m = R.powersMove(s).find((x) => x.id === 'regen');
+    assert.equal(m.do, breaks ? 'strike' : 'wait'); assert.equal(Boolean(m.rests), !breaks);
+    assert.equal(Object.values(s.things).some((t) => t.with === 'regen' && !t.gone), !breaks);
+  }
+});
+
+test('an order never leaves empty what it brings', async () => {
+  const id = await game(), { view } = await hear(id, 'Halt Wache.', deed({ gain: { text: 'Du stehst bereit.', ops: [] } }));
+  assert.match(view.orders[0].gain.says[0].says, /mindestens eine \d/);
+});

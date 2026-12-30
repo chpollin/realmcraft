@@ -26,6 +26,8 @@ export const dueOf = (s, who = actor(s)) => things(s).filter((t) => alive(t) && 
 export const actor = (s) => { const here = s.players.filter((id) => alive(s.things[id])); return here[(s.round - 1) % here.length]; };
 /** A power that has promised to let its plan rest, as long as the agreement holds. */
 const calm = (s, id) => bonds(s, id).some((x) => x.still);
+/** Whether an agreement protects what a power is about to touch. */
+const shielded = (s, id, at, whom) => bonds(s, id).some((x) => listOf(x.spares).some((y) => (y === 'wir' ? s.things[at].side === 'wir' || ours(s, at).length : y === at || y === whom)));
 const strongest = (s) => powers(s).filter((p) => !calm(s, p.id)).sort((a, b) => b.plan.at - a.plan.at)[0];
 /** What happens when a stake or a price would cost nothing: the world outside uses the time. */
 const worse = (s, who) => { const p = strongest(s); return p ? { do: 'step', id: p.id, by: 1 } : { do: 'crack', id: who }; };
@@ -198,7 +200,8 @@ export const victim = (s, v) => (v.guard === undefined ? v.gain.ops.find((o) => 
 const spared = (s, op, who) => ['crack', 'end'].includes(op.do) && s.things[op.id].player && op.id !== who;
 const SMALL = new Set('eine einen einem einer eines nicht sich dass wenn damit dann oder aber auch noch nach über unter durch ohne heimlich niemand jemand etwas alle that this with from into them they their when then than have will under over nobody somebody someone something secretly night nacht'.split(' '));
 /** An agreement without what the program has added about the plan. */
-const bare = (text, { name }) => [tr`Solange die Abmachung gilt, ruht der Plan: ${name}.`, tr`Die Abmachung hält den Plan nicht auf: ${name}.`].reduce((t, x) => t.replace(x, ''), text).trim();
+const sparing = (s, ids) => (listOf(ids).length ? tr`Verschont bleibt: ${ids.map((x) => (x === 'wir' ? tr`alles, was euch gehört` : s.things[x].name)).join(', ')}.` : '');
+const bare = (s, text, { name }, ids) => [sparing(s, ids), tr`Solange die Abmachung gilt, ruht der Plan: ${name}.`, tr`Die Abmachung hält den Plan nicht auf: ${name}.`].reduce((t, x) => t.replace(x, ''), text).trim();
 /** Turns a proposal into a judgement the player can see before anything is rolled. unit: who does it. to: where. */
 /** What others find must not name what was changed, or it would be no secret. */
 function discreet(s, text, ops, told) {
@@ -226,15 +229,15 @@ export function judge(s, raw, { said, who = actor(s), secret = false, unit = who
   // What is agreed with a power has to stand on the leaf, or the power would not know of it in the next round.
   const partner = isPower(s.things[raw.pact]) && alive(s.things[raw.pact]) && known(s.things[raw.pact], who) && s.things[raw.pact].side !== 'wir' ? s.things[raw.pact] : null, wants = listOf(raw.gain?.ops);
   // It takes none of the places of the other consequences. A second one with the same power is written into the first, except when that one is a secret of somebody.
-  const promise = line(raw.gain?.text, 240) || line(raw.understood, 240), before = partner && bonds(s, partner.id).find((x) => known(x, who) && Boolean(x.known) !== secret), both = before && `${bare(before.text, partner)} ${promise}`;
+  const promise = line(raw.gain?.text, 240) || line(raw.understood, 240), before = partner && bonds(s, partner.id).find((x) => known(x, who) && Boolean(x.known) !== secret), both = before && `${bare(s, before.text, partner, before.spares)} ${promise}`;
   const bond = !partner || readOps(s, wants.filter((op) => op?.do === 'new')).length || (before && wants.some((op) => op?.do === 'change' && op.id === before.id)) ? []
     : before ? readOps(s, [{ do: 'change', id: before.id, text: both.length <= 260 ? both : promise }])
     : [{ do: 'new', thing: { ...readThing({ kind: 'gesetz', name: tr`Abmachung mit: ${partner.name}`, text: promise, force: tr`Beide Seiten halten sich daran.`, price: tr`Verlangt, dass ihr euren Teil haltet.`, side: 'wir', binds: true }), known: true } }];
   const gain = [...fair([...brings, ...wants]), ...bond].filter((op) => (op.do !== 'step' || op.by > 0 || s.things[op.id].plan.at > 0) && !(unknown && op.do === 'new')), feared = fair(listOf(raw.loss?.ops)).filter((op) => !(spared(s, op, who) && s.things[op.id].cracks) && !(op.do === 'store' && op.by < 0 && s.store.n <= 0));
   // Whether the plan rests is said before the roll and stands on the leaf in the same words, because peace sounds like more than was agreed.
-  const rests = Boolean(partner) && (raw.rests === true || Boolean(before?.still)), rest = !partner ? '' : rests ? tr`Solange die Abmachung gilt, ruht der Plan: ${partner.name}.` : tr`Die Abmachung hält den Plan nicht auf: ${partner.name}.`;
+  const rests = Boolean(partner) && (raw.rests === true || Boolean(before?.still)), spares = !partner ? [] : [...new Set([...listOf(before?.spares), ...[raw.spares ?? []].flat().filter((x) => x === 'wir' || (Object.hasOwn(s.things, x) && (isPlace(s.things[x]) || isUnit(s.things[x])) && alive(s.things[x]) && known(s.things[x], who) && banner(s.things[x]) !== partner.id))])].slice(0, 4), rest = !partner ? '' : [sparing(s, spares), rests ? tr`Solange die Abmachung gilt, ruht der Plan: ${partner.name}.` : tr`Die Abmachung hält den Plan nicht auf: ${partner.name}.`].filter(Boolean).join(' ');
   const deal = partner && (gain.find((op) => op.do === 'new' && op.thing.kind === 'gesetz') ?? gain.find((op) => op.do === 'new') ?? gain.find((op) => op.do === 'change' && op.id === before?.id));
-  if (deal) { const to = deal.do === 'new' ? deal.thing : deal.to; to.text = `${bare(to.text ?? before.text, partner)} ${rest}`; }
+  if (deal) { const to = deal.do === 'new' ? deal.thing : deal.to; to.text = `${bare(s, to.text ?? before.text, partner, before?.spares)} ${rest}`; }
   // On a near miss both come true, so a loss cannot undo what is won.
   const loss = feared.filter((op) => !['take', 'turn'].includes(op.do) || !gain.some((x) => x.do === op.do && x.id === op.id));
   const hit = gain.find((op) => spared(s, op, who));
@@ -252,7 +255,7 @@ export function judge(s, raw, { said, who = actor(s), secret = false, unit = who
   return weigh({
     unit, to: goal, far: farther(s, s.things[unit].at, goal), stake: Math.min(STAKE, Math.max(0, stake)), ...(unknown ? { explores: true } : {}), ...(shakes ? { shakes } : {}),
     said: line(said, 600), who, understood: line(raw.understood, 420), short: line(raw.short, 60) || line(raw.understood, 60), way, certain, target, why: line(raw.why, 200), helps: certain ? [] : helps, against: certain ? against.filter((a) => a.breaks) : against, breaks,
-    gain: mild(raw.gain, gain), loss: mild(loss.length < feared.length ? { text: loss.map((op) => sayOp(asSeen(s), op, true)).join(' ') } : raw.loss, loss), whole: [...new Set([...gain, ...loss].filter((op) => op.do === 'crack').map((op) => op.id).concat(breaks))].filter((id) => !s.things[id].cracks), ...(rule ? { rule } : {}), ...(settles ? { settles } : {}), ...(partner ? { pact: partner.id, rests, rest } : {}), times: secret || !way ? 1 : alike(s, way).length + 1, ...(secret ? { secret: true, trace: discreet(s, line(raw.trace, 240), [...gain, ...loss], `${said} ${raw.understood ?? ''}`) || [tr`Am Morgen liegt etwas anders, als es am Abend lag.`, tr`Jemand war in dieser Nacht lange wach.`, tr`Schritte waren zu hören, und niemand will es gewesen sein.`][s.deeds.length % 3] } : {}), ...(hit ? { felt: line(raw.felt, 240) || tr`Jemand will dir etwas tun. Du merkst es im letzten Augenblick.` } : {}),
+    gain: mild(raw.gain, gain), loss: mild(loss.length < feared.length ? { text: loss.map((op) => sayOp(asSeen(s), op, true)).join(' ') } : raw.loss, loss), whole: [...new Set([...gain, ...loss].filter((op) => op.do === 'crack').map((op) => op.id).concat(breaks))].filter((id) => !s.things[id].cracks), ...(rule ? { rule } : {}), ...(settles ? { settles } : {}), ...(partner ? { pact: partner.id, rests, rest, ...(spares.length ? { spares } : {}) } : {}), times: secret || !way ? 1 : alike(s, way).length + 1, ...(secret ? { secret: true, trace: discreet(s, line(raw.trace, 240), [...gain, ...loss], `${said} ${raw.understood ?? ''}`) || [tr`Am Morgen liegt etwas anders, als es am Abend lag.`, tr`Jemand war in dieser Nacht lange wach.`, tr`Schritte waren zu hören, und niemand will es gewesen sein.`][s.deeds.length % 3] } : {}), ...(hit ? { felt: line(raw.felt, 240) || tr`Jemand will dir etwas tun. Du merkst es im letzten Augenblick.` } : {}),
   });
 }
 
@@ -349,6 +352,7 @@ export function settle(s, v, take) {
     if (bond) bond.with = v.pact;
     const held = bond ?? v.gain.ops.filter((op) => op.do === 'change').map((op) => s.things[op.id]).find((t) => t?.with === v.pact);
     if (held && v.rests) held.still = true;
+    if (held && v.spares) held.spares = v.spares;
   }
   // Whoever succeeds stands there afterwards. What is done in secret shows no way.
   if (won && !v.secret && alive(s.things[v.unit]) && s.things[v.unit].at === start) s.things[v.unit].at = v.to;
@@ -412,6 +416,8 @@ export function answerDemand(s, pays, said, instead) {
 export function plot(s) { s.plot = { round: s.round, moves: {} }; }
 /** What stands in the way of a power at a place: 0 for nothing. */
 export const guard = (s, id) => { const n = ours(s, id).length; return n || s.things[id].side === 'wir' ? Math.min(SUREST, HELD + GUARD * n) : 0; };
+/** The same once an order has brought somebody there. */
+export const guardWith = (s, v) => Math.min(SUREST, HELD + GUARD * (ours(s, v.to).filter((t) => t.id !== v.unit).length + 1));
 /** What a power can reach from where it stands and from what it holds. */
 export const reach = (s, id) => { const near = neighbours(s), from = [...places(s).filter((p) => banner(p) === id).map((p) => p.id), ...Object.values(s.things).filter((t) => isUnit(t) && banner(t) === id).map((t) => t.at)]; return [...new Set([...from, ...from.flatMap((x) => near[x] ?? [])])].filter((x) => s.things[x]?.known && !s.things[x].waste); };
 
@@ -445,6 +451,8 @@ export function powersMove(s, seen = () => {}) {
     if (m.do === 'strike' && struck.has(m.whom)) Object.assign(m, { do: calm(s, p.id) && !m.breaks ? 'wait' : 'step', who: p.id, text: '', whom: undefined });
     // An order can have thrown the plan back, and then its next station is another one.
     if (m.do === 'step') { const to = stationOf(s, p, p.plan.at) ?? m.to; if (to !== m.to) Object.assign(m, { to, text: '' }); }
+    // It may have decided before somebody it has promised to spare came there. Whoever breaks a word says so.
+    if (!m.breaks && ['step', 'take', 'strike'].includes(m.do) && shielded(s, p.id, m.to, m.whom)) { const open = bonds(s, p.id).some((x) => x.known); Object.assign(m, { do: 'wait', who: p.id, named: undefined, whom: undefined, to: p.at, text: open ? tr`Die Abmachung hält: ${p.name}.` : '', ...(open ? { rests: true } : {}) }); }
     const from = { round: s.round, chapter: s.chapter, said: '', who: p.id, at: m.to };
     if (!isPlace(s.things[m.to]) || (m.do === 'strike' && !(alive(s.things[m.whom]) && s.things[m.whom].at === m.to))) Object.assign(m, { do: 'wait', text: m.whom ? tr`${s.things[m.whom].name} ist nicht mehr hier, und der Angriff geht ins Leere.` : '' });
     const doer = s.things[m.who];
@@ -460,7 +468,7 @@ export function powersMove(s, seen = () => {}) {
     doer.at = m.to;
     if (m.do === 'step') { p.at = m.to; changes.push(...happen(s, [{ do: 'step', id: p.id, by: 1 }], from)); }
     if (['step', 'take'].includes(m.do) && banner(s.things[m.to]) !== p.id && !s.things[m.to].waste) changes.push(...happen(s, [{ do: 'take', id: m.to, by: p.id }], from));
-    const there = ours(s, m.to).filter((t) => !struck.has(t.id)), hit = m.do === 'strike' ? s.things[m.whom] : ['step', 'take'].includes(m.do) && there.length ? there[below(s.rng, there.length)] : null;
+    const there = ours(s, m.to).filter((t) => !struck.has(t.id) && (m.breaks || !shielded(s, p.id, m.to, t.id))), hit = m.do === 'strike' ? s.things[m.whom] : ['step', 'take'].includes(m.do) && there.length ? there[below(s.rng, there.length)] : null;
     if (hit) struck.add(hit.id);
     if (hit) changes.push(...happen(s, [{ do: 'crack', id: hit.id, ...(m.as ? { as: m.as } : {}) }], from));
     result.at = p.plan.at;
@@ -574,7 +582,7 @@ export function nextChapter(s, raw, { aim, said, rule }) {
   Object.assign(s, { aim: { text }, about: line(raw.about, 900) || s.about, ...(line(raw.voice) ? { voice: line(raw.voice, 400) } : {}), claimed: [], aside: {}, orders: [], demand: null, phase: 'scene' });
   hearSay(s, raw.rumours);
   // In the time between, the own people have gone where the first scene shows them.
-  for (const [id, at] of Object.entries(raw.stand ?? {})) { const t = Object.hasOwn(s.things, id) ? s.things[id] : null, p = Object.hasOwn(s.things, at) ? s.things[at] : null; if (alive(t) && isUnit(t) && t.known && t.side === 'wir' && isPlace(p) && p.known) t.at = p.id; }
+  for (const [id, at] of Object.entries(raw.stand ?? {})) { const t = Object.hasOwn(s.things, id) ? s.things[id] : null, p = Object.hasOwn(s.things, at) ? s.things[at] : null; if (alive(t) && isUnit(t) && t.known && t.side === 'wir' && isPlace(p) && p.known && t.at !== p.id) { t.at = p.id; changes.push({ op: 'move', id, bad: false, says: sayOp(s, { do: 'move', id, to: p.id }) }); } }
   s.scene = readScene(s, raw.scene) ?? no(tr`Die Spielleitung hat die Jahre nicht zu Ende erzählt. Bitte noch einmal.`);
   s.began = ++s.round;
   plot(s);

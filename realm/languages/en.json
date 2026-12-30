@@ -527,7 +527,7 @@
   "Die Zeichen stehen fest, sobald ein Befehl ausgeführt oder ein Zeichen erreicht ist. Ein neues Ziel kannst du dir jederzeit setzen.": "The signs are settled once an order is carried out or a sign is reached. You can set yourself a new aim at any time.",
   "Bei {0} bleiben Gewinn und Verlust aus.": "With {0} neither gain nor loss happens.",
   "Du lässt los. Gewinn und Verlust bleiben aus.": "You let go. Neither gain nor loss happens.",
-  "Du lässt los. Gewinn und Verlust bleiben aus. Kerben, der Riss einer gebrochenen Regel und was du dazugegeben hast bleiben.": "You let go. Neither gain nor loss happens. Notches, the crack in a broken rule and what you added stay spent.",
+  "Du lässt los. Gewinn und Verlust bleiben aus. Kerben und der Riss einer gebrochenen Regel bleiben, und was du dazugegeben hast, ist weg.": "You let go. Neither gain nor loss happens. Notches, the crack in a broken rule and what you added stay spent.",
   "Daraus wird eine Regel, die auch dich bindet, wenn in dieser Runde nicht schon vorher eine entsteht.": "This becomes a rule that binds you too, unless another one arises earlier in this round.",
   "Sag, was anders sein soll. Sobald ein Befehl ausgeführt oder ein Zeichen erreicht ist, stehen sie fest.": "Say what should be different. Once an order is carried out or a sign is reached, they are settled.",
   "{0}: ein Preis ist offen. Bezahlst du ihn nicht bis zum Ende der Runde: {1}": "{0}: a price is due. If you do not pay it by the end of the round: {1}",
@@ -637,6 +637,11 @@
   "Jemand war in dieser Nacht lange wach.": "Somebody was awake for long this night.",
   "Schritte waren zu hören, und niemand will es gewesen sein.": "Steps were heard, and nobody says it was them.",
   "Solange die Abmachung gilt, ruht der Plan: {0}.": "As long as the agreement holds, the plan rests: {0}.",
-  "Die Abmachung hält den Plan nicht auf: {0}.": "The agreement does not stop the plan: {0}."
+  "Die Abmachung hält den Plan nicht auf: {0}.": "The agreement does not stop the plan: {0}.",
+  "Verschont bleibt: {0}.": "Spared: {0}.",
+  "alles, was euch gehört": "all that is yours",
+  "Du weißt danach, was dort ist.": "Afterwards you know what is there.",
+  "Auf dem Blatt ändert sich nichts.": "Nothing changes on the sheet.",
+  "Auf dem Blatt ändert sich nichts. Eine Macht braucht an diesem Ort dann mindestens eine {0}: {1}.": "Nothing changes on the sheet. A power then needs at least a {0} at this place: {1}."
  }
 }
