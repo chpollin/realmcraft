@@ -37,16 +37,16 @@ const covers = (q, w, all, h) => all.reduce((n, o) => n + Math.max(0, w + o.w - 
 const broken = (t, most = 27) => { if (t.length < most) return [t]; const cut = [...t.matchAll(/ /g)].map((m) => m.index).sort((a, b) => Math.abs(a - t.length / 2) - Math.abs(b - t.length / 2))[0]; return cut ? [t.slice(0, cut), t.slice(cut + 1)] : [t]; };
 
 /** A long name stands in two lines over its province. */
-const named = (c) => broken(c.name, 14);
+const named = (c) => broken(c.name ?? `${c.as}?`, 14);
 
 /** Where the names stand. Two that would cover each other move apart, but none leaves its province. */
-function apart(cs) {
+function apart(cs, k = 1) {
   for (const c of cs) Object.assign(c, { nx: c.x, ny: c.y });
-  const wide = (c) => Math.max(...named(c).map((t) => t.length)) * 6.3 + 5, high = (c) => named(c).length * 12, held = (v, m, far) => Math.min(m + far, Math.max(m - far, v));
+  const wide = (c) => Math.max(...named(c).map((t) => t.length)) * 6.3 * k + 5, high = (c) => named(c).length * 12 * k, held = (v, m, far) => Math.min(m + far, Math.max(m - far, v));
   for (let n = 0; n < 12; n++) for (const a of cs) for (const b of cs) {
     const x = wide(a) + wide(b) - Math.abs(a.nx - b.nx), y = high(a) + high(b) - Math.abs(a.ny - b.ny);
     if (a === b || x <= 0 || y <= 0) continue;
-    const [axis, by, far] = x < y ? ['x', x / 2, 26] : ['y', y / 2, 20], way = a[`n${axis}`] <= b[`n${axis}`] ? -1 : 1;
+    const [axis, by, far] = x < y * 1.7 ? ['x', x / 2, 32 * k] : ['y', y / 2, 14], way = a[`n${axis}`] <= b[`n${axis}`] ? -1 : 1;
     a[`n${axis}`] = held(a[`n${axis}`] + way * by, a[axis], far); b[`n${axis}`] = held(b[`n${axis}`] - way * by, b[axis], far);
   }
   return cs;
@@ -64,7 +64,9 @@ export function createMap(host, { onPick, frame }) {
     const points = [...b.places.map((p) => ({ ...p, know: 2 })), ...b.rumours.map((p) => ({ ...p, know: 1 })), ...b.blank.map((p, i) => ({ ...p, id: `?${i}`, know: 0 }))];
     const { cells, borders } = atlas(points);
     place = Object.fromEntries(points.filter((p) => p.know).map((p) => [p.id, p]));
-    known = apart(b.places.map((p) => cells[p.id])); heard = b.rumours.map((p) => cells[p.id]);
+    known = b.places.map((p) => cells[p.id]); heard = b.rumours.map((p) => cells[p.id]);
+    // Far away the names are large beside the land, and then they need more room.
+    apart(known, Math.min(1.7, Math.max(1, ui() / all().s)));
     const defs = svg('defs'), fills = g('fills'), relief = [];
     defs.innerHTML = '<filter id="by-hand" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="2.6"/></filter>';
     Object.entries(sides).forEach(([id, ink], i) => defs.append(svg('pattern', { id: `hatch-${i}`, 'data-side': id, width: 7, height: 7, patternUnits: 'userSpaceOnUse', patternTransform: `rotate(${[45, 0, -40, 12, 80, -65][i % 6]})` }, svg('path', { d: 'M0 3.5H7', stroke: ink, 'stroke-width': 1.1, opacity: id ? .5 : 0 }))));
@@ -84,7 +86,7 @@ export function createMap(host, { onPick, frame }) {
     const level = (id) => place[id]?.know ?? 0;
     const lines = g('borders', ...borders.filter((x) => level(x.a) || level(x.b)).map((x) => svg('path', { d: path(x.line, false), 'data-a': x.a, 'data-b': x.b })));
     board.replaceChildren(defs, svg('rect', { class: 'beyond', x: -4000, y: -4000, width: 10000, height: 9000, fill: 'url(#beyond)' }), fills, svg('g', { filter: 'url(#by-hand)' }, lines, g('relief', ...relief.sort((a, z) => a.y - z.y).map((r) => r.node))), under,
-      g('names', ...known.map((c) => { const n = svg('text', { x: c.nx, y: c.ny + 8 }); n.append(...named(c).map((t, i, all) => { const row = svg('tspan', { x: c.nx, dy: i ? '.98em' : `${(all.length - 1) * -.55}em` }); row.textContent = t; return row; })); return n; }), ...heard.map((c) => words('guess', c.x, c.y + 4, `${c.as}?`))), live, marks);
+      g('names', ...known.map((c) => { const n = svg('text', { x: c.nx, y: c.ny + 8 }); n.append(...named(c).map((t, i, all) => { const row = svg('tspan', { x: c.nx, dy: i ? '.98em' : `${(all.length - 1) * -.55}em` }); row.textContent = t; return row; })); return n; }), ...heard.map((c) => { const n = svg('text', { class: 'guess', x: c.x, y: c.y + 4 }); n.append(...named(c).map((t, i, all) => { const row = svg('tspan', { x: c.x, dy: i ? '.98em' : `${(all.length - 1) * -.55}em` }); row.textContent = t; return row; })); return n; })), live, marks);
   }
 
   // What changes in a round.
@@ -104,7 +106,7 @@ export function createMap(host, { onPick, frame }) {
     for (let i = 1; i <= p.of; i++) if (i !== p.at) { const q = on(i / p.of); layer.append(svg('circle', { cx: q.x, cy: q.y, r: i === p.of ? 7 : 3.6, class: i < p.at ? 'station past' : 'station' })); }
     return layer;
   }).filter(Boolean);
-  const boxes = () => [...known.map((c) => ({ x: c.nx, y: c.ny + 2, w: Math.max(...named(c).map((t) => t.length)) * 5.2 * k, h: 11 * named(c).length * k })), ...heard.map((c) => ({ x: c.x, y: c.y, w: c.as.length * 4.4 * k, h: 10 * k })), ...now.board.units.filter((u) => place[u.at]).map((u) => ({ x: spot(u).x, y: spot(u).y + 8, w: 28, h: 38 })), ...known.filter((c) => c.sits).map((c) => ({ x: c.x, y: c.y - 34, w: 22, h: 22 }))];
+  const boxes = () => [...known.map((c) => ({ x: c.nx, y: c.ny + 2, w: Math.max(...named(c).map((t) => t.length)) * 5.2 * k, h: 11 * named(c).length * k })), ...heard.map((c) => ({ x: c.x, y: c.y, w: Math.max(...named(c).map((t) => t.length)) * 4.4 * k, h: 10 * named(c).length * k })), ...now.board.units.filter((u) => place[u.at]).map((u) => ({ x: spot(u).x, y: spot(u).y + 8, w: 28, h: 38 })), ...known.filter((c) => c.sits).map((c) => ({ x: c.x, y: c.y - 34, w: 22, h: 22 }))];
   function arrows(taken) {
     return now.orders.map((o) => {
       const u = now.board.units.find((x) => x.id === o.unit), goal = place[o.to];
@@ -126,7 +128,7 @@ export function createMap(host, { onPick, frame }) {
   const clear = () => { const f = frame(), w = host.clientWidth / 2, h = host.clientHeight / 2; return { left: eye.x + (f.l - w) / eye.s, right: eye.x + (w - f.r) / eye.s, top: eye.y + (f.t - h) / eye.s, low: eye.y + (h - f.b) / eye.s }; };
   const reports = (taken, c = clear()) => now.news.filter((n) => place[n.at]).map((n) => {
     const rows = broken(n.text), w = Math.max(...rows.map((r) => r.length)) * 7.25 + 36, h = rows.length * 16 + 9, p = place[n.at];
-    const q = BESIDE.map(([dx, dy]) => ({ x: p.x + dx * Math.max(1, k), y: p.y + dy * Math.max(1, k) })).map((z) => ({ ...z, cost: covers(z, w / 2 * k, taken, (h / 2 + 2) * k) * 3 + (Math.max(0, c.left - z.x + w / 2 * k, z.x + w / 2 * k - c.right) + Math.max(0, c.top - z.y + h / 2 * k, z.y + h / 2 * k - c.low)) / 20 + Math.hypot(z.x - p.x, z.y - p.y) / 60 })).sort((a, b) => a.cost - b.cost)[0];
+    const q = BESIDE.map(([dx, dy]) => ({ x: p.x + dx * Math.max(1, k), y: p.y + dy * Math.max(1, k) })).map((z) => ({ ...z, cost: covers(z, w / 2 * k, taken, (h / 2 + 2) * k) * 3 + (Math.max(0, c.left - z.x + w / 2 * k, z.x + w / 2 * k - c.right) + Math.max(0, c.top - z.y + h / 2 * k, z.y + h / 2 * k - c.low)) / 3 + Math.hypot(z.x - p.x, z.y - p.y) / 60 })).sort((a, b) => a.cost - b.cost)[0];
     taken.push({ x: q.x, y: q.y, w: w / 2 * k + 6, h: (h / 2 + 3) * k });
     const label = g('label', svg('rect', { x: -w / 2, y: -h / 2, width: w, height: h, rx: 2 }), svg('circle', { cx: -w / 2 + 13, r: 4.5 }), ...rows.map((r, i) => words('', -w / 2 + 25, (i - (rows.length - 1) / 2) * 16 + 4.4, r))), node = svg('g', { class: `news${n.good ? ' good' : ''}`, transform: `translate(${q.x} ${q.y})` }, label);
     node.style.setProperty('--side', sides[n.power ?? 'wir'] ?? sides['']);
@@ -179,7 +181,7 @@ export function createMap(host, { onPick, frame }) {
     if (key !== landKey) { landKey = key; sides = { ...sides, ...sidesOf({ ...state.view, board: state.board }) }; board.setAttribute('aria-label', tr`Karte: ${state.view.title}`); land({ ...state.view, board: state.board }); if (!first) for (const n of board.querySelectorAll('.province:not(.heard)')) n.classList.toggle('fresh', !before.has(n.dataset.id)); }
     paint();
     // On a small window the whole land would be too small to read.
-    if (first) { Object.assign(eye, all(), host.clientWidth < 768 && place[at0()] ? { s: .8, x: place[at0()].x, y: place[at0()].y } : {}); settle(true); }
+    if (first) { Object.assign(eye, all(), host.clientWidth < 768 && place[at0()] ? { s: .8, x: place[at0()].x, y: place[at0()].y } : {}); settle(true); home = trip; }
   }
   /** Somebody goes to another place, before the new board is shown. */
   async function walk(id, to) {
@@ -194,7 +196,7 @@ export function createMap(host, { onPick, frame }) {
 
   const eye = { x: 0, y: 0, s: 1 }, MORE = 1.4; // the drawing is larger than the window, so that a short way shows no empty edge
   const edge = (cs) => { const pts = cs.flatMap((c) => c.outline), xs = pts.map((p) => p.x), ys = pts.map((p) => p.y); return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; };
-  let stands = null, rest = 0, trip = 0;
+  let stands = null, rest = 0, trip = 0, home = 0; // home: the trip that showed the whole map, as long as nobody has moved it since
   // While it moves, the finished picture is only shifted and stretched. It is drawn anew when it rests, because one drawing takes longer than a frame.
   function settle(rests = false) {
     if (!known.length) return;
@@ -213,9 +215,11 @@ export function createMap(host, { onPick, frame }) {
   }
   /** The middle of what the panels leave free is not the middle of the page. */
   function fit(cs, most = 2.2, f = frame()) { const [x0, y0, x1, y1] = edge(cs), w = Math.max(200, host.clientWidth - f.l - f.r), h = Math.max(200, host.clientHeight - f.t - f.b), s = Math.min(most, w / (x1 - x0), h / (y1 - y0)); return { s, x: (x0 + x1) / 2 + (f.r - f.l) / 2 / s, y: (y0 + y1) / 2 + (f.b - f.t) / 2 / s }; }
-  // The corners are free of land, so the whole of it may reach below the panels there.
   const at0 = () => now.board.units.find((u) => u.id === now.you)?.at;
-  const all = () => { const f = frame(); return fit([...known, ...heard], 2.2, { ...f, l: f.l * .75, r: f.r * .8 }); };
+  // A name is wider than its land, and none of them may lie below a panel.
+  const all = () => fit([...known, ...heard].map((c) => { const w = Math.max(...named(c).map((t) => t.length)) * 5.2, x = c.nx ?? c.x; return { outline: [...c.outline, { x: x - w, y: c.y }, { x: x + w, y: c.y }] }; }));
+  const whole = (ms) => { const gone = go(all(), ms); home = trip; return gone; };
+  const refit = () => { if (!known.length || home !== trip || edge([...known, ...heard])[3] <= clear().low + 4) return false; whole(); return true; };
   async function go(to, ms = 450) {
     const from = { ...eye }, mine = ++trip, start = performance.now();
     if (calm) ms = 0;
@@ -224,7 +228,7 @@ export function createMap(host, { onPick, frame }) {
   /** Moves only as far as is needed for these places to be seen beside the panels. */
   async function see(...ids) {
     const cs = [...known, ...heard].filter((c) => ids.includes(c.id));
-    if (!cs.length) return;
+    if (!cs.length || refit()) return;
     const [x0, y0, x1, y1] = edge(cs), { left, right, top, low } = clear();
     if (x0 >= left && x1 <= right && y0 >= top && y1 <= low) return;
     if (x1 - x0 > right - left || y1 - y0 > low - top) return go({ ...fit(cs, eye.s) });
@@ -259,7 +263,7 @@ export function createMap(host, { onPick, frame }) {
   addEventListener('resize', () => settle(true));
 
   return {
-    show, walk, see, zoom, /** Marks a place where something has just happened. */ hit: (id, what) => { const p = place[id]; if (!p || calm) return; const n = svg('g', { class: `hit ${what}`, transform: `translate(${p.x} ${p.y + 20})` }, svg('circle', { r: 30 }), svg('circle', { r: 30 }), svg('circle', { r: 30 })); marks.append(n); setTimeout(() => n.remove(), 1500); }, /** Where the map stands, and back to it unless somebody has moved it since. */ keep: () => ({ to: { ...eye }, trip }), back: (k) => trip === k.trip + 1 && go(k.to), whole: (ms) => go(all(), ms), step: (x, y) => go({ x: eye.x + x * 160 / eye.s, y: eye.y + y * 160 / eye.s }, 180),
+    show, walk, see, zoom, /** Marks a place where something has just happened. */ hit: (id, what) => { const p = place[id]; if (!p || calm) return; const n = svg('g', { class: `hit ${what}`, transform: `translate(${p.x} ${p.y + 20})` }, svg('circle', { r: 30 }), svg('circle', { r: 30 }), svg('circle', { r: 30 })); marks.append(n); setTimeout(() => n.remove(), 1500); }, /** Where the map stands, and back to it unless somebody has moved it since. */ keep: () => ({ to: { ...eye }, trip }), back: (k) => trip === k.trip + 1 && go(k.to), whole, /** The panels have grown over the land that was in full view. */ refit, step: (x, y) => go({ x: eye.x + x * 160 / eye.s, y: eye.y + y * 160 / eye.s }, 180),
     to: (id) => place[id] && go({ s: Math.max(eye.s, 1.5), x: place[id].x, y: place[id].y }), side: (id) => sides[id] ?? sides[''],
     /** Only the plan of one power stays clear. */
     mark: (id) => { board.classList.toggle('seek', Boolean(id)); for (const w of under.querySelectorAll('.way')) w.classList.toggle('on', w.dataset.side === id); },

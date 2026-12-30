@@ -18,9 +18,9 @@ wearLast();
 const { $ } = panel, id = decodeURIComponent(location.hash.slice(1));
 /** view: what the server said last. board: what lies on the map just now, which runs behind while a round is played. pending: orders that are being weighed. */
 const g = { view: null, board: null, who: undefined, picked: { unit: '', to: '' }, about: '', card: { kind: 'scene' }, pending: [], news: [], notice: '', next: '', hold: '', playing: true, answer: null, since: 0 };
-const map = createMap($('map'), { onPick: pick, frame: () => { const z = ui(), side = Math.max(14 * z, (innerWidth - 1800 * z) / 2); return innerWidth < 768 ? { l: 10, r: 10, t: 60, b: 10 } : { l: 322 * z + side, r: 262 * z + side, t: 60 * z, b: innerHeight - $('orders').getBoundingClientRect().top + (g.view?.round <= 3 ? 44 : 12) * z }; } });
+const map = createMap($('map'), { onPick: pick, frame: () => { const z = ui(), side = Math.max(14 * z, (innerWidth - 1800 * z) / 2); return innerWidth < 768 ? { l: 10, r: 10, t: 60, b: 10 } : { l: 322 * z + side, r: 262 * z + side, t: 98 * z, b: innerHeight - $('orders').getBoundingClientRect().top + (g.view?.round <= 3 ? 44 : 12) * z }; } });
 // The card at the left ends where the orders begin.
-new ResizeObserver(() => document.documentElement.style.setProperty('--orders-top', `${$('orders').getBoundingClientRect().top}px`)).observe($('orders'));
+new ResizeObserver(() => document.documentElement.style.setProperty('--orders-top', `${$('orders').getBoundingClientRect().top}px`) ?? (innerWidth >= 768 && map.refit())).observe($('orders'));
 const speaker = sound.button();
 speaker.classList.add('tool');
 const send = (more = {}) => ({ game: id, round: g.view?.round, ...(g.who ? { who: g.who } : {}), ...more });

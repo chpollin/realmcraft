@@ -62,7 +62,7 @@ export function card(g, does) {
     const t = thing(c.id);
     body = [face(g, c.id, 'bust', again), el('h2', unit.name, unit.id === (view.me?.id ?? view.actor) ? el('small', tr` du`) : null), unit.state ? el('p.fact.less', icon('crack'), el('span', unit.state)) : null, el('p', sentence(t?.text ?? '')), ...both(t), t?.plan ? fact('power', tr`Plan: ${t.plan.text}`) : null];
   } else if (order) {
-    const price = board.store, free = price.n - view.orders.reduce((n, o) => n + (o === order ? 0 : o.stake), 0);
+    const price = board.store, free = price.n - view.orders.reduce((n, o) => n + o.gives + (o === order ? 0 : o.stake), 0);
     body = [el('h2', order.short), order.loss.says.some((x) => x.id === order.unit && ['crack', 'end'].includes(x.op)) ? frail(view, order.unit) : null, order.said && g.answer?.unit === c.unit ? el('p.says', g.answer.says) : null, ...judged(order, order.certain || view.me || !price.name ? null : el('p.stakes', icon('store'), el('span', tr`${price.name} dazugeben`), [0, 1, 2].filter((n) => n <= view.stake).map((n) => el('button', { type: 'button', 'aria-pressed': String(order.stake === n), disabled: n > free, title: n ? tr`${n} hergeben, dafür ${n} Zahlen mehr` : tr`nichts hergeben`, onclick: () => does.stake(order.unit, n) }, n ? `+${n}` : '0'))), { open: g.wide, toggle: (open) => { g.wide = open; } }), g.about === c.unit ? null : el('button.edit', { type: 'button', onclick: () => does.open(c.unit) }, icon('fork'), tr`ändern oder widersprechen`)];
   } else if (c.kind === 'aim') body = [el('h2', view.players.length > 1 ? tr`Euer Ziel` : tr`Dein Ziel`), el('p', board.aim.text), signs(board.aim), board.aim.hold ? el('p', tr`Alle Zeichen sind da. Haltet sie, bis eure Befehle in Runde ${board.aim.hold} ausgeführt sind.`) : null, g.playing || view.me ? null : el('div.does', board.aim.loose && !view.orders.length ? el('button.more', { type: 'button', onclick: does.marks }, tr`Zeichen ändern`) : null, el('button.more', { type: 'button', onclick: does.aim }, tr`ein anderes Ziel`))];
   else if (c.kind === 'answer') body = [el('h2', c.title), c.words ? el('p.soft', quote(c.words)) : null, el('p.says', c.says), changes(c.changes ?? [])];
@@ -111,13 +111,21 @@ export function legend(g) {
   $('key').replaceChildren(...[['land', tr`gehört euch`], ['face', tr`eure Leute`], ['band', tr`eine Gruppe`], ['force', tr`eine fremde Macht`], ['guess', tr`nur davon gehört`]].map(([k, name]) => el('span', el(`i.${k}`), name)));
 }
 
+/** A name below a picture. A long word gets smaller, and one that still does not fit is parted between two syllables. */
+function called(name) {
+  const parted = name.replace(/\p{L}{12,}/gu, (w) => w.replace(/([aeiouyäöüáéíóú]\p{L}*?)(?=(?:sch[lmnrw]?|ch|ck|ph|th|qu|[bcdfgkpt][rl]|[^aeiouyäöüáéíóú])[aeiouyäöüáéíóú])/giu, '$1\u00ad'));
+  const n = el('span.name', parted);
+  n.style.setProperty('--long', Math.max(...name.split(/\s/).map((w) => Math.min(12, w.length))));
+  return n;
+}
+
 /** The own people as pictures. Whoever has an order shows its chance, and a click chooses them. */
 export function team(g, does) {
   const { view, board } = g, now = { ...view, board }, own = view.sends.map((id) => board.units.find((u) => u.id === id)).filter(Boolean);
   $('team').hidden = !own.length;
   $('team').replaceChildren(...own.map((u) => {
     const o = !g.playing && view.orders.find((x) => x.unit === u.id), waits = g.pending.some((p) => p.unit === u.id), src = u.kind === 'mensch' ? token(view, u.id, 'face', () => does.render()) : '', you = u.id === (view.me?.id ?? view.actor);
-    return el('li', el(`button.mate${you ? '.you' : ''}${g.picked.unit === u.id ? '.on' : ''}${o ? '.sent' : ''}`, { type: 'button', disabled: g.playing, title: tr`${u.name}, jetzt: ${nameOf(now, u.at)}`, onclick: () => does.choose(u.id) }, src ? el('img', { src, alt: '' }) : el('span.sign', icon(KIND[u.kind] ?? 'people')), waits ? el('b.odds.waits', '…') : o ? el('b.odds', o.certain ? icon('yes', tr`sicher`) : [icon('die', tr`${o.chance} von 10`), String(o.chance)]) : null, u.state ? el('span.hurt', icon('crack', u.state)) : null, el('span.name', you ? tr`${u.name.split(/[\s,]/)[0]}, du` : u.name.replace(/^(?:Der|Die|Das|The) /, ''))));
+    return el('li', el(`button.mate${you ? '.you' : ''}${g.picked.unit === u.id ? '.on' : ''}${o ? '.sent' : ''}`, { type: 'button', disabled: g.playing, title: tr`${u.name}, jetzt: ${nameOf(now, u.at)}`, onclick: () => does.choose(u.id) }, src ? el('img', { src, alt: '' }) : el('span.sign', icon(KIND[u.kind] ?? 'people')), waits ? el('b.odds.waits', '…') : o ? el('b.odds', o.certain ? icon('yes', tr`sicher`) : [icon('die', tr`${o.chance} von 10`), String(o.chance)]) : null, u.state ? el('span.hurt', icon('crack', u.state)) : null, called(you ? tr`${u.name.split(/[\s,]/)[0]}, du` : u.name.replace(/^(?:Der|Die|Das|The) /, ''))));
   }));
 }
 

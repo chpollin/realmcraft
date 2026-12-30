@@ -241,7 +241,7 @@ export function judge(s, raw, { said, who = actor(s), secret = false, unit = who
 const worth = (v, n) => { const need = (k) => weigh({ ...v, stake: k }).need; while (n > 0 && need(n) === need(n - 1)) n--; return n; };
 /** What an order needs of what is scarce: what is staked on it and what it promises to give. */
 const needs = (v) => v.stake + gives(v);
-const gives = (v) => [...v.gain.ops, ...(v.certain ? v.loss.ops : [])].reduce((n, op) => n + (op.do === 'store' && op.by < 0 && op.by > -STORE ? -op.by : 0), 0);
+export const gives = (v) => [...v.gain.ops, ...(v.certain ? v.loss.ops : [])].reduce((n, op) => n + (op.do === 'store' && op.by < 0 && op.by > -STORE ? -op.by : 0), 0);
 /** Writes an order down. A new one for the same person takes the place of the old. */
 export function order(s, list, v, most = ORDERS) {
   const at = list.findIndex((o) => o.unit === v.unit);
