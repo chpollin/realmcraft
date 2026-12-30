@@ -20,6 +20,8 @@ function find(name, ...inside) {
 // What Codex could do besides writing. A game needs none of it, and each description costs time.
 const CODEX_OFF = ['shell_tool', 'unified_exec', 'apps', 'plugins', 'browser_use', 'computer_use', 'in_app_browser', 'image_generation', 'view_image', 'multi_agent', 'goals', 'hooks', 'skill_search', 'tool_suggest', 'sleep_tool', 'shell_snapshot', 'code_mode_host', 'workspace_dependencies'];
 const model = () => process.env.REALMCRAFT_MODEL;
+/** The prompt as a file. Windows starts no program whose arguments are longer than 32767 characters, and prompts with the rulebook come near that. */
+const filed = (dir, prompt) => { const file = join(dir, 'instructions.md'); writeFileSync(file, prompt); return file; };
 const parsed = (row) => { try { return JSON.parse(row); } catch { return {}; } };
 
 /**
@@ -35,7 +37,7 @@ const HARNESSES = {
   claude: {
     name: 'Claude Code', login: 'claude',
     find: () => find('claude', 'node_modules/@anthropic-ai/claude-code/bin/claude.exe'),
-    args: ({ prompt, quick }) => ['-p', '--model', model() || 'sonnet', '--tools', '', '--strict-mcp-config', '--setting-sources', '', '--disable-slash-commands', '--no-session-persistence', '--system-prompt', prompt, '--input-format', 'stream-json', '--output-format', 'stream-json', '--include-partial-messages', '--verbose', ...(quick ? ['--effort', 'low'] : [])],
+    args: ({ prompt, quick, dir }) => ['-p', '--model', model() || 'sonnet', '--tools', '', '--strict-mcp-config', '--setting-sources', '', '--disable-slash-commands', '--no-session-persistence', '--system-prompt-file', filed(dir, prompt), '--input-format', 'stream-json', '--output-format', 'stream-json', '--include-partial-messages', '--verbose', ...(quick ? ['--effort', 'low'] : [])],
     env: { MAX_THINKING_TOKENS: '0' },
     input: (request) => JSON.stringify({ type: 'user', message: { role: 'user', content: request } }),
     read(row) {
@@ -51,9 +53,7 @@ const HARNESSES = {
     name: 'Codex', login: 'codex login', silent: true,
     find: () => find('codex', ...['x64', 'arm64'].map((a) => `node_modules/@openai/codex/node_modules/@openai/codex-win32-${a}/vendor/${a === 'x64' ? 'x86_64' : 'aarch64'}-pc-windows-msvc/bin/codex.exe`)),
     args({ prompt, quick, dir }) {
-      const file = join(dir, 'instructions.md');
-      writeFileSync(file, prompt);
-      return ['exec', '--json', '--ephemeral', '--skip-git-repo-check', '--ignore-user-config', '--ignore-rules', '-s', 'read-only', ...(model() ? ['-m', model()] : []), '-c', `model_instructions_file=${JSON.stringify(file)}`, '-c', `model_reasoning_effort="${quick ? 'low' : 'medium'}"`, ...CODEX_OFF.flatMap((f) => ['-c', `features.${f}=false`]), '-'];
+      return ['exec', '--json', '--ephemeral', '--skip-git-repo-check', '--ignore-user-config', '--ignore-rules', '-s', 'read-only', ...(model() ? ['-m', model()] : []), '-c', `model_instructions_file=${JSON.stringify(filed(dir, prompt))}`, '-c', `model_reasoning_effort="${quick ? 'low' : 'medium'}"`, ...CODEX_OFF.flatMap((f) => ['-c', `features.${f}=false`]), '-'];
     },
     input: (request) => request,
     read(row) {

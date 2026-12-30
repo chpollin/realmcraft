@@ -21,6 +21,15 @@ test('Codex gets the prompt as a file, may use nothing and is read in one piece'
   assert.deepEqual(h.read('no JSON'), {});
 });
 
+test('a prompt of any length starts a program, because it never is an argument', () => {
+  for (const name of ['claude', 'codex']) {
+    process.env.REALMCRAFT_HARNESS = name;
+    const dir = folder(), prompt = 'Regel. '.repeat(10_000), args = chosen().args({ prompt, quick: true, dir });
+    assert.ok(args.join(' ').length < 8000, name); assert.ok(args.some((a) => a.includes('instructions.md')), name);
+    assert.equal(readFileSync(join(dir, 'instructions.md'), 'utf8'), prompt);
+  }
+});
+
 test('a name nobody knows is refused and not replaced by another harness', () => {
   process.env.REALMCRAFT_HARNESS = 'constructor';
   assert.throws(() => chosen(), /REALMCRAFT_COMMAND/);
