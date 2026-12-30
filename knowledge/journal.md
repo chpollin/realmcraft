@@ -35,7 +35,7 @@ Not begun:
 
 Known in the open rulebook:
 
-- What the world itself hides reaches the LLM while it weighs a deed or answers a question ([architecture.md](architecture.md#what-the-llm-knows-of-secrets)), and only its prompt keeps it silent. The secrets of players no longer do.
+- What the world itself hides reaches the LLM while it weighs a deed or answers a question ([architecture.md](architecture.md#what-the-llm-knows-of-secrets)), and only its prompt keeps it silent. This is a known limit. The secrets of players do not reach it there.
 - A power is to know only what it can know, and its call receives the rules, what was agreed with it and the whole last telling, which everybody heard. Whether that is too much is for play to show.
 - Whoever plays on as somebody else after a death inherits the aim of the dead in its old words, „meinen Vater“ included. It can be set anew by hand, and nothing suggests it.
 - The LLM tells the same demand in several scenes in a row, although its prompt forbids it, and sometimes places the players' people elsewhere than the map does. Both were seen with Claude.

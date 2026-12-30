@@ -78,7 +78,7 @@ In every round each power tries the next step of its path. If the place lies ope
 
 Instead of the step a power can reach for a neighbouring place or attack one of you. For that it needs a 6, against places and people of yours as much as above and at least a 6. It can also just move there, and that always succeeds. Its plan then does not advance in this round. None of you is hit twice by powers in one round.
 
-If you come to an agreement with a power, it does not move any more in this round. After that it knows the agreement and keeps to it as long as you do your part. What it has not promised there it goes on doing, the next step of its plan included. If it no longer wants to, it can break the agreement. One sees it, and the agreement then holds for neither side any more.
+If you come to an agreement with a power, it does not move any more in this round. After that it knows the agreement and keeps to it as long as you do your part. What it has not promised there it goes on doing. Whether its plan rests or goes on, you read before the roll and afterwards on the sheet. If it no longer wants to, it can break the agreement. One sees it, and the agreement then holds for neither side any more.
 
 No plan falls back on its own. That takes an order that hits this power. Only between two chapters does every plan fall back to half, rounded down. A plan that came true is over. Every new plan starts at its beginning. If the power wants nothing more after that, what belonged to it belongs to nobody. If a power comes over to your side, its plan rests, and what belongs to it comes along. If it breaks apart, that belongs to nobody any more.
 

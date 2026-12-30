@@ -169,3 +169,17 @@ test('whoever has changed sides attacks nobody, and an order that falls out has 
   assert.notEqual(view.phase, 'parry');
   assert.equal(steps[0].deed.band, 'entfallen'); assert.ok(!steps[0].deed.stake);
 });
+
+test('whether the plan of a power rests is said before the roll, stands on the leaf and holds', async () => {
+  for (const rests of [true, false]) {
+    const id = await game(); edit(id, (s) => { s.things.regen.plan.at = 3; s.plot.moves = { regen: { who: 'regen', do: 'step', to: s.things.regen.at, text: '' } }; });
+    const { view } = await hear(id, 'Schließ Frieden.', deed({ pact: 'regen', rests, gain: { text: 'Er verschont das Dorf.', ops: [] } })), line = view.orders[0].gain.says.at(-1);
+    assert.match(line.says, rests ? /ruht der Plan/ : /hält den Plan nicht auf/); assert.equal(line.bad, !rests);
+    await run(id, undefined, 7);
+    const s = state(id), law = Object.values(s.things).find((t) => t.with === 'regen');
+    assert.ok(law.text.endsWith(line.says));
+    // A power that would only go on with its plan holds still when it has promised to. Breaking its word is said aloud.
+    assert.equal(R.readPlot(s, 'regen', { do: 'step' }).do, rests ? 'wait' : 'step');
+    assert.equal(R.readPlot(s, 'regen', { do: 'step', breaks: true }).do, 'step');
+  }
+});
