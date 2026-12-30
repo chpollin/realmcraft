@@ -798,3 +798,21 @@ test('two orders of a round that both risk a first wound do not kill together', 
   R.roll(s, second, 2); assert.deepEqual([s.things[hurt].cracks, Boolean(s.things[hurt].gone)], [1, false]);
   R.roll(s, risk(), 2); assert.ok(s.things[hurt].gone, 'announced as the end, it is the end');
 });
+
+test('a power that has agreed rests in the same round and is told of the agreement afterwards', () => {
+  const s = game(), id = R.powers(s)[0].id, at = () => s.things[id].plan.at, thing = { kind: 'gesetz', name: 'Der Handel', text: 'Wir liefern, und ihr haltet still.', force: 'Hält Ruhe.', price: 'Will Ware.' };
+  const v = R.judge(s, deed({ pact: id, gain: { text: 'Man einigt sich.', ops: [{ do: 'new', thing }] } }), { said: 'x' }); assert.equal(v.pact, id);
+  const unnamed = R.judge(s, deed({ gain: { text: 'x', ops: [{ do: 'new', thing }, { do: 'step', id, by: -1 }] } }), { said: 'x' }); assert.equal(unnamed.pact, s.things[id].plan.at ? id : undefined, 'also when the LLM does not name it');
+  R.plot(s); s.plot.moves[id] = R.readPlot(s, id, { do: 'step' }); R.roll(s, v, 9);
+  assert.equal(R.things(s).find((t) => t.name === 'Der Handel').with, id);
+  const before = at(), move = R.powersMove(s).find((m) => m.id === id); assert.deepEqual([move.do, move.rests, at()], ['wait', true, before]);
+  assert.equal(R.readPlot(s, id, { do: 'wait', text: 'Man wartet.' }).do, 'wait');
+  s.round += 1; R.plot(s); assert.equal(R.powersMove(s).find((m) => m.id === id).rests, undefined, 'only in that round');
+});
+
+test('nothing is paid with what is not there', () => {
+  const s = game(), pays = (unit, by) => R.judge(s, deed({ helps: [], gain: { text: 'x', ops: [{ do: 'store', by }] } }), { said: 'x', unit });
+  s.store.n = 3; const first = R.order(s, s.orders, pays('du', -2)); R.stake(s, 'du', 2); assert.equal(first.stake, 1, 'what is promised cannot be staked as well');
+  R.stake(s, 'du', 0); assert.throws(() => R.order(s, s.orders, pays('asta', -2)), R.No);
+  s.store.n = 1; const { deed: d } = R.roll(s, first, 9); assert.deepEqual([d.band, d.changes.length, s.store.n], ['entfallen', 0, 1]);
+});

@@ -169,7 +169,10 @@ export function sayOp(s, op, before = false) {
 /** Lets it happen. Every change keeps where it came from, so that the leaf can always say why something is as it is. by: who did it in secret. hidden: nobody saw it. */
 export function applyOps(s, ops, from, by, hidden = false) {
   const done = [], was = by ? tallied(s) : null;
-  for (const op of ops) {
+  for (const given of ops) {
+    // Nobody loses more than there is.
+    const op = given.do === 'store' && given.by < 0 && given.by > -STORE ? { ...given, by: Math.max(given.by, -s.store.n) } : given;
+    if (op.do === 'store' && !op.by) continue;
     const t = s.things[op.id];
     if (!['new', 'aim', 'store'].includes(op.do) && !alive(t)) continue;
     // Whoever has not begun cannot be thrown back.

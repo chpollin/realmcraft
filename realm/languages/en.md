@@ -46,6 +46,8 @@ One thing is scarce, and it is counted. You begin with 3. At the end of each rou
 
 You can put 1 or 2 of it into any order. That makes the order easier by as much. What is put in is gone, even if the order fails.
 
+If an order promises some of it, it has to be there, together with all that your other orders need. If it is missing when its turn comes, the order does not happen. A loss never takes more than there is.
+
 ## 7. Whoever helps gets a notch
 
 Every truth that has helped you gets a notch. At two notches its price is due. You pay it, offer something that costs you just as much, or the truth gets a crack. If your offer costs nothing that stands on the sheet, the price stays open. Until then the truth no longer helps. If it is not paid by the end of the round, the truth gets the crack. The price for one of you is asked only of that person, when it is their turn. Afterwards the notches are gone. They are also forgotten between two chapters.
@@ -75,6 +77,8 @@ At the beginning there is at least one foreign power, mostly there are several. 
 In every round each power tries the next step of its path. If the place lies open, the step succeeds. If the place is yours or one of you stands there, the power needs a 4. For each of you who stands there it needs 2 more, 9 at most. If it does not manage, its plan stands still. If it takes a place where one of you stands, one of those there gets a crack.
 
 Instead of the step a power can reach for a neighbouring place or attack one of you. For that it needs a 6, against places and people of yours as much as above and at least a 6. It can also just move there, and that always succeeds. Its plan then does not advance in this round. None of you is hit twice by powers in one round.
+
+If you come to an agreement with a power, it does not move any more in this round. After that it knows the agreement and keeps to it as long as you do your part. If it no longer wants to, it can break the agreement, and one sees it.
 
 No plan falls back on its own. That takes an order that hits this power. Only between two chapters does every plan fall back to half, rounded down. A plan that came true is over. Every new plan starts at its beginning. If the power wants nothing more after that, what belonged to it belongs to nobody. If a power comes over to your side, its plan rests, and what belongs to it comes along. If it breaks apart, that belongs to nobody any more.
 

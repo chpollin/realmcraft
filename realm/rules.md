@@ -46,6 +46,8 @@ Eines ist knapp, und es wird gezählt. Du beginnst mit 3. Am Ende jeder Runde ko
 
 Zu jedem Befehl kannst du 1 oder 2 davon einsetzen. Er wird dadurch um so viel leichter. Was eingesetzt ist, ist weg, auch wenn es misslingt.
 
+Verspricht ein Befehl etwas davon, muss es da sein, zusammen mit allem, was deine anderen Befehle brauchen. Fehlt es, wenn er an der Reihe ist, geschieht er nicht. Ein Verlust nimmt nie mehr, als da ist.
+
 ## 7. Wer hilft, bekommt eine Kerbe
 
 Jede Setzung, die dir geholfen hat, bekommt eine Kerbe. Bei zwei Kerben ist ihr Preis fällig. Du zahlst ihn, bietest etwas an, das dich genauso viel kostet, oder sie bekommt einen Riss. Kostet dein Angebot nichts, was auf dem Blatt steht, bleibt der Preis offen. Bis dahin hilft sie nicht mehr. Ist er am Ende der Runde nicht bezahlt, bekommt sie den Riss. Nach dem Preis für einen von euch wird nur er selbst gefragt, wenn er an der Reihe ist. Danach sind die Kerben weg. Auch zwischen zwei Kapiteln werden sie vergessen.
@@ -75,6 +77,8 @@ Am Anfang gibt es mindestens eine fremde Macht, meistens sind es mehrere. Jede h
 In jeder Runde versucht jede Macht den nächsten Schritt ihres Weges. Liegt er offen, gelingt er. Gehört der Ort euch oder steht jemand von euch dort, braucht sie eine 4. Für jeden von euch, der dort steht, braucht sie 2 mehr, höchstens eine 9. Schafft sie es nicht, bleibt ihr Plan stehen. Nimmt sie einen Ort, an dem jemand von euch steht, bekommt einer von ihnen einen Riss.
 
 Statt des Schrittes kann eine Macht nach einem Nachbarort greifen oder einen von euch angreifen. Sie braucht dafür eine 6, gegen Orte und Leute von euch so viel wie oben und mindestens eine 6. Sie kann auch nur dorthin ziehen, und das gelingt immer. Ihr Plan kommt in dieser Runde dann nicht voran. Niemand von euch wird in einer Runde zweimal von Mächten getroffen.
+
+Einigt ihr euch mit einer Macht, zieht sie in dieser Runde nicht mehr. Danach kennt sie die Abmachung und richtet sich danach, solange ihr euren Teil haltet. Will sie nicht mehr, kann sie die Abmachung brechen, und man sieht es.
 
 Von selbst fällt kein Plan zurück. Dafür braucht es einen Befehl, der diese Macht trifft. Nur zwischen zwei Kapiteln fällt jeder Plan auf die Hälfte zurück, abgerundet. Ein Plan, der wahr geworden ist, ist vorbei. Jeder neue Plan beginnt am Anfang. Will die Macht danach nichts mehr, gehört niemandem, was ihr gehörte. Stellt sich eine Macht auf eure Seite, ruht ihr Plan, und was ihr gehört, kommt mit. Zerbricht sie, gehört es niemandem mehr.
 

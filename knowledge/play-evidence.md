@@ -82,6 +82,8 @@ An aim that named three deeds was declared reached although two of them had no s
 - Nothing said when all may look again (B1). In B3 both groups called handing over very clear.
 - What only one player knew and then told everybody in an order stayed known to that player alone (B4). The prompt now asks for it in so many words.
 - Asked directly about something damaged in secret, Claude denied the damage (B4). Nothing was changed, because the program gives it the state everybody knows.
+- An agreement did not bind the power in the round in which it was made, because the power had decided before (B6). The program now lets it rest in that round and tells it the agreement afterwards. A deal weighed by the real LLM and carried out with a fixed die showed the power at rest.
+- A price was paid with more than the store held (B6). An order that promises more than is there is refused now, and it does not happen if the store has shrunk before its turn.
 - What somebody typed in secret and did not send stayed in the line for all to read (B6). The line is empty now when the person at the screen changes, and unsent words are mentioned before a round is carried out.
 
 ### Habits of the LLM

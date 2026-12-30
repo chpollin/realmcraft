@@ -615,6 +615,10 @@
   "{0}, steht dem im Weg.": "{0}, stands in the way.",
   "{0} steht dort verwundet und kann sterben.": "{0} stands there wounded and can die.",
   "Es steht schlecht darum: {0}": "It is in a bad way: {0}",
-  "In der Zeile steht noch etwas, das du nicht abgeschickt hast. Drück dort Enter, oder klick noch einmal, dann verfällt es.": "There is still something in the line that you have not sent. Press Enter there, or click again and it is dropped."
+  "In der Zeile steht noch etwas, das du nicht abgeschickt hast. Drück dort Enter, oder klick noch einmal, dann verfällt es.": "There is still something in the line that you have not sent. Press Enter there, or click again and it is dropped.",
+  "Dafür reicht der Vorrat nicht. {0}: {1}, und nach deinen anderen Befehlen bleibt {2}.": "There is not enough for that. {0}: {1}, and after your other orders {2} is left.",
+  "Davon ist nicht mehr genug da: {0}.": "There is not enough of it left: {0}.",
+  "Ihr habt euch geeinigt. {0} hält in dieser Runde still.": "You have come to an agreement. {0} holds still in this round.",
+  "{0} hält still": "{0} holds still"
  }
 }

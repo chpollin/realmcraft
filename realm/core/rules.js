@@ -228,16 +228,25 @@ export function judge(s, raw, { said, who = actor(s), secret = false, unit = who
   return weigh({
     unit, to: goal, far: farther(s, s.things[unit].at, goal), stake: Math.min(STAKE, Math.max(0, stake)), ...(unknown ? { explores: true } : {}), ...(shakes ? { shakes } : {}),
     said: line(said, 600), who, understood: line(raw.understood, 420), short: line(raw.short, 60) || line(raw.understood, 60), way, certain, target, why: line(raw.why, 200), helps: certain ? [] : helps, against: certain ? against.filter((a) => a.breaks) : against, breaks,
-    gain: mild(raw.gain, gain), loss: mild(loss.length < feared.length ? { text: loss.map((op) => sayOp(asSeen(s), op, true)).join(' ') } : raw.loss, loss), whole: [...new Set(loss.filter((op) => op.do === 'crack' && !s.things[op.id].cracks).map((op) => op.id))], ...(rule ? { rule } : {}), ...(settles ? { settles } : {}), times: secret || !way ? 1 : alike(s, way).length + 1, ...(secret ? { secret: true, trace: discreet(s, line(raw.trace, 240), [...gain, ...loss]) || tr`Am Morgen liegt etwas anders, als es am Abend lag.` } : {}), ...(hit ? { felt: line(raw.felt, 240) || tr`Jemand will dir etwas tun. Du merkst es im letzten Augenblick.` } : {}),
+    gain: mild(raw.gain, gain), loss: mild(loss.length < feared.length ? { text: loss.map((op) => sayOp(asSeen(s), op, true)).join(' ') } : raw.loss, loss), whole: [...new Set(loss.filter((op) => op.do === 'crack' && !s.things[op.id].cracks).map((op) => op.id))], ...(rule ? { rule } : {}), ...(settles ? { settles } : {}), ...(agreed(s, raw.pact, gain) ? { pact: agreed(s, raw.pact, gain) } : {}), times: secret || !way ? 1 : alike(s, way).length + 1, ...(secret ? { secret: true, trace: discreet(s, line(raw.trace, 240), [...gain, ...loss]) || tr`Am Morgen liegt etwas anders, als es am Abend lag.` } : {}), ...(hit ? { felt: line(raw.felt, 240) || tr`Jemand will dir etwas tun. Du merkst es im letzten Augenblick.` } : {}),
   });
 }
 
+/** With which power an order comes to an agreement. When the LLM does not name it, a new law together with a plan thrown back says the same. */
+function agreed(s, named, gain) {
+  const id = isPower(s.things[named]) ? named : gain.some((op) => op.do === 'new' && op.thing.kind === 'gesetz') ? gain.find((op) => op.do === 'step' && op.by < 0)?.id : '';
+  return id && alive(s.things[id]) && s.things[id].side !== 'wir' ? id : '';
+}
+/** What an order needs of what is scarce: what is staked on it and what it promises to give. */
+const needs = (v) => v.stake + gives(v);
+const gives = (v) => [...v.gain.ops, ...(v.certain ? v.loss.ops : [])].reduce((n, op) => n + (op.do === 'store' && op.by < 0 && op.by > -STORE ? -op.by : 0), 0);
 /** Writes an order down. A new one for the same person takes the place of the old. */
 export function order(s, list, v, most = ORDERS) {
   const at = list.findIndex((o) => o.unit === v.unit);
   if (at < 0 && list.length >= most) no(most > 1 ? tr`Drei Befehle sind schon gegeben. Streich einen, dann ist Platz.` : tr`Du tust heute Nacht schon etwas anderes. Streich es, dann ist Platz.`);
-  const staked = list.reduce((n, o, i) => n + (i === at ? 0 : o.stake), 0);
-  v.stake = Math.min(v.stake, Math.max(0, s.store.n - staked));
+  const left = s.store.n - list.reduce((n, o, i) => n + (i === at ? 0 : needs(o)), 0);
+  if (gives(v) > Math.max(0, left)) no(tr`Dafür reicht der Vorrat nicht. ${s.store.name}: ${s.store.n}, und nach deinen anderen Befehlen bleibt ${Math.max(0, left)}.`);
+  v.stake = Math.min(v.stake, Math.max(0, left - gives(v)));
   weigh(v);
   if (at < 0) list.push(v); else list[at] = v;
   return v;
@@ -245,9 +254,9 @@ export function order(s, list, v, most = ORDERS) {
 /** Stakes something of what is scarce on an order. */
 export function stake(s, unit, n) {
   const v = s.orders.find((o) => o.unit === unit) ?? no(tr`Diesen Befehl gibt es nicht mehr.`);
-  const free = s.store.n - s.orders.reduce((sum, o) => sum + (o === v ? 0 : o.stake), 0);
+  const free = s.store.n - s.orders.reduce((sum, o) => sum + (o === v ? gives(o) : needs(o)), 0);
   if (v.certain) no(tr`Das gelingt ohnehin.`);
-  v.stake = Math.min(STAKE, free, Math.max(0, Math.round(Number(n)) || 0));
+  v.stake = Math.min(STAKE, Math.max(0, free), Math.max(0, Math.round(Number(n)) || 0));
   return weigh(v);
 }
 
@@ -256,6 +265,7 @@ export function roll(s, order, own) {
   const doer = s.things[order.unit];
   // Earlier orders of this round may have changed who is there. What was promised holds as long as nobody is missing.
   if (!alive(doer)) return { deed: { ...order, round: s.round, chapter: s.chapter, band: 'entfallen', take: 'none', changes: [], text: tr`${doer.name} kann es nicht mehr tun.` } };
+  if (gives(order) > s.store.n) return { deed: { ...order, round: s.round, chapter: s.chapter, band: 'entfallen', take: 'none', changes: [], text: tr`Davon ist nicht mehr genug da: ${s.store.name}.` } };
   const verdict = weigh({ ...order, helps: order.helps.filter((h) => alive(s.things[h.id])), against: order.against.filter((h) => alive(s.things[h.id])), stake: Math.min(order.stake, s.store.n) });
   s.store.n -= verdict.stake;
   // A first wound was announced. If an earlier order has dealt it already, this one does not turn it into the end.
@@ -302,6 +312,8 @@ export function settle(s, v, take) {
   const unseen = v.against.filter((a) => a.unseen).map((a) => ({ do: 'learn', id: a.id }));
   const start = s.things[v.unit].at, found = v.explores ? find(s, v.to) : null;
   const changes = [...(found ? [found] : []), ...happen(s, [...ops, ...unseen], from, by, !seen)];
+  // A power that has agreed rests in this round, because it had decided before, and from then on it is told what was agreed.
+  if (won && v.pact && alive(s.things[v.pact])) { s.rests = { round: s.round, ids: [...(s.rests?.round === s.round ? s.rests.ids : []), v.pact] }; for (const c of changes) if (c.op === 'new') s.things[c.id].with = v.pact; }
   // Whoever succeeds stands there afterwards. What is done in secret shows no way.
   if (won && !v.secret && alive(s.things[v.unit]) && s.things[v.unit].at === start) s.things[v.unit].at = v.to;
   const deed = { round: s.round, chapter: s.chapter, aim: s.aim.text, unit: v.unit, start, to: v.to, ...(v.stake ? { stake: v.stake } : {}), ...(found ? { found: v.to, right: found.right } : {}), who: v.who, said: v.said, understood: v.understood, short: v.short, way: v.way, roll: v.roll, need: v.need, band: v.band, take, changes, text: [take === 'gain' || take === 'both' ? v.gain.text : '', take === 'loss' ? v.loss.text : ''].filter(Boolean).join(' ') || tr`Gewinn und Verlust bleiben aus.`, ...(v.rule && take !== 'none' ? { rule: v.rule } : {}), ...(v.secret ? { secret: true, trace: v.trace, seen } : {}), ...(v.felt ? { felt: v.felt } : {}) };
@@ -371,6 +383,8 @@ export function readPlot(s, id, raw) {
   if (raw?.do === 'take' && isPlace(t) && can.includes(t.id) && banner(t) !== id) return { ...move, do: 'take', to: t.id };
   if (raw?.do === 'strike' && isUnit(t) && t.known && t.side === 'wir' && can.includes(t.at)) return { ...move, do: 'strike', to: t.at, whom: t.id };
   if (raw?.do === 'move' && isPlace(t) && can.includes(t.id)) return { ...move, do: 'move', to: t.id };
+  // Only an agreement lets a power hold still.
+  if (raw?.do === 'wait' && things(s).some((x) => alive(x) && x.with === id)) return { ...move, who: id, named: undefined, do: 'wait', to: p.at };
   const to = stationOf(s, p, p.plan.at), other = Boolean(raw?.do) && raw.do !== 'step';
   // What was said about something else does not fit the step.
   return { ...move, ...(other ? { text: '', named: undefined, who: id } : {}), do: to ? 'step' : 'wait', to: to ?? s.things[id].at };
@@ -380,6 +394,7 @@ export function readPlot(s, id, raw) {
 export function powersMove(s, seen = () => {}) {
   const all = powers(s).sort((a, b) => b.plan.at - a.plan.at), out = [], struck = new Set();
   for (const p of all) {
+    if (s.rests?.round === s.round && s.rests.ids.includes(p.id)) { const still = { id: p.id, name: p.name, plan: p.plan.text, who: p.id, do: 'wait', rests: true, start: p.at, to: p.at, text: tr`Ihr habt euch geeinigt. ${p.name} hält in dieser Runde still.`, won: true, changes: [], at: p.plan.at }; out.push(still); seen(still); continue; }
     const m = s.plot.moves[p.id] ?? readPlot(s, p.id, {});
     // The orders came first. Whoever is dead or has changed sides since does nothing for this power, and it takes the step of its plan itself.
     if (![m.who, ...listOf(m.named)].every((id) => alive(s.things[id]) && banner(s.things[id]) === p.id)) Object.assign(m, { who: p.id, text: '' }, m.do === 'step' ? {} : { do: 'wait' });
