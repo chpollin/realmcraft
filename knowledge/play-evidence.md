@@ -20,7 +20,7 @@ related: [game-rules, specification, testing, lessons]
 ---
 # Play evidence
 
-What is known from actual play. No person has played a chapter of `realm/` ([how to observe one](testing.md#play-by-a-person)). The owner has only tried its version before the map, and none of the owner's judgements in [design.md](design.md#operator-feedback) concerns a game played on the map. Everything about `realm/` below comes from agents and says nothing about excitement.
+What is known from actual play. No person has finished a chapter of `realm/` ([how to observe one](testing.md#play-by-a-person)). The owner has begun one on the map, and [design.md](design.md#operator-feedback) holds what they noticed at its beginning. Everything about `realm/` below comes from agents and says nothing about excitement.
 
 ## Sources
 
@@ -36,9 +36,20 @@ R1 to B4 are games of `realm/` on 28 to 30 December 2026, led by real Claude unl
 - B4 is the fourth such round, alone in German and for two in English, on the page before the [game interface](specification.md#s17-a-game-interface-and-sounds-from-the-material-of-the-world).
 - B5 is a game alone in German on that interface, cut off by a restart of the computer in its fourth round with four of five signs. B6 repeated the way on the corrected page, for two with fixed answers and careless hands, through a lost chapter into the next. In its second part one person played alone in German with the real LLM and won. B7 is a chapter for two in German with the real LLM, won in its seventh round, with the way into the next chapter, a stopped server and reloaded pages. B8 is another such chapter, won in its third round and followed into the fifth. Nothing blocked, got lost or showed a secret there.
 - B9 is a game alone in German after the rebuilt rules and interface of 0.3.1 had begun, two chapters won in seven rounds. B10 is one for two in English over a lost chapter, and B11 one for two in German with seven secret deeds and several agreements, won in its seventh round. All were led by the real LLM and played by new agents, each on the state of the day, and the corrections of one were made before the next.
-- B12 are the last two games before 0.3.1, played at the same time by new agents with the real LLM, one alone in German over ten rounds and one for two in English over nine, both through a won chapter into the next. The last corrections of 0.3.1 follow from them and have not been played.
+- B12 are the last two games before 0.3.1, played at the same time by new agents with the real LLM, one alone in German over ten rounds and one for two in English over nine, both through a won chapter into the next. The last corrections of 0.3.1 follow from them.
+- B13 are three games at the same time on the maps of 0.4.0, each by a new agent with the real LLM, one alone in German in a building of storeys, one alone in German in a real port, and one for two in English in a network. The corrections of 0.4.0 that follow from them have not been played.
 
 ## The game after the open rulebook
+
+### Maps of different forms
+
+From B13, so each form was seen in one game.
+
+- In the building what lies beside what was clear at once, and near and far agreed with the odds in all six cases that were compared. Arrows of orders still run through walls, and a lift the world is built around is not drawn.
+- The real port was recognised without doubt. Quarters that touch in the town lay farther apart, because places are pushed apart, and one landmark lay inland instead of at the water. The photograph for a chapel showed a stadium, so whole quarters no longer lend their picture.
+- A false strip of land ran over the sea, and names of people hung in the room below. Both are corrected.
+- The panel named where the plan of a power leads, and the player took it for the place of its next attack and lost their person elsewhere. It now says that a power can also attack.
+- A chapter was won although the store its aim spoke of was used up. A sign falls only when the LLM finds it untrue in the telling.
 
 ### Rolls and orders
 
@@ -67,6 +78,7 @@ The numbers do not measure difficulty.
 | B4 | alone won in the fifth round and played the second chapter to its eighth, the pair won in the fourth |
 | B9 to B11 | alone won in the fourth round and the second chapter in its third, one pair lost its chapter, the other won in the seventh round |
 | B12 | alone won in the sixth round, the pair in the seventh, and both played on into the second chapter. Nothing blocked and nothing was lost |
+| B13 | in the building won in the fourth round, in the port lost in the fourth with four signs, and both played on into the second chapter. The pair in the network won in the fifth round and gave orders in the second chapter, and four ways were found in which its secrets leaked |
 
 An aim that named three deeds was declared reached although two of them had no sign and had not happened (B3). The sea an aim wanted back was written as a power against the player (B2).
 
@@ -79,6 +91,8 @@ An aim that named three deeds was declared reached although two of them had no s
 - People who are played die often, mostly by a power that hits somebody already wounded or by an unpaid price (R4). One such death had been announced or could be foreseen (R2). One of a pair won the chapter as the brother of the dead (B2). In B5 two orders of a round both risked a first wound for the same group, and together they would have ended it although each had announced a wound only. The second no longer adds one. In B4 a wounded person died where a power was about to go, and the player had overlooked the hint. The power's card now says who stands there wounded. Whoever plays on inherits the aim of the dead in its old words (R1). Whether frequent death is exciting or tiresome is for a person to say.
 
 ### Secrets between players
+
+In B13 the pair kept its secret aims, and secret deeds showed in four ways. A notch on the only envoy of a power told with whom somebody had agreed, a free question brought up the whole agreement, the telling of a failed secret deed named it, and a search found a forged line without showing it. All four are corrected and have tests. What a power that suddenly holds still gives away, and what two people conclude from a trace, stays part of the game.
 
 - A secret change to something both knew stood openly on the leaf, and one player killed the other with a secret roll the other could not answer (R3). S12 changed both.
 - Two players worked against each other in secret in most rounds, and only the reasons of an open order gave secrets away (B1).

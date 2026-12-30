@@ -107,7 +107,8 @@ On the map
 - A click chooses who, a second where, and a sentence says what. The chance stands on the arrow, or on the person's picture if they stay where they are.
 - The die falls on the map and takes the colour of its outcome. The place that was hit gets a mark, and a loss shakes the map.
 - A banner names a new round and announces the moves of the powers, and the weather of the world moves over the land. With reduced motion weather, die and banner stay away.
-- What happened stays as short labels until the next round, and its telling is behind „Was zuletzt geschah“.
+- What happened stays as short labels until somebody is chosen or an order is given, since later they would only cover names. Its telling is behind „Was zuletzt geschah“.
+- Names of places give way to people and to each other. In rooms the name of a person stands above the floor, because below it they would seem to be in the next room.
 
 The card of an order shows the chance, the ten numbers of the die, what success brings and what failure costs, each with a sign and a few words. Sentences and reasons wait behind „Genauer“, a warning never does.
 
@@ -207,5 +208,6 @@ Judgements of the owner, paraphrased because this repository is public, each wit
 - Wanted a background of its own behind text, so that it is clearly an interface. The world page and the powers have one.
 - Found every map alike and asked for real maps and pictures of a real town, looked up in the background, and for an interface that adapts to the world. Forms of the map and the lookup followed. Not judged.
 - Found the leaf far too full of text and wanted nicer submenus with more structure. It shows faces and signs, and one thing in full beside them. Not judged.
+- Asked to finish everything that was named as not yet good, namely covered names, the missing sea and forms of the map nobody had played. Done with 0.4.0, not judged.
 
 The website is the first page the owner accepted as a whole. Of the game only parts were approved, and [agents](testing.md#whole-chapters-by-agents-without-prior-knowledge) check its versions.

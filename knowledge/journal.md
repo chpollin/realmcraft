@@ -41,6 +41,8 @@ Known in the open rulebook:
 - The LLM tells the same demand in several scenes in a row, although its prompt forbids it, and sometimes places people elsewhere than the map does. Both were seen with Claude. The map holds, and only the first scene of a chapter is matched with it.
 - Traces of secret deeds can point clearly at somebody by a colour or a smell the LLM invents. The program only removes the words of the order.
 - What was told stands behind a link on the first card of the next round, because the owner found the page too full of telling. An agent playing alone found that a newcomer misses it.
+- A sign stays when what it speaks of is used up afterwards, unless the LLM notices it in the telling. A chapter was won that way once.
+- Arrows on a map of rooms run through walls and not through doors.
 - A question asked in passing can bring a sign, because knowing something can be a sign and asking costs nothing.
 - In a world that names no sounds of its own the place follows single words of the scene, so a mere comparison can mislead it. No sound was judged by ear.
 - A game or a world cannot be deleted on the page, only its file in `games/realm/`.
@@ -57,7 +59,7 @@ Known in `game/` and `play/`:
 
 Not tried:
 
-- A chapter played by a person, and two people at one table.
+- A chapter played to its end by a person, and two people at one table.
 - A whole chapter led by Codex, and any LLM on the own computer.
 - The start prompt from the published website on a computer that is not the owner's, languages written from right to left, and the first page read by a person who does not know the game.
 
@@ -69,7 +71,8 @@ Not tried:
 - Found: every map was the same kind of island, because only the points differed. A trial with the real LLM on a copy also found that a game could not begin when a group had a name of several words, because its spaces were escaped in a pattern that forbids it. The test world has no such name.
 - Decided: a separate call names the form and the real places, and the program looks them up ([architecture](architecture.md)). `RULES` stays, because no map changes after the first order.
 - Rejected: web access for the LLM, since everything it reads there could steer the game, and photographs as they are, since they would break the drawing of the world.
-- Open: the owner has not judged it. A coast has no surface of water, and the forms of invented worlds were looked at with one world and chosen by hand.
+- Later the same day: the sea got a surface, names give way to people, and agents played whole chapters on three forms ([B13](play-evidence.md#maps-of-different-forms)). Their findings on the map, the panel of powers, the sheet and four leaks of secrets are corrected for 0.4.0. Whoever of a power helps with a secret agreement gets no notch any more. `RULES` stays, because in a started game this touches only a secret agreement weighed at that very moment.
+- Open: the owner has not judged it. Open country, islands and rooms on one floor were only looked at.
 - Evidence: `tests/realm/map.test.js`, `tests/realm/secrets.test.js`.
 
 Condensed on 30 December 2026. No curation recorded here was grounded against outside sources.

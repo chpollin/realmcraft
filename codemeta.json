@@ -2,7 +2,7 @@
   "@context": "https://w3id.org/codemeta/3.0",
   "@type": "SoftwareSourceCode",
   "name": "RealmCraft",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "description": "A game led by an LLM, in which players invent a world and their repeated deeds become rules that bind them too.",
   "codeRepository": "https://github.com/chpollin/realmcraft",
   "author": [

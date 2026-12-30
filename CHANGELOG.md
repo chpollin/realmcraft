@@ -2,21 +2,41 @@
 
 Each version has a section with its number, its date and its review state. Built means that agents built the state and the tests of the repository pass. Reviewed means in addition that independent agents without prior knowledge examined it and report no essential finding, and that the documents agree with the code. Validated means in addition that a person named by role accepted it for a named purpose. Below 1.0 everything may still change.
 
-## Since 0.3.1
+## 0.4.0, 2026-12-30, built
+
+Every world has a map of its own kind, and a world at a real place lies on the real map.
 
 ### New
 
 - The map has a form of its own in each world, namely open country, a town with streets, islands, rooms, storeys or a network. The LLM chooses it from the world.
-- A world at a real place gets the real map. River, streets, railways and parks come from OpenStreetMap, the places lie where they are, and photographs from Wikimedia Commons are drawn anew in the pencil of the world.
+- A world at a real place gets the real map. River, streets, railways and parks come from OpenStreetMap, the places lie where they are, and photographs from Wikimedia Commons are drawn anew in the pencil of the world. At a coast the sea is drawn too.
 
 ### Changed
 
 - The choice of an aim is shorter, and the text about a new world stands on a surface of its own.
-- The leaf shows faces and signs and beside them the one thing that was chosen. Deeds, story and rulebook are divided in the same way.
+- The leaf shows faces and signs and beside them the one thing that was chosen. Deeds, story and rulebook are divided in the same way, and the story of a chapter by its rounds.
+- Names on the map give way to people and to each other, and what happened in the last round leaves the map when an order is given.
+- The panel of the powers says that a power can also attack instead of following its plan.
+- An objection that changed nothing says that the order still stands.
+- More than six people fit into the panel, and what can be added to an order stands directly under its chance.
 
 ### Corrected
 
 - A game could not begin when a group with a name of several words was looked for in the first scene.
+- Between players a secret agreement no longer shows by a notch, by a mere question or in the telling of a failed secret deed, and whoever finds something changed in secret reads what it says now.
+- Drawings after photographs no longer look like negatives in worlds with dark paper.
+
+### Checked
+
+- The tests pass, among them new ones for the forms of the map, the lookup of real places and the sea.
+- Three new agents played whole chapters with the real LLM, in a building, in a real port and, two at one table and in English, in a network. [What they found](knowledge/play-evidence.md#maps-of-different-forms) is documented.
+
+### Not checked
+
+- The corrections after these games have tests or were looked at in pictures, and no agent has played them again. For this reason the version is called built.
+- Open country, islands and rooms on one floor were looked at and not played through a chapter.
+- In a dense real town at 1280 by 800 pixels names can still touch each other.
+- The map service and the picture archive can refuse or be slow. Then the map stays invented or without photographs.
 
 ## 0.3.1, 2026-12-30, built
 
