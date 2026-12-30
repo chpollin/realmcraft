@@ -28,6 +28,7 @@ Die Welt ist eine Karte. Ein Ort in `things` hat `owner`, wem er gehört, `wir`,
 
 - `now`: höchstens zwei `{"id":"…","text":"…"}`, wenn der `text` von etwas Bekanntem seit dieser Runde nicht mehr stimmt und alle es sehen: Der Brief ist nicht mehr in der Schublade, das Tor steht offen. Nichts Heimliches verraten. Sonst weglassen.
 
+- `lapsed`: eine Liste mit der Nummer eines Zeichens aus `aim`, das `there` hat und nach dieser Runde nicht mehr so wahr ist, wie es dasteht. Halte jedes neben `things`. Nie eines mit `counted`. Fast immer weglassen.
 - `impossible`: eine Liste mit der Nummer eines Zeichens aus `aim`, wenn es nach dieser Runde nie mehr wahr werden kann, etwa weil der, von dem es handelt, tot ist. Nur ohne `there` und ohne `counted`, und nur wenn wirklich kein Weg mehr dorthin führt. Schwer ist nicht unmöglich. Fast immer weglassen.
 
 ## Was die Geschichte gut macht

@@ -642,6 +642,10 @@
   "alles, was euch gehört": "all that is yours",
   "Du weißt danach, was dort ist.": "Afterwards you know what is there.",
   "Auf dem Blatt ändert sich nichts.": "Nothing changes on the sheet.",
-  "Auf dem Blatt ändert sich nichts. Eine Macht braucht an diesem Ort dann mindestens eine {0}: {1}.": "Nothing changes on the sheet. A power then needs at least a {0} at this place: {1}."
+  "Auf dem Blatt ändert sich nichts. Eine Macht braucht an diesem Ort dann mindestens eine {0}: {1}.": "Nothing changes on the sheet. A power then needs at least a {0} at this place: {1}.",
+  "Das bleibt nicht geheim. Alle sehen, was sich ändert, aber nicht, von wem es kommt.": "This does not stay secret. Everybody sees what changes, but not who is behind it.",
+  "{0} nimmt keinen Befehl von dir an. Bitte darum, am Tisch oder im Spiel.": "{0} takes no orders from you. Ask for it, at the table or in the game.",
+  "Du findest, was jemand verborgen hat.": "You find what somebody has hidden.",
+  "Ruht, solange die Abmachung gilt": "Rests as long as the agreement holds"
  }
 }

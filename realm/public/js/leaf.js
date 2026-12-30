@@ -27,7 +27,7 @@ export function entry(t, { you = '', due = 2, history = false } = {}) {
     icon(KIND[t.kind] ?? 'thing', NAMES[t.kind]), el('p', el('b', t.name), t.id && t.id === you ? el('span.soft', tr` (du)`) : null, t.side && t.side !== 'offen' ? el('span.sr', `, ${SIDE[t.side]}`) : null, t.state ? el('span.hurt', ` ${t.state}`) : null, t.notches && !t.gone ? tally(t.notches, due, 'notches') : null, ' ', sentence(t.text)),
     t.gone ? null : signed('force', sentence(t.force)), t.gone ? null : signed('price', sentence(priceOf(t))),
     t.plan ? el('p.sub.threat', el('span.mark', icon('power', tr`Plan`)), el('span', sentence(t.plan.text ?? t.plan), t.plan.of ? tally(t.plan.at, t.plan.of, 'bad') : null)) : null,
-    origin ? el('p.sub.soft', origin, t.from.words?.length ? t.from.words.map((w, i) => [i ? ' ' : '', quote(w)]) : quote(t.from.said)) : null,
+    origin && (t.from.words?.length || t.from.said) ? el('p.sub.soft', origin, t.from.words?.length ? t.from.words.map((w, i) => [i ? ' ' : '', quote(w)]) : quote(t.from.said)) : null,
     history && t.past?.length ? el('p.sub.soft', t.past.map((p) => tr`Runde ${p.round}: ${p.says}`).join(' ')) : null);
 }
 

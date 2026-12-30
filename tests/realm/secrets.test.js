@@ -10,6 +10,7 @@ process.env.REALMCRAFT_GAMES = folder;
 process.env.REALMCRAFT_LLM = 'fake';
 const R = await import('../../realm/core/rules.js');
 const M = await import('../../realm/core/map.js');
+const { applyOps } = await import('../../realm/core/things.js');
 const { createTable } = await import('../../realm/table.mjs');
 const { fake } = await import('../../realm/prompts/fake.mjs');
 test.after(() => rmSync(folder, { recursive: true, force: true }));
@@ -177,7 +178,7 @@ test('whether the plan of a power rests is said before the roll, stands on the l
     assert.match(line.says, rests ? /ruht der Plan/ : /hält den Plan nicht auf/); assert.equal(line.bad, !rests);
     await run(id, undefined, 7);
     const s = state(id), law = Object.values(s.things).find((t) => t.with === 'regen');
-    assert.ok(law.text.endsWith(line.says));
+    assert.ok(law.text.endsWith(line.says)); assert.equal(Boolean(T.view({ game: id }).view.board.powers.find((p) => p.id === 'regen').rests), rests);
     // A power that would only go on with its plan holds still when it has promised to. Breaking its word is said aloud.
     assert.equal(R.readPlot(s, 'regen', { do: 'step' }).do, rests ? 'wait' : 'step');
     assert.equal(R.readPlot(s, 'regen', { do: 'step', breaks: true }).do, 'step');
@@ -199,4 +200,46 @@ test('a power leaves alone what it has promised to spare, or breaks its word alo
 test('an order never leaves empty what it brings', async () => {
   const id = await game(), { view } = await hear(id, 'Halt Wache.', deed({ gain: { text: 'Du stehst bereit.', ops: [] } }));
   assert.match(view.orders[0].gain.says[0].says, /mindestens eine \d/);
+});
+
+const night = async (id, words, got) => { await run(id); await hear(id, words, got, 'asta'); await run(id, 'asta', 7); await last(T.tell({ game: id })); };
+
+test('a price tells nothing of secret damage, and paying it leaves the damage hidden', async () => {
+  const id = await game(['du', 'asta']); edit(id, (s) => { const from = { round: 1, chapter: 1 }; s.things.ring = { id: 'ring', kind: 'ding', name: 'Der Ring', text: 'Er glänzt.', force: 'Öffnet.', price: 'Will Öl.', side: 'wir', notches: 2, cracks: 0, known: true, from, at: s.things.du.at }; });
+  await night(id, 'Ich verbiege den Ring.', deed({ gain: { text: 'Er ist krumm.', ops: [{ do: 'crack', id: 'ring' }] } }));
+  edit(id, (s) => { s.demand = { id: 'ring', text: 'Öl.', says: ['Vorrat −1'], cost: [{ do: 'store', by: -1 }] }; s.store.n = 5; });
+  assert.equal(state(id).things.ring.cracks, 1); assert.doesNotMatch(T.view({ game: id }).view.demand.refused, /zweite/);
+  edit(id, (s) => { applyOps(s, [{ do: 'settle', id: 'ring' }], { round: 2, chapter: 1, said: '' }); });
+  const ring = T.view({ game: id }).view.things.find((t) => t.id === 'ring');
+  assert.deepEqual([ring.cracks, ring.notches, Boolean(state(id).things.ring.veil)], [0, 0, true]);
+});
+
+test('what is written down after a round never quotes a secret order', async () => {
+  const id = await game(['du', 'asta']); await night(id, 'Ich schleiche zum Brunnen.', deed());
+  const s = structuredClone(state(id)); s.deeds.at(-1).round = s.round;
+  const r = R.nextRound(s, { happened: 'Es wird Tag.', world: '', new: [{ kind: 'gesetz', name: 'Handel am Becken', text: 'Wer handelt, zahlt.', force: 'Hilft.', price: 'Kostet.', side: 'offen' }], scene: { text: 'Alle warten.' } });
+  assert.equal(r.born.length, 1); assert.doesNotMatch(s.things[r.born[0]].from.said, /schleiche/);
+});
+
+test('a secret order says beforehand what everybody will see, and no order moves another player', async () => {
+  const id = await game(['du', 'asta']), s = state(id), other = s.players.find((p) => p !== R.actor(s));
+  const no = await hear(id, 'Los.', deed({ understood: `${s.things[other].name} geht zum Haus.` }));
+  assert.equal(no.done.kind, 'no'); assert.equal(no.view.orders.length, 0);
+  await run(id);
+  const { view } = await hear(id, 'Ich nehme das heimlich.', deed({ gain: { text: 'Es gehört uns.', ops: [{ do: 'take', id: s.things.du.at, by: '' }] } }), 'asta');
+  assert.ok(view.orders[0].gain.says.some((x) => /bleibt nicht geheim/.test(x.says)), JSON.stringify(view.orders[0].gain.says));
+});
+
+test('an answer does not deny what is found with it', async () => {
+  const id = await game(['du', 'asta']); await night(id, 'Ich lege ein Netz.', deed({ gain: { text: 'Das Netz liegt.', ops: [trap] } }));
+  if (state(id).phase !== 'scene') return assert.fail(state(id).phase);
+  const s = state(id), me = R.actor(s); if (me === 'asta') { await run(id); await run(id, 'du'); await last(T.tell({ game: id })); }
+  met = { hurts: [], finds: 'falle' }; const { done } = await hear(id, 'Ist unter der dritten Planke etwas?', { kind: 'look', says: 'Alles fest.' }); met = {};
+  assert.doesNotMatch(done.says, /fest/); assert.match(done.learned[0].says, /Falle/);
+});
+
+test('a sign that is no longer true is taken back aloud', async () => {
+  const id = await game(), s = state(id), i = s.aim.signs.findIndex((g) => !g.when); s.aim.signs[i].done = true;
+  R.nextRound(s, { happened: 'Das Salz ist weg.', lapsed: [i + 1], scene: { text: 'Alle warten.' } });
+  assert.equal(s.aim.signs[i].done, false); assert.match(s.told.at(-1).happened, /^Das Salz ist weg\. Ein Zeichen geht verloren/);
 });

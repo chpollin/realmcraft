@@ -26,6 +26,8 @@ export const dueOf = (s, who = actor(s)) => things(s).filter((t) => alive(t) && 
 export const actor = (s) => { const here = s.players.filter((id) => alive(s.things[id])); return here[(s.round - 1) % here.length]; };
 /** A power that has promised to let its plan rest, as long as the agreement holds. */
 const calm = (s, id) => bonds(s, id).some((x) => x.still);
+/** The same for the eyes of one of them, who may not know of the agreement. */
+export const rests = (s, id, who) => bonds(s, id).some((x) => x.still && known(x, who));
 /** Whether an agreement protects what a power is about to touch. */
 const shielded = (s, id, at, whom) => bonds(s, id).some((x) => listOf(x.spares).some((y) => (y === 'wir' ? s.things[at].side === 'wir' || ours(s, at).length : y === at || y === whom)));
 const strongest = (s) => powers(s).filter((p) => !calm(s, p.id)).sort((a, b) => b.plan.at - a.plan.at)[0];
@@ -539,7 +541,8 @@ export function ruleOf(s, d) {
 
 /** Writes down what was told after a round and leads into the next one. */
 export function nextRound(s, raw, { rule, at } = {}) {
-  const from = { round: s.round, chapter: s.chapter, said: s.deeds.at(-1)?.said ?? '', who: s.deeds.at(-1)?.who };
+  // What is told comes from what everybody saw. The words of a secret order stay with whoever gave it.
+  const open = s.deeds.filter((d) => !d.secret).at(-1), from = { round: s.round, chapter: s.chapter, said: open?.said ?? '', who: open?.who };
   const born = [], owed = dueOf(s, actor({ ...s, round: s.round + 1 }))?.id;
   const write = (r) => { const t = readThing(r, { known: true, from }); if (t) { const id = idFor(t.name, s.things); s.things[id] = { id, ...t }; arrive(s, id, at); born.push(id); } };
   if (rule) born.push(...writeRule(s, raw.rule, rule, from));
@@ -548,9 +551,11 @@ export function nextRound(s, raw, { rule, at } = {}) {
   applyOps(s, readOps(s, listOf(raw.now).slice(0, 2).map((r) => ({ do: 'change', id: r?.id, text: r?.text })), { most: 2 }).filter((op) => s.things[op.id].known && !s.things[op.id].binds), from);
   // What the program cannot count, the LLM has to say when it can never come true any more.
   for (const n of listOf(raw.impossible).slice(0, 1)) { const g = signsOf(s)[n - 1]; if (g && !g.when && !g.done) g.lost = true; }
+  // A sign that was true can stop being so, and nobody but the LLM sees it. It is said aloud.
+  const lapsed = applyOps(s, readOps(s, listOf(raw.lapsed).slice(0, 1).filter((n) => signsOf(s)[n - 1]?.done && !signsOf(s)[n - 1].when).map((sign) => ({ do: 'aim', sign, by: -1 })), { most: 1 }), from).filter((c) => c.op === 'aim' && c.bad);
   const heard = hearSay(s, raw.rumours), brought = income(s);
   s.store.n = Math.min(STORE, s.store.n + brought);
-  s.told.push({ round: s.round, chapter: s.chapter, happened: line(raw.happened, 1600), world: line(raw.world, 900), scene: '' });
+  s.told.push({ round: s.round, chapter: s.chapter, happened: [line(raw.happened, 1600), ...lapsed.map((c) => c.says)].filter(Boolean).join(' '), world: line(raw.world, 900), scene: '' });
   s.round++; s.orders = []; s.shown = [];
   s.claimed = []; s.aside = {};
   const was = s.scene?.where;

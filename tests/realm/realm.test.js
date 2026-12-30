@@ -582,7 +582,10 @@ test('at a table of several nobody sees what another did in secret', async () =>
   await order(v, 'ich grabe in der Nacht', { who: 'bero' });
   const mine = await run(v, [5], { who: 'bero' });
   assert.equal(mine.steps[0].deed.band, 'gelungen');
-  const own = (await get(`view?game=${v.id}&who=bero`)).view;
+  // Whoever has passed the place on has no secret view any more, also not in a window that has fallen behind.
+  assert.equal((await get(`view?game=${v.id}&who=bero`)).view.me, undefined); assert.equal((await get(`view?game=${v.id}&who=du`)).view.me, undefined);
+  const at = join(folder, 'realm', `${v.id}.json`), kept = readFileSync(at, 'utf8'), again = JSON.parse(kept); again.state.waiting.unshift('bero'); writeFileSync(at, JSON.stringify(again));
+  const own = (await get(`view?game=${v.id}&who=bero`)).view; writeFileSync(at, kept);
   const other = JSON.stringify((await get(`view?game=${v.id}&who=cilla`)).view), all = JSON.stringify((await get(`view?game=${v.id}`)).view);
   const file = JSON.parse(readFileSync(join(folder, 'realm', `${v.id}.json`), 'utf8'));
   const marked = Object.values(file.state.things).filter((t) => (t.past ?? []).some((p) => p.by));

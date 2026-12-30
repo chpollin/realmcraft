@@ -325,6 +325,8 @@ async function alone(view) {
   g.who = undefined; use(view); g.playing = true; g.hold = tr`Wechsel`; g.card = { kind: 'scene' }; render();
   await event.ask({ sign: 'faith', cls: 'cover', title: tr`${name}, du bist allein.`, lines: [el('p', tr`Alle anderen sehen weg, bis ${name} den Platz weitergibt.`)], go: tr`ich bin ${name}` });
   let mine = (await insist(() => api.get('view', { game: id, who }))).view;
+  // In another window they have already gone on.
+  if (!mine.me) { event.close(); return mine; }
   for (let note = '', draft = ''; !mine.me.secret;) {
     const a = await event.ask({ sign: 'goal', title: tr`${name}, was willst du heimlich?`, lines: [el('p.soft', tr`Nur du und die Spielleitung wissen davon. Am Ende des Kapitels kommt es heraus.`), note ? el('p.less', note) : null], field: { draft, hint: tr`Ein Satz, und es darf den anderen schaden`, label: tr`Dein heimliches Ziel` } });
     try { mine = (await api.post('secret', { game: id, who, aim: a.text })).view; } catch (e) { note = e.message; draft = a.text; const v = await moved(); if (v) { event.close(); return v; } }

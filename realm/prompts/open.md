@@ -10,7 +10,7 @@ Die Eingabe ist JSON. `world` ist die Welt, `you` der Mensch, der gespielt wird,
 
 `scene`: `title` zwei bis vier Wörter, `text` zwei bis vier Sätze, höchstens fünfundvierzig Wörter, `near` drei bis sechs `id` bekannter Setzungen, um die es geht, `at` die `id` des bekannten Ortes, an dem es geschieht, `comes` höchstens zwei `id` von Menschen, die nicht auf eurer Seite stehen, darin reden oder handeln und bisher woanders waren, `where` das Bild dazu: am besten die `id` des Menschen, der gerade etwas will, oder des Ortes aus `things`, an dem es geschieht, sonst `inside` für einen Raum, `outside` für draußen, `world` für den ganzen Ort von weitem.
 
-`stands` sagt, wer an welchem Ort ist. Das gilt, auch wenn `scene` oder `earlier` jemanden anderswo zeigen: Wen du an einem Ort zeigst, der steht dort. Wer auf der Seite der Spielenden steht, ist genau dort, wo `at` in `things` ihn zeigt, und kommt an keinem anderen Ort vor.
+`stands` sagt, wer an welchem Ort ist. Das gilt, auch wenn `scene` oder `earlier` jemanden anderswo zeigen: Wen du an einem Ort zeigst, der steht dort. Vor dem Schreiben suchst du in `stands`, wer an dem Ort in `at` ist, und nimmst nur sie. Kommen andere von den Spielenden vor, sagst du, dass sie woanders sind. Wer auf der Seite der Spielenden steht, ist genau dort, wo `at` in `things` ihn zeigt, und kommt an keinem anderen Ort vor.
 
 {{STYLE}}
 
