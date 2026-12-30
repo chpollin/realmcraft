@@ -75,6 +75,16 @@ A world is built in two calls. The first writes what players see and is shown wh
 
 A map is a list of places with a point each. Server and page use one file, `public/js/land.js`, to make provinces and neighbours of them, so a neighbour in the rules has a common border on the screen. The LLM names places, owners, ways and rumours (`prompts/chart.md`), and the program repairs what cannot be, such as a way that jumps or an owner who does not exist.
 
+What the map is made of is a separate, later call (`prompts/land.md`), because it needs the finished places and works the same for a world made before there were forms. It names one of six forms, and `atlas` in `land.js` makes neighbours of the same points for each. Rooms and storeys are parts of a rectangle and have doors, islands and networks have ways, the others have borders. A place that comes later divides one room and moves no other.
+
+If the world lies at a real place, the call also names today's place for each point, and `survey.mjs` looks them up. Three decisions shape it.
+
+- The LLM has no tools, so the program asks. It sends names of real places and nothing of the world. Nominatim allows one request in a second, which is why the lookup takes about half a minute and runs while people read.
+- Real places lie too close together for names and figures. `lay` pushes them apart in small steps, which keeps their directions, and bends rivers and streets by the same shift, so that everything stays on its side of the river. The map is therefore true in its order and not in its distances.
+- A place that cannot be found takes the coordinates the LLM knows, and without those the direction in which it was invented. If fewer than half are found, or there is no network, the map stays invented.
+
+Nothing moves once somebody has given an order, since neighbours would change. Lines and photographs lie in the folder of the game (`land.json`, `<place>.jpg`), and the page only learns of photographs of places that are known. Farther across than a city only main roads are fetched, and beyond a region only the positions are real. The sea at a coast is a line without a surface, because OpenStreetMap has coasts and no seas.
+
 ### What the LLM knows of secrets
 
 - What one player has made or changed in secret goes to that player's own calls and to one other, `prompts/snare.md`. It is asked at the same moment as the judgement of somebody else, gets the secrets and the words of the order, and answers only with ids, whether one of them is in the way or is found. The program adds it as something unknown. What a secret deed changed in the store, a plan or a sign is handed over as the page shows it. Two calls have to know a secret and write a sentence others read. The defence receives the secret attack it is about, and a power what was agreed with it in secret. There only the prompt keeps the LLM silent. For the other calls `tests/realm/secrets.test.js` reads the inputs.

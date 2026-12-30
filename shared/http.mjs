@@ -13,7 +13,7 @@ const HOST = '127.0.0.1';
 const BODY = 65_536; // a long talk about a world goes along as a whole
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8',
-  '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2', '.bin': 'application/octet-stream', '.gz': 'application/gzip',
+  '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.bin': 'application/octet-stream', '.gz': 'application/gzip',
 };
 const CODE = ['.html', '.js', '.css', '.json'];
 const HEADERS = {
@@ -57,6 +57,9 @@ async function serveFile(req, res, pathname, { publics, drawings }) {
   // The drawings of the player's worlds lie beside the games. Nothing else of that folder is served.
   const [, world, drawing] = path.match(/^\/drawings\/([^/]+)\/([a-z0-9]+)\.a\.bin$/) ?? [];
   if (world && /^[a-z0-9][a-z0-9-]{0,45}$/.test(world)) return sendFile(req, res, join(drawings, world, `${drawing}.a.bin`), '.bin');
+  // The streets and photographs of a world that lies at a real place.
+  const [, at, name, kind] = path.match(/^\/drawings\/([a-z0-9][a-z0-9-]{0,45})\/([a-z0-9]+)(\.json|\.jpg)$/) ?? [];
+  if (at && (kind === '.jpg' || name === 'land')) return sendFile(req, res, join(drawings, at, name + kind), kind);
   if (path.endsWith('/')) path += 'index.html';
   // No hidden files, no drive letters or streams, nothing above the folder.
   if (/[\0\\:]|\/\./.test(path)) throw new Bad(404, 'Das gibt es hier nicht.');

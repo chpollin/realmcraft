@@ -1,6 +1,6 @@
 // Where everything is. Places have neighbours, people stand somewhere, and the plan of a power is a way over the land.
 
-import { NEAREST, atlas, noise, room, spread } from '../public/js/land.js';
+import { NEAREST, atlas, noise, room, spread, stack } from '../public/js/land.js';
 import { PLAN, alive, banner, hold, idFor, isPlace, isPower, line, listOf, readThing } from './things.js';
 import { tr } from '../../shared/public/js/say.js';
 
@@ -9,6 +9,8 @@ const SITS = ['giant', 'hut', 'pyre', 'tent', 'bank', 'lock', 'hall', 'mast'];
 const UNITS = ['mensch', 'volk', 'macht'];
 const [WIDE, DEEP] = [11.5, 7.6]; // the LLM places on a sheet of 100 by 100
 const START = 3;
+/** What a map can be made of. Rooms and storeys have other neighbours than open country, so the rules know the form. */
+export const FORMS = ['land', 'stadt', 'inseln', 'bau', 'turm', 'netz'];
 
 const all = (s) => Object.values(s.things);
 export const places = (s) => all(s).filter(isPlace);
@@ -22,9 +24,9 @@ export const ours = (s, id) => unitsAt(s, id).filter((t) => t.known && t.side ==
 
 const lands = new Map(); // the last few maps, because one round asks for the same land many times
 export function neighbours(s) {
-  const points = places(s).map(({ id, x, y }) => ({ id, x, y })), key = JSON.stringify(points);
+  const points = places(s).map(({ id, x, y }) => ({ id, x, y })), key = JSON.stringify([s.form, points]);
   if (!lands.has(key)) {
-    const { cells } = atlas(points);
+    const { cells } = atlas(points, s.form);
     if (lands.size > 8) lands.delete(lands.keys().next().value);
     lands.set(key, Object.fromEntries(points.map((p) => [p.id, cells[p.id].near.filter((n) => !n.startsWith('~'))])));
   }
@@ -55,6 +57,16 @@ export function lead(s, power, wish) {
     good.splice(0, good.length, ...(ways[0]?.way.slice(0, PLAN) ?? (start ? [start] : [])));
   }
   power.plan.way = good;
+}
+
+/** Lays a map anew before anything has happened on it. A plan goes on from neighbour to neighbour, as long as it has steps enough for that. */
+export function relay(s, spots, form) {
+  s.form = FORMS.includes(form) ? form : 'land';
+  for (const { id, x, y } of s.form === 'turm' ? stack(places(s)) : spots) if (isPlace(s.things[id])) Object.assign(s.things[id], { x, y });
+  for (const t of all(s)) if (t.plan?.way?.length > 1) {
+    const [first, ...rest] = t.plan.way, way = rest.reduce((w, id) => [...w, ...(wayTo(s, w.at(-1), id) ?? [id])], [first]).filter((id, i, l) => l.indexOf(id) === i);
+    if (way.length <= PLAN && way.every((id) => s.things[id].known)) t.plan.way = way;
+  }
 }
 
 /** Everybody who can do something stands somewhere, and every plan has its way. */

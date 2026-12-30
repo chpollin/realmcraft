@@ -63,6 +63,15 @@ Not tried:
 
 ## Entries
 
+### 2026-12-30 Maps from the world, and real ones for real places
+
+- Trigger: the owner began to play a world at a real place ([feedback](design.md#operator-feedback)).
+- Found: every map was the same kind of island, because only the points differed. A trial with the real LLM on a copy also found that a game could not begin when a group had a name of several words, because its spaces were escaped in a pattern that forbids it. The test world has no such name.
+- Decided: a separate call names the form and the real places, and the program looks them up ([architecture](architecture.md)). `RULES` stays, because no map changes after the first order.
+- Rejected: web access for the LLM, since everything it reads there could steer the game, and photographs as they are, since they would break the drawing of the world.
+- Open: the owner has not judged it. A coast has no surface of water, and the forms of invented worlds were looked at with one world and chosen by hand.
+- Evidence: `tests/realm/map.test.js`, `tests/realm/secrets.test.js`.
+
 Condensed on 30 December 2026. No curation recorded here was grounded against outside sources.
 
 ### 2026-12-30 Secrets that stay secret and agreements that hold (0.3.1)

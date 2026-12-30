@@ -13,6 +13,7 @@ import { createLanguages } from '../shared/languages.mjs';
 import { talkOf } from '../shared/talk.mjs';
 import * as R from './core/rules.js';
 import * as M from './core/map.js';
+import { survey } from './survey.mjs';
 import { No } from './core/rules.js';
 import { AIM, NOTCHES, PLAN, alive, asSeen, banner, brief, counted, follow, hurts, isPlace, isPower, line, listOf, plain, sayOp, seenBy, signsOf, stateWord, unveil } from './core/things.js';
 import { language, tr } from '../shared/public/js/say.js';
@@ -37,9 +38,9 @@ const prompt = (name) => readFileSync(new URL(`./prompts/${name}.md`, import.met
 export const KIT = {
   folders: [new URL('./prompts/', import.meta.url), new URL('../shared/prompts/', import.meta.url)],
   fakes: new URL('./prompts/fake.mjs', import.meta.url),
-  tasks: ['talk', 'build', 'depth', 'chart', 'power', 'open', 'signs', 'hear', 'snare', 'parry', 'tell', 'close', 'years', 'change', 'place', 'looks', 'translate'],
+  tasks: ['talk', 'build', 'depth', 'chart', 'land', 'power', 'open', 'signs', 'hear', 'snare', 'parry', 'tell', 'close', 'years', 'change', 'place', 'looks', 'translate'],
   large: ['build', 'depth', 'chart', 'signs', 'place', 'looks', 'translate'],
-  unhurried: ['close', 'power', 'change', 'place', 'looks', 'translate'],
+  unhurried: ['land', 'close', 'power', 'change', 'place', 'looks', 'translate'],
   parts: { get RULES() { return RULEBOOK.replace(/^# .*\n/, '').replace(/^## /gm, '### ').trim(); }, get OPS() { return prompt('ops'); }, get THING() { return prompt('ops').split('## Eine gute Setzung')[1].trim(); }, get STYLE() { return prompt('style'); } },
 };
 
@@ -133,7 +134,7 @@ const deedForEyes = (s, d) => ({ who: s.things[d.unit].name, unit: d.unit, start
 const struckFor = (s, d, whom) => (!d.secret ? deedForEyes(s, d) : d.seen ? { ...deedForEyes(s, d), changes: d.changes.filter((c) => c.op !== 'learn' && (!c.id || !s.things[c.id] || R.known(s.things[c.id], whom))) } : { ...deedForEyes(s, d), who: tr`Jemand`, unit: '', start: s.things[whom].at, to: s.things[whom].at, short: '', said: '', understood: d.felt, text: d.take === 'gain' ? '' : tr`Es geschieht dir nichts.`, changes: d.changes.filter((c) => c.id === whom), rule: undefined });
 
 export function createTable(llm, { artist = null, seed = () => randomInt(2 ** 32), die } = {}) {
-  const jobs = new Map(), busy = new Set(), hearing = new Map(), deeps = new Map(), marks = new Map(), charts = new Map(), plots = new Map();
+  const jobs = new Map(), busy = new Set(), hearing = new Map(), deeps = new Map(), marks = new Map(), charts = new Map(), grounds = new Map(), plots = new Map();
   const path = (id) => join(FOLDER, `${id}.json`);
   function read(id) { if (typeof id !== 'string' || !ID.test(id) || !existsSync(path(id))) no(tr`Dieses Spiel gibt es nicht mehr.`); return JSON.parse(readFileSync(path(id), 'utf8')); }
   function save(id, file) { mkdirSync(FOLDER, { recursive: true }); writeFileSync(`${path(id)}.part`, `${JSON.stringify(file, null, 1)}\n`); renameSync(`${path(id)}.part`, path(id)); }
@@ -267,8 +268,31 @@ export function createTable(llm, { artist = null, seed = () => randomInt(2 ** 32
       if (f.world.map) return;
       const got = await drawChart(f.world, f);
       change(id, (_, x) => { if (!x.world.map) M.readChart(x.world, got); });
+      await grounded(id);
     });
   }
+  /** Whether nobody has done anything on this map yet. Afterwards no place may move. */
+  const untouched = ({ state: s }) => !s || (s.round === 1 && s.chapter === 1 && ![s.deeds, s.orders, s.told, Object.keys(s.aside)].some((l) => l.length) && !s.open);
+  /** What the map is made of, and where the places really lie if the world is one that exists. Without an answer the map stays plain land. */
+  function ground(id) {
+    return once(grounds, id, async () => {
+      const f = read(id), w = f.state ?? f.world;
+      if (f.land || !f.world.map || !untouched(f)) return;
+      const spots = M.places(w), got = await llm.json('land', { world: about(w), places: spots.map((t) => ({ id: t.id, name: t.name, text: t.text, x: t.x, y: t.y })) });
+      const spot = (v) => ({ find: typeof v?.find === 'string' ? line(v.find, 90) : '', lat: v?.lat, lon: v?.lon }), centre = spot(got.real), where = object(got.where);
+      const laid = centre.find && process.env.REALMCRAFT_LOOKUP !== 'off' ? await survey({ centre, places: spots.map((t) => ({ id: t.id, known: t.known, x: t.x, y: t.y, ...spot(where[t.id]) })) }).catch((err) => { console.error(`land: ${err.message}`); return null; }) : null;
+      const folder = join(FOLDER, id), lines = Boolean(laid && Object.keys(laid.lines).length);
+      if (laid) { mkdirSync(folder, { recursive: true }); if (lines) writeFileSync(join(folder, 'land.json'), JSON.stringify(laid.lines)); for (const [p, { data }] of Object.entries(laid.photos)) writeFileSync(join(folder, `${p}.jpg`), data); }
+      change(id, (_, x) => {
+        if (x.land || !untouched(x)) return;
+        for (const s of [x.world, x.state]) if (s) M.relay(s, laid?.places ?? [], lines ? 'stadt' : got.form);
+        x.land = laid ? { real: centre.find, lines, photos: Object.fromEntries(Object.entries(laid.photos).map(([p, { by, from }]) => [p, { by, from }])) } : {};
+      });
+    });
+  }
+  const grounded = (id) => ground(id).catch((err) => console.error(`land: ${err.message}`));
+  /** What the page needs of it. A photograph of a place nobody has found yet would give it away. */
+  const landOf = (s, land) => ({ form: s.form ?? 'land', ...(land?.real ? { real: land.real, lines: land.lines, photos: Object.fromEntries(Object.entries(land.photos).filter(([p]) => s.things[p]?.known)) } : {}) });
   /** A game that began with earlier rules goes on as a copy, on a map if it had none. The old file stays as it is. */
   async function carry({ id }) {
     const f = read(id), old = f.state ?? no(tr`Dieses Spiel hat noch nicht begonnen.`);
@@ -325,9 +349,9 @@ export function createTable(llm, { artist = null, seed = () => randomInt(2 ** 32
       change(id, (x) => { if (x.aim.text === text && !signsOf(x).length) R.readSigns(x, got); });
     });
   }
-  const worldFor = (w, drawn, id, look) => ({ id, title: w.title, style: styleFor(look, w.title), about: w.about, stakes: w.stakes, you: w.you, aims: w.aims, map: Boolean(w.map), drawn, things: Object.values(w.things).filter((t) => t.known).map((t) => ({ id: t.id, kind: t.kind, name: t.name, text: t.text, force: t.force, price: t.price, side: t.side, ...(t.plan ? { plan: t.plan.text } : {}) })) });
+  const worldFor = (w, drawn, id, look, land) => ({ id, land: landOf(w, land), title: w.title, style: styleFor(look, w.title), about: w.about, stakes: w.stakes, you: w.you, aims: w.aims, map: Boolean(w.map), drawn, things: Object.values(w.things).filter((t) => t.known).map((t) => ({ id: t.id, kind: t.kind, name: t.name, text: t.text, force: t.force, price: t.price, side: t.side, ...(t.plan ? { plan: t.plan.text } : {}) })) });
   function made({ key, id }) {
-    if (id) { const f = read(id); return { state: 'ready', world: worldFor(f.world, f.drawn, id, f.look) }; }
+    if (id) { const f = read(id); return { state: 'ready', world: worldFor(f.world, f.drawn, id, f.look, f.land) }; }
     const job = jobs.get(key) ?? no(tr`Diese Welt ist nicht mehr in Arbeit.`);
     if (job.state === 'ready') return made({ id: job.id });
     if (job.state === 'failed') return { state: 'failed', error: job.error };
@@ -351,6 +375,7 @@ export function createTable(llm, { artist = null, seed = () => randomInt(2 ** 32
     const who = listOf(people);
     words(aim) || no(tr`Was willst du erreichen? Ein Satz genügt.`);
     await chart(id);
+    await grounded(id);
     const file = read(id);
     if (who.length > 4 || who.length === 1 || new Set(who).size < who.length) no(tr`Es spielen eine bis vier Personen.`);
     const state = R.begin(file.world, { people: who, seed: seed() });
@@ -368,15 +393,17 @@ export function createTable(llm, { artist = null, seed = () => randomInt(2 ** 32
   /** What not paying does, and why somebody can die of it. */
   const refusedFor = (s) => { const op = R.unpaid(s, s.demand.id), says = sayOp(asSeen(s), op, true); return op.do === 'crack' && seenBy(s.things[op.id]).cracks ? tr`${says} Es wäre der zweite Riss.` : says; };
   function view(id, who) {
-    const { state: s, drawn } = read(id);
+    const f = read(id), { state: s, drawn } = f;
     // A window that has fallen behind must not open what belongs to somebody who is not alone now.
     if (who && s?.players.includes(who) && !(s.phase === 'alone' && s.waiting.includes(who))) who = undefined;
     if (!s) no(tr`Dieses Spiel hat noch nicht begonnen.`);
     if (s.rules !== R.RULES) no(tr`Dieses Spiel hat noch frühere Regeln. Auf der ersten Seite geht es als Kopie weiter.`);
     if (who !== undefined && !s.players.includes(who)) no(tr`Diese Person spielt nicht mit.`);
+    // A game that began before maps had a form gets one, as long as nothing has happened in it.
+    if (!f.land && untouched(f)) grounded(id);
     const own = who ? s.aside[who] ?? {} : s, left = R.dead(s).filter(() => R.heirs(s).length), me = who ?? R.actor(s) ?? '';
     return {
-      id, title: s.title, about: s.about, chapter: s.chapter, round: s.round, phase: s.phase, scene: s.scene, actor: R.actor(s) ?? '', drawn, style: s.look.style, ...(s.sound ? { sound: s.sound } : {}), ...(s.air ? { air: s.air } : {}), notchesDue: NOTCHES, most: who ? 1 : R.ORDERS, stake: R.STAKE,
+      id, title: s.title, about: s.about, chapter: s.chapter, round: s.round, phase: s.phase, scene: s.scene, actor: R.actor(s) ?? '', drawn, land: landOf(s, f.land), ...(grounds.has(id) ? { surveying: true } : {}), style: s.look.style, ...(s.sound ? { sound: s.sound } : {}), ...(s.air ? { air: s.air } : {}), notchesDue: NOTCHES, most: who ? 1 : R.ORDERS, stake: R.STAKE,
       board: boardOf(s, who), sends: R.things(s).filter((t) => me && (who ? t.id === who : R.canSend(s, t, me))).map((t) => t.id), orders: listOf(own.orders).map((v, i, all) => weighedFor(s, v, all.slice(0, i))), ...(own.open ? { open: weighedFor(s, own.open) } : {}),
       players: s.players.map((p) => ({ id: p, name: s.things[p].name })), waiting: s.waiting ?? [], ...(s.phase === 'parry' ? { strike: struck(s) } : {}), things: R.things(s).filter((t) => R.known(t, who)).map((t) => forEyes(s, who, t)),
       ...(s.demand && s.phase === 'scene' ? { demand: { ...s.demand, refused: refusedFor(s) } } : {}), ...(listOf(s.benched).length ? { benched: s.benched.map((p) => s.things[p].name) } : {}), done: roundOf(s).map((d) => deedForEyes(s, d)), moved: ['tell', 'close'].includes(s.phase) ? listOf(s.moved) : [], late: ['tell', 'close'].includes(s.phase) ? [...listOf(s.shown), ...listOf(s.missed)] : [],

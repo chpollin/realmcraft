@@ -5,9 +5,10 @@ import * as api from './api.js';
 import { KIND, icon } from './icon.js';
 import { quote, sentence } from './text.js';
 import { tr } from './say.js';
+import { token } from './tokens.js';
 
 const NAMES = { mensch: tr`Menschen`, volk: tr`Völker`, macht: tr`Mächte`, ort: tr`Orte`, gesetz: tr`Regeln`, kraft: tr`Kräfte`, ding: tr`Dinge`, vorrat: tr`Vorräte`, wissen: tr`Wissen` };
-export const SORTS = ['mensch', 'gesetz', 'macht', 'kraft', 'wissen', 'volk', 'ort', 'ding', 'vorrat'];
+const SORTS = ['mensch', 'volk', 'macht', 'gesetz', 'kraft', 'ort', 'ding', 'vorrat', 'wissen'];
 const SIDE = { wir: tr`steht zu euch`, sie: tr`steht gegen euch`, offen: tr`steht auf keiner Seite` };
 
 /** Strokes as on a tally: how far something has come. */
@@ -15,59 +16,92 @@ export const tally = (at, of, cls = '') => el(`span.tally${cls ? `.${cls}` : ''}
 
 /** The price without the word that stands before it anyway. */
 export const priceOf = (t) => t.price.replace(/^(?:(?:Sie|Er|Es) )?(?:will|verlangt),? /i, '').replace(/^(?:(?:She|He|It|They) )?(?:wants?|demands?) (?=\S)/i, '').replace(/^./, (c) => c.toUpperCase());
-/** The same two signs as in a judgement: what speaks for a deed and what it costs. */
-const SIGN = { force: ['+', tr`Hilft: `], price: ['−', tr`Verlangt: `] };
-const signed = (key, t) => el(`p.sub.sign-${key}`, el('span.mark', { 'aria-hidden': 'true' }, SIGN[key][0]), el('span', el('span.sr', SIGN[key][1]), t));
-export const legend = () => el('p.legend.wide', el('span', el('b.plus', '+'), tr` hilft bei einer Tat`), el('span', el('b.minus', '−'), tr` verlangt oder will dafür`), el('span', icon('power'), tr` hat einen Plan`));
+/** What speaks for a deed and what it costs, in the words that fit a person or a thing. */
+const LABEL = (t) => (['mensch', 'volk', 'macht'].includes(t.kind) ? [tr`kann`, tr`will`] : [tr`hilft`, tr`verlangt`]);
+const fact = (sign, name, ...c) => el(`div.fact.is-${sign}`, icon(sign), el('dt', name), el('dd', ...c));
+const state = (t) => (t.gone ? '.gone' : '') + (t.cracks || t.state ? '.hurt' : '');
 
-/** One thing with its sentence, its strength and its price. */
-export function entry(t, { you = '', due = 2, history = false } = {}) {
-  const origin = !history || !t.from?.round ? '' : t.from.claimed ? tr`Von dir erfunden in Runde ${t.from.round}: ` : tr`Seit Runde ${t.from.round}: `;
-  return el(`li.entry.${t.side || 'offen'}${t.gone ? '.gone' : ''}`, { id: t.id ? `thing-${t.id}` : undefined },
-    icon(KIND[t.kind] ?? 'thing', NAMES[t.kind]), el('p', el('b', t.name), t.id && t.id === you ? el('span.soft', tr` (du)`) : null, t.side && t.side !== 'offen' ? el('span.sr', `, ${SIDE[t.side]}`) : null, t.state ? el('span.hurt', ` ${t.state}`) : null, t.notches && !t.gone ? tally(t.notches, due, 'notches') : null, ' ', sentence(t.text)),
-    t.gone ? null : signed('force', sentence(t.force)), t.gone ? null : signed('price', sentence(priceOf(t))),
-    t.plan ? el('p.sub.threat', el('span.mark', icon('power', tr`Plan`)), el('span', sentence(t.plan.text ?? t.plan), t.plan.of ? tally(t.plan.at, t.plan.of, 'bad') : null)) : null,
-    origin && (t.from.words?.length || t.from.said) ? el('p.sub.soft', origin, t.from.words?.length ? t.from.words.map((w, i) => [i ? ' ' : '', quote(w)]) : quote(t.from.said)) : null,
-    history && t.past?.length ? el('p.sub.soft', t.past.map((p) => tr`Runde ${p.round}: ${p.says}`).join(' ')) : null);
+/** Who took the photograph a drawing was made from, and under which licence. */
+export const credit = (view, id) => { const p = view?.land?.photos?.[id]; return p && /^https:\/\//.test(p.from) ? el('p.credit', el('a', { href: p.from, target: '_blank', rel: 'noopener noreferrer' }, tr`Gezeichnet nach einem Foto: ${p.by}`)) : null; };
+
+/** One thing alone, large and with everything there is to know. picture(name, cut, again) gives its drawing. */
+function alone(t, { you = '', due = 2, picture = () => '', things = [], view = null } = {}) {
+  const [can, wants] = LABEL(t), src = picture(t.id, t.kind === 'ort' ? 'land' : 'bust'), at = t.at && things.find((x) => x.id === t.at);
+  const said = t.from?.round ? (t.from.words?.length ? t.from.words : [t.from.said]).filter(Boolean) : [];
+  return el(`article.alone.${t.side || 'offen'}${state(t)}`, { id: `thing-${t.id}`, 'aria-live': 'polite' }, src ? el(`img.${t.kind === 'ort' ? 'land' : 'bust'}`, { src, alt: '' }) : el('span.blank', icon(KIND[t.kind] ?? 'thing')), src ? credit(view, t.id) : null,
+    el('h2', t.name, t.id === you ? el('span.soft', tr` (du)`) : null), el('p', sentence(t.text)),
+    el('dl', t.state ? fact('crack', tr`Zustand`, t.state) : null, at ? fact('place', tr`Ort`, at.name) : null,
+      t.gone ? null : fact('force', can, sentence(t.force)), t.gone ? null : fact('goal', wants, sentence(priceOf(t))),
+      t.plan ? fact('power', tr`Plan`, sentence(t.plan.text ?? t.plan), t.plan.of ? tally(t.plan.at, t.plan.of, 'bad') : null) : null,
+      t.notches && !t.gone ? fact('deeds', tr`Kerben`, tally(t.notches, due, 'notches'), t.notches >= due ? tr`Der Preis ist fällig.` : tr`Noch eine, und der Preis wird fällig.`) : null),
+    said.length || t.past?.length ? el('details', el('summary', tr`Woher das kommt`), said.length ? el('p', el('b', t.from.claimed ? tr`Von dir erfunden in Runde ${t.from.round}: ` : tr`Seit Runde ${t.from.round}: `), said.map((w, i) => [i ? ' ' : '', quote(w)])) : null, t.past?.map((p) => el('p', el('b', tr`Runde ${p.round}: `), p.says))) : null);
 }
 
-function sheet(view) {
-  const live = view.things.filter((t) => !t.gone), gone = view.things.filter((t) => t.gone);
-  const group = (name, rows) => (rows.length ? el('section', el('h2', name), el('ul.entries', { role: 'list' }, rows.map((t) => entry(t, { you: view.me?.id ?? view.actor, due: view.notchesDue, history: true })))) : null);
-  return [legend(), el('p.soft', tr`Ein Strich ist eine Kerbe, beim zweiten wird der Preis fällig. Du kannst auch selbst sagen, was zählen soll.`),
-    ...SORTS.map((k) => group(NAMES[k], live.filter((t) => t.kind === k))), group(tr`Nicht mehr da`, gone)];
+/** Many things at a glance as faces and signs, and beside them the one that was chosen. */
+export function gallery(things, { at = '', view = null, ...more } = {}) {
+  const side = el('div.beside'), list = el('div.shelves'), kinds = SORTS.map((k) => [k, things.filter((t) => t.kind === k && !t.gone)]), gone = things.filter((t) => t.gone);
+  let now = things.find((t) => t.id === at) ?? kinds.find(([, l]) => l.length)?.[1][0] ?? gone[0];
+  const picture = (name, cut) => (view && things.find((t) => t.id === name)?.kind.match(/^(?:mensch|ort)$/) ? token(view, name, cut, () => { if (list.isConnected) paint(); }) : '');
+  const show = () => { side.replaceChildren(alone(now, { ...more, picture, things, view })); for (const b of list.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.of === now.id)); };
+  const tile = (t) => {
+    const src = t.kind === 'mensch' ? picture(t.id, 'face') : '';
+    return el(`button.tile.${t.side || 'offen'}${state(t)}${t.kind === 'mensch' ? '.person' : ''}`, { type: 'button', 'data-of': t.id, title: t.name, onclick: () => { now = t; show(); } }, el('span.pic', src ? el('img', { src, alt: '' }) : icon(KIND[t.kind] ?? 'thing'), t.state && !t.gone ? icon('crack', t.state) : null), el('span.name', t.kind === 'mensch' ? t.name.split(/[ ,]/)[0] : t.name, t.side && t.side !== 'offen' ? el('span.sr', `, ${SIDE[t.side]}`) : null), t.notches && !t.gone ? tally(t.notches, more.due ?? 2, 'notches') : null);
+  };
+  const shelf = (name, l) => (l.length ? el('section', el('h3', name), el('div.tiles', l.map(tile))) : null);
+  function paint() {
+    const kept = list.contains(document.activeElement) ? document.activeElement.dataset.of : '';
+    list.replaceChildren(...[...kinds.map(([k, l]) => shelf(NAMES[k], l)), shelf(tr`Nicht mehr da`, gone)].filter(Boolean)); show();
+    if (kept) list.querySelector(`[data-of="${CSS.escape(kept)}"]`)?.focus();
+  }
+  paint();
+  return el('div.gallery', list, side);
 }
+const sheet = (view) => gallery(view.things, { view, at: view.me?.id ?? view.actor, you: view.me?.id ?? view.actor, due: view.notchesDue });
 const BAND = { glanz: tr`glänzend`, gelungen: tr`gelungen`, knapp: tr`knapp`, misslungen: tr`misslungen`, eins: tr`eine Eins`, sicher: tr`sicher` };
 export const bandWord = (d) => (d.band === 'knapp' ? (d.take === 'both' ? tr`knapp, beides geschah` : d.take === 'none' ? tr`knapp, keines von beiden` : tr`knapp`) : BAND[d.band]);
-const deeds = (view) => (view.deeds.length ? el('ol.deeds', { role: 'list' }, view.deeds.map((d) => el('li', el('span.soft', tr`Runde ${d.round} `), view.players.length > 1 ? el('b', `${d.who} `) : null, quote(d.said), el('span.soft', ` ${bandWord(d)}`)))) : el('p.soft', tr`Noch ist nichts geschehen.`));
-const story = (view) => [...view.chapters.map((c, i) => [el('h2', tr`Kapitel ${i + 1}, ${c.won ? tr`gewonnen` : tr`verloren`}`), el('p.prose', c.text), c.secrets?.map((x) => el('p.soft', x))]), el('h2', tr`Zuletzt`), ...(view.told.length ? view.told.map((t) => el('p.prose', [t.happened, t.world].filter(Boolean).join('\n'))) : [el('p.soft', tr`Noch ist nichts geschehen.`)])];
+const nothing = () => el('p.soft', tr`Noch ist nichts geschehen.`);
+/** The deeds, the last round first. The sign and its colour say how each ended. */
+const LUCK = { glanz: 'star', gelungen: 'yes', sicher: 'yes', knapp: 'fork', misslungen: 'gone', eins: 'crack' };
+function deeds(view) {
+  const rounds = [...new Set(view.deeds.map((d) => d.round))].reverse();
+  return rounds.length ? rounds.map((r) => el('section.round', el('h2', tr`Runde ${r}`), el('ol.deeds', { role: 'list' }, view.deeds.filter((d) => d.round === r).map((d) => el(`li.${d.band}`, icon(LUCK[d.band] ?? 'die'), el('div', el('b', d.who), el('p', d.short || quote(d.said))), el('span.end', bandWord(d))))))) : nothing();
+}
+/** Headings at the left, and at the right only what stands under the one that was chosen. pages: [name, nodes] */
+function chapters(pages, first = 0) {
+  const side = el('div.beside.prose'), nav = el('nav.shelves', pages.map(([name], i) => el('button.line', { type: 'button', onclick: () => turn(i) }, name)));
+  const turn = (i) => { side.replaceChildren(el('h2', pages[i][0]), ...pages[i][1]); side.scrollTop = 0; [...nav.children].forEach((b, n) => b.setAttribute('aria-pressed', String(n === i))); };
+  turn(first);
+  return el('div.gallery.texts', nav, side);
+}
+const story = (view) => {
+  const last = view.told.map((t) => el('p', [t.happened, t.world].filter(Boolean).join('\n'))).reverse();
+  return last.length || view.chapters.length ? chapters([...(last.length ? [[tr`Zuletzt`, last]] : []), ...view.chapters.map((c, i) => [tr`Kapitel ${i + 1}, ${c.won ? tr`gewonnen` : tr`verloren`}`, [el('p', c.text), ...(c.secrets ?? []).map((x) => el('p.soft', x))]]).reverse()]) : nothing();
+};
 
 /** The rulebook is plain Markdown with headings, paragraphs and lists. */
 async function rules() {
-  const { text } = await api.get('rules'), out = [];
+  const { text } = await api.get('rules'), out = [[tr`Kurz gesagt`, []]];
   let rows = null;
   for (const l of text.split('\n')) {
-    const item = l.match(/^(?:-|\d+\.) (.*)/);
+    const item = l.match(/^(?:-|\d+\.) (.*)/), body = out.at(-1)[1];
     if (!item) rows = null;
-    if (item) { if (!rows) out.push(rows = el('ul.bullets')); rows.append(el('li', item[1])); } else if (/^#+ /.test(l)) out.push(el(/^# /.test(l) ? 'h1' : 'h2', l.replace(/^#+ /, ''))); else if (l.trim()) out.push(el('p', l));
+    if (item) { if (!rows) body.push(rows = el('ul.bullets')); rows.append(el('li', item[1])); } else if (/^## /.test(l)) out.push([l.slice(3), []]); else if (/^### /.test(l)) body.push(el('h3', l.slice(4))); else if (l.trim() && !/^# /.test(l)) body.push(el('p', l));
   }
-  return out;
+  return chapters(out.filter(([, body]) => body.length));
 }
 
-const PAGES = { sheet: [tr`Das Blatt`, sheet], deeds: [tr`Taten`, deeds], story: [tr`Was geschehen ist`, story], rules: [tr`Regelwerk`, rules] };
-/** The book with its tabs. pages: { key: [name, () => what stands on it] }. at: the thing that is looked for on the first page. */
-export async function book(pages, first, { at = '' } = {}) {
+const PAGES = { sheet: [tr`Das Blatt`, sheet, 'leaf'], deeds: [tr`Taten`, deeds, 'deeds'], story: [tr`Was geschehen ist`, story, 'knowing'], rules: [tr`Regelwerk`, rules, 'law'] };
+/** The book with its tabs. pages: { key: [name, () => what stands on it, sign] } */
+export async function book(pages, first) {
   const box = document.getElementById('book');
   const turn = async (key) => {
     const body = el('div.page', { 'data-page': key }, [await pages[key][1]()].flat(9).filter(Boolean));
-    box.replaceChildren(el('nav.tabs', Object.entries(pages).map(([k, [name]]) => el(k === key ? 'button.quiet.here' : 'button.quiet', { type: 'button', 'aria-current': k === key ? 'true' : undefined, onclick: () => turn(k) }, name)), el('button.quiet.close', { type: 'button', onclick: () => box.close() }, tr`schließen`)), body);
-    box.scrollTop = 0;
+    box.replaceChildren(el('nav.tabs', Object.entries(pages).map(([k, [name, , sign]]) => el('button.tab', { type: 'button', 'aria-current': k === key ? 'true' : undefined, onclick: () => turn(k) }, icon(sign), el('span', name))), el('button.tab.close', { type: 'button', title: tr`schließen`, onclick: () => box.close() }, icon('gone', tr`schließen`))), body);
   };
   await turn(first);
   // Whoever comes back wants to go on writing.
   box.onclose = () => document.querySelector('#say:enabled, #line textarea, #line button')?.focus();
   box.onclick = (e) => { if (e.target === box) box.close(); };
   if (!box.open) box.showModal();
-  if (at) { const row = document.getElementById(`thing-${at}`); row?.scrollIntoView({ block: 'center' }); row?.classList.add('found'); }
 }
-export const open = (view, page = 'sheet') => book(Object.fromEntries(Object.entries(PAGES).filter(([k]) => view || k === 'rules').map(([k, [name, fill]]) => [k, [name, () => fill(view)]])), page);
+export const open = (view, page = 'sheet') => book(Object.fromEntries(Object.entries(PAGES).filter(([k]) => view || k === 'rules').map(([k, [name, fill, sign]]) => [k, [name, () => fill(view), sign]])), page);

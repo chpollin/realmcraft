@@ -11,6 +11,7 @@
 | `core/things.js` | what stands on the leaf („Setzung“), its notches and cracks, and the few operations that can change it |
 | `core/map.js` | where everything is: places, neighbours, rumours, owners, and the way of a power over the land |
 | `core/rules.js` | weighing, rolling, the store, prices, inventing, the signs of the aim, attacks between players, the moves of foreign powers, chapters and death, without files, network or clock |
+| `survey.mjs` | the land of a world at a real place, from OpenStreetMap, Wikidata and Wikimedia Commons |
 | `table.mjs` | the course of a game: asks the LLM, lets the rules decide, stores the game, and shows each player what they may know |
 | `prompts/` | one system prompt per task. `fake.mjs` answers in tests |
 | `public/` | two pages. `index.html` leads into a game, with a [living world](../knowledge/architecture.md#the-living-world) on its first page, and `game.html` is the game on its map. What both versions share comes from [`shared/`](../shared/) |

@@ -101,6 +101,7 @@ The agent proposed this page after the owner's wish for the view of a strategy g
 
 On the map
 
+- The form follows the world, as open country, town, islands, rooms, storeys or network. A real town shows its real river, streets, railways and parks, and the blocks between the streets take the colour of whoever holds them.
 - Each kind of land has a colour mixed into the paper, and small drawings. Hatching and edge say whose a province is. The players have the accent of the world, no power a hue close to it.
 - A rumour has a dotted outline and a question mark, and its card says who tells it.
 - A click chooses who, a second where, and a sentence says what. The chance stands on the arrow, or on the person's picture if they stay where they are.
@@ -202,5 +203,9 @@ Judgements of the owner, paraphrased because this repository is public, each wit
 - Style, writing, names, number of characters and rules were always alike, and everything should fit together by one principle. Built, not judged.
 - Sound has to be clearly better, and the page has to become a real game interface. Built, not judged.
 - The game is played at a desktop only. No further work goes into phones.
+- As the first person to play `realm/`, found the choice of an aim to have too many levels, a typical fault of generated pages, and wanted it far more compact. One line now says who one is and what is asked, and the aims follow without their common beginning.
+- Wanted a background of its own behind text, so that it is clearly an interface. The world page and the powers have one.
+- Found every map alike and asked for real maps and pictures of a real town, looked up in the background, and for an interface that adapts to the world. Forms of the map and the lookup followed. Not judged.
+- Found the leaf far too full of text and wanted nicer submenus with more structure. It shows faces and signs, and one thing in full beside them. Not judged.
 
 The website is the first page the owner accepted as a whole. Of the game only parts were approved, and [agents](testing.md#whole-chapters-by-agents-without-prior-knowledge) check its versions.

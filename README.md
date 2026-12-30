@@ -27,6 +27,8 @@ npm run realm       # then open http://127.0.0.1:4322/
 
 The game uses Claude Code or Codex, whichever it finds first, and `REALMCRAFT_HARNESS=codex` chooses. `REALMCRAFT_COMMAND` names any other program that reads a text and writes an answer, as a JSON list, for instance `["ollama","run","<model>"]` for a local LLM. A full round was played with Claude Code and with Codex. No local LLM has been tried, and small ones are expected to break the form of the answers. Playing uses the account of the harness.
 
+If your world lies at a real place, the game looks that place up. It sends the names of the place and its surroundings to OpenStreetMap, and fetches photographs from Wikidata and Wikimedia Commons. Nothing else of your world goes there. `REALMCRAFT_LOOKUP=off` prevents it.
+
 ## Make it yours
 
 - The world comes from you. One sentence is enough to begin, and the LLM asks about the rest.
@@ -76,4 +78,4 @@ RealmCraft is a [Promptotyping](https://dhcraft.org/Promptotyping/) project by [
 
 ## License
 
-Code is released under the MIT License (see `LICENSE`). Documentation, knowledge documents, worlds and other text are licensed under CC BY 4.0. Third-party material keeps the rights of its holders.
+Code is released under the MIT License (see `LICENSE`). Documentation, knowledge documents, worlds and other text are licensed under CC BY 4.0. Third-party material keeps the rights of its holders. Maps of real places are © OpenStreetMap contributors (ODbL), and each photograph names its author and licence in the game.

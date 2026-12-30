@@ -1,7 +1,7 @@
 // The map of a game: land, borders, plans, orders and people. It draws what it is given and says what was clicked.
 
 import { svg } from './dom.js';
-import { atlas, path, scatter } from './land.js';
+import { atlas, noise, path, scatter } from './land.js';
 import { GLYPH, GROUND } from './glyphs.js';
 import { colours, readable } from './look.js';
 import { icon } from './icon.js';
@@ -60,33 +60,62 @@ export function createMap(host, { onPick, frame }) {
 
   // The land. It is drawn anew only when there is another place.
 
-  function land({ board: b, about, title }) {
+  let streets = null; // of a real town: { id, lines }, fetched once
+  function fetchStreets(view) {
+    if (!view.land?.lines || streets?.id === view.id) return;
+    streets = { id: view.id, lines: null };
+    fetch(`/drawings/${encodeURIComponent(view.id)}/land.json`).then((r) => (r.ok ? r.json() : null)).then((lines) => { if (lines) { streets.lines = lines; landKey = ''; const kept = { ...eye }; show(now); Object.assign(eye, kept); settle(true); } }).catch(() => {});
+  }
+  /** The streets, the river and the parks as they really are. They lie over the colours, so that the blocks between them take the colour of whoever holds them. */
+  const town = (lines) => g('town', ...['green', 'water', 'river', 'canal', 'coast', 'lane', 'street', 'main', 'rail'].filter((k) => lines[k]).flatMap((k) => (k === 'rail' ? ['rail', 'rail ties'] : k === 'water' || k === 'river' ? [k, `${k} waves`] : [k]).map((c) => svg('path', { class: c, d: lines[k] }))));
+  /** Streets of an invented town: in every quarter they run another way. */
+  function blocks(c, i) {
+    const a = noise(`${c.id}way`) * Math.PI, out = [], gap = 25 + noise(`${c.id}gap`) * 12;
+    for (const [turn, wide] of [[0, gap], [Math.PI / 2, gap * 1.6]]) for (let n = -7; n <= 7; n++) { const [u, v] = [Math.cos(a + turn), Math.sin(a + turn)], o = n * wide + (noise(`${c.id}${turn}${n}`) - .5) * 9; out.push(`M${(c.x - v * o - u * 190).toFixed(1)} ${(c.y + u * o - v * 190).toFixed(1)}l${(u * 380).toFixed(1)} ${(v * 380).toFixed(1)}`); }
+    return svg('path', { class: 'lane', d: out.join(''), 'clip-path': `url(#cell-${i})` });
+  }
+  /** A wall with a door in it, or between two storeys an opening with a ladder. */
+  function wall({ line: [p, q], ...b }, form) {
+    const len = Math.hypot(q.x - p.x, q.y - p.y), u = { x: (q.x - p.x) / len, y: (q.y - p.y) / len }, m = { x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 }, half = 13, at = (d) => `${(m.x + u.x * d).toFixed(1)} ${(m.y + u.y * d).toFixed(1)}`;
+    const n = g('', svg('path', { class: 'wall', d: `M${p.x} ${p.y}L${at(-half)}M${at(half)}L${q.x} ${q.y}` }), form === 'turm' && Math.abs(u.x) > .5 ? svg('path', { class: 'ladder', d: `M${at(-7)}v26M${at(7)}v26${[5, 12, 19].map((y) => `M${(m.x - 7).toFixed(1)} ${(m.y + y).toFixed(1)}h14`).join('')}` }) : svg('path', { class: 'door', d: `M${at(-half)}L${(m.x - u.x * half - u.y * 20).toFixed(1)} ${(m.y - u.y * half + u.x * 20).toFixed(1)}A${2 * half} ${2 * half} 0 0 0 ${at(half)}` }));
+    Object.assign(n.dataset, { a: b.a, b: b.b }); return n;
+  }
+
+  function land({ board: b, about, title, land: how, id }) {
+    const form = how?.form ?? 'land', real = how?.lines && streets?.id === id ? streets.lines : null, inner = form === 'bau' || form === 'turm', loose = form === 'inseln' || form === 'netz';
+    board.dataset.form = form; board.toggleAttribute('data-real', Boolean(real));
     const points = [...b.places.map((p) => ({ ...p, know: 2 })), ...b.rumours.map((p) => ({ ...p, know: 1 })), ...b.blank.map((p, i) => ({ ...p, id: `?${i}`, know: 0 }))];
-    const { cells, borders } = atlas(points);
+    const { cells, borders } = atlas(points, form);
+    // In a room everything stands in the middle, wherever the point lies that it grew from.
+    if (inner) for (const p of points) { const { outline: [a, , c] } = cells[p.id]; for (const o of [p, cells[p.id]]) Object.assign(o, { x: (a.x + c.x) / 2, y: (a.y + c.y) / 2 - 14 }); }
     place = Object.fromEntries(points.filter((p) => p.know).map((p) => [p.id, p]));
     known = b.places.map((p) => cells[p.id]); heard = b.rumours.map((p) => cells[p.id]);
     // Far away the names are large beside the land, and then they need more room.
-    apart(known, Math.min(1.7, Math.max(1, ui() / all().s)));
+    apart([...known, ...heard], Math.min(1.7, Math.max(1, ui() / all().s)));
     const defs = svg('defs'), fills = g('fills'), relief = [];
     defs.innerHTML = '<filter id="by-hand" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="2.6"/></filter>';
     Object.entries(sides).forEach(([id, ink], i) => defs.append(svg('pattern', { id: `hatch-${i}`, 'data-side': id, width: 7, height: 7, patternUnits: 'userSpaceOnUse', patternTransform: `rotate(${[45, 0, -40, 12, 80, -65][i % 6]})` }, svg('path', { d: 'M0 3.5H7', stroke: ink, 'stroke-width': 1.1, opacity: id ? .5 : 0 }))));
     // Beyond the land there are only words. Every line of the tile is the same sentence begun at another letter, so it has no seam.
     const text = `${about || title} `.slice(0, 300), long = text.length * 5.9, rows = 30;
     defs.append(svg('pattern', { id: 'beyond', width: long, height: rows * 14.5, patternUnits: 'userSpaceOnUse' }, ...Array.from({ length: rows }, (_, i) => { const n = (i * 53) % text.length; return words('', 0, 11 + i * 14.5, (text.slice(n) + text.slice(0, n)).replaceAll(' ', '\u00a0'), { textLength: long }); })));
-    fills.append(g('shade', ...known.map((c) => svg('path', { d: path(c.outline), transform: 'translate(5 15)' }))));
-    fills.append(g('halo', ...known.flatMap((c) => [64, 40, 20].map((w) => svg('path', { d: path(c.outline), 'stroke-width': w })))));
+    if (!real && !inner) fills.append(g('shade', ...known.map((c) => svg('path', { d: path(c.outline), transform: 'translate(5 15)' }))));
+    if (!real && !inner && form !== 'netz') fills.append(g('halo', ...known.flatMap((c) => [64, 40, 20].map((w) => svg('path', { d: path(c.outline), 'stroke-width': w })))));
+    const lanes = borders.filter((x) => (place[x.a] || x.a.startsWith('?')) && (place[x.b] || x.b.startsWith('?')) && (place[x.a] || place[x.b]));
+    if (loose) fills.append(g('lanes', ...lanes.map((x) => svg('path', { d: path(x.line, false) }))));
     for (const c of heard) fills.append(svg('g', { class: 'province heard', 'data-id': c.id, tabindex: 0, role: 'button', 'aria-label': tr`Nur davon gehört: ${c.as}` }, svg('path', { class: 'base', d: path(c.outline) })));
     known.forEach((c, i) => {
       defs.append(svg('clipPath', { id: `cell-${i}` }, svg('path', { d: path(c.outline) })));
       fills.append(svg('g', { class: `province${c.waste ? ' waste' : ''}`, 'data-id': c.id, 'data-ground': c.waste ? 'tot' : c.ground, tabindex: 0, role: 'button', 'aria-label': c.name, 'clip-path': `url(#cell-${i})` }, svg('path', { class: 'base', d: path(c.outline) }), svg('path', { class: 'hatch', d: path(c.outline) }), svg('path', { class: 'band', d: path(c.outline) })));
       const [kind, gap] = GROUND[c.waste ? 'tot' : c.ground] ?? GROUND.leer, free = [{ x: c.nx, y: c.ny + 4, w: Math.max(...named(c).map((t) => t.length)) * 4.9 + 8, h: 15 * named(c).length }, { x: c.x, y: c.y + 48, w: 58, h: 32 }, ...(c.sits ? [{ x: c.x, y: c.y - 38, w: 34, h: 34 }] : [])];
-      for (const p of scatter(c, gap, free, c.ground === 'leer' ? 7 : 60)) relief.push({ y: p.y, node: drawn('glyph', GLYPH[kind](p.n), `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) scale(.86)`) });
+      if (!inner && !(form === 'stadt' && ['haus', 'dorf', 'rohr', 'leer', ...(real ? ['wasser', 'beet'] : [])].includes(c.waste ? '' : c.ground))) for (const p of scatter(c, gap, free, c.ground === 'leer' ? 7 : 60)) relief.push({ y: p.y, node: drawn('glyph', GLYPH[kind](p.n), `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) scale(.86)`) });
       if (GLYPH[c.sits]) relief.push({ y: c.y - 14, node: drawn('glyph sits', GLYPH[c.sits](.8), `translate(${c.x} ${c.y - 14 - (named(c).length - 1) * 11})`) });
     });
     const level = (id) => place[id]?.know ?? 0;
-    const lines = g('borders', ...borders.filter((x) => level(x.a) || level(x.b)).map((x) => svg('path', { d: path(x.line, false), 'data-a': x.a, 'data-b': x.b })));
-    board.replaceChildren(defs, svg('rect', { class: 'beyond', x: -4000, y: -4000, width: 10000, height: 9000, fill: 'url(#beyond)' }), fills, svg('g', { filter: 'url(#by-hand)' }, lines, g('relief', ...relief.sort((a, z) => a.y - z.y).map((r) => r.node))), under,
-      g('names', ...known.map((c) => { const n = svg('text', { x: c.nx, y: c.ny + 8 }); n.append(...named(c).map((t, i, all) => { const row = svg('tspan', { x: c.nx, dy: i ? '.98em' : `${(all.length - 1) * -.55}em` }); row.textContent = t; return row; })); return n; }), ...heard.map((c) => { const n = svg('text', { class: 'guess', x: c.x, y: c.y + 4 }); n.append(...named(c).map((t, i, all) => { const row = svg('tspan', { x: c.x, dy: i ? '.98em' : `${(all.length - 1) * -.55}em` }); row.textContent = t; return row; })); return n; })), live, marks);
+    if (form === 'stadt' && !real) fills.append(g('town', ...known.map((c, i) => (['wald', 'wasser', 'moor'].includes(c.ground) ? '' : blocks(c, i))).filter(Boolean)));
+    if (real) fills.append(town(real));
+    const lines = inner ? g('walls', ...[...known, ...heard].map((c) => svg('path', { class: 'hull', d: path(c.outline) })), ...borders.filter((x) => level(x.a) || level(x.b)).map((x) => wall(x, form))) : g('borders', ...borders.filter((x) => (level(x.a) || level(x.b)) && !loose).map((x) => svg('path', { d: path(x.line, false), 'data-a': x.a, 'data-b': x.b })));
+    board.replaceChildren(defs, svg('rect', { class: 'beyond', x: -4000, y: -4000, width: 10000, height: 9000, fill: 'url(#beyond)' }), ...(real ? [svg('rect', { class: 'blocks', x: -4000, y: -4000, width: 10000, height: 9000 })] : []), fills, svg('g', { filter: 'url(#by-hand)' }, lines, g('relief', ...relief.sort((a, z) => a.y - z.y).map((r) => r.node))), under,
+      g('names', ...known.map((c) => { const n = svg('text', { x: c.nx, y: c.ny + 8 }); n.append(...named(c).map((t, i, all) => { const row = svg('tspan', { x: c.nx, dy: i ? '.98em' : `${(all.length - 1) * -.55}em` }); row.textContent = t; return row; })); return n; }), ...heard.map((c) => { const n = svg('text', { class: 'guess', x: c.nx, y: c.ny + 4 }); n.append(...named(c).map((t, i, all) => { const row = svg('tspan', { x: c.nx, dy: i ? '.98em' : `${(all.length - 1) * -.55}em` }); row.textContent = t; return row; })); return n; })), live, marks);
   }
 
   // What changes in a round.
@@ -106,7 +135,7 @@ export function createMap(host, { onPick, frame }) {
     for (let i = 1; i <= p.of; i++) if (i !== p.at) { const q = on(i / p.of); layer.append(svg('circle', { cx: q.x, cy: q.y, r: i === p.of ? 7 : 3.6, class: i < p.at ? 'station past' : 'station' })); }
     return layer;
   }).filter(Boolean);
-  const boxes = () => [...known.map((c) => ({ x: c.nx, y: c.ny + 2, w: Math.max(...named(c).map((t) => t.length)) * 5.2 * k, h: 11 * named(c).length * k })), ...heard.map((c) => ({ x: c.x, y: c.y, w: Math.max(...named(c).map((t) => t.length)) * 4.4 * k, h: 10 * named(c).length * k })), ...now.board.units.filter((u) => place[u.at]).map((u) => ({ x: spot(u).x, y: spot(u).y + 8, w: 28, h: 38 })), ...known.filter((c) => c.sits).map((c) => ({ x: c.x, y: c.y - 34, w: 22, h: 22 }))];
+  const boxes = () => [...known.map((c) => ({ x: c.nx, y: c.ny + 2, w: Math.max(...named(c).map((t) => t.length)) * 5.2 * k, h: 11 * named(c).length * k })), ...heard.map((c) => ({ x: c.nx, y: c.ny, w: Math.max(...named(c).map((t) => t.length)) * 4.4 * k, h: 10 * named(c).length * k })), ...now.board.units.filter((u) => place[u.at]).map((u) => ({ x: spot(u).x, y: spot(u).y + 8, w: 28, h: 38 })), ...known.filter((c) => c.sits).map((c) => ({ x: c.x, y: c.y - 34, w: 22, h: 22 }))];
   function arrows(taken) {
     return now.orders.map((o) => {
       const u = now.board.units.find((x) => x.id === o.unit), goal = place[o.to];
@@ -176,7 +205,8 @@ export function createMap(host, { onPick, frame }) {
   /** state: { view, board, picked: { unit, to }, card, about, orders, news, sends, you } */
   function show(state) {
     now = state;
-    const key = JSON.stringify([state.view.style.paper, state.view.style.accent, state.board.places.map((p) => [p.id, p.x, p.y, p.name, p.waste]), state.board.rumours.map((p) => p.id), state.board.blank.length, state.view.board.powers.map((p) => p.id)]);
+    const key = JSON.stringify([state.view.style.paper, state.view.style.accent, state.board.places.map((p) => [p.id, p.x, p.y, p.name, p.waste]), state.board.rumours.map((p) => p.id), state.board.blank.length, state.view.board.powers.map((p) => p.id), state.view.land?.form, Boolean(streets?.lines)]);
+    fetchStreets(state.view);
     const first = !landKey, before = new Set([...known].map((c) => c.id));
     if (key !== landKey) { landKey = key; sides = { ...sides, ...sidesOf({ ...state.view, board: state.board }) }; board.setAttribute('aria-label', tr`Karte: ${state.view.title}`); land({ ...state.view, board: state.board }); if (!first) for (const n of board.querySelectorAll('.province:not(.heard)')) n.classList.toggle('fresh', !before.has(n.dataset.id)); }
     paint();

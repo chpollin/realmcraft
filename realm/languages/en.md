@@ -14,7 +14,7 @@ What is not on any sheet neither helps nor harms. Some truths exist already with
 
 ## 3. The world is a map
 
-Every place belongs to you, to a foreign power or to nobody, and has neighbours. People, groups and powers stand at a place. Whoever belongs to none of you can come over to you on their own.
+Every place belongs to you, to a foreign power or to nobody, and has neighbours. Neighbours are places with a common border, a door or a way between them, depending on what the map is made of. People, groups and powers stand at a place. Whoever belongs to none of you can come over to you on their own.
 
 Of some places you know only a rumour. It can be false. Whoever goes there finds out in any case what is there. Only the way can fail. Behind what is found there is often the next rumour. No rumour can be followed in secret.
 

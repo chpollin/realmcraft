@@ -14,7 +14,7 @@ Was auf keinem Blatt steht, hilft nicht und schadet nicht. Manche Setzungen gibt
 
 ## 3. Die Welt ist eine Karte
 
-Jeder Ort gehört euch, einer fremden Macht oder niemandem und hat Nachbarn. Menschen, Gruppen und Mächte stehen an einem Ort. Wer zu keinem von euch gehört, kann von selbst zu euch kommen.
+Jeder Ort gehört euch, einer fremden Macht oder niemandem und hat Nachbarn. Nachbarn sind Orte mit einer gemeinsamen Grenze, einer Tür oder einem Weg dazwischen, je nachdem, woraus die Karte ist. Menschen, Gruppen und Mächte stehen an einem Ort. Wer zu keinem von euch gehört, kann von selbst zu euch kommen.
 
 Von manchen Orten kennst du nur ein Gerücht. Es kann falsch sein. Wer hingeht, findet in jedem Fall heraus, was dort ist. Misslingen kann nur der Weg. Hinter dem Gefundenen liegt oft das nächste Gerücht. Heimlich lässt sich keinem Gerücht nachgehen.
 

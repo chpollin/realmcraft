@@ -33,7 +33,7 @@ const standOf = (v) => [v.round, v.phase, v.chapters.length, v.waiting.join(), v
 const reported = (view) => (view.told.at(-1)?.news ?? []).map((n) => ({ ...n }));
 const does = { render, choose: (x) => { sound.cue('touch'); pick(x, ''); map.see(g.board.units.find((u) => u.id === x)?.at); }, stake, drop, demand, clear, aimless, open: weigh, look, pick: (c) => { g.card = c; if (c.kind === 'scene') { /* A second click must not pay what the first has opened. */ g.opened = performance.now(); clear(); } else render(); }, story: () => openLeaf(g.view, 'story'), aim: () => newAim(), marks: () => marks(true), begin: (to, words) => { pick(to); $('say').value = words; say(); } };
 
-function use(view) { g.view = view; g.board = view.board; wear(view.style); sound.world(view); sound.place(`${view.title} ${view.scene?.title ?? ''} ${view.scene?.text ?? ''}`); effects.sky(sound.around()); document.title = `${view.title}, RealmCraft`; }
+function use(view) { g.view = view; $('source').hidden = !view.land?.lines; g.board = view.board; wear(view.style); sound.world(view); sound.place(`${view.title} ${view.scene?.title ?? ''} ${view.scene?.text ?? ''}`); effects.sky(sound.around()); document.title = `${view.title}, RealmCraft`; }
 function render() {
   if (!g.view) return;
   if (g.eye && !g.view.demand) { map.back(g.eye); g.eye = null; }
@@ -376,10 +376,22 @@ async function play() {
   if (!id) { location.replace('/'); return; }
   let view;
   try { ({ view } = await api.get('view', { game: id })); g.recap = ['scene', 'tell'].includes(view.phase) && view.round > 1; } catch (e) { if (e instanceof api.Failed) throw e; location.replace('/'); return; }
+  if (view.surveying) surveyed();
   const pages = { open: opening, parry: defend, scene, run: near, alone, tell: told, close: closing, years };
   await caughtUp(view);
   while (view.phase !== 'over') view = await pages[view.phase](view);
   await over(view);
+}
+/** The land of a game nobody has played yet is looked up while its page is open. When it is there, the map is drawn anew. */
+async function surveyed() {
+  for (let i = 0; i < 80; i++) {
+    await new Promise((r) => { setTimeout(r, 3000); });
+    const v = (await api.get('view', { game: id }).catch(() => null))?.view;
+    // It waits until nobody is telling or weighing anything.
+    if (!v || v.surveying || g.playing || g.pending.length || g.who || standOf(v) !== standOf(g.view)) continue;
+    use(v); render(); map.whole(0);
+    return;
+  }
 }
 play().catch(async (e) => {
   console.error(e);

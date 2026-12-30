@@ -1,6 +1,6 @@
 {
   "name": "realmcraft",
-  "version": "0.3.1",
+  "version": "0.4.0-dev",
   "private": true,
   "description": "A game led by an LLM, in which players invent a world and their repeated deeds become rules that bind them too.",
   "type": "module",

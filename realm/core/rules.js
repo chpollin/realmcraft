@@ -36,7 +36,7 @@ const worse = (s, who) => { const p = strongest(s); return p ? { do: 'step', id:
 
 /** Begins a game in a world that was made. people: the ids of those who are played, the first one of the world if none is named. */
 export function begin(world, { people = [], seed }) {
-  const s = { rules: RULES, title: world.title, about: world.about, stakes: world.stakes ?? '', tone: world.tone ?? '', ...Object.fromEntries(['root', 'voice', 'names', 'sound', 'air'].filter((k) => world[k]).map((k) => [k, world[k]])), signs: world.signs, chapter: 1, round: 1, phase: 'aim', things: clone(world.things), players: people.length ? [...people] : [world.you], aim: { text: '' }, scene: null, orders: [], open: null, store: clone(world.store), deeds: [], told: [], claimed: [], aside: {}, chapters: [], rng: seedRng(seed) };
+  const s = { rules: RULES, title: world.title, about: world.about, stakes: world.stakes ?? '', tone: world.tone ?? '', ...Object.fromEntries(['root', 'voice', 'names', 'sound', 'air', 'form'].filter((k) => world[k]).map((k) => [k, world[k]])), signs: world.signs, chapter: 1, round: 1, phase: 'aim', things: clone(world.things), players: people.length ? [...people] : [world.you], aim: { text: '' }, scene: null, orders: [], open: null, store: clone(world.store), deeds: [], told: [], claimed: [], aside: {}, chapters: [], rng: seedRng(seed) };
   if (!world.map) no(tr`Diese Welt hat noch keine Karte.`);
   for (const id of s.players) { if (s.things[id]?.kind !== 'mensch' || !alive(s.things[id])) no(tr`Diese Person gibt es hier nicht.`); Object.assign(s.things[id], { player: true, side: 'wir', known: true }); delete s.things[id].of; }
   plot(s);
@@ -87,7 +87,7 @@ function happen(s, ops, from, by, hidden) { const changes = applyOps(s, ops, fro
 function restate(s) { for (const t of things(s)) if (alive(t) && t.still !== undefined && isPower(s.things[t.with])) t.text = `${bare(s, t.text, s.things[t.with], t.spares)} ${clause(s, s.things[t.with], t.still, t.spares)}`; }
 /** The first scene and the first of a new chapter show people together. Nothing was ordered yet, so whoever is named there stands there. */
 function gather(s, text, at, all) {
-  const said = (t) => { const name = t.name.replace(/^(?:der|die|das|the) /i, ''), first = t.kind === 'mensch' ? name.split(' ')[0] : name; return first.length > 2 && new RegExp(`(?<![\\p{L}])${first.replace(/[^\p{L}\p{N}]/gu, '\\$&')}(?![\\p{L}])`, 'u').test(text); };
+  const said = (t) => { const name = t.name.replace(/^(?:der|die|das|the) /i, ''), first = t.kind === 'mensch' ? name.split(' ')[0] : name; return first.length > 2 && new RegExp(`(?<![\\p{L}])${first.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')}(?![\\p{L}])`, 'u').test(text); };
   const come = !isPlace(s.things[at]) || !s.things[at].known ? [] : things(s).filter((t) => alive(t) && isUnit(t) && !isPower(t) && t.known && t.at !== at && (all || t.side === 'wir' || t.kind === 'mensch') && (said(t) || (s.players.length === 1 && t.player)));
   for (const t of come) t.at = at;
   return come.map((t) => ({ op: 'move', id: t.id, bad: false, says: sayOp(s, { do: 'move', id: t.id, to: at }) }));

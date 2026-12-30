@@ -2,6 +2,22 @@
 
 Each version has a section with its number, its date and its review state. Built means that agents built the state and the tests of the repository pass. Reviewed means in addition that independent agents without prior knowledge examined it and report no essential finding, and that the documents agree with the code. Validated means in addition that a person named by role accepted it for a named purpose. Below 1.0 everything may still change.
 
+## Since 0.3.1
+
+### New
+
+- The map has a form of its own in each world, namely open country, a town with streets, islands, rooms, storeys or a network. The LLM chooses it from the world.
+- A world at a real place gets the real map. River, streets, railways and parks come from OpenStreetMap, the places lie where they are, and photographs from Wikimedia Commons are drawn anew in the pencil of the world.
+
+### Changed
+
+- The choice of an aim is shorter, and the text about a new world stands on a surface of its own.
+- The leaf shows faces and signs and beside them the one thing that was chosen. Deeds, story and rulebook are divided in the same way.
+
+### Corrected
+
+- A game could not begin when a group with a name of several words was looked for in the first scene.
+
 ## 0.3.1, 2026-12-30, built
 
 Secrets between players stay secret, and agreements with powers mean what they say.

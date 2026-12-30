@@ -258,6 +258,9 @@ test('whoever the first scene names stands there, and an agreement keeps its las
   const id = await game(), s = state(id), at = Object.values(s.things).find((t) => t.kind === 'ort' && t.known && t.id !== s.things.du.at).id, runa = Object.values(s.things).find((t) => t.kind === 'mensch' && !t.player && t.known);
   R.open(s, { scene: { text: `${runa.name.split(' ')[0]} wartet auf dich.`, at } });
   assert.deepEqual([s.things.du.at, s.things[runa.id].at], [at, at]);
+  // A group has a name of several words, with signs in it that mean something in a pattern.
+  s.things.wache = { ...s.things[runa.id], id: 'wache', kind: 'volk', name: 'Die Leute (vom Berg) auf den Dächern', at: 'markt' };
+  assert.doesNotThrow(() => R.open(s, { scene: { text: 'Die Leute auf den Dächern warten.', at } }));
   s.things.friede = { id: 'friede', kind: 'gesetz', name: 'Friede', text: 'Er ruht.', force: 'Hält.', price: 'Will Ruhe.', side: 'wir', notches: 0, cracks: 0, known: true, binds: true, with: 'regen', still: true, from: { round: 1, chapter: 1 } };
   R.nextChapter(s, { passed: 'Zeit.', about: 'Es ist still.', ops: [{ do: 'change', id: 'friede', text: 'Die Kinder kennen ihn nur noch als Lied.' }], scene: { text: 'Du stehst da.' } }, { aim: 'Weiter.' });
   assert.match(s.things.friede.text, /^Die Kinder kennen ihn nur noch als Lied\. Solange die Abmachung gilt, ruht der Plan/);

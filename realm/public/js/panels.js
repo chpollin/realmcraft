@@ -3,7 +3,7 @@
 import { el, svg } from './dom.js';
 import { KIND, icon } from './icon.js';
 import { quote, sentence } from './text.js';
-import { priceOf, tally } from './leaf.js';
+import { credit, priceOf, tally } from './leaf.js';
 import { changes, judged, outcome, ruler } from './judge.js';
 import { token } from './tokens.js';
 import { steps } from './lines.js';
@@ -56,7 +56,7 @@ export function card(g, does) {
   if (rumour) body = [el('h2', `${rumour.as}?`), el('p', tr`${rumour.by} sagt: „${rumour.text}“`), fact('place', tr`Ob das stimmt, weiß erst, wer dort war. Der Weg kann jemanden verwunden.`)];
   else if (place) {
     const here = board.units.filter((u) => u.at === c.id).map((u) => u.name);
-    body = [face(g, c.id, 'land', again), el('h2', place.name), el('p', sentence(thing(c.id)?.text ?? '')), fact('power', who(place.owner), place.waste ? tr`, verwüstet` : '', place.guard > 0 && place.owner === 'wir' ? tr`. Eine Macht braucht hier ${place.guard} oder mehr` : ''),
+    body = [face(g, c.id, 'land', again), credit(view, c.id), el('h2', place.name), el('p', sentence(thing(c.id)?.text ?? '')), fact('power', who(place.owner), place.waste ? tr`, verwüstet` : '', place.guard > 0 && place.owner === 'wir' ? tr`. Eine Macht braucht hier ${place.guard} oder mehr` : ''),
       place.yields ? fact('store', tr`bringt jede Runde 1 ${board.store.name}${place.owner === 'wir' ? '' : tr`, sobald er euch gehört`}`) : null, ...both(thing(c.id)), here.length ? fact('people', here.join(', ')) : null, place.heard ? fact('knowing', place.heard.right === false ? tr`Das Gerücht war falsch: „${place.heard.text}“` : tr`Das Gerücht stimmte: „${place.heard.text}“`) : null];
   } else if (unit) {
     const t = thing(c.id);

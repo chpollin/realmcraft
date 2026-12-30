@@ -5,9 +5,8 @@ import * as stage from './stage.js';
 import * as api from './api.js';
 import { show } from './picture.js';
 import { converse, forget, kept } from './invent.js';
-import { asks } from './lines.js';
 import { icon } from './icon.js';
-import { SORTS, book, entry, legend } from './leaf.js';
+import { book, gallery } from './leaf.js';
 import { token } from './tokens.js';
 import { language, tr } from './say.js';
 import { wear } from './look.js';
@@ -125,14 +124,17 @@ async function first({ games, worlds, earlier, broken = [], llm, languages }, no
   }
 }
 
-const PARTS = [['people', tr`Leute`], ['powers', tr`Mächte`], ['rest', tr`Regeln, Orte und Dinge`]];
+const PARTS = [['people', tr`Leute`, 'you'], ['powers', tr`Mächte`, 'power'], ['rest', tr`Regeln, Orte und Dinge`, 'law']];
 const inPart = (part, t) => (part === 'people' ? t.kind === 'mensch' : part === 'powers' ? Boolean(t.plan) : t.kind !== 'mensch' && !t.plan);
 
 /** Everything in a world, for those who want to read more before they begin. */
-const leaf = (w, part, at = '') => book(Object.fromEntries(PARTS.map(([k, name]) => [k, [name, () => [legend(), el('ul.entries', { role: 'list' }, w.things.filter((t) => inPart(k, t)).sort((a, b) => SORTS.indexOf(a.kind) - SORTS.indexOf(b.kind)).map((t) => entry(t, { you: w.you })))]]])), part, { at });
+const leaf = (w, part, at = '') => book(Object.fromEntries(PARTS.map(([k, name, sign]) => [k, [name, () => gallery(w.things.filter((t) => inPart(k, t)), { at, you: w.you, view: { id: w.id, drawn: w.drawn, style: w.style, land: w.land } }), sign]])), part);
 
 /** The aims were written for one person. For several only those are left that still make sense. */
 const aimsFor = (w, count, people) => (count === 1 ? w.aims : language().tag === 'en' ? w.aims.map((x) => x.replace(/^I want/, 'We want')).filter((x) => /^We\b/.test(x) && !/\b(?:I|me|my|mine|myself)\b/.test(x)) : language().tag !== 'de' ? [] : w.aims.map((x) => x.replace(/^Ich will/, 'Wir wollen')).filter((x) => /^Wir/.test(x) && !/\b(?:ich|mich|mir|mein\w*)\b/i.test(x) && !people.some((id) => x.includes(w.things.find((t) => t.id === id).name.split(' ')[0]))));
+
+/** The words all aims begin with, „Ich will“. They stand once above and not three times below. */
+function opening(aims) { const all = aims.map((x) => x.split(' ')); return all.length > 1 && all.every((w) => w.length > 4 && w[0] === all[0][0] && w[1] === all[0][1]) ? all[0].slice(0, 2) : null; }
 
 /** What is done and what is still being made. rows: [name, done, how many]. The first that is not done is the present one. */
 const making = (title, note, rows) => {
@@ -150,7 +152,7 @@ async function build({ ask, id, title = '' }) {
     if (said === told) return;
     told = said;
     stage.title(w.title || title);
-    stage.lines(w.about ? el('section', el('h2', tr`Der Ort`), el('p', w.about)) : null, w.stakes ? el('section', el('h2', tr`Was gerade geschieht`), el('p', w.stakes)) : null);
+    stage.lines(w.about ? el('p', w.about) : null, w.stakes ? el('p', w.stakes) : null);
     for (const n of document.querySelectorAll('#lines > *')) n.classList.add('still');
   };
   /** At the right how far it is. */
@@ -161,8 +163,8 @@ async function build({ ask, id, title = '' }) {
   };
   /** Below those who live here, for whoever wants to know more. */
   const cast = () => {
-    const w = now.world, view = { id: w.id, drawn: w.drawn, style: w.style };
-    const face = (t) => { const src = token(view, t.id, 'face', () => { if (!stop) cast(); }); return el('button.face', { type: 'button', title: t.text, onclick: () => leaf(w, 'people', t.id) }, src ? el('img', { src, alt: '' }) : icon('you'), el('span', t.id === w.you ? tr`${t.name.split(',')[0]}, du` : t.name.split(',')[0])); };
+    const w = now.world, view = { id: w.id, drawn: w.drawn, style: w.style, land: w.land };
+    const face = (t) => { const src = token(view, t.id, 'face', () => { if (!stop) cast(); }); return el('button.face', { type: 'button', title: t.text, onclick: () => leaf(w, 'people', t.id) }, src ? el('img', { src, alt: '' }) : icon('you'), el('span', t.id === w.you ? tr`${t.name.split(/[ ,]/)[0]}, du` : t.name.split(/[ ,]/)[0])); };
     stage.foot(el('div.cast', w.things.filter((t) => t.kind === 'mensch').map(face), el('div.more', PARTS.slice(1).filter(([k]) => w.things.some((t) => inPart(k, t))).map(([k, name]) => stage.quiet(name, () => leaf(w, k), { sign: k === 'powers' ? 'power' : 'law' })))), stage.quiet(tr`eine andere Welt`, { back: true }, { sign: 'back' }));
   };
   const look = async () => { now = await api.get('made', key ? { key } : { id }); if (now.world) tell(); return now; };
@@ -180,16 +182,19 @@ async function build({ ask, id, title = '' }) {
   const paint = () => { backdrop(id, now.world, now.world.drawn.includes('world') ? 0 : .15); cast(); };
   paint();
   // Drawings are made while people read, and they appear as they are done.
-  (async () => { for (let i = 0; !stop && i < 90; i++) { await new Promise((r) => { setTimeout(r, 2500); }); const n = now.world.drawn.length; const got = await api.get('made', { id }).catch(() => null); if (!stop && got && got.world.drawn.length !== n) { now = got; paint(); } } })();
+  (async () => { for (let i = 0; !stop && i < 90; i++) { await new Promise((r) => { setTimeout(r, 2500); }); const n = now.world.drawn.length; const got = await api.get('made', { id }).catch(() => null); if (!stop && got && (got.world.drawn.length !== n || (got.world.land?.real && !now.world.land?.real))) { now = got; paint(); } } })();
   try {
     let notice = '', draft = '', at = '';
     for (;;) {
       stage.notice(notice); notice = '';
       const w = now.world, aims = aimsFor(w, count, people), persons = w.things.filter((t) => t.kind === 'mensch'), you = persons.find((t) => t.id === w.you);
-      stage.strip(el('div.table', el('span', tr`Es spielt `), stage.choice('count', tr`Wie viele spielen`, [[1, tr`eine Person`], [2, tr`zwei`], [3, tr`drei`], [4, tr`vier`]], count, (k) => { count = k; at = document.querySelector('.table :focus-visible') ? '.table :checked' : ''; stage.reply({ count: k }); })),
-        el('section.you', el('h2', count === 1 ? tr`Du bist ${you.name}` : tr`Wer spielt? Wählt ${count} Leute.`), count === 1 ? el('p', you.text) : el('div.people', persons.map((p) => el('label.pick', el('input', { type: 'checkbox', value: p.id, checked: people.includes(p.id), onchange: (e) => { at = e.target.matches(':focus-visible') ? `.people input[value="${p.id}"]` : ''; people = people.filter((x) => x !== p.id); if (e.target.checked) people = [...people.slice(0, count - 1), p.id]; stage.reply({ chosen: true }); } }), el('span.box', { 'aria-hidden': 'true' }), el('span', p.name))))),
-        asks(count === 1 ? tr`Was willst du hier erreichen?` : tr`Was wollt ihr gemeinsam erreichen?`, aims.map((x) => ({ text: x, value: { text: x } })), stage.reply, aims.length ? tr`Wähl ein Ziel, und das Spiel beginnt.` : tr`Schreibt unten ein Ziel, und das Spiel beginnt.`));
-      const said = stage.ask({ draft, hint: aims.length ? tr`Oder schreib dein eigenes Ziel` : tr`Ein Satz, so kühn ihr wollt`, label: tr`Was willst du erreichen?` });
+      const start = opening(aims), src = count === 1 ? token({ id: w.id, drawn: w.drawn, style: w.style, land: w.land }, you.id, 'face', () => { if (!stop && document.querySelector('.you .pic')) document.querySelector('.you .pic').src = token({ id: w.id, drawn: w.drawn, style: w.style, land: w.land }, you.id, 'face'); }) : '';
+      // „Ich, <name>, will …“ says in one line who one is and what is asked.
+      const asked = count > 1 ? tr`Was wollt ihr gemeinsam erreichen?` : start && ['de', 'en'].includes(language().tag) ? `${start[0]}, ${you.name.split(',')[0]}, ${start[1]} …` : tr`${you.name}, was willst du?`;
+      stage.strip(el('div.table', icon('people', tr`Wie viele spielen`), stage.choice('count', tr`Wie viele spielen`, [[1, '1'], [2, '2'], [3, '3'], [4, '4']], count, (k) => { count = k; at = document.querySelector('.table :focus-visible') ? '.table :checked' : ''; stage.reply({ count: k }); })),
+        el('section.you', count === 1 ? el('img.pic', { src: src || 'data:,', alt: '' }) : null, el('h2', { title: count === 1 ? you.text : undefined }, asked), count === 1 ? null : el('div.people', { role: 'group', 'aria-label': tr`Wer spielt? Wählt ${count} Leute.` }, persons.map((p) => el('label.pick', el('input', { type: 'checkbox', value: p.id, checked: people.includes(p.id), onchange: (e) => { at = e.target.matches(':focus-visible') ? `.people input[value="${p.id}"]` : ''; people = people.filter((x) => x !== p.id); if (e.target.checked) people = [...people.slice(0, count - 1), p.id]; stage.reply({ chosen: true }); } }), el('span.box', { 'aria-hidden': 'true' }), el('span', p.name.split(/[ ,]/)[0]))))),
+        el('ol.ways', { role: 'list', 'aria-label': tr`Drei Ziele zur Wahl` }, aims.map((x, i) => el('li', el('button', { type: 'button', 'aria-label': x, onclick: () => stage.reply({ text: x }) }, el('span.key', { 'aria-hidden': 'true' }, String(i + 1)), el('span', count === 1 && start ? x.split(' ').slice(2).join(' ') : x))))));
+      const said = stage.ask({ draft, hint: aims.length ? tr`oder etwas ganz anderes` : tr`Ein Satz, so kühn ihr wollt`, label: tr`Was willst du erreichen?` });
       // Whoever chooses with the keyboard stays where they are.
       if (at) document.querySelector(at)?.focus();
       const a = await said;
