@@ -619,6 +619,11 @@
   "Dafür reicht der Vorrat nicht. {0}: {1}, und nach deinen anderen Befehlen bleibt {2}.": "There is not enough for that. {0}: {1}, and after your other orders {2} is left.",
   "Davon ist nicht mehr genug da: {0}.": "There is not enough of it left: {0}.",
   "Ihr habt euch geeinigt. {0} hält in dieser Runde still.": "You have come to an agreement. {0} holds still in this round.",
-  "{0} hält still": "{0} holds still"
+  "{0} hält still": "{0} holds still",
+  "{0} hält sich an die Abmachung.": "{0} keeps to the agreement.",
+  "Ein neuer Plan, er beginnt von vorn: {0}.": "A new plan, it starts from the beginning: {0}.",
+  "Der Plan fällt auf die Hälfte zurück: {0}.": "The plan falls back to half: {0}.",
+  "Das tut jetzt {0}.": "{0} does that now.",
+  "alle da, haltet sie noch diese Runde": "all there, hold them for this round"
  }
 }

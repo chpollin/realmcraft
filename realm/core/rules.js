@@ -20,8 +20,8 @@ const no = (text) => { throw new No(text); };
 export const known = (t, who) => t.known || Boolean(who && t.knownBy?.includes(who));
 export const things = (s) => Object.values(s.things);
 export const powers = (s) => things(s).filter((t) => alive(t) && isPower(t));
-/** What has to be paid for next. Nobody decides about the price of somebody else at the table. */
-export const dueOf = (s, who = actor(s)) => things(s).find((t) => alive(t) && t.known && t.notches >= NOTCHES && !(t.player && t.id !== who)) ?? null;
+/** What has to be paid for next, the oldest first. Nobody decides about the price of somebody else at the table. */
+export const dueOf = (s, who = actor(s)) => things(s).filter((t) => alive(t) && t.known && t.notches >= NOTCHES && !(t.player && t.id !== who)).sort((a, b) => (a.past?.at(-1)?.round ?? 0) - (b.past?.at(-1)?.round ?? 0))[0] ?? null;
 /** Who acts before everybody in this round. */
 export const actor = (s) => { const here = s.players.filter((id) => alive(s.things[id])); return here[(s.round - 1) % here.length]; };
 const strongest = (s) => powers(s).sort((a, b) => b.plan.at - a.plan.at)[0];
@@ -384,10 +384,12 @@ export function readPlot(s, id, raw) {
   if (raw?.do === 'strike' && isUnit(t) && t.known && t.side === 'wir' && can.includes(t.at)) return { ...move, do: 'strike', to: t.at, whom: t.id };
   if (raw?.do === 'move' && isPlace(t) && can.includes(t.id)) return { ...move, do: 'move', to: t.id };
   // Only an agreement lets a power hold still.
-  if (raw?.do === 'wait' && things(s).some((x) => alive(x) && x.with === id)) return { ...move, who: id, named: undefined, do: 'wait', to: p.at };
+  const bound = things(s).some((x) => alive(x) && x.with === id);
+  if (raw?.do === 'wait' && bound) return { ...move, who: id, named: undefined, do: 'wait', rests: true, text: move.text || tr`${p.name} hält sich an die Abmachung.`, to: p.at };
+  if (bound && raw?.breaks === true) move.breaks = true;
   const to = stationOf(s, p, p.plan.at), other = Boolean(raw?.do) && raw.do !== 'step';
   // What was said about something else does not fit the step.
-  return { ...move, ...(other ? { text: '', named: undefined, who: id } : {}), do: to ? 'step' : 'wait', to: to ?? s.things[id].at };
+  return { ...move, ...(other ? { text: '', named: undefined, who: id, breaks: undefined } : {}), do: to ? 'step' : 'wait', to: to ?? s.things[id].at };
 }
 
 /** After the orders the powers do what they had decided before. Returns what became of it. */
@@ -406,7 +408,9 @@ export function powersMove(s, seen = () => {}) {
     if (!isPlace(s.things[m.to]) || (m.do === 'strike' && !(alive(s.things[m.whom]) && s.things[m.whom].at === m.to))) Object.assign(m, { do: 'wait', text: m.whom ? tr`${s.things[m.whom].name} ist nicht mehr hier, und der Angriff geht ins Leere.` : '' });
     const doer = s.things[m.who];
     const stands = guard(s, m.to), need = m.do === 'step' ? stands : ['take', 'strike'].includes(m.do) ? Math.max(GRASP, stands) : 0, n = need ? below(s.rng, 10) + 1 : 0, won = !need || n === 10 || (n > 1 && n >= need), changes = [];
-    const start = doer.at, result = { id: p.id, name: p.name, plan: p.plan.text, who: doer.id, do: m.do, start, to: m.to, text: m.text, won, ...(need ? { need, roll: n } : {}), changes };
+    const start = doer.at, result = { id: p.id, name: p.name, plan: p.plan.text, who: doer.id, do: m.do, start, to: m.to, text: m.text, won, ...(need ? { need, roll: n } : {}), ...(m.do === 'wait' && m.rests ? { rests: true } : {}), changes };
+    // A word that is broken binds nobody any more, whether the move succeeds or not.
+    if (m.breaks && m.text) changes.push(...happen(s, things(s).filter((x) => alive(x) && x.with === p.id).map((x) => ({ do: 'end', id: x.id })), from));
     out.push(result);
     if (m.do === 'wait' || !won) { seen(result); continue; }
     doer.at = m.to;
@@ -514,9 +518,10 @@ export function nextChapter(s, raw, { aim, said, rule }) {
   const changes = happen(s, ops, { ...from, at: s.things[s.players[0]]?.at });
   // The last deed of a chapter can have made a rule as well.
   if (rule) for (const id of writeRule(s, raw.rule, rule, from)) changes.push({ op: 'new', id, says: tr`Eine neue Regel: ${s.things[id].name}. ${s.things[id].text}` });
-  for (const p of listOf(raw.plans)) { const t = Object.hasOwn(s.things, p?.id) ? s.things[p.id] : null; if (alive(t) && !t.player && line(p.plan)) { t.plan = { text: line(p.plan, 200), at: 0 }; t.side = 'sie'; delete t.of; settleIn(s); lead(s, t, p.way); } }
+  const fresh = new Set();
+  for (const p of listOf(raw.plans)) { const t = Object.hasOwn(s.things, p?.id) ? s.things[p.id] : null; if (alive(t) && !t.player && line(p.plan)) { t.plan = { text: line(p.plan, 200), at: 0 }; fresh.add(t.id); t.side = 'sie'; delete t.of; settleIn(s); lead(s, t, p.way); } }
   // A plan that came true and got no successor is over. The others keep half their way.
-  for (const t of powers(s)) { if (t.plan.at >= PLAN) { delete t.plan; t.side = 'offen'; changes.push({ op: 'step', id: t.id, says: tr`Der Plan ist vollendet und vorbei: ${t.name}. Was dazugehörte, gehört niemandem mehr.` }); for (const x of things(s)) if (x.of === t.id) { if (isPlace(x)) hold(s, x, ''); else delete x.of; } } else t.plan.at = Math.floor(t.plan.at / 2); }
+  for (const t of powers(s)) { if (t.plan.at >= PLAN) { delete t.plan; t.side = 'offen'; changes.push({ op: 'step', id: t.id, says: tr`Der Plan ist vollendet und vorbei: ${t.name}. Was dazugehörte, gehört niemandem mehr.` }); for (const x of things(s)) if (x.of === t.id) { if (isPlace(x)) hold(s, x, ''); else delete x.of; } } else { const at = t.plan.at; t.plan.at = Math.floor(at / 2); if (fresh.has(t.id) || at) changes.push({ op: 'step', id: t.id, says: fresh.has(t.id) ? tr`Ein neuer Plan, er beginnt von vorn: ${t.name}.` : tr`Der Plan fällt auf die Hälfte zurück: ${t.name}.` }); } }
   s.chapter++;
   Object.assign(s, { aim: { text }, about: line(raw.about, 900) || s.about, ...(line(raw.voice) ? { voice: line(raw.voice, 400) } : {}), claimed: [], aside: {}, orders: [], demand: null, phase: 'scene' });
   hearSay(s, raw.rumours);

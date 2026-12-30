@@ -816,3 +816,16 @@ test('nothing is paid with what is not there', () => {
   R.stake(s, 'du', 0); assert.throws(() => R.order(s, s.orders, pays('asta', -2)), R.No);
   s.store.n = 1; const { deed: d } = R.roll(s, first, 9); assert.deepEqual([d.band, d.changes.length, s.store.n], ['entfallen', 0, 1]);
 });
+
+test('a power that breaks its word ends the agreement, and one that keeps it is seen', () => {
+  const s = game(), id = R.powers(s)[0].id; s.things.bund = { ...structuredClone(R.things(s).find((t) => t.kind === 'gesetz')), id: 'bund', name: 'Der Bund', with: id, cracks: 0 };
+  R.plot(s); s.plot.moves[id] = R.readPlot(s, id, { do: 'wait' }); const kept = R.powersMove(s).find((m) => m.id === id); assert.ok(kept.rests && kept.text); assert.equal(s.things.bund.cracks, 0);
+  s.round += 1; R.plot(s); s.plot.moves[id] = R.readPlot(s, id, { do: 'step', breaks: true, text: 'Wir brechen unser Wort.' });
+  const broken = R.powersMove(s).find((m) => m.id === id); assert.ok(broken.changes.some((c) => c.op === 'end' && c.id === 'bund')); assert.equal(R.readPlot(s, id, { do: 'step', breaks: true, text: 'x' }).breaks, undefined, 'nothing left to break');
+});
+
+test('of several prices the oldest is demanded first', () => {
+  const s = game(), two = R.things(s).filter((t) => t.known && !t.player && t.notches === 0).slice(0, 2);
+  two.forEach((t, i) => { t.notches = 2; t.past = [{ round: i ? 1 : 3, says: 'x' }]; });
+  assert.equal(R.dueOf(s).id, two[1].id);
+});

@@ -34,7 +34,7 @@ R1 to B4 are games of `realm/` on 28 to 30 December 2026, led by real Claude unl
 - R4. Agents played whole chapters with signs, alone and for two, while the rules were corrected between the games.
 - B1 to B3. [Agents without prior knowledge](testing.md#whole-chapters-by-agents-without-prior-knowledge), new ones each time, played whole chapters in the browser in German and English, alone and in pairs, and with fixed answers alone and as four, in B2 and B3 partly with careless hands.
 - B4 is the fourth such round, alone in German and for two in English, on the page before the [game interface](specification.md#s17-a-game-interface-and-sounds-from-the-material-of-the-world).
-- B5 is a game alone in German on that interface, cut off by a restart of the computer in its fourth round with four of five signs. B6 repeated the way on the corrected page, for two with fixed answers and careless hands, through a lost chapter into the next.
+- B5 is a game alone in German on that interface, cut off by a restart of the computer in its fourth round with four of five signs. B6 repeated the way on the corrected page, for two with fixed answers and careless hands, through a lost chapter into the next. In its second part one person played alone in German with the real LLM and won. B7 is a chapter for two in German with the real LLM, won in its seventh round, with the way into the next chapter, a stopped server and reloaded pages.
 
 ## The game after the open rulebook
 
@@ -83,6 +83,10 @@ An aim that named three deeds was declared reached although two of them had no s
 - What only one player knew and then told everybody in an order stayed known to that player alone (B4). The prompt now asks for it in so many words.
 - Asked directly about something damaged in secret, Claude denied the damage (B4). Nothing was changed, because the program gives it the state everybody knows.
 - An agreement did not bind the power in the round in which it was made, because the power had decided before (B6). The program now lets it rest in that round and tells it the agreement afterwards. A deal weighed by the real LLM and carried out with a fixed die showed the power at rest.
+- A power broke its word openly, and the agreement went on binding only the players (B7). A broken agreement now ends for both sides. With the real LLM a power kept a fresh agreement in two of two trials, and in three of three it declared the breach after it had been attacked. Before it had to answer whether it breaks its word, one trial showed a breach without a word.
+- Of several prices due at once the same ones were always demanded first, and one was never asked for (B7). The oldest comes first now.
+- An order that began with the name of a group was given to the person who was selected and replaced that person's own order (B7). Whoever an order begins with carries it out now.
+- Open from B7: the LLM can call a store full in words when the counted number is low, the telling sometimes puts people where the map does not show them, and a bare promise was accepted as a price once.
 - A price was paid with more than the store held (B6). An order that promises more than is there is refused now, and it does not happen if the store has shrunk before its turn.
 - What somebody typed in secret and did not send stayed in the line for all to read (B6). The line is empty now when the person at the screen changes, and unsent words are mentioned before a round is carried out.
 
